@@ -14,6 +14,7 @@ const GROUPS = [
 ];
 const LOADED = { groups: GROUPS, loading: false, error: null };
 const SUBMIT_BUTTON = 'type="submit" class="btn btn-sm btn-primary"';
+const HANDLERS = { onTransferChange: () => undefined };
 
 describe('TransferForm', () => {
   function render({ state = {}, destinations = LOADED, values = {} } = {}) {
@@ -22,7 +23,7 @@ describe('TransferForm', () => {
       ...initial, open: true, ...state, values: { ...initial.values, ...values },
     };
 
-    return renderedOutput(renderTransferForm(form, destinations, {}, ACCOUNT));
+    return renderedOutput(renderTransferForm(form, destinations, HANDLERS, ACCOUNT));
   }
 
   function submitIsDisabled(output) {
@@ -87,7 +88,7 @@ describe('TransferForm', () => {
     const output = renderedOutput(renderTransferForm(
       { ...initialTransferForm(), open: true },
       { groups: null, loading: false, error },
-      { onTransferRetry: () => undefined },
+      { ...HANDLERS, onTransferRetry: () => undefined },
       ACCOUNT,
     ));
 
