@@ -21,6 +21,7 @@ import { ProviderBill } from '../../entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from '../../entities/provider-expense-details.entity.js';
 import { Reconciliation } from '../../entities/reconciliation.entity.js';
 import { Transaction } from '../../entities/transaction.entity.js';
+import { Transfer } from '../../entities/transfer.entity.js';
 
 // The bank e2e harness. A real Nest application (`NestFactory.create`, not
 // `Test.createTestingModule`), because `LazyModuleLoader` needs one. There is no database: a
@@ -74,15 +75,23 @@ export interface BankTestApp {
 }
 
 function fakeDataSource(repos: InMemoryBankRepos) {
+  const withManager = new Map<unknown, object>([
+    [Account, repos.accounts],
+    [Transaction, repos.transactions],
+    [ProviderBill, repos.bills],
+    [BillPayment, repos.billPayments],
+    [Reconciliation, repos.reconciliations],
+    [Transfer, repos.transfers],
+  ]);
+  const bare = new Map<unknown, object>([
+    [DebtDetails, repos.debtDetails],
+    [InvestmentDetails, repos.investmentDetails],
+    [ProviderExpenseDetails, repos.providerExpenseDetails],
+  ]);
   const repositoryFor = (entity: unknown): unknown => {
-    if (entity === Account) return { ...repos.accounts, manager };
-    if (entity === Transaction) return { ...repos.transactions, manager };
-    if (entity === ProviderBill) return { ...repos.bills, manager };
-    if (entity === BillPayment) return { ...repos.billPayments, manager };
-    if (entity === Reconciliation) return { ...repos.reconciliations, manager };
-    if (entity === DebtDetails) return repos.debtDetails;
-    if (entity === InvestmentDetails) return repos.investmentDetails;
-    if (entity === ProviderExpenseDetails) return repos.providerExpenseDetails;
+    const repository = withManager.get(entity);
+    if (repository) return { ...repository, manager };
+    if (bare.has(entity)) return bare.get(entity);
     throw new Error(`no in-memory repository for ${String(entity)}`);
   };
   const manager = {
