@@ -6,7 +6,7 @@ import BankClient from '../../../../../../../../../assets/js/client/BankClient.j
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 import { flushMicrotasks } from '../../../../../../../../support/flushMicrotasks.js';
-import { sessionExpiredError } from '../../../../../../../../support/sessionExpiredError.js';
+import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 
 const CONTEXT = { kind: 'organization', orgId: 5 };
 const SOURCE = { id: 1, type: 'regular', currency: 'BRL' };
