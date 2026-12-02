@@ -8,6 +8,7 @@ import { ProviderBill } from '../../entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from '../../entities/provider-expense-details.entity.js';
 import { Reconciliation } from '../../entities/reconciliation.entity.js';
 import { Transaction } from '../../entities/transaction.entity.js';
+import { Transfer } from '../../entities/transfer.entity.js';
 import { sameDescription } from '../../provider-bill-conflicts.js';
 
 // In-memory stand-ins for the `bank_accounts` / `bank_transactions` / `bank_debt_details` /
@@ -146,6 +147,7 @@ export interface InMemoryBankRepos {
   investmentDetails: InMemoryInvestmentDetailsRepo;
   providerExpenseDetails: InMemoryProviderExpenseDetailsRepo;
   reconciliations: InMemoryBankRepo<Reconciliation>;
+  transfers: InMemoryBankRepo<Transfer>;
 }
 
 function checkActiveName(account: Account, others: Account[]): void {
@@ -202,7 +204,7 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
   const createTransaction = transactions.create;
   // Like the nullable column with no default: a new transaction starts unsent.
   transactions.create = (fields: Partial<Transaction>): Transaction =>
-    createTransaction({ sentToAccountantAt: null, reconciliationId: null, ...fields });
+    createTransaction({ sentToAccountantAt: null, reconciliationId: null, transferId: null, ...fields });
   const reconciliations = createInMemoryBankRepo(Reconciliation, checkOpenKey);
   wireReconciliationDeletes(reconciliations, transactions);
   const debtDetails = createInMemoryDetailsRepo(DebtDetails);
@@ -275,5 +277,7 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
     return result;
   };
 
-  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, reconciliations };
+  const transfers = createInMemoryBankRepo(Transfer);
+
+  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, reconciliations, transfers };
 }

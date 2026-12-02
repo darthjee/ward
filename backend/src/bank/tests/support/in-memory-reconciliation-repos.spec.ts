@@ -50,6 +50,10 @@ describe('in-memory reconciliation repository', () => {
     expect(createInMemoryBankRepos().transactions.create({}).reconciliationId).toBeNull();
   });
 
+  it('defaults transferId to null on new transactions', () => {
+    expect(createInMemoryBankRepos().transactions.create({}).transferId).toBeNull();
+  });
+
   it('cascades the account deletion to its reconciliations', async () => {
     const repos = createInMemoryBankRepos();
     const { account } = await seed(repos);

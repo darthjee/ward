@@ -76,6 +76,16 @@ describe('serializeTransaction', () => {
   });
 });
 
+describe('serializeTransaction transfer', () => {
+  it('never leaks the transfer link, even when the transaction is part of one', () => {
+    const response = serializeTransaction(buildTransaction({ transferId: 5 }), buildAccount(), false, null);
+
+    expect(response).not.toHaveProperty('transfer_id');
+    expect(response).not.toHaveProperty('transferId');
+    expect(response).not.toHaveProperty('transfer');
+  });
+});
+
 describe('serializeTransaction reconciliation', () => {
   const statement = (reconciledAt: Date | null) =>
     Object.assign(new Reconciliation(), { id: 4, accountId: 1, statementDate: '2026-01-31', reconciledAt });
