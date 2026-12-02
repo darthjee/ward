@@ -44,6 +44,10 @@ describe('CreateTransactionDto', () => {
     ['sent_to_accountant_at', { sent_to_accountant_at: '2026-01-01' }],
     ['sentToAccountantAt', { sentToAccountantAt: '2026-01-01' }],
     ['balance', { balance: '1.00' }],
+    ['transfer_id', { transfer_id: 1 }],
+    ['transferId', { transferId: 1 }],
+    ['reconciliation_id', { reconciliation_id: 1 }],
+    ['reconciliationId', { reconciliationId: 1 }],
     ['unknown field', { color: 'red' }],
   ])('rejects a %s with a 400', async (_label, fields) => {
     await expect(create({ ...valid, ...fields })).rejects.toThrow(BadRequestException);
@@ -64,6 +68,11 @@ describe('UpdateTransactionDto', () => {
     ['accountId', { accountId: 3 }],
     ['sent_to_accountant_at', { sent_to_accountant_at: '2026-01-01T00:00:00Z' }],
     ['sentToAccountantAt', { sentToAccountantAt: null }],
+    ['transfer_id', { transfer_id: 1 }],
+    ['transferId', { transferId: 1 }],
+    ['reconciliation_id', { reconciliation_id: 1 }],
+    ['reconciliationId', { reconciliationId: 1 }],
+    ['unknown field', { color: 'red' }],
   ])('rejects a %s with a 400', async (_label, body) => {
     await expect(update(body)).rejects.toThrow(BadRequestException);
   });

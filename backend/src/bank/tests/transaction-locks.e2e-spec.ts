@@ -246,7 +246,12 @@ describe('transaction reconciliation locks (e2e)', () => {
     });
 
     describe('mass assignment', () => {
-      it.each([{ reconciliation_id: 1 }, { reconciliation: { id: 1 } }])('rejects %j in a POST and a PATCH body with a 400', async (extra) => {
+      it.each([
+        { reconciliation_id: 1 },
+        { reconciliation: { id: 1 } },
+        { transfer_id: 1 },
+        { transfer: { id: 1 } },
+      ])('rejects %j in a POST and a PATCH body with a 400', async (extra) => {
         const { client, accountId, id } = await seed('uncleared');
 
         await send(app, 'post', `${client.base}/accounts/${accountId}/transactions.json`, ALICE, {
@@ -254,6 +259,7 @@ describe('transaction reconciliation locks (e2e)', () => {
         }).expect(400);
         await patch(accountId, id, extra).expect(400);
         expect(rowOf(id).reconciliationId).toBeNull();
+        expect(rowOf(id).transferId).toBeNull();
       });
     });
 
