@@ -10,6 +10,7 @@ const DEBT_DETAILS = 'bank_debt_details';
 const INVESTMENT_DETAILS = 'bank_investment_details';
 const PROVIDER_EXPENSE_DETAILS = 'bank_provider_expense_details';
 const RECONCILIATIONS = 'bank_reconciliations';
+const TRANSFERS = 'bank_transfers';
 
 interface Owner {
   userId?: number | null;
@@ -89,6 +90,11 @@ async function insertReconciliation(ds: DataSource, accountId: number, reconcile
      VALUES (?, '2026-10-31', 1000, ?)`,
     [accountId, reconciled ? new Date() : null],
   );
+  return result.insertId;
+}
+
+async function insertTransfer(ds: DataSource): Promise<number> {
+  const result: { insertId: number } = await ds.query(`INSERT INTO ${TRANSFERS} () VALUES ()`);
   return result.insertId;
 }
 
@@ -670,6 +676,7 @@ describe('bank schema (MySQL)', () => {
         await seedPayment(provider, '2026-01-05');
         await ds.runMigrations();
 
+        await ds.undoLastMigration(); // transfers
         await ds.undoLastMigration(); // reconciliations
         await ds.undoLastMigration();
         await ds.undoLastMigration();
@@ -761,6 +768,7 @@ describe('bank schema (MySQL)', () => {
       await seedRecurring(several, 'Rent', { expected_amount: 100 });
       await seedRecurring(several, 'Fee', { expected_amount: 200 });
 
+      await ds.undoLastMigration(); // transfers
       await ds.undoLastMigration(); // reconciliations
       await ds.undoLastMigration();
       await runDown();
@@ -777,6 +785,7 @@ describe('bank schema (MySQL)', () => {
       const provider = await seedProvider('Nullish');
       await seedRecurring(provider, 'Rent', { charge_frequency: null, show_in_calendar: null });
 
+      await ds.undoLastMigration(); // transfers
       await ds.undoLastMigration(); // reconciliations
       await ds.undoLastMigration();
 
@@ -885,9 +894,74 @@ describe('bank schema (MySQL)', () => {
     });
   });
 
+  describe('bank_transfers', () => {
+    async function seedTransferred(): Promise<number> {
+      const accountId = await insertAccount(ds, { userId: 1 }, 'Nubank');
+      const transferId = await insertTransfer(ds);
+      await insertTransaction(ds, accountId);
+      await ds.query(`UPDATE ${TRANSACTIONS} SET transfer_id = ?`, [transferId]);
+      return transferId;
+    }
+
+    it('has only an id and the timestamps', async () => {
+      const columns: Array<{ name: string }> = await ds.query(
+        `SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? ORDER BY ORDINAL_POSITION`,
+        [TRANSFERS],
+      );
+
+      expect(columns.map(({ name }) => name)).toEqual(['id', 'created_at', 'updated_at']);
+    });
+
+    it('links transactions through a nullable, indexed transfer_id', async () => {
+      expect(await columnInfo(ds, TRANSACTIONS, 'transfer_id')).toMatchObject({ type: 'int', nullable: true });
+      expect(await indexColumns(ds, TRANSACTIONS, 'idx_bank_transactions_transfer_id')).toEqual(['transfer_id']);
+    });
+
+    it('declares the link ON DELETE RESTRICT', async () => {
+      const rules: Array<{ rule: string }> = await ds.query(
+        `SELECT DELETE_RULE AS rule FROM information_schema.REFERENTIAL_CONSTRAINTS
+          WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'fk_bank_transactions_transfer_id'`,
+      );
+
+      expect(rules).toEqual([{ rule: 'RESTRICT' }]);
+    });
+
+    it('rejects deleting a transfer still referenced by a transaction', async () => {
+      const transferId = await seedTransferred();
+
+      await expect(ds.query(`DELETE FROM ${TRANSFERS} WHERE id = ?`, [transferId])).rejects.toThrow(
+        /foreign key constraint fails/,
+      );
+    });
+
+    it('deletes the transfer once its transactions are gone', async () => {
+      const transferId = await seedTransferred();
+
+      await ds.query(`DELETE FROM ${TRANSACTIONS}`);
+      await ds.query(`DELETE FROM ${TRANSFERS} WHERE id = ?`, [transferId]);
+
+      expect(await ds.query(`SELECT id FROM ${TRANSFERS}`)).toEqual([]);
+    });
+
+    it('rejects a transaction linked to an unknown transfer', async () => {
+      const accountId = await insertAccount(ds, { userId: 1 }, 'Nubank');
+      await insertTransaction(ds, accountId);
+
+      await expect(ds.query(`UPDATE ${TRANSACTIONS} SET transfer_id = 999999`)).rejects.toThrow(
+        /foreign key constraint fails/,
+      );
+    });
+  });
+
   describe('down', () => {
-    it('restores the provider schedule, drops the bill tables, then the schedule fields, then sent_to_accountant_at, then bank_provider_expense_details, bank_investment_details, bank_debt_details, then bank_transactions, then bank_accounts', async () => {
-      // First undo the reconciliations (drops the table and the transactions link).
+    it('drops bank_transfers, then bank_reconciliations, restores the provider schedule, drops the bill tables, then the schedule fields, then sent_to_accountant_at, then bank_provider_expense_details, bank_investment_details, bank_debt_details, then bank_transactions, then bank_accounts', async () => {
+      // First undo the transfers (drops the table and the transactions link).
+      await ds.undoLastMigration();
+      expect(await tableNames(ds)).not.toContain(TRANSFERS);
+      expect(await columnInfo(ds, TRANSACTIONS, 'transfer_id')).toBeUndefined();
+      expect(await tableNames(ds)).toContain(RECONCILIATIONS);
+      // Then undo the reconciliations (drops the table and the transactions link).
       await ds.undoLastMigration();
       expect(await tableNames(ds)).not.toContain(RECONCILIATIONS);
       expect(await columnInfo(ds, TRANSACTIONS, 'reconciliation_id')).toBeUndefined();
