@@ -147,6 +147,25 @@ files:
 docs/agents/plans/<issue_id>_<topic>/<related_files>.md
 ```
 
+### Specs (`docs/agents/specs/`)
+
+Forward-looking designs that guide future work but are not implemented yet. Unlike issues and plans, a spec is not tied to one issue: it records the agreed direction, prerequisites, and open points for a later change. Naming convention (kebab-case topic):
+
+```text
+docs/agents/specs/<topic>.md
+```
+
+Example: `docs/agents/specs/user-authentication.md`.
+
+A large spec may be split into an index file plus parts, in a folder named after the topic:
+
+```text
+docs/agents/specs/<topic>.md          # index: status, goal, decisions, links to each part
+docs/agents/specs/<topic>/<part>.md   # one file per part
+```
+
+Every spec is listed in [`docs/agents/specs.md`](docs/agents/specs.md), the permanent specs index. Add an entry there when you create a spec, and remove it when the spec is removed.
+
 ## Specialist agents
 
 See `.claude/agents/` for the full roster (`architect`, `backend`, `infra`, `frontend`, `proxy`,
