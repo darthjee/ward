@@ -69,6 +69,20 @@ describe('useAccountDetail', () => {
     expect(state.canEditPaymentTransactions).toBeFalse();
   });
 
+  describe('canWrite', () => {
+    [
+      ['owner', true], ['admin', true], ['user', true], [null, false], ['stranger', false],
+    ].forEach(([role, expected]) => {
+      it(`is ${expected} for the role ${role}`, () => {
+        installFakeWindow({ location: { hash: '#/orgs/5/bank/accounts/7' } });
+
+        const { state } = probe('/bank/accounts', { kind: 'organization', orgId: 5 }, role);
+
+        expect(state.canWrite).toBe(expected);
+      });
+    });
+  });
+
   describe('reconcile', () => {
     it('exposes the reconcile state, off, and its handlers', () => {
       installFakeWindow({ location: { hash: '#/bank/accounts/7' } });

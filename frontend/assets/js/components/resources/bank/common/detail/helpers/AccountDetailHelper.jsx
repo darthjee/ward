@@ -9,6 +9,8 @@ import { ledgerPageHref } from '../ledgerPageHref.js';
 import StatementsHistory from '../../reconciliation/StatementsHistory.jsx';
 import ReconcileSectionHelper from '../../reconciliation/helpers/ReconcileSectionHelper.jsx';
 import { ledgerReconcile } from '../../reconciliation/helpers/reconcileLayout.js';
+import TransferForm from '../../transfers/TransferForm.jsx';
+import { canTransfer } from '../../transfers/canTransfer.js';
 
 /**
  * Render a section slot, or nothing when the section has none.
@@ -172,6 +174,7 @@ function renderLoaded(state, handlers, options) {
       <BankErrorAlert error={state.error} onRetry={handlers.onRetry} onDismiss={handlers.onDismiss} />
       <h2 className="h4 mt-4">Ledger</h2>
       {renderSlot(options.renderShortcuts, account, handlers, state)}
+      {canTransfer(account, state) && <TransferForm context={state.context} account={account} reload={handlers.onRetryLoad} />}
       {renderForm(readOnly, state.form, handlers)}
       {LedgerTableHelper.render({
         ledger,
@@ -227,14 +230,14 @@ function renderBody(state, handlers, options) {
 const AccountDetailHelper = {
   /**
    * Render an account detail page with its ledger: the back link to the section list, the
-   * section's header, the alert, the optional shortcuts above the inline form, the ledger
-   * table, the pagination and the delete confirmation.
+   * section's header, the alert, the optional shortcuts and the Transfer row (see
+   * `canTransfer`) above the inline form, the ledger table, the pagination and the delete confirmation.
    *
    * @param {{context: object, accountId: (number|string), page: number,
    *   data: ({account: object, ledger: object}|null), loadError: (object|null),
    *   error: (object|null), form: object, actionPending: (string|null),
    *   confirmation: (object|null), canManageAccounts: boolean, canDelete: boolean,
-   *   canEditPaymentTransactions: boolean, reconcile: object}} state -
+   *   canWrite: boolean, canEditPaymentTransactions: boolean, reconcile: object}} state -
    *   Page state, including the caller's permissions.
    * @param {object} handlers - Page handlers (see `buildDetailHandlers`).
    * @param {{base: string, backLabel: string, renderHeader: Function,

@@ -50,6 +50,7 @@ function output(overrides = {}, account = {}) {
     confirmation: null,
     canManageAccounts: true,
     canDelete: true,
+    canWrite: true,
     updateValue: initialUpdateValue('2026-05-10'),
     ...overrides,
   }, HANDLERS));
@@ -62,6 +63,11 @@ describe('BankInvestmentDetailHelper', () => {
       'Add application', 'Add withdrawal', 'Current value (BRL)', 'Update value', 'New transaction',
       'Yield', 'Application', 'Opening balance',
     )).toBeTrue();
+  });
+
+  it('offers Transfer after the investment shortcuts', () => {
+    expect(output().containsInOrder('Add application', 'Add withdrawal', 'Update value', '>Transfer</button>', 'New transaction'))
+      .toBeTrue();
   });
 
   it('shows the running balance as for regular accounts', () => {

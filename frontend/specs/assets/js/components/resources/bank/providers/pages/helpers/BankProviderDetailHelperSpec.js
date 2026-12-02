@@ -53,6 +53,7 @@ function state(overrides = {}, account = {}) {
     confirmation: null,
     canManageAccounts: true,
     canDelete: true,
+    canWrite: true,
     markUnsentPending: false,
     ...overrides,
   };
@@ -137,6 +138,10 @@ describe('BankProviderDetailHelper', () => {
       .toBeTrue();
     expect(output({ context: { kind: 'organization', orgId: 5 } }).containsAttribute('href', '#/orgs/5/bank/bills/new?provider=4'))
       .toBeTrue();
+  });
+
+  it('offers no Transfer on a provider expense, even to a writer', () => {
+    expect(output({ canWrite: true }).contains('>Transfer</button>')).toBeFalse();
   });
 
   it('keeps Mark as unsent on an archived provider, without shortcuts, inline form, Edit or Delete', () => {

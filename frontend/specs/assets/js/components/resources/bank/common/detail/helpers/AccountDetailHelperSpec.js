@@ -30,6 +30,7 @@ function state(overrides = {}) {
     confirmation: null,
     canManageAccounts: true,
     canDelete: true,
+    canWrite: true,
     canEditPaymentTransactions: true,
     ...overrides,
   };
@@ -107,7 +108,7 @@ describe('AccountDetailHelper', () => {
     const pageState = state({ extra: 'X' });
     const page = renderedOutput(AccountDetailHelper.render(pageState, HANDLERS, { ...options, renderShortcuts }));
 
-    expect(page.containsInOrder('HEADER', 'Ledger', 'SHORTCUTS', 'New transaction')).toBeTrue();
+    expect(page.containsInOrder('HEADER', 'Ledger', 'SHORTCUTS', '>Transfer</button>', 'New transaction')).toBeTrue();
     expect(renderShortcuts).toHaveBeenCalledWith(ACCOUNT, HANDLERS, pageState);
   });
 
@@ -127,6 +128,33 @@ describe('AccountDetailHelper', () => {
   it('renders without shortcuts', () => {
     expect(renderedOutput(AccountDetailHelper.render(state(), HANDLERS, options)).containsInOrder('Ledger', 'New transaction'))
       .toBeTrue();
+  });
+
+  describe('Transfer row', () => {
+    function page(type, overrides = {}, account = {}) {
+      const data = { account: { ...ACCOUNT, type, ...account }, ledger: LEDGER };
+
+      return renderedOutput(AccountDetailHelper.render(state({ data, ...overrides }), HANDLERS, options));
+    }
+
+    ['regular', 'debt', 'investment'].forEach((type) => {
+      it(`renders alone under the Ledger heading of a ${type} account, before the inline form`, () => {
+        const output = page(type);
+
+        expect(output.containsInOrder('Ledger', '>Transfer</button>', 'New transaction')).toBeTrue();
+        expect(output.containsAttribute('aria-label', 'Transfer')).toBeFalse();
+      });
+    });
+
+    [
+      ['on an archived account', 'regular', {}, { archived_at: '2026-01-01T00:00:00Z' }],
+      ['on a provider expense', 'provider_expense', {}, {}],
+      ['without write permission', 'regular', { canWrite: false }, {}],
+    ].forEach(([label, type, overrides, account]) => {
+      it(`is hidden ${label}`, () => {
+        expect(page(type, overrides, account).contains('>Transfer</button>')).toBeFalse();
+      });
+    });
   });
 
   describe('per-row slot', () => {
