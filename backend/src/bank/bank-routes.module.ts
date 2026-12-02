@@ -15,6 +15,7 @@ import { ProviderBill } from './entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from './entities/provider-expense-details.entity.js';
 import { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
+import { Transfer } from './entities/transfer.entity.js';
 import { ProviderBillPaymentsController } from './provider-bill-payments.controller.js';
 import { ProviderBillsController } from './provider-bills.controller.js';
 import { ReconciliationsController } from './reconciliations.controller.js';
@@ -46,6 +47,7 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     InvestmentDetails,
     ProviderExpenseDetails,
     Reconciliation,
+    Transfer,
     Transaction,
   ]), BankConfigModule],
   controllers: [

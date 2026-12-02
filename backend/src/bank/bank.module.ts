@@ -27,6 +27,7 @@ import { ProviderBill } from './entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from './entities/provider-expense-details.entity.js';
 import { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
+import { Transfer } from './entities/transfer.entity.js';
 import { LedgerQuery } from './ledger.query.js';
 import { PayingAccountResolver } from './paying-account.resolver.js';
 import { PaymentGeneratedQuery } from './payment-generated.query.js';
@@ -76,6 +77,7 @@ export { TransactionService } from './transaction.service.js';
     InvestmentDetails,
     ProviderExpenseDetails,
     Reconciliation,
+    Transfer,
     Transaction,
   ]), BankConfigModule],
   providers: [

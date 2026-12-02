@@ -202,7 +202,7 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
   const createTransaction = transactions.create;
   // Like the nullable column with no default: a new transaction starts unsent.
   transactions.create = (fields: Partial<Transaction>): Transaction =>
-    createTransaction({ sentToAccountantAt: null, reconciliationId: null, ...fields });
+    createTransaction({ sentToAccountantAt: null, reconciliationId: null, transferId: null, ...fields });
   const reconciliations = createInMemoryBankRepo(Reconciliation, checkOpenKey);
   wireReconciliationDeletes(reconciliations, transactions);
   const debtDetails = createInMemoryDetailsRepo(DebtDetails);

@@ -40,6 +40,10 @@ export class Transaction {
   @Column({ name: 'reconciliation_id', type: 'int', nullable: true })
     reconciliationId!: number | null;
 
+  /** Nullable FK to `bank_transfers` (`ON DELETE RESTRICT`, declared in the migration only); set only by the transfer route. */
+  @Column({ name: 'transfer_id', type: 'int', nullable: true })
+    transferId!: number | null;
+
   @CreateDateColumn({ name: 'created_at' })
     createdAt!: Date;
 
