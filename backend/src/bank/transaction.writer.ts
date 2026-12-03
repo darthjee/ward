@@ -11,6 +11,7 @@ import { shouldAutoUntick } from './reconciliation-eligibility.js';
 import { assertNotArchived, lockAccount, lockStatement } from './reconciliation-guards.js';
 import { ReconciliationQuery, type LockedTransaction } from './reconciliation.query.js';
 import { PROVIDER_EXPENSE_TYPE, serializeTransaction, type TransactionResponse } from './transaction-response.js';
+import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
 import { hasMinRole, OrgRole, orgRoleForbidden } from '../core/org-role.js';
 import { ownerRole, type OwnerContext } from '../core/owner-context.js';
 import { ownerNotFound } from '../core/parse-id.js';
@@ -38,23 +39,27 @@ export class TransactionWriter {
   private readonly paymentGenerated: PaymentGeneratedQuery;
   private readonly query: ReconciliationQuery;
   private readonly registry: AccountTypeRegistry;
+  private readonly counterpartQuery: TransferCounterpartQuery;
 
   /**
    * @param {Repository<Transaction>} transactionRepository - The transaction repository (its manager opens the write transaction).
    * @param {PaymentGeneratedQuery} paymentGenerated - The owner-scoped payment-generated lookup.
    * @param {ReconciliationQuery} query - The statement lookups and the row lock.
    * @param {AccountTypeRegistry} registry - The account type handlers.
+   * @param {TransferCounterpartQuery} counterpartQuery - The batched transfer counterpart lookup.
    */
   constructor(
   @InjectRepository(Transaction) transactionRepository: Repository<Transaction>,
     paymentGenerated: PaymentGeneratedQuery,
     query: ReconciliationQuery,
     registry: AccountTypeRegistry,
+    counterpartQuery: TransferCounterpartQuery,
   ) {
     this.transactionRepository = transactionRepository;
     this.paymentGenerated = paymentGenerated;
     this.query = query;
     this.registry = registry;
+    this.counterpartQuery = counterpartQuery;
   }
 
   /**
@@ -63,7 +68,7 @@ export class TransactionWriter {
    * @param {number} accountId - The account id.
    * @param {number} transactionId - The transaction id.
    * @param {TransactionEdit} edit - The validated fields.
-   * @returns {Promise<TransactionResponse>} The updated transaction, with its statement.
+   * @returns {Promise<TransactionResponse>} The updated transaction, with its statement and transfer link.
    * @throws {NotFoundException} The uniform 404 when not found in this owned account.
    * @throws {ConflictException} 409 `ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `CONCURRENT_UPDATE`.
    * @throws {ForbiddenException} The uniform 403 when an organization `user` edits a payment-generated transaction.
@@ -91,7 +96,10 @@ export class TransactionWriter {
 
       const saved = await repository.save(transaction);
 
-      return serializeTransaction(saved, account, paymentGenerated, await this.#statementOf(manager, saved));
+      const statement = await this.#statementOf(manager, saved);
+      const counterparts = await this.counterpartQuery.counterparts(owner, [saved], manager);
+
+      return serializeTransaction(saved, account, paymentGenerated, statement, counterparts.get(saved.id) ?? null);
     }));
   }
 

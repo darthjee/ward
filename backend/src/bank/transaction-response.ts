@@ -5,6 +5,7 @@ import type { Transaction } from './entities/transaction.entity.js';
 import type { LedgerRow } from './ledger.query.js';
 import type { Pagination } from './pagination.js';
 import { reconciliationStatus } from './reconciliation-balance.js';
+import type { TransferResponse } from './transfer-response.js';
 
 /** The account type whose charges carry the accountant hand-off mark. */
 export const PROVIDER_EXPENSE_TYPE = 'provider_expense';
@@ -28,6 +29,8 @@ export interface TransactionResponse extends HandOffMark {
   payment_generated: boolean;
   /** The statement the transaction is ticked on or cleared by, or `null` when it is on none. */
   reconciliation: TransactionReconciliationResponse | null;
+  /** The transfer the transaction is one side of, or `null` when it is not linked. */
+  transfer: TransferResponse | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -51,6 +54,8 @@ export interface LedgerRowResponse extends HandOffMark {
   payment_generated: boolean;
   /** The statement the row is ticked on or cleared by, or `null` when it is on none. */
   reconciliation: TransactionReconciliationResponse | null;
+  /** The transfer the row is one side of, or `null` when it is not linked. */
+  transfer: TransferResponse | null;
   balance: string;
 }
 
@@ -91,6 +96,8 @@ export function handOffMark(account: Account, amount: bigint, sentAt: Date | nul
  * @param {boolean} paymentGenerated - Whether a bill payment of the same owner references it.
  * @param {Reconciliation | null} statement - The statement it is linked to (looked up within its own
  *   account), or `null` when it is on none.
+ * @param {TransferResponse | null} [transfer] - Its transfer link with the counterpart, or `null`
+ *   (the default) when it is not linked.
  * @returns {TransactionResponse} Its public view, `amount` as a decimal string.
  */
 export function serializeTransaction(
@@ -98,6 +105,7 @@ export function serializeTransaction(
   account: Account,
   paymentGenerated: boolean,
   statement: Reconciliation | null,
+  transfer: TransferResponse | null = null,
 ): TransactionResponse {
   return {
     id: transaction.id,
@@ -110,6 +118,7 @@ export function serializeTransaction(
     reconciliation: statement
       ? { id: statement.id, status: reconciliationStatus(statement.reconciledAt), statement_date: statement.statementDate }
       : null,
+    transfer,
     created_at: transaction.createdAt,
     updated_at: transaction.updatedAt,
   };
@@ -123,6 +132,8 @@ export function serializeTransaction(
  *   page, `null` on every other page.
  * @param {Pagination} pagination - The pagination metadata.
  * @param {string | null} lastReconciledDate - The latest finished statement date, or `null`.
+ * @param {Map<number, TransferResponse | null>} [counterparts] - The transfer link of the rows, by
+ *   transaction id; a row missing from it is not linked.
  * @returns {LedgerResponse} `{ transactions, opening, pagination, last_reconciled_date }`, amounts
  *   and balances as decimal strings in the account's currency.
  */
@@ -132,6 +143,7 @@ export function serializeLedger(
   opening: bigint | null,
   pagination: Pagination,
   lastReconciledDate: string | null,
+  counterparts: Map<number, TransferResponse | null> = new Map(),
 ): LedgerResponse {
   const format = (minor: bigint): string => formatAmount(minor, account.currency);
 
@@ -147,6 +159,7 @@ export function serializeLedger(
       reconciliation: row.reconciliation
         ? { id: row.reconciliation.id, status: row.reconciliation.status, statement_date: row.reconciliation.statementDate }
         : null,
+      transfer: counterparts.get(row.id) ?? null,
       balance: format(row.balance),
     })),
     opening: opening === null ? null : { date: account.openingDate, amount: format(opening), balance: format(opening) },

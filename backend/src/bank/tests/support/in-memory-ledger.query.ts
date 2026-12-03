@@ -63,6 +63,7 @@ export class LedgerQuery {
         sentToAccountantAt: row.sentToAccountantAt ?? null,
         paymentGenerated: generated.has(row.id),
         reconciliation: this.#reconciliationOf(row),
+        transferId: row.transferId ?? null,
         balance,
       };
     });

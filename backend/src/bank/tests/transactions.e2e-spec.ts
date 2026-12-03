@@ -72,6 +72,7 @@ describe('bank transaction routes (e2e)', () => {
         notes: 'January',
         payment_generated: false,
         reconciliation: null,
+        transfer: null,
         created_at: expect.any(String),
         updated_at: expect.any(String),
       });
@@ -243,7 +244,7 @@ describe('bank transaction routes (e2e)', () => {
       // 30 transactions dated before the anchor (Dec 2025): opening = 1000.00 - 30 × 1.00.
       expect(last.body.opening).toEqual({ date: '2026-01-01', amount: '970.00', balance: '970.00' });
       expect(first.body.transactions[0]).toEqual({
-        id: 100120, date: expect.any(String), amount: '1.00', description: 't120', notes: null, payment_generated: false, reconciliation: null, balance: '1090.00',
+        id: 100120, date: expect.any(String), amount: '1.00', description: 't120', notes: null, payment_generated: false, reconciliation: null, transfer: null, balance: '1090.00',
       });
       expect([...first.body.transactions, ...second.body.transactions, ...last.body.transactions]
         .every((row: { payment_generated: unknown }) => row.payment_generated === false)).toBe(true);
