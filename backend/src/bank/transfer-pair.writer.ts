@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Not, type EntityManager, type Repository } from 'typeorm';
+import { In, Not, type EntityManager, type Repository } from 'typeorm';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
 import type { Account } from './entities/account.entity.js';
 import type { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
+import { Transfer } from './entities/transfer.entity.js';
 import { PaymentGeneratedQuery } from './payment-generated.query.js';
-import { concurrentUpdate, mapDeadlock } from './reconciliation-conflicts.js';
+import { concurrentUpdate, mapDeadlock, transactionCleared } from './reconciliation-conflicts.js';
 import { assertNotArchived, lockAccount, lockStatement } from './reconciliation-guards.js';
 import { ReconciliationQuery, type LockedTransaction } from './reconciliation.query.js';
 import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from './transaction-edit-rules.js';
@@ -40,7 +41,8 @@ interface LockedSide extends Side {
  * transaction takes the lock order account rows (ascending id), then the open statement of the
  * edited side (date edit), then the `bank_transfers` row, then the transaction rows (ascending
  * id). A PATCH carrying an amount is pair-wide and mirrors it onto the counterpart; any other
- * PATCH locks, checks and writes the addressed side only. A rejected request applies nothing.
+ * PATCH locks, checks and writes the addressed side only. A DELETE is always pair-wide. A
+ * rejected request applies nothing.
  */
 @Injectable()
 export class TransferPairWriter {
@@ -93,6 +95,21 @@ export class TransferPairWriter {
       : this.#updatePair(owner, transferId, ref, edit)));
   }
 
+  /**
+   * Hard-deletes both sides of a transfer, then its `bank_transfers` row, under the pair locks.
+   * Open-ticked sides are deleted with their ticks.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {number} accountId - The account id of the addressed row.
+   * @param {number} transactionId - The addressed transaction id.
+   * @returns {Promise<void>}
+   * @throws {NotFoundException} The uniform 404 when a part of the transfer is not found.
+   * @throws {ConflictException} 409 `ACCOUNT_ARCHIVED` (either account), `TRANSACTION_CLEARED`,
+   *   `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE`.
+   */
+  async delete(owner: OwnerContext, accountId: number, transactionId: number): Promise<void> {
+    await mapDeadlock(() => this.#deletePair(owner, { id: transactionId, accountId }));
+  }
+
   // One side only: the counterpart is neither locked, checked nor written.
   async #updateSide(owner: OwnerContext, transferId: number, ref: RowRef, edit: TransactionEdit): Promise<TransactionResponse> {
     return this.transactionRepository.manager.transaction(async (manager) => {
@@ -127,6 +144,37 @@ export class TransferPairWriter {
 
       return this.#write(manager, owner, edited, edit, counterpart);
     });
+  }
+
+  // Both transactions first: the FK from them to the transfer row is `ON DELETE RESTRICT`.
+  async #deletePair(owner: OwnerContext, ref: RowRef): Promise<void> {
+    // Outside the write transaction, like the pre-reads of `#updatePair`.
+    const transferId = await this.#findTransferId(ref);
+    const counterpartRef = await this.#findCounterpart(transferId, ref.id);
+
+    await this.transactionRepository.manager.transaction(async (manager) => {
+      const [side, other] = await this.#lockSides(manager, owner, [ref, counterpartRef], false);
+
+      await this.#lockGroup(manager, transferId);
+
+      const rows = await lockPairRows(manager, this.query, [ref, counterpartRef]);
+
+      assertDeletable(await this.#reread(manager, transferId, side, rows), await this.#reread(manager, transferId, other, rows));
+
+      await manager.getRepository(Transaction).delete({ id: In([ref.id, counterpartRef.id]) });
+      await manager.getRepository(Transfer).delete({ id: transferId });
+    });
+  }
+
+  async #findTransferId(ref: RowRef): Promise<number> {
+    const row = await this.transactionRepository.findOneBy({ id: ref.id, accountId: ref.accountId });
+
+    // Gone, or unlinked in the meantime.
+    if (!row || row.transferId === null) {
+      throw ownerNotFound();
+    }
+
+    return row.transferId;
   }
 
   async #findCounterpart(transferId: number, transactionId: number): Promise<RowRef> {
@@ -237,5 +285,16 @@ export class TransferPairWriter {
 
     counterpart.transaction.amount = -amount;
     await manager.getRepository(Transaction).save(counterpart.transaction);
+  }
+}
+
+// The addressed side always wins: its own code names the statement the caller can act on.
+function assertDeletable(addressed: LockedSide, counterpart: LockedSide): void {
+  if (cleared(addressed.locked, addressed.open)) {
+    throw transactionCleared();
+  }
+
+  if (cleared(counterpart.locked, counterpart.open)) {
+    throw transferCounterpartCleared();
   }
 }

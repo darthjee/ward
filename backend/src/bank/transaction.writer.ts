@@ -10,10 +10,14 @@ import { ReconciliationQuery, type LockedTransaction } from './reconciliation.qu
 import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from './transaction-edit-rules.js';
 import { serializeTransaction, type TransactionResponse } from './transaction-response.js';
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
+import { TransferPairWriter } from './transfer-pair.writer.js';
 import type { OwnerContext } from '../core/owner-context.js';
 import { ownerNotFound } from '../core/parse-id.js';
 
 export type { TransactionEdit } from './transaction-edit-rules.js';
+
+/** Rolls a single-row delete back when the locked row turns out to be a side of a transfer. */
+class LinkedRowDetected extends Error {}
 
 /**
  * The locked transaction PATCH and DELETE (lazy `BankModule`). One DB transaction takes the lock
@@ -21,7 +25,7 @@ export type { TransactionEdit } from './transaction-edit-rules.js';
  * applies the lock matrix of `docs/agents/modules/bank/reconciliation.md` (*Lock matrix*): the amount and the date
  * of a cleared row (linked to a finished statement) are frozen, a ticked row moved out of its
  * statement's range is unticked, and a cleared row cannot be deleted. A request rejected by a
- * lock applies nothing.
+ * lock applies nothing. The DELETE of a linked transfer row is handed to {@link TransferPairWriter}.
  */
 @Injectable()
 export class TransactionWriter {
@@ -30,6 +34,7 @@ export class TransactionWriter {
   private readonly query: ReconciliationQuery;
   private readonly registry: AccountTypeRegistry;
   private readonly counterpartQuery: TransferCounterpartQuery;
+  private readonly pairWriter: TransferPairWriter;
 
   /**
    * @param {Repository<Transaction>} transactionRepository - The transaction repository (its manager opens the write transaction).
@@ -37,6 +42,7 @@ export class TransactionWriter {
    * @param {ReconciliationQuery} query - The statement lookups and the row lock.
    * @param {AccountTypeRegistry} registry - The account type handlers.
    * @param {TransferCounterpartQuery} counterpartQuery - The batched transfer counterpart lookup.
+   * @param {TransferPairWriter} pairWriter - The locked writes of linked transfer rows.
    */
   constructor(
   @InjectRepository(Transaction) transactionRepository: Repository<Transaction>,
@@ -44,12 +50,14 @@ export class TransactionWriter {
     query: ReconciliationQuery,
     registry: AccountTypeRegistry,
     counterpartQuery: TransferCounterpartQuery,
+    pairWriter: TransferPairWriter,
   ) {
     this.transactionRepository = transactionRepository;
     this.paymentGenerated = paymentGenerated;
     this.query = query;
     this.registry = registry;
     this.counterpartQuery = counterpartQuery;
+    this.pairWriter = pairWriter;
   }
 
   /**
@@ -90,18 +98,38 @@ export class TransactionWriter {
   }
 
   /**
-   * Hard-deletes a transaction under the locks.
+   * Hard-deletes a transaction under the locks. A side of a linked transfer takes the whole pair
+   * with it.
    * @param {OwnerContext} owner - The resolved owner.
    * @param {number} accountId - The account id.
    * @param {number} transactionId - The transaction id.
    * @returns {Promise<void>}
    * @throws {NotFoundException} The uniform 404 when not found in this owned account.
-   * @throws {ConflictException} 409 `ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `CONCURRENT_UPDATE`.
+   * @throws {ConflictException} 409 `ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`,
+   *   `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE`.
    */
   async delete(owner: OwnerContext, accountId: number, transactionId: number): Promise<void> {
+    try {
+      await this.#deleteSingle(owner, accountId, transactionId);
+    } catch (error) {
+      if (!(error instanceof LinkedRowDetected)) {
+        throw error;
+      }
+
+      // A fresh transaction: the pair locks its accounts in ascending id, and the one locked here
+      // may be the higher of the two.
+      await this.pairWriter.delete(owner, accountId, transactionId);
+    }
+  }
+
+  async #deleteSingle(owner: OwnerContext, accountId: number, transactionId: number): Promise<void> {
     await mapDeadlock(() => this.transactionRepository.manager.transaction(async (manager) => {
       const { account, open } = await this.#lockUpTo(manager, owner, accountId, false);
       const locked = await this.#lockRow(manager, account.id, transactionId);
+
+      if (locked.transferId !== null) {
+        throw new LinkedRowDetected();
+      }
 
       if (cleared(locked, open)) {
         throw transactionCleared();

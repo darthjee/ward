@@ -63,8 +63,8 @@ export async function buildTransferPair(owner?: OwnerContext) {
   const paymentGenerated = new PaymentGeneratedQuery(repos.billPayments, repos.accounts);
   const counterpartQuery = new TransferCounterpartQuery(repos.transactions, repos.accounts, repos.reconciliations);
   const collaborators = [paymentGenerated as never, query as never, registry, counterpartQuery as never] as const;
-  const writer = new TransactionWriter(transactionRepository as never, ...collaborators);
   const pairWriter = new TransferPairWriter(transactionRepository as never, ...collaborators);
+  const writer = new TransactionWriter(transactionRepository as never, ...collaborators, pairWriter);
   const accounts = {
     findOwned: async (who: OwnerContext, id: number): Promise<Account> => {
       const found = await repos.accounts.findOneBy({ ...accountOwnerWhere(who), id });
@@ -81,7 +81,7 @@ export async function buildTransferPair(owner?: OwnerContext) {
   const account = (id: number): Account => repos.accounts.rows.find((row) => row.id === id) as Account;
 
   return {
-    ...context, owner: resolved, manager, locks, service, pairWriter, paymentGenerated, counterpartQuery,
+    ...context, owner: resolved, manager, locks, service, writer, pairWriter, paymentGenerated, counterpartQuery,
     checking, savings, transfer, source, destination, stored, account,
   };
 }

@@ -98,7 +98,10 @@ function setup(account: Account | null = buildAccount(), stored: Transaction | n
     openStatement: jest.fn(async () => statements.find((statement) => statement.reconciledAt === null) ?? null),
     lockTransactions: jest.fn(async (_manager: unknown, accountId: number, ids: number[]) =>
       stored && stored.accountId === accountId && ids.includes(stored.id)
-        ? [{ id: stored.id, date: stored.date, amount: stored.amount, reconciliationId: stored.reconciliationId ?? null }]
+        ? [{
+          id: stored.id, date: stored.date, amount: stored.amount,
+          reconciliationId: stored.reconciliationId ?? null, transferId: stored.transferId ?? null,
+        }]
         : []),
   };
   const accounts = {
@@ -129,11 +132,12 @@ function setup(account: Account | null = buildAccount(), stored: Transaction | n
   const legRepository = createInMemoryBankRepo(Transaction);
   const counterpartQuery = new TransferCounterpartQuery(legRepository, accountRepository, createInMemoryBankRepo(Reconciliation));
   jest.spyOn(counterpartQuery, 'counterparts');
-  const writer = new TransactionWriter(
-    transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry, counterpartQuery as never,
-  );
   const pairWriter = new TransferPairWriter(
     transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry, counterpartQuery as never,
+  );
+  const writer = new TransactionWriter(
+    transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry, counterpartQuery as never,
+    pairWriter,
   );
   const service = new TransactionService(
     transactionRepository as never,
@@ -731,6 +735,35 @@ describe('TransactionService', () => {
       manager.transaction.mockRejectedValue(mysqlError('ER_LOCK_WAIT_TIMEOUT'));
 
       expect(await conflictCode(service.delete(PERSONAL, 1, 5))).toBe(ErrorCodes.CONCURRENT_UPDATE);
+    });
+  });
+
+  describe('delete of a linked transfer', () => {
+    it.each(['source', 'destination'] as const)('removes both sides and the transfer row from the %s side', async (name) => {
+      const pair = await buildTransferPair();
+
+      await pair.service.delete(pair.owner, pair[name].accountId, pair[name].id);
+
+      expect(pair.repos.transactions.rows).toEqual([]);
+      expect(pair.repos.transfers.rows).toEqual([]);
+    });
+
+    it('lets an organization admin delete a linked row, which is not payment-generated', async () => {
+      const pair = await buildTransferPair({ ...ORGANIZATION, role: 'admin' });
+
+      await pair.service.delete(pair.owner, pair.checking.id, pair.source.id);
+
+      expect(pair.repos.transactions.rows).toEqual([]);
+    });
+
+    it('names the cleared counterpart, deleting nothing', async () => {
+      const pair = await buildTransferPair();
+      const statement = await pair.seedStatement(pair.savings.id, '2026-01-31', 0n, true);
+      Object.assign(pair.stored(pair.destination.id) as Transaction, { reconciliationId: statement.id });
+
+      expect(await conflictCode(pair.service.delete(pair.owner, pair.checking.id, pair.source.id)))
+        .toBe(ErrorCodes.TRANSFER_COUNTERPART_CLEARED);
+      expect(pair.repos.transactions.rows).toHaveLength(2);
     });
   });
 

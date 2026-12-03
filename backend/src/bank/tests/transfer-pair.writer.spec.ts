@@ -309,3 +309,122 @@ describe('TransferPairWriter.update', () => {
     });
   });
 });
+
+describe('TransferPairWriter.delete', () => {
+  const remove = (pair: TransferPair, side: SideName) => pair.pairWriter.delete(pair.owner, pair[side].accountId, pair[side].id);
+
+  const expectUntouched = (pair: TransferPair): void => {
+    expect(pair.repos.transactions.rows).toHaveLength(2);
+    expect(pair.repos.transfers.rows).toHaveLength(1);
+  };
+
+  it.each<SideName>(['source', 'destination'])('removes both transactions, then the transfer row, from the %s side', async (side) => {
+    const pair = await buildTransferPair();
+    const transactions = jest.spyOn(pair.repos.transactions, 'delete');
+    const transfers = jest.spyOn(pair.repos.transfers, 'delete');
+
+    await remove(pair, side);
+
+    expect(pair.repos.transactions.rows).toEqual([]);
+    expect(pair.repos.transfers.rows).toEqual([]);
+    expect(transactions).toHaveBeenCalledTimes(1);
+    expect(transfers).toHaveBeenCalledWith({ id: pair.transfer.id });
+    expect(transactions.mock.invocationCallOrder[0]).toBeLessThan(transfers.mock.invocationCallOrder[0] as number);
+  });
+
+  it('is reached through the single-row writer', async () => {
+    const pair = await buildTransferPair();
+
+    await pair.writer.delete(pair.owner, pair.savings.id, pair.destination.id);
+
+    expect(pair.repos.transactions.rows).toEqual([]);
+    expect(pair.repos.transfers.rows).toEqual([]);
+  });
+
+  it.each<[string, SideName[], string]>([
+    ['the addressed side is cleared', ['source'], ErrorCodes.TRANSACTION_CLEARED],
+    ['the counterpart is cleared', ['destination'], ErrorCodes.TRANSFER_COUNTERPART_CLEARED],
+    ['both sides are cleared', ['source', 'destination'], ErrorCodes.TRANSACTION_CLEARED],
+  ])('refuses when %s, deleting nothing', async (_label, sides, code) => {
+    const pair = await buildTransferPair();
+    for (const side of sides) await reconcile(pair, side, true);
+
+    expect(await codeOf(remove(pair, 'source'))).toBe(code);
+    expectUntouched(pair);
+  });
+
+  it.each<SideName>(['source', 'destination'])('refuses when the %s account is archived, deleting nothing', async (side) => {
+    const pair = await buildTransferPair();
+    archive(pair, pair[side].accountId);
+
+    expect(await codeOf(remove(pair, 'source'))).toBe(ErrorCodes.ACCOUNT_ARCHIVED);
+    expectUntouched(pair);
+  });
+
+  it('deletes open-ticked sides with their ticks', async () => {
+    const pair = await buildTransferPair();
+    await reconcile(pair, 'source', false);
+    await reconcile(pair, 'destination', false);
+
+    await remove(pair, 'source');
+
+    expect(pair.repos.transactions.rows).toEqual([]);
+  });
+
+  it('answers 404 when the transfer row is gone, deleting nothing', async () => {
+    const pair = await buildTransferPair();
+    pair.repos.transfers.rows.length = 0;
+
+    await expect(remove(pair, 'source')).rejects.toThrow(NotFoundException);
+    expect(pair.repos.transactions.rows).toHaveLength(2);
+  });
+
+  it.each<[string, (pair: TransferPair) => void]>([
+    ['the addressed row is gone', (pair) => pair.repos.transactions.rows.splice(0, 1)],
+    ['the counterpart is gone', (pair) => pair.repos.transactions.rows.splice(1, 1)],
+    ['the row was unlinked meanwhile', (pair) => Object.assign(pair.stored(pair.source.id) as Transaction, { transferId: null })],
+  ])('answers 404 when %s', async (_label, change) => {
+    const pair = await buildTransferPair();
+    change(pair);
+
+    await expect(remove(pair, 'source')).rejects.toThrow(NotFoundException);
+    expect(pair.repos.transfers.rows).toHaveLength(1);
+  });
+
+  it('answers CONCURRENT_UPDATE when the re-read transfer id changed, deleting nothing', async () => {
+    const pair = await buildTransferPair();
+    const read = pair.repos.transactions.findOneBy;
+    // The unlocked pre-read goes through the repository the writer was built with, so only the
+    // re-read under the locks (through the transaction's manager) sees the relinked row.
+    jest.spyOn(pair.repos.transactions, 'findOneBy').mockImplementation(async (where) => {
+      const found = await read(where);
+
+      return found && where.id === pair.source.id ? Object.assign(found, { transferId: 99 }) : found;
+    });
+
+    expect(await codeOf(pair.writer.delete(pair.owner, pair.checking.id, pair.source.id))).toBe(ErrorCodes.CONCURRENT_UPDATE);
+    expectUntouched(pair);
+  });
+
+  it('takes the accounts ascending, no statement, the transfer, then the rows ascending', async () => {
+    const pair = await buildTransferPair();
+    await pair.seedStatement(pair.savings.id, '2026-01-31', 0n);
+
+    await remove(pair, 'destination');
+
+    expect(pair.locks).toEqual([
+      `Account:${pair.checking.id}`,
+      `Account:${pair.savings.id}`,
+      `Transfer:${pair.transfer.id}`,
+      `Transaction:${pair.source.id}`,
+      `Transaction:${pair.destination.id}`,
+    ]);
+  });
+
+  it('answers CONCURRENT_UPDATE when picked as a deadlock victim', async () => {
+    const pair = await buildTransferPair();
+    pair.manager.transaction.mockRejectedValue(mysqlError('ER_LOCK_DEADLOCK'));
+
+    expect(await codeOf(remove(pair, 'source'))).toBe(ErrorCodes.CONCURRENT_UPDATE);
+  });
+});
