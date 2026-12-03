@@ -67,7 +67,7 @@ none
 
 ## Completed specs
 
-Features whose specs were folded into the permanent docs, and where their definition lives now.
+Features whose definition now lives in the permanent docs, and where.
 
 | Feature | Folded into | Epic | Follow-up epics |
 |---|---|---|---|
