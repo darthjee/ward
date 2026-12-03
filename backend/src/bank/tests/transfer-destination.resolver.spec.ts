@@ -2,7 +2,7 @@ import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js'
 import { accountNotFoundInBody, currencyMismatch, transferSameAccount } from '../body-reference-errors.js';
 import { Account } from '../entities/account.entity.js';
 import { TransferDestinationResolver } from '../transfer-destination.resolver.js';
-import { matchesWhere } from './support/in-memory-where.js';
+import { matches } from './support/in-memory-where.js';
 
 describe('transferSameAccount', () => {
   it('answers 422 TRANSFER_SAME_ACCOUNT', () => {
@@ -16,7 +16,7 @@ describe('transferSameAccount', () => {
 
 describe('TransferDestinationResolver', () => {
   const setup = (accounts: Account[]) => {
-    const find = async (where: Record<string, unknown>) => accounts.find((row) => matchesWhere(row, where)) ?? null;
+    const find = async (where: Record<string, unknown>) => accounts.find((row) => matches(row, where)) ?? null;
     const findOneBy = jest.fn(find);
     const managerFind = jest.fn(async ({ where }: { where: Record<string, unknown> }) => find(where));
     const manager = { getRepository: jest.fn(() => ({ findOne: managerFind })) };
