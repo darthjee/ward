@@ -1,0 +1,89 @@
+import { buildReconciliationServices } from './build-reconciliation-services.js';
+import { PaymentGeneratedQuery } from './in-memory-payment-generated.query.js';
+import { TransferCounterpartQuery } from './in-memory-transfer-counterpart.query.js';
+import type { OwnerContext } from '../../../core/owner-context.js';
+import { ownerNotFound } from '../../../core/parse-id.js';
+import { accountOwnerWhere } from '../../account-fields.js';
+import { AccountTypeRegistry } from '../../account-types/account-type.registry.js';
+import { RegularAccountHandler } from '../../account-types/regular-account.handler.js';
+import { Account } from '../../entities/account.entity.js';
+import { Transaction } from '../../entities/transaction.entity.js';
+import { TransactionService } from '../../transaction.service.js';
+import { TransactionWriter } from '../../transaction.writer.js';
+import { TransferPairWriter } from '../../transfer-pair.writer.js';
+
+/**
+ * Builds the transaction service and both writers over the in-memory bank repositories, seeded
+ * with one transfer of 5.00 from "Checking" (the lower account and transaction ids) to "Savings".
+ * `locks` records every `FOR UPDATE` read as `<Entity>:<id>`, in the order it was taken.
+ * @param {OwnerContext} [owner] - The owner of both accounts (the personal user 7 by default).
+ * @returns {Promise<object>} The service graph, the seeded pair and helpers.
+ */
+export async function buildTransferPair(owner?: OwnerContext) {
+  const context = buildReconciliationServices();
+  const { repos, query } = context;
+  const resolved = owner ?? context.owner;
+  const ownership = resolved.kind === 'user' ? {} : { userId: null, organizationId: resolved.organizationId };
+  const checking = await context.seedAccount({ name: 'Checking', ...ownership });
+  const savings = await context.seedAccount({ name: 'Savings', ...ownership });
+  const transfer = await repos.transfers.save(repos.transfers.create({}));
+  const seedLeg = async (accountId: number, amount: bigint): Promise<Transaction> => {
+    const leg = await context.seedTransaction(accountId, '2026-01-10', amount);
+
+    return repos.transactions.save(Object.assign(leg, { transferId: transfer.id }));
+  };
+  const source = await seedLeg(checking.id, -500n);
+  const destination = await seedLeg(savings.id, 500n);
+
+  const locks: string[] = [];
+  const manager = {
+    ...context.manager,
+    getRepository: (entity: { name: string }): Record<string, unknown> => {
+      const repo = context.manager.getRepository(entity) as Record<string, (options: never) => unknown>;
+
+      return {
+        ...repo,
+        manager,
+        findOne: (options: { where: { id?: unknown }; lock?: { mode: string } }) => {
+          if (options.lock?.mode === 'pessimistic_write') locks.push(`${entity.name}:${String(options.where.id)}`);
+          return repo.findOne(options as never);
+        },
+      };
+    },
+    transaction: jest.fn(async <R>(work: (m: unknown) => Promise<R>): Promise<R> => work(manager)),
+  };
+  const lockTransactions = query.lockTransactions.bind(query);
+  query.lockTransactions = async (tx, accountId, ids) => {
+    locks.push(...ids.map((id) => `Transaction:${id}`));
+    return lockTransactions(tx, accountId, ids);
+  };
+
+  const transactionRepository = manager.getRepository(Transaction);
+  const registry = new AccountTypeRegistry([new RegularAccountHandler()]);
+  const paymentGenerated = new PaymentGeneratedQuery(repos.billPayments, repos.accounts);
+  const counterpartQuery = new TransferCounterpartQuery(repos.transactions, repos.accounts, repos.reconciliations);
+  const collaborators = [paymentGenerated as never, query as never, registry, counterpartQuery as never] as const;
+  const pairWriter = new TransferPairWriter(transactionRepository as never, ...collaborators);
+  const writer = new TransactionWriter(transactionRepository as never, ...collaborators, pairWriter);
+  const accounts = {
+    findOwned: async (who: OwnerContext, id: number): Promise<Account> => {
+      const found = await repos.accounts.findOneBy({ ...accountOwnerWhere(who), id });
+
+      if (!found) throw ownerNotFound();
+
+      return found;
+    },
+  };
+  const service = new TransactionService(
+    transactionRepository as never, accounts as never, registry, {} as never, writer, counterpartQuery as never, pairWriter,
+  );
+  const stored = (id: number): Transaction | undefined => repos.transactions.rows.find((row) => row.id === id);
+  const account = (id: number): Account => repos.accounts.rows.find((row) => row.id === id) as Account;
+
+  return {
+    ...context, owner: resolved, manager, locks, service, writer, pairWriter, paymentGenerated, counterpartQuery,
+    checking, savings, transfer, source, destination, stored, account,
+  };
+}
+
+export type TransferPair = Awaited<ReturnType<typeof buildTransferPair>>;

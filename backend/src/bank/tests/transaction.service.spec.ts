@@ -13,7 +13,9 @@ import { Transaction } from '../entities/transaction.entity.js';
 import type { LedgerRow } from '../ledger.query.js';
 import { TransactionService } from '../transaction.service.js';
 import { TransactionWriter } from '../transaction.writer.js';
+import { TransferPairWriter } from '../transfer-pair.writer.js';
 import { buildAccount, NO_BILLS_SUMMARY, ORGANIZATION, PERSONAL } from './account.test-support.js';
+import { buildTransferPair } from './support/build-transfer-pair.js';
 import { createInMemoryBankRepo } from './support/in-memory-bank-repos.js';
 import { PaymentGeneratedQuery } from './support/in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from './support/in-memory-transfer-counterpart.query.js';
@@ -96,7 +98,10 @@ function setup(account: Account | null = buildAccount(), stored: Transaction | n
     openStatement: jest.fn(async () => statements.find((statement) => statement.reconciledAt === null) ?? null),
     lockTransactions: jest.fn(async (_manager: unknown, accountId: number, ids: number[]) =>
       stored && stored.accountId === accountId && ids.includes(stored.id)
-        ? [{ id: stored.id, date: stored.date, amount: stored.amount, reconciliationId: stored.reconciliationId ?? null }]
+        ? [{
+          id: stored.id, date: stored.date, amount: stored.amount,
+          reconciliationId: stored.reconciliationId ?? null, transferId: stored.transferId ?? null,
+        }]
         : []),
   };
   const accounts = {
@@ -127,8 +132,12 @@ function setup(account: Account | null = buildAccount(), stored: Transaction | n
   const legRepository = createInMemoryBankRepo(Transaction);
   const counterpartQuery = new TransferCounterpartQuery(legRepository, accountRepository, createInMemoryBankRepo(Reconciliation));
   jest.spyOn(counterpartQuery, 'counterparts');
+  const pairWriter = new TransferPairWriter(
+    transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry, counterpartQuery as never,
+  );
   const writer = new TransactionWriter(
     transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry, counterpartQuery as never,
+    pairWriter,
   );
   const service = new TransactionService(
     transactionRepository as never,
@@ -137,11 +146,12 @@ function setup(account: Account | null = buildAccount(), stored: Transaction | n
     ledgerQuery as never,
     writer,
     counterpartQuery as never,
+    pairWriter,
   );
 
   return {
     service, transactionRepository, billPaymentRepository, paymentGenerated, accounts, ledgerQuery, manager, accountLocks, statementLocks, reconciliationQuery,
-    accountRepository, legRepository, counterpartQuery,
+    accountRepository, legRepository, counterpartQuery, writer, pairWriter,
   };
 }
 
@@ -557,6 +567,121 @@ describe('TransactionService', () => {
     });
   });
 
+  describe('update of a linked transfer row: amount rules', () => {
+    const linked = (fields: Partial<Transaction> = {}): Transaction => buildTransaction({ transferId: 4, ...fields });
+    const SIDES = [
+      ['the source side', -1250n, '12.50'],
+      ['the destination side', 1250n, '-12.50'],
+    ] as const;
+
+    async function rejection(promise: Promise<unknown>): Promise<BadRequestException> {
+      const error = await promise.catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      return error as BadRequestException;
+    }
+
+    it.each(SIDES)('rejects a sign flip on %s with TRANSFER_DIRECTION_FIXED, writing nothing', async (_label, stored, amount) => {
+      const { service, manager, transactionRepository, pairWriter } = setup(buildAccount(), linked({ amount: stored }));
+      const delegate = jest.spyOn(pairWriter, 'update');
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount }));
+
+      expect(error.getResponse()).toMatchObject({ code: ErrorCodes.TRANSFER_DIRECTION_FIXED });
+      expect(delegate).not.toHaveBeenCalled();
+      expect(manager.transaction).not.toHaveBeenCalled();
+      expect(transactionRepository.save).not.toHaveBeenCalled();
+    });
+
+    it.each(['0', '0.00', '-0'])('rejects the amount %s with the transfer zero message, writing nothing', async (amount) => {
+      const { service, manager, pairWriter } = setup(buildAccount(), linked());
+      const delegate = jest.spyOn(pairWriter, 'update');
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount }));
+
+      expect(error.getResponse()).toEqual({ code: ErrorCodes.VALIDATION_FAILED, message: 'amount of a transfer must not be zero' });
+      expect(error.message).not.toMatch(/sign|direction/i);
+      expect(delegate).not.toHaveBeenCalled();
+      expect(manager.transaction).not.toHaveBeenCalled();
+    });
+
+    it('keeps the generic zero message on an unlinked row', async () => {
+      const { service } = setup(buildAccount(), buildTransaction({ transferId: null }));
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount: '0' }));
+
+      expect(error.getResponse()).toMatchObject({ message: 'amount must not be zero' });
+      expect(error.getResponse()).not.toHaveProperty('code');
+    });
+
+    it('keeps every other parse error', async () => {
+      const { service } = setup(buildAccount(), linked());
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount: '-10.555' }));
+
+      expect(error.getResponse()).not.toHaveProperty('code');
+    });
+
+    it.each([
+      ['a cleared row', buildAccount(), linked({ reconciliationId: 8 })],
+      ['an archived account', buildAccount({ archivedAt: new Date() }), linked()],
+    ])('answers the 400 before any 409 on %s', async (_label, account, stored) => {
+      const finished = buildStatement({ id: 8, reconciledAt: new Date() });
+      const { service } = setup(account, stored, { statements: [finished] });
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount: '12' }));
+
+      expect(error.getResponse()).toMatchObject({ code: ErrorCodes.TRANSFER_DIRECTION_FIXED });
+    });
+
+    it.each([
+      ['a new magnitude', { amount: '-20' }, -2000n],
+      ['no amount', { description: 'Tea' }, undefined],
+    ])('delegates %s to the pair writer with the pre-read row', async (_label, dto, amount) => {
+      const stored = linked();
+      const { service, writer, pairWriter } = setup(buildAccount(), stored);
+      const delegate = jest.spyOn(pairWriter, 'update').mockResolvedValue({ id: 5 } as never);
+      const single = jest.spyOn(writer, 'update');
+
+      await expect(service.update(PERSONAL, 1, 5, dto)).resolves.toEqual({ id: 5 });
+
+      expect(delegate).toHaveBeenCalledWith(PERSONAL, 1, stored, expect.objectContaining({ amount }));
+      expect(single).not.toHaveBeenCalled();
+    });
+
+    it('leaves an unlinked row on the single-row path, with no extra read', async () => {
+      const { service, writer, pairWriter, transactionRepository } = setup(buildAccount(), buildTransaction({ transferId: null }));
+      const delegate = jest.spyOn(pairWriter, 'update');
+      const single = jest.spyOn(writer, 'update');
+
+      await service.update(PERSONAL, 1, 5, { amount: '12' });
+
+      expect(single).toHaveBeenCalledWith(PERSONAL, 1, 5, { amount: 1200n, date: undefined, description: undefined, notes: undefined });
+      expect(delegate).not.toHaveBeenCalled();
+      expect(transactionRepository.findOneBy).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('update of a linked transfer', () => {
+    it('mirrors the amount and keeps date, description and notes per side', async () => {
+      const { service, owner, source, destination, checking, stored } = await buildTransferPair();
+
+      await service.update(owner, checking.id, source.id, { amount: '-7.50', date: '2026-01-12', description: 'Out' });
+
+      expect(stored(source.id)).toMatchObject({ amount: -750n, date: '2026-01-12', description: 'Out' });
+      expect(stored(destination.id)).toMatchObject({ amount: 750n, date: '2026-01-10', description: destination.description });
+    });
+
+    it('names the cleared counterpart', async () => {
+      const pair = await buildTransferPair();
+      const statement = await pair.seedStatement(pair.savings.id, '2026-01-31', 0n, true);
+      Object.assign(pair.stored(pair.destination.id) as Transaction, { reconciliationId: statement.id });
+
+      expect(await conflictCode(pair.service.update(pair.owner, pair.checking.id, pair.source.id, { amount: '-7' })))
+        .toBe(ErrorCodes.TRANSFER_COUNTERPART_CLEARED);
+    });
+  });
+
   describe('delete', () => {
     it('hard-deletes the transaction of the account', async () => {
       const { service, transactionRepository } = setup();
@@ -610,6 +735,35 @@ describe('TransactionService', () => {
       manager.transaction.mockRejectedValue(mysqlError('ER_LOCK_WAIT_TIMEOUT'));
 
       expect(await conflictCode(service.delete(PERSONAL, 1, 5))).toBe(ErrorCodes.CONCURRENT_UPDATE);
+    });
+  });
+
+  describe('delete of a linked transfer', () => {
+    it.each(['source', 'destination'] as const)('removes both sides and the transfer row from the %s side', async (name) => {
+      const pair = await buildTransferPair();
+
+      await pair.service.delete(pair.owner, pair[name].accountId, pair[name].id);
+
+      expect(pair.repos.transactions.rows).toEqual([]);
+      expect(pair.repos.transfers.rows).toEqual([]);
+    });
+
+    it('lets an organization admin delete a linked row, which is not payment-generated', async () => {
+      const pair = await buildTransferPair({ ...ORGANIZATION, role: 'admin' });
+
+      await pair.service.delete(pair.owner, pair.checking.id, pair.source.id);
+
+      expect(pair.repos.transactions.rows).toEqual([]);
+    });
+
+    it('names the cleared counterpart, deleting nothing', async () => {
+      const pair = await buildTransferPair();
+      const statement = await pair.seedStatement(pair.savings.id, '2026-01-31', 0n, true);
+      Object.assign(pair.stored(pair.destination.id) as Transaction, { reconciliationId: statement.id });
+
+      expect(await conflictCode(pair.service.delete(pair.owner, pair.checking.id, pair.source.id)))
+        .toBe(ErrorCodes.TRANSFER_COUNTERPART_CLEARED);
+      expect(pair.repos.transactions.rows).toHaveLength(2);
     });
   });
 

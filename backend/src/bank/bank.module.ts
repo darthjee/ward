@@ -44,6 +44,7 @@ import { TransactionService } from './transaction.service.js';
 import { TransactionWriter } from './transaction.writer.js';
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
 import { TransferDestinationResolver } from './transfer-destination.resolver.js';
+import { TransferPairWriter } from './transfer-pair.writer.js';
 import { TransferService } from './transfer.service.js';
 import { TransferWriter } from './transfer.writer.js';
 
@@ -124,6 +125,7 @@ export { TransferService } from './transfer.service.js';
     TransactionWriter,
     TransferCounterpartQuery,
     TransferDestinationResolver,
+    TransferPairWriter,
     TransferService,
     TransferWriter,
   ],

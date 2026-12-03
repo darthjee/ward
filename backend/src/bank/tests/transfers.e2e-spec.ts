@@ -128,7 +128,7 @@ describe('bank transfer routes (e2e)', () => {
       expect(JSON.stringify(sourceLedger)).not.toMatch(/transfer_id|transferId/);
     });
 
-    it('resolves the counterpart on a PATCH, and answers null once the other leg is gone', async () => {
+    it('resolves the counterpart on a PATCH, and a DELETE of one side removes both', async () => {
       const source = await account(orgId);
       const destination = await account(orgId);
       const { transfer } = (await post(orgId, source.id, body(destination.id)).expect(201)).body;
@@ -140,7 +140,9 @@ describe('bank transfer routes (e2e)', () => {
 
       await send(app, 'delete', transactionPath(destination.id, transfer.destination.id), ALICE).expect(204);
 
-      expect((await ledger(orgId, source.id)).transactions[0].transfer).toBeNull();
+      expect((await ledger(orgId, source.id)).transactions).toEqual([]);
+      expect((await ledger(orgId, destination.id)).transactions).toEqual([]);
+      expect(repos.transfers.rows.map((row) => row.id)).not.toContain(transfer.id);
     });
 
     it('uses the default texts for a blank description, and stores blank notes as null', async () => {
