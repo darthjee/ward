@@ -103,6 +103,17 @@ describe('AccountDetailHelper', () => {
     );
   });
 
+  it('passes the owner context to the ledger table', () => {
+    spyOn(LedgerTableHelper, 'render').and.callThrough();
+
+    renderedOutput(AccountDetailHelper.render(state({ context: { kind: 'organization', orgId: 5 } }), HANDLERS, options));
+
+    expect(LedgerTableHelper.render).toHaveBeenCalledWith(
+      jasmine.objectContaining({ context: { kind: 'organization', orgId: 5 } }),
+      HANDLERS,
+    );
+  });
+
   it('renders the shortcuts slot between the Ledger heading and the inline form', () => {
     const renderShortcuts = jasmine.createSpy('renderShortcuts').and.returnValue(React.createElement('p', null, 'SHORTCUTS'));
     const pageState = state({ extra: 'X' });

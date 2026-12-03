@@ -178,6 +178,7 @@ function renderLoaded(state, handlers, options) {
       {renderForm(readOnly, state.form, handlers)}
       {LedgerTableHelper.render({
         ledger,
+        context: state.context,
         currency: account.currency,
         editingId: state.form.editing?.id ?? null,
         readOnly,
