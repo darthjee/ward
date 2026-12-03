@@ -13,6 +13,7 @@ import { Transaction } from '../entities/transaction.entity.js';
 import type { LedgerRow } from '../ledger.query.js';
 import { TransactionService } from '../transaction.service.js';
 import { TransactionWriter } from '../transaction.writer.js';
+import { TransferPairWriter } from '../transfer-pair.writer.js';
 import { buildAccount, NO_BILLS_SUMMARY, ORGANIZATION, PERSONAL } from './account.test-support.js';
 import { createInMemoryBankRepo } from './support/in-memory-bank-repos.js';
 import { PaymentGeneratedQuery } from './support/in-memory-payment-generated.query.js';
@@ -130,6 +131,7 @@ function setup(account: Account | null = buildAccount(), stored: Transaction | n
   const writer = new TransactionWriter(
     transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry, counterpartQuery as never,
   );
+  const pairWriter = new TransferPairWriter();
   const service = new TransactionService(
     transactionRepository as never,
     accounts as never,
@@ -137,11 +139,12 @@ function setup(account: Account | null = buildAccount(), stored: Transaction | n
     ledgerQuery as never,
     writer,
     counterpartQuery as never,
+    pairWriter,
   );
 
   return {
     service, transactionRepository, billPaymentRepository, paymentGenerated, accounts, ledgerQuery, manager, accountLocks, statementLocks, reconciliationQuery,
-    accountRepository, legRepository, counterpartQuery,
+    accountRepository, legRepository, counterpartQuery, writer, pairWriter,
   };
 }
 
@@ -554,6 +557,101 @@ describe('TransactionService', () => {
       await service.update(PERSONAL, 1, 5, { date });
 
       expect(transactionRepository.save).toHaveBeenCalledWith(expect.objectContaining({ reconciliationId: expected }));
+    });
+  });
+
+  describe('update of a linked transfer row: amount rules', () => {
+    const linked = (fields: Partial<Transaction> = {}): Transaction => buildTransaction({ transferId: 4, ...fields });
+    const SIDES = [
+      ['the source side', -1250n, '12.50'],
+      ['the destination side', 1250n, '-12.50'],
+    ] as const;
+
+    async function rejection(promise: Promise<unknown>): Promise<BadRequestException> {
+      const error = await promise.catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      return error as BadRequestException;
+    }
+
+    it.each(SIDES)('rejects a sign flip on %s with TRANSFER_DIRECTION_FIXED, writing nothing', async (_label, stored, amount) => {
+      const { service, manager, transactionRepository, pairWriter } = setup(buildAccount(), linked({ amount: stored }));
+      const delegate = jest.spyOn(pairWriter, 'update');
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount }));
+
+      expect(error.getResponse()).toMatchObject({ code: ErrorCodes.TRANSFER_DIRECTION_FIXED });
+      expect(delegate).not.toHaveBeenCalled();
+      expect(manager.transaction).not.toHaveBeenCalled();
+      expect(transactionRepository.save).not.toHaveBeenCalled();
+    });
+
+    it.each(['0', '0.00', '-0'])('rejects the amount %s with the transfer zero message, writing nothing', async (amount) => {
+      const { service, manager, pairWriter } = setup(buildAccount(), linked());
+      const delegate = jest.spyOn(pairWriter, 'update');
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount }));
+
+      expect(error.getResponse()).toEqual({ code: ErrorCodes.VALIDATION_FAILED, message: 'amount of a transfer must not be zero' });
+      expect(error.message).not.toMatch(/sign|direction/i);
+      expect(delegate).not.toHaveBeenCalled();
+      expect(manager.transaction).not.toHaveBeenCalled();
+    });
+
+    it('keeps the generic zero message on an unlinked row', async () => {
+      const { service } = setup(buildAccount(), buildTransaction({ transferId: null }));
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount: '0' }));
+
+      expect(error.getResponse()).toMatchObject({ message: 'amount must not be zero' });
+      expect(error.getResponse()).not.toHaveProperty('code');
+    });
+
+    it('keeps every other parse error', async () => {
+      const { service } = setup(buildAccount(), linked());
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount: '-10.555' }));
+
+      expect(error.getResponse()).not.toHaveProperty('code');
+    });
+
+    it.each([
+      ['a cleared row', buildAccount(), linked({ reconciliationId: 8 })],
+      ['an archived account', buildAccount({ archivedAt: new Date() }), linked()],
+    ])('answers the 400 before any 409 on %s', async (_label, account, stored) => {
+      const finished = buildStatement({ id: 8, reconciledAt: new Date() });
+      const { service } = setup(account, stored, { statements: [finished] });
+
+      const error = await rejection(service.update(PERSONAL, 1, 5, { amount: '12' }));
+
+      expect(error.getResponse()).toMatchObject({ code: ErrorCodes.TRANSFER_DIRECTION_FIXED });
+    });
+
+    it.each([
+      ['a new magnitude', { amount: '-20' }, -2000n],
+      ['no amount', { description: 'Tea' }, undefined],
+    ])('delegates %s to the pair writer with the pre-read row', async (_label, dto, amount) => {
+      const stored = linked();
+      const { service, writer, pairWriter } = setup(buildAccount(), stored);
+      const delegate = jest.spyOn(pairWriter, 'update').mockResolvedValue({ id: 5 } as never);
+      const single = jest.spyOn(writer, 'update');
+
+      await expect(service.update(PERSONAL, 1, 5, dto)).resolves.toEqual({ id: 5 });
+
+      expect(delegate).toHaveBeenCalledWith(PERSONAL, 1, stored, expect.objectContaining({ amount }));
+      expect(single).not.toHaveBeenCalled();
+    });
+
+    it('leaves an unlinked row on the single-row path, with no extra read', async () => {
+      const { service, writer, pairWriter, transactionRepository } = setup(buildAccount(), buildTransaction({ transferId: null }));
+      const delegate = jest.spyOn(pairWriter, 'update');
+      const single = jest.spyOn(writer, 'update');
+
+      await service.update(PERSONAL, 1, 5, { amount: '12' });
+
+      expect(single).toHaveBeenCalledWith(PERSONAL, 1, 5, { amount: 1200n, date: undefined, description: undefined, notes: undefined });
+      expect(delegate).not.toHaveBeenCalled();
+      expect(transactionRepository.findOneBy).toHaveBeenCalledTimes(2);
     });
   });
 

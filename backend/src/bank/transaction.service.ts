@@ -19,8 +19,10 @@ import {
   type LedgerResponse,
   type TransactionResponse,
 } from './transaction-response.js';
-import { TransactionWriter } from './transaction.writer.js';
+import { TransactionWriter, type TransactionEdit } from './transaction.writer.js';
+import { transferDirectionFixed, transferZeroAmount } from './transfer-conflicts.js';
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
+import { TransferPairWriter } from './transfer-pair.writer.js';
 
 const AMOUNT_RULES = { nonZero: true };
 
@@ -31,7 +33,8 @@ const AMOUNT_RULES = { nonZero: true };
  * an account of another owner or context, a transaction of another account
  * and an unknown id all answer the same uniform 404. Transactions of an
  * archived account are read-only (409). The locked PATCH and DELETE (reconciliation locks,
- * payment-generated 403) live in {@link TransactionWriter}.
+ * payment-generated 403) live in {@link TransactionWriter}; a PATCH of a linked transfer row goes
+ * to {@link TransferPairWriter} once its amount rules have passed.
  */
 @Injectable()
 export class TransactionService {
@@ -41,6 +44,7 @@ export class TransactionService {
   private readonly ledgerQuery: LedgerQuery;
   private readonly writer: TransactionWriter;
   private readonly counterpartQuery: TransferCounterpartQuery;
+  private readonly pairWriter: TransferPairWriter;
 
   /**
    * @param {Repository<Transaction>} transactionRepository - The transaction repository.
@@ -49,6 +53,7 @@ export class TransactionService {
    * @param {LedgerQuery} ledgerQuery - The ledger SQL.
    * @param {TransactionWriter} writer - The locked PATCH and DELETE.
    * @param {TransferCounterpartQuery} counterpartQuery - The batched transfer counterpart lookup.
+   * @param {TransferPairWriter} pairWriter - The locked writes of linked transfer rows.
    */
   constructor(
     @InjectRepository(Transaction) transactionRepository: Repository<Transaction>,
@@ -57,6 +62,7 @@ export class TransactionService {
       ledgerQuery: LedgerQuery,
       writer: TransactionWriter,
       counterpartQuery: TransferCounterpartQuery,
+      pairWriter: TransferPairWriter,
   ) {
     this.transactionRepository = transactionRepository;
     this.accounts = accounts;
@@ -64,6 +70,7 @@ export class TransactionService {
     this.ledgerQuery = ledgerQuery;
     this.writer = writer;
     this.counterpartQuery = counterpartQuery;
+    this.pairWriter = pairWriter;
   }
 
   /**
@@ -122,7 +129,8 @@ export class TransactionService {
    * @throws {ConflictException} 409 when the account is archived.
    * @throws {ForbiddenException} The uniform 403 when an organization `user` edits a
    *   payment-generated transaction.
-   * @throws {BadRequestException} For an invalid amount in the account's currency.
+   * @throws {BadRequestException} For an invalid amount in the account's currency; on a linked
+   *   transfer row also for a zero amount or a flipped sign (`TRANSFER_DIRECTION_FIXED`).
    */
   async update(
     owner: OwnerContext,
@@ -132,16 +140,15 @@ export class TransactionService {
   ): Promise<TransactionResponse> {
     const account = await this.#ledgerAccount(owner, accountId);
 
-    await this.#findTransaction(account, transactionId);
+    const row = await this.#findTransaction(account, transactionId);
+
+    if (row.transferId !== null && row.transferId !== undefined) {
+      return this.pairWriter.update(owner, accountId, row, linkedEdit(account, row, dto));
+    }
 
     const amount = dto.amount === undefined ? undefined : parseAmountInput('amount', dto.amount, account.currency, AMOUNT_RULES);
 
-    return this.writer.update(owner, accountId, transactionId, {
-      amount,
-      date: dto.date,
-      description: dto.description,
-      notes: dto.notes,
-    });
+    return this.writer.update(owner, accountId, transactionId, editOf(dto, amount));
   }
 
   /**
@@ -187,4 +194,28 @@ export class TransactionService {
 
     return transaction;
   }
+}
+
+function editOf(dto: UpdateTransactionDto, amount: bigint | undefined): TransactionEdit {
+  return { amount, date: dto.date, description: dto.description, notes: dto.notes };
+}
+
+// The `400`s of a linked row, answered from the pre-read row before any lock: the stored sign of a
+// pair never changes. The zero rule comes first, then the direction rule.
+function linkedEdit(account: Account, row: Transaction, dto: UpdateTransactionDto): TransactionEdit {
+  if (dto.amount === undefined) {
+    return editOf(dto, undefined);
+  }
+
+  const amount = parseAmountInput('amount', dto.amount, account.currency);
+
+  if (amount === 0n) {
+    throw transferZeroAmount();
+  }
+
+  if ((amount > 0n) !== (row.amount > 0n)) {
+    throw transferDirectionFixed();
+  }
+
+  return editOf(dto, amount);
 }
