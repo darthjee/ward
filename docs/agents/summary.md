@@ -70,7 +70,7 @@ full file before loading it. For a bare link-only table of contents instead, see
   base-image matrix and versioning, where `deploy_frontend.sh` comes from, the Render deploy and
   `bin/server.sh`, SSH staging, uploads and the `KEEP_OLD` release swap, cleanup and rollback,
   security (host-key pinning, where secrets live), the release steps, every CircleCI variable
-  and the provisioning checklist. Folded from the deployment specs of Epic #10.
+  and the provisioning checklist.
 
 ## API caching
 
