@@ -1,5 +1,6 @@
 import LedgerFormController from '../../../../../../../../../assets/js/components/resources/bank/common/detail/controllers/LedgerFormController.js';
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import linkedRow from '../../../../../../../../support/linkedRow.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 
 const VALUES = {
@@ -131,6 +132,48 @@ describe('LedgerFormController', () => {
 
     expect(deps.client.createTransaction.calls.count()).toBe(2);
     expect(deps.reset).toHaveBeenCalled();
+  });
+
+  describe('editing a linked row', () => {
+    async function fail(error, editing = linkedRow()) {
+      deps.client.updateTransaction.and.rejectWith(error);
+
+      await controller.submit({ editing, values: VALUES }, { currency: 'BRL', page: 2 });
+    }
+
+    [
+      ['TRANSFER_COUNTERPART_CLEARED', 'The other side, in Savings, is cleared — undo its statement first.'],
+      ['ACCOUNT_ARCHIVED', 'The other side, in Savings, is archived.'],
+    ].forEach(([code, message]) => {
+      it(`shows the counterpart message of ${code} in the alert and reloads`, async () => {
+        await fail(new ApiError(409, 'Refused', code));
+
+        expect(deps.setError).toHaveBeenCalledWith(jasmine.objectContaining({ kind: 'conflict', code, messages: [message] }));
+        expect(deps.reload).toHaveBeenCalled();
+      });
+    });
+
+    it('shows a refused sign flip on the form', async () => {
+      await fail(new ApiError(400, 'The amount sign cannot change', 'BAD_REQUEST'));
+
+      expect(deps.update).toHaveBeenCalledWith({
+        error: jasmine.objectContaining({ kind: 'validation', messages: ["A transfer's direction cannot be changed."] }),
+      });
+      expect(deps.reload).not.toHaveBeenCalled();
+    });
+
+    it('reloads on a 404', async () => {
+      await fail(new ApiError(404, 'Not Found'));
+
+      expect(deps.setError).toHaveBeenCalledWith(jasmine.objectContaining({ kind: 'notFound' }));
+      expect(deps.reload).toHaveBeenCalled();
+    });
+
+    it('keeps the server message on an unlinked row', async () => {
+      await fail(new ApiError(409, 'Archived', 'ACCOUNT_ARCHIVED'), TRANSACTION);
+
+      expect(deps.setError).toHaveBeenCalledWith(jasmine.objectContaining({ messages: ['Archived'] }));
+    });
   });
 
   it('uses the default client', () => {
