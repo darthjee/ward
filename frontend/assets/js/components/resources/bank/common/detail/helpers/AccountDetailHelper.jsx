@@ -11,6 +11,7 @@ import ReconcileSectionHelper from '../../reconciliation/helpers/ReconcileSectio
 import { ledgerReconcile } from '../../reconciliation/helpers/reconcileLayout.js';
 import TransferForm from '../../transfers/TransferForm.jsx';
 import { canTransfer } from '../../transfers/canTransfer.js';
+import { counterpartOf, isLinked } from '../../transfers/controllers/transferRow.js';
 
 /**
  * Render a section slot, or nothing when the section has none.
@@ -47,13 +48,30 @@ export const SENT_WARNING = 'This charge was already sent to the accountant; the
   + 'hold will not change.';
 
 /**
+ * Name what a transaction delete removes: the row, or both sides of its transfer.
+ *
+ * @param {object} transaction - The transaction to delete.
+ * @param {string} accountName - The page's account name.
+ * @returns {string} The question and its consequence.
+ */
+function deleteQuestion(transaction, accountName) {
+  if (!isLinked(transaction)) {
+    return `Delete the transaction “${transaction.description}”? This cannot be undone.`;
+  }
+
+  return `Delete the transfer “${transaction.description}”? This deletes both sides of the transfer `
+    + `(${accountName} and ${counterpartOf(transaction).account_name}). This cannot be undone.`;
+}
+
+/**
  * Build the delete-transaction body, warning when the charge was already sent.
  *
  * @param {object} transaction - The transaction to delete.
+ * @param {string} accountName - The page's account name (named on a transfer).
  * @returns {string} The body.
  */
-function transactionBody(transaction) {
-  const body = `Delete the transaction “${transaction.description}”? This cannot be undone.`;
+function transactionBody(transaction, accountName) {
+  const body = deleteQuestion(transaction, accountName);
 
   return transaction.sent_to_accountant_at ? `${body} ${SENT_WARNING}` : body;
 }
@@ -67,7 +85,7 @@ const CONFIRM_KINDS = new Map([
   }],
   ['transaction', {
     title: 'Delete transaction',
-    body: (confirmation) => transactionBody(confirmation.transaction),
+    body: (confirmation) => transactionBody(confirmation.transaction, confirmation.accountName),
     confirmLabel: 'Delete',
   }],
   ['sentEdit', {
@@ -96,7 +114,7 @@ function confirmPending(confirmation, state) {
  * Render the confirmation for the open kind (delete account, delete transaction, save a sent
  * charge).
  *
- * @param {object|null} confirmation - The open confirmation (`{ kind, transaction }`).
+ * @param {object|null} confirmation - The open confirmation (`{ kind, transaction, accountName }`).
  * @param {object} state - Page state.
  * @param {object} handlers - `onConfirm` / `onCancelConfirm`.
  * @returns {React.ReactElement} The modal.
@@ -178,6 +196,7 @@ function renderLoaded(state, handlers, options) {
       {renderForm(readOnly, state.form, handlers)}
       {LedgerTableHelper.render({
         ledger,
+        context: state.context,
         currency: account.currency,
         editingId: state.form.editing?.id ?? null,
         readOnly,

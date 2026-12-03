@@ -1,6 +1,7 @@
 import BankClient from '../../../../../../client/BankClient.js';
 import { contextHash } from '../../../../../../utils/context/ownerContext.js';
 import { classifyError } from '../../bankErrors.js';
+import { transferErrorFor } from '../../transfers/controllers/transferErrors.js';
 import { navigate } from '../../currentHash.js';
 
 /**
@@ -12,7 +13,8 @@ import { navigate } from '../../currentHash.js';
  * account number, so they are never displayed: the page reloads instead (delete → the list).
  * Errors: an account `404` → Not-found; a `409` → the message in the alert, then a reload
  * (`ACCOUNT_ARCHIVED` hides the writes, `ACCOUNT_HAS_TRANSACTIONS` hides Delete); network / 5xx
- * → the alert with Retry.
+ * → the alert with Retry. Deleting a linked row, the pair errors show a transfer-specific
+ * message (see `transferErrorFor`).
  */
 export default class BankAccountDetailController {
   /**
@@ -90,7 +92,7 @@ export default class BankAccountDetailController {
       'delete',
       () => this.client.deleteTransaction(this.context, this.accountId, transaction.id),
       undefined,
-      { transaction: true },
+      { transaction },
     );
   }
 
@@ -100,8 +102,8 @@ export default class BankAccountDetailController {
    * @param {string} key - The pending key.
    * @param {Function} request - Sends the request.
    * @param {Function} [onDone] - Called on success (default: reload).
-   * @param {{transaction: boolean}} [options] - `transaction`: a `404` concerns a transaction,
-   *   not the account (reload instead of Not-found).
+   * @param {{transaction: (object|undefined)}} [options] - `transaction`: the ledger row the
+   *   action concerns; its `404` is not the account's (reload instead of Not-found).
    * @returns {Promise<void>} Resolves once handled.
    */
   async run(key, request, onDone = () => this.reload(), options = {}) {
@@ -134,11 +136,12 @@ export default class BankAccountDetailController {
    *
    * @param {Error} error - The error thrown by the client.
    * @param {Function} retry - Re-runs the action.
-   * @param {{transaction: boolean}} options - Whether the action concerned a transaction.
+   * @param {{transaction: (object|undefined)}} options - The ledger row the action concerned,
+   *   if any.
    * @returns {void} Nothing.
    */
-  handleError(error, retry, { transaction = false }) {
-    const classified = classifyError(error);
+  handleError(error, retry, { transaction = null }) {
+    const classified = transferErrorFor(classifyError(error), transaction);
 
     if (classified.kind === 'sessionExpired') {
       return;

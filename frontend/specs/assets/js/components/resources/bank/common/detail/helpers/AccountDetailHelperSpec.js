@@ -2,6 +2,7 @@ import React from 'react';
 import AccountDetailHelper from '../../../../../../../../../assets/js/components/resources/bank/common/detail/helpers/AccountDetailHelper.jsx';
 import LedgerTableHelper from '../../../../../../../../../assets/js/components/resources/bank/common/detail/helpers/LedgerTableHelper.jsx';
 import { initialLedgerForm } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/hooks/useLedgerForm.js';
+import linkedRow from '../../../../../../../../support/linkedRow.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 
 const ACCOUNT = {
@@ -99,6 +100,17 @@ describe('AccountDetailHelper', () => {
 
     expect(LedgerTableHelper.render).toHaveBeenCalledWith(
       jasmine.objectContaining({ canEditPaymentTransactions: false, canDelete: true }),
+      HANDLERS,
+    );
+  });
+
+  it('passes the owner context to the ledger table', () => {
+    spyOn(LedgerTableHelper, 'render').and.callThrough();
+
+    renderedOutput(AccountDetailHelper.render(state({ context: { kind: 'organization', orgId: 5 } }), HANDLERS, options));
+
+    expect(LedgerTableHelper.render).toHaveBeenCalledWith(
+      jasmine.objectContaining({ context: { kind: 'organization', orgId: 5 } }),
       HANDLERS,
     );
   });
@@ -230,6 +242,29 @@ describe('AccountDetailHelper', () => {
 
       expect(props.children).toContain('Rent');
       expect(props.children).toContain('This charge was already sent to the accountant');
+    });
+
+    it('confirms deleting both sides of a transfer, naming the two accounts', () => {
+      const props = confirmModal({ kind: 'transaction', transaction: linkedRow(), accountName: 'Checking' });
+
+      expect(props.title).toEqual('Delete transaction');
+      expect(props.children).toEqual(
+        'Delete the transfer “Rainy day”? This deletes both sides of the transfer (Checking and Savings). This cannot be undone.',
+      );
+    });
+
+    it('adds the warning to the delete of a sent transfer', () => {
+      const transaction = linkedRow({}, { sent_to_accountant_at: '2026-05-01T00:00:00Z' });
+      const props = confirmModal({ kind: 'transaction', transaction, accountName: 'Checking' });
+
+      expect(props.children).toContain('(Checking and Savings)');
+      expect(props.children).toContain('This charge was already sent to the accountant');
+    });
+
+    it('keeps the text of an unlinked row', () => {
+      const props = confirmModal({ kind: 'transaction', transaction: { id: 1, description: 'Coffee', transfer: null } });
+
+      expect(props.children).toEqual('Delete the transaction “Coffee”? This cannot be undone.');
     });
 
     it('confirms saving a sent charge, pending while the form saves', () => {
