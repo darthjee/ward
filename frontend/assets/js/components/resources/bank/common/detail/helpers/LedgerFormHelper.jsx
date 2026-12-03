@@ -1,6 +1,9 @@
 import Button from 'react-bootstrap/cjs/Button.js';
 import BankErrorAlert from '../../BankErrorAlert.jsx';
 import { isCleared } from '../../reconciliation/controllers/eligibility.js';
+import {
+  counterpartAmountHint, counterpartLockHint, isCounterpartLocked, isLinked,
+} from '../../transfers/controllers/transferRow.js';
 
 export const CLEARED_HINT = 'Cleared on a reconciled statement — undo the statement to change amount or date.';
 
@@ -13,6 +16,25 @@ export const CLEARED_HINT = 'Cleared on a reconciled statement — undo the stat
  */
 function isLocked(form) {
   return Boolean(form.editing) && isCleared(form.editing);
+}
+
+/**
+ * The help text of the amount: why it is locked or, on a linked row, what else it changes.
+ *
+ * @param {object|null} editing - The edited row (`null` on a create).
+ * @param {boolean} locked - Whether the edited row is cleared.
+ * @returns {string|null} The hint (this row's lock comes first), or `null`.
+ */
+function amountHint(editing, locked) {
+  if (locked) {
+    return CLEARED_HINT;
+  }
+
+  if (!isLinked(editing)) {
+    return null;
+  }
+
+  return counterpartLockHint(editing) ?? counterpartAmountHint(editing);
 }
 
 /**
@@ -65,7 +87,8 @@ function renderControl({
  *
  * @param {string} direction - `'out'` or `'in'`.
  * @param {Function} onDirectionChange - Called with the picked direction.
- * @param {boolean} locked - Whether the toggle is disabled (flipping it changes the amount's sign).
+ * @param {boolean} locked - Whether the toggle is disabled (flipping it changes the amount's sign,
+ *   which a cleared or linked row refuses).
  * @returns {React.ReactElement} The toggle.
  */
 function renderDirection(direction, onDirectionChange, locked) {
@@ -140,6 +163,8 @@ const LedgerFormHelper = {
    * Render the inline form: date (capped at local today), Out / In toggle, amount,
    * description and the Notes toggle. Editing shows "Editing …" with Save / Cancel. Row errors
    * (client checks or a backend 400) are shown on the form, which keeps its values.
+   * Editing a cleared row locks date, direction and amount. On a linked row the direction is
+   * always disabled, and the amount is locked while the counterpart is cleared or archived.
    *
    * @param {{form: object, today: string, idPrefix: string}} state - The form state, local
    *   today and the id prefix.
@@ -150,6 +175,7 @@ const LedgerFormHelper = {
   render(state, handlers) {
     const { form } = state;
     const locked = isLocked(form);
+    const amountLocked = locked || isCounterpartLocked(form.editing);
     const title = form.editing ? `Editing “${form.editing.description}”` : 'New transaction';
 
     return (
@@ -160,9 +186,9 @@ const LedgerFormHelper = {
           {renderControl({
             name: 'date', label: 'Date', type: 'date', extra: { max: state.today, readOnly: locked }, className: 'col-md-auto',
           }, state, handlers.onFieldChange)}
-          {renderDirection(form.values.direction, handlers.onDirectionChange, locked)}
+          {renderDirection(form.values.direction, handlers.onDirectionChange, locked || isLinked(form.editing))}
           {renderControl({
-            name: 'amount', label: 'Amount', extra: { inputMode: 'decimal', readOnly: locked }, className: 'col-md-2', hint: locked ? CLEARED_HINT : null,
+            name: 'amount', label: 'Amount', extra: { inputMode: 'decimal', readOnly: amountLocked }, className: 'col-md-2', hint: amountHint(form.editing, locked),
           }, state, handlers.onFieldChange)}
           {renderControl({ name: 'description', label: 'Description' }, state, handlers.onFieldChange)}
         </div>
