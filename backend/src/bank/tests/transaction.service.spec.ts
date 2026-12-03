@@ -15,6 +15,7 @@ import { TransactionService } from '../transaction.service.js';
 import { TransactionWriter } from '../transaction.writer.js';
 import { TransferPairWriter } from '../transfer-pair.writer.js';
 import { buildAccount, NO_BILLS_SUMMARY, ORGANIZATION, PERSONAL } from './account.test-support.js';
+import { buildTransferPair } from './support/build-transfer-pair.js';
 import { createInMemoryBankRepo } from './support/in-memory-bank-repos.js';
 import { PaymentGeneratedQuery } from './support/in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from './support/in-memory-transfer-counterpart.query.js';
@@ -131,7 +132,9 @@ function setup(account: Account | null = buildAccount(), stored: Transaction | n
   const writer = new TransactionWriter(
     transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry, counterpartQuery as never,
   );
-  const pairWriter = new TransferPairWriter();
+  const pairWriter = new TransferPairWriter(
+    transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry, counterpartQuery as never,
+  );
   const service = new TransactionService(
     transactionRepository as never,
     accounts as never,
@@ -652,6 +655,26 @@ describe('TransactionService', () => {
       expect(single).toHaveBeenCalledWith(PERSONAL, 1, 5, { amount: 1200n, date: undefined, description: undefined, notes: undefined });
       expect(delegate).not.toHaveBeenCalled();
       expect(transactionRepository.findOneBy).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('update of a linked transfer', () => {
+    it('mirrors the amount and keeps date, description and notes per side', async () => {
+      const { service, owner, source, destination, checking, stored } = await buildTransferPair();
+
+      await service.update(owner, checking.id, source.id, { amount: '-7.50', date: '2026-01-12', description: 'Out' });
+
+      expect(stored(source.id)).toMatchObject({ amount: -750n, date: '2026-01-12', description: 'Out' });
+      expect(stored(destination.id)).toMatchObject({ amount: 750n, date: '2026-01-10', description: destination.description });
+    });
+
+    it('names the cleared counterpart', async () => {
+      const pair = await buildTransferPair();
+      const statement = await pair.seedStatement(pair.savings.id, '2026-01-31', 0n, true);
+      Object.assign(pair.stored(pair.destination.id) as Transaction, { reconciliationId: statement.id });
+
+      expect(await conflictCode(pair.service.update(pair.owner, pair.checking.id, pair.source.id, { amount: '-7' })))
+        .toBe(ErrorCodes.TRANSFER_COUNTERPART_CLEARED);
     });
   });
 

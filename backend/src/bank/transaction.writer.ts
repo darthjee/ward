@@ -2,28 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
-import type { Account } from './entities/account.entity.js';
-import { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { PaymentGeneratedQuery } from './payment-generated.query.js';
 import { mapDeadlock, transactionCleared } from './reconciliation-conflicts.js';
-import { shouldAutoUntick } from './reconciliation-eligibility.js';
 import { assertNotArchived, lockAccount, lockStatement } from './reconciliation-guards.js';
 import { ReconciliationQuery, type LockedTransaction } from './reconciliation.query.js';
-import { PROVIDER_EXPENSE_TYPE, serializeTransaction, type TransactionResponse } from './transaction-response.js';
+import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from './transaction-edit-rules.js';
+import { serializeTransaction, type TransactionResponse } from './transaction-response.js';
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
-import { hasMinRole, OrgRole, orgRoleForbidden } from '../core/org-role.js';
-import { ownerRole, type OwnerContext } from '../core/owner-context.js';
+import type { OwnerContext } from '../core/owner-context.js';
 import { ownerNotFound } from '../core/parse-id.js';
 
-/** The validated fields of a transaction PATCH; an `undefined` field is left as stored. */
-export interface TransactionEdit {
-  date?: string;
-  /** The parsed amount, in minor units of the account currency. */
-  amount?: bigint;
-  description?: string;
-  notes?: string | null;
-}
+export type { TransactionEdit } from './transaction-edit-rules.js';
 
 /**
  * The locked transaction PATCH and DELETE (lazy `BankModule`). One DB transaction takes the lock
@@ -88,15 +78,11 @@ export class TransactionWriter {
 
       assertMayEdit(owner, paymentGenerated);
       assertEditAllowed(locked, open, edit);
-      applyEdit(account, transaction, edit);
-
-      if (open && ticked(locked, open) && edit.date !== undefined && shouldAutoUntick(edit.date, open, account)) {
-        transaction.reconciliationId = null;
-      }
+      applyEdit(account, transaction, locked, open, edit);
 
       const saved = await repository.save(transaction);
 
-      const statement = await this.#statementOf(manager, saved);
+      const statement = await statementOf(manager, saved);
       const counterparts = await this.counterpartQuery.counterparts(owner, [saved], manager);
 
       return serializeTransaction(saved, account, paymentGenerated, statement, counterparts.get(saved.id) ?? null);
@@ -152,73 +138,5 @@ export class TransactionWriter {
     }
 
     return locked;
-  }
-
-  // The account-scoped lookup: a statement of another account is never joined.
-  async #statementOf(manager: EntityManager, transaction: Transaction): Promise<Reconciliation | null> {
-    if (transaction.reconciliationId === null) {
-      return null;
-    }
-
-    return manager.getRepository(Reconciliation).findOneBy({ id: transaction.reconciliationId, accountId: transaction.accountId });
-  }
-}
-
-// A row linked to the open statement is ticked; a link to any other statement means a finished one.
-function ticked(row: LockedTransaction, open: Reconciliation | null): boolean {
-  return row.reconciliationId !== null && open !== null && row.reconciliationId === open.id;
-}
-
-function cleared(row: LockedTransaction, open: Reconciliation | null): boolean {
-  return row.reconciliationId !== null && !ticked(row, open);
-}
-
-// Compares values, not strings: `"10"` and `"10.00"` parse to the same minor units.
-function assertEditAllowed(row: LockedTransaction, open: Reconciliation | null, edit: TransactionEdit): void {
-  const amountChanged = edit.amount !== undefined && edit.amount !== row.amount;
-  const dateChanged = edit.date !== undefined && edit.date !== row.date;
-
-  if (cleared(row, open) && (amountChanged || dateChanged)) {
-    throw transactionCleared();
-  }
-}
-
-// Fail-closed: every role below `admin` (known or not) may not edit a payment-generated
-// transaction; `owner`, `admin` and the personal context may. The flag is the single
-// owner-scoped EXISTS the update runs for every role (and returns in the response), so a bill
-// payment of another owner or context never makes the transaction payment-generated.
-function assertMayEdit(owner: OwnerContext, paymentGenerated: boolean): void {
-  if (paymentGenerated && !hasMinRole(ownerRole(owner), OrgRole.ADMIN)) {
-    throw orgRoleForbidden();
-  }
-}
-
-function applyEdit(account: Account, transaction: Transaction, edit: TransactionEdit): void {
-  if (edit.amount !== undefined) {
-    transaction.amount = edit.amount;
-    clearMarkOnPayment(account, transaction);
-  }
-
-  Object.assign(transaction, definedFields({ date: edit.date, description: edit.description, notes: edit.notes }));
-}
-
-/**
- * @param {Record<string, unknown>} fields - Candidate fields.
- * @returns {Record<string, unknown>} Only the fields that were sent (not `undefined`).
- */
-function definedFields(fields: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
-}
-
-/**
- * A sent charge edited into a payment (positive amount) loses its hand-off mark, so a payment
- * is never marked; flipping it back yields an unsent charge. Other edits keep the mark.
- * @param {Account} account - The transaction's account.
- * @param {Transaction} transaction - The transaction, with its new amount.
- * @returns {void}
- */
-function clearMarkOnPayment(account: Account, transaction: Transaction): void {
-  if (account.type === PROVIDER_EXPENSE_TYPE && transaction.amount > 0n) {
-    transaction.sentToAccountantAt = null;
   }
 }
