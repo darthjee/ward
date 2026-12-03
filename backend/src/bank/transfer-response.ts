@@ -12,16 +12,16 @@ export interface TransferCounterpartResponse {
 }
 
 /** The link of a transaction that is one side of a transfer. */
-export interface TransactionTransferResponse {
+export interface TransferResponse {
   id: number;
   counterpart: TransferCounterpartResponse;
 }
 
 /** One side of a created transfer. */
-export type TransferSideResponse = TransactionResponse & { transfer: TransactionTransferResponse };
+export type TransferSideResponse = TransactionResponse & { transfer: TransferResponse };
 
 /** The envelope of `POST <base>/accounts/:accountId/transfers.json`. */
-export interface TransferResponse {
+export interface CreatedTransferResponse {
   transfer: {
     id: number;
     source: TransferSideResponse;

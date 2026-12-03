@@ -10,7 +10,7 @@ import { OwnerScopedController } from '../core/owner-scoped.decorator.js';
 import { parseId } from '../core/parse-id.js';
 import { StrictBody } from '../core/strict-validation.pipe.js';
 import { CreateTransferDto } from './dto/create-transfer.dto.js';
-import type { TransferResponse } from './transfer-response.js';
+import type { CreatedTransferResponse } from './transfer-response.js';
 
 /**
  * The transfer route, mounted under `bank/…` and `orgs/:orgId/bank/…`. Thin:
@@ -34,7 +34,7 @@ export class TransfersController {
    * @param {OwnerContext} owner - The resolved owner.
    * @param {string} rawAccountId - The raw `:accountId` (the source account).
    * @param {CreateTransferDto} dto - The transfer fields.
-   * @returns {Promise<TransferResponse>} The created transfer.
+   * @returns {Promise<CreatedTransferResponse>} The created transfer.
    */
   @Post('accounts/:accountId/transfers.json')
   @MinOrgRole(OrgRole.USER)
@@ -44,7 +44,7 @@ export class TransfersController {
     @CurrentOwner() owner: OwnerContext,
       @Param('accountId') rawAccountId: string,
       @StrictBody() dto: CreateTransferDto,
-  ): Promise<TransferResponse> {
+  ): Promise<CreatedTransferResponse> {
     const accountId = parseId(rawAccountId);
     const { transfers } = await this.loader.services();
 

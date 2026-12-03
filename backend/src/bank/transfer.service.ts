@@ -8,7 +8,7 @@ import type { CreateTransferDto } from './dto/create-transfer.dto.js';
 import type { Account } from './entities/account.entity.js';
 import { transferInput } from './transfer-body.js';
 import { TRANSFER_ACCOUNT_TYPES, TransferDestinationResolver } from './transfer-destination.resolver.js';
-import type { TransferResponse } from './transfer-response.js';
+import type { CreatedTransferResponse } from './transfer-response.js';
 import { TransferWriter } from './transfer.writer.js';
 
 /**
@@ -37,13 +37,13 @@ export class TransferService {
    * @param {OwnerContext} owner - The resolved owner.
    * @param {number} sourceId - The source (path) account id.
    * @param {CreateTransferDto} dto - The validated body.
-   * @returns {Promise<TransferResponse>} The new transfer with both transactions.
+   * @returns {Promise<CreatedTransferResponse>} The new transfer with both transactions.
    * @throws {NotFoundException} The uniform 404 when the source is not owned or is a `provider_expense` account.
    * @throws {BadRequestException} For an invalid amount in the source's currency.
    * @throws {UnprocessableEntityException} 422 `TRANSFER_SAME_ACCOUNT`, `ACCOUNT_NOT_FOUND` or `CURRENCY_MISMATCH`.
    * @throws {ConflictException} 409 `ACCOUNT_ARCHIVED` or `CONCURRENT_UPDATE`.
    */
-  async create(owner: OwnerContext, sourceId: number, dto: CreateTransferDto): Promise<TransferResponse> {
+  async create(owner: OwnerContext, sourceId: number, dto: CreateTransferDto): Promise<CreatedTransferResponse> {
     const source = await this.#source(owner, sourceId);
     const input = transferInput(dto, source.currency);
 

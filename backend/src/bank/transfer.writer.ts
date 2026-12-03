@@ -13,7 +13,7 @@ import { serializeTransaction } from './transaction-response.js';
 import type { TransferInput } from './transfer-body.js';
 import { transferDescriptions } from './transfer-description.js';
 import { lockTransferAccounts } from './transfer-locks.js';
-import type { TransferResponse, TransferSideResponse } from './transfer-response.js';
+import type { CreatedTransferResponse, TransferSideResponse } from './transfer-response.js';
 
 /** The two accounts of a transfer, as re-checked under their locks. */
 interface TransferAccounts {
@@ -51,13 +51,13 @@ export class TransferWriter {
    *   (the amount was parsed in its currency).
    * @param {Account} destination - The destination account, as validated before the write.
    * @param {TransferInput} input - The validated request.
-   * @returns {Promise<TransferResponse>} The new transfer with both transactions.
+   * @returns {Promise<CreatedTransferResponse>} The new transfer with both transactions.
    * @throws {NotFoundException} The uniform 404 when the source is gone by the time of the write.
    * @throws {UnprocessableEntityException} 422 when the destination no longer qualifies, or on a currency mismatch.
    * @throws {ConflictException} 409 `ACCOUNT_ARCHIVED` (source archived meanwhile) or
    *   `CONCURRENT_UPDATE` (deadlock or lock wait timeout).
    */
-  async create(owner: OwnerContext, source: Account, destination: Account, input: TransferInput): Promise<TransferResponse> {
+  async create(owner: OwnerContext, source: Account, destination: Account, input: TransferInput): Promise<CreatedTransferResponse> {
     return mapDeadlock(() => this.transferRepository.manager.transaction(async (manager) => {
       const accounts = await this.#lockAccounts(manager, owner, source, destination.id);
 
@@ -87,7 +87,7 @@ export class TransferWriter {
     return { source, destination };
   }
 
-  async #write(manager: EntityManager, { source, destination }: TransferAccounts, input: TransferInput): Promise<TransferResponse> {
+  async #write(manager: EntityManager, { source, destination }: TransferAccounts, input: TransferInput): Promise<CreatedTransferResponse> {
     const transfers = manager.getRepository(Transfer);
     const { id } = await transfers.save(transfers.create({}));
     const descriptions = transferDescriptions(source.name, destination.name);
