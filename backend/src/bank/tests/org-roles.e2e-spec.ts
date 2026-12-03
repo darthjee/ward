@@ -19,6 +19,7 @@ jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in
 jest.mock('../reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../accountant-charges.query.js', () => jest.requireActual('./support/in-memory-accountant-charges.query.js'));
+jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 // The per-role matrix of #143: every owner-scoped bank write route, under `/orgs/:orgId/bank/...`,
 // against an `owner`, an `admin`, a `user` and a non-member. A role at or above the route's

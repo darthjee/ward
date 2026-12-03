@@ -16,6 +16,7 @@ import { TransactionWriter } from '../transaction.writer.js';
 import { buildAccount, NO_BILLS_SUMMARY, ORGANIZATION, PERSONAL } from './account.test-support.js';
 import { createInMemoryBankRepo } from './support/in-memory-bank-repos.js';
 import { PaymentGeneratedQuery } from './support/in-memory-payment-generated.query.js';
+import { TransferCounterpartQuery } from './support/in-memory-transfer-counterpart.query.js';
 import { mysqlError } from './support/in-memory-where.js';
 
 function buildTransaction(overrides: Partial<Transaction> = {}): Transaction {
@@ -34,7 +35,7 @@ function buildTransaction(overrides: Partial<Transaction> = {}): Transaction {
 }
 
 function row(id: number, balance: bigint): LedgerRow {
-  return { id, date: '2026-01-10', amount: -100n, description: `t${id}`, notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, balance };
+  return { id, date: '2026-01-10', amount: -100n, description: `t${id}`, notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance };
 }
 
 function buildStatement(overrides: Partial<Reconciliation> = {}): Reconciliation {
@@ -122,17 +123,25 @@ function setup(account: Account | null = buildAccount(), stored: Transaction | n
   const paymentGenerated = new PaymentGeneratedQuery(billPaymentRepository, accountRepository);
   jest.spyOn(paymentGenerated, 'isPaymentGenerated');
   const registry = new AccountTypeRegistry([new RegularAccountHandler(), new ProviderExpenseAccountHandler(NO_BILLS_SUMMARY)]);
-  const writer = new TransactionWriter(transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry);
+  // The rows the counterpart lookup sees (the legs of a seeded transfer).
+  const legRepository = createInMemoryBankRepo(Transaction);
+  const counterpartQuery = new TransferCounterpartQuery(legRepository, accountRepository, createInMemoryBankRepo(Reconciliation));
+  jest.spyOn(counterpartQuery, 'counterparts');
+  const writer = new TransactionWriter(
+    transactionRepository as never, paymentGenerated as never, reconciliationQuery as never, registry, counterpartQuery as never,
+  );
   const service = new TransactionService(
     transactionRepository as never,
     accounts as never,
     registry,
     ledgerQuery as never,
     writer,
+    counterpartQuery as never,
   );
 
   return {
     service, transactionRepository, billPaymentRepository, paymentGenerated, accounts, ledgerQuery, manager, accountLocks, statementLocks, reconciliationQuery,
+    accountRepository, legRepository, counterpartQuery,
   };
 }
 
@@ -172,9 +181,17 @@ describe('TransactionService', () => {
         notes: null,
         payment_generated: false,
         reconciliation: null,
+        transfer: null,
         created_at: expect.any(Date),
         updated_at: expect.any(Date),
       });
+    });
+
+    it('answers transfer: null without the counterpart lookup', async () => {
+      const { service, counterpartQuery } = setup();
+
+      await expect(service.create(PERSONAL, 1, createDto())).resolves.toMatchObject({ transfer: null });
+      expect(counterpartQuery.counterparts).not.toHaveBeenCalled();
     });
 
     it('answers payment_generated: false without the payment-generated lookup', async () => {
@@ -632,7 +649,7 @@ describe('TransactionService', () => {
       expect(ledgerQuery.openingEffective).not.toHaveBeenCalled();
       expect(result.opening).toBeNull();
       expect(result.transactions).toEqual([
-        { id: 120, date: '2026-01-10', amount: '-1.00', description: 't120', notes: null, payment_generated: false, reconciliation: null, balance: '50.00' },
+        { id: 120, date: '2026-01-10', amount: '-1.00', description: 't120', notes: null, payment_generated: false, reconciliation: null, transfer: null, balance: '50.00' },
       ]);
       expect(result.pagination).toEqual({ page: 2, per_page: 50, total_pages: 3, total_count: 120 });
     });
@@ -660,6 +677,22 @@ describe('TransactionService', () => {
         pagination: { page: 4, per_page: 50, total_pages: 1, total_count: 10 },
         last_reconciled_date: null,
       });
+    });
+
+    it('resolves the counterparts of the page in one batched lookup', async () => {
+      const { service, ledgerQuery, accountRepository, legRepository, counterpartQuery } = setup();
+      accountRepository.rows.push(buildAccount({ id: 7, name: 'Savings' }));
+      legRepository.rows.push(buildTransaction({ id: 2, accountId: 7, transferId: 4 }));
+      const rows = [{ ...row(1, 1n), transferId: 4 }, row(3, 2n)];
+      ledgerQuery.count.mockResolvedValue(2);
+      ledgerQuery.page.mockResolvedValue(rows);
+
+      const result = await service.ledger(PERSONAL, 1, 1);
+
+      expect(counterpartQuery.counterparts).toHaveBeenCalledTimes(1);
+      expect(counterpartQuery.counterparts).toHaveBeenCalledWith(PERSONAL, rows);
+      expect(result.transactions[0].transfer).toMatchObject({ id: 4, counterpart: { transaction_id: 2, account_name: 'Savings' } });
+      expect(result.transactions[1].transfer).toBeNull();
     });
 
     it('answers 404 for an account that is not owned', async () => {

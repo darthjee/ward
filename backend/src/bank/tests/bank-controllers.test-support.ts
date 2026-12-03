@@ -16,12 +16,15 @@ export function fakeLoader() {
     update: jest.fn(async () => ({ id: 2 })),
     delete: jest.fn(async () => undefined),
   };
+  const transfers = {
+    create: jest.fn(async () => ({ transfer: { id: 3 } })),
+  };
   const accountant = {
     preview: jest.fn(async () => ({ charges: [] })),
     markSent: jest.fn(async () => ({ charges: [] })),
     markUnsent: jest.fn(async () => ({ charges: [] })),
   };
-  const services = jest.fn(async () => ({ accounts, accountant, transactions }));
+  const services = jest.fn(async () => ({ accounts, accountant, transactions, transfers }));
 
-  return { loader: { services } as unknown as BankModuleLoader, services, accounts, accountant, transactions };
+  return { loader: { services } as unknown as BankModuleLoader, services, accounts, accountant, transactions, transfers };
 }

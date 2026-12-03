@@ -30,6 +30,8 @@ export interface LedgerRow {
   paymentGenerated: boolean;
   /** The statement the row is ticked on, or `null` when it is on none. */
   reconciliation: LedgerRowReconciliation | null;
+  /** The transfer the row is one side of; resolved to its counterpart outside this query, never shown raw. */
+  transferId: number | null;
   balance: bigint;
 }
 
@@ -44,6 +46,7 @@ interface RawLedgerRow {
   reconciliation_id: number | string | null;
   reconciliation_reconciled_at: Date | string | null;
   reconciliation_statement_date: string | null;
+  transfer_id: number | string | null;
   cumulative: string | number;
   before_anchor: string | number;
 }
@@ -59,12 +62,12 @@ interface RawLedgerRow {
 // `DATE_FORMAT` keeps the `DATE` a plain string, never a timezone-shifted `Date`.
 function ledgerPageSql(paymentGeneratedSql: string): string {
   return `SELECT ledger.id, ledger.date, ledger.amount, ledger.description, ledger.notes, ledger.sent_to_accountant_at,
-         ledger.payment_generated, ledger.cumulative, ledger.before_anchor,
+         ledger.payment_generated, ledger.transfer_id, ledger.cumulative, ledger.before_anchor,
          r.id AS reconciliation_id, r.reconciled_at AS reconciliation_reconciled_at,
          DATE_FORMAT(r.statement_date, '%Y-%m-%d') AS reconciliation_statement_date
   FROM (
     SELECT t.id, DATE_FORMAT(t.date, '%Y-%m-%d') AS date, t.date AS sort_date, t.amount, t.description, t.notes,
-           t.sent_to_accountant_at, t.reconciliation_id, t.account_id,
+           t.sent_to_accountant_at, t.reconciliation_id, t.account_id, t.transfer_id,
            ${paymentGeneratedSql} AS payment_generated,
            SUM(t.amount) OVER (ORDER BY t.date, t.id ROWS UNBOUNDED PRECEDING) AS cumulative,
            SUM(IF(t.date < ?, t.amount, 0)) OVER () AS before_anchor
@@ -160,6 +163,7 @@ export class LedgerQuery {
       sentToAccountantAt: row.sent_to_accountant_at === null ? null : new Date(row.sent_to_accountant_at),
       paymentGenerated: Number(row.payment_generated) === 1,
       reconciliation: toReconciliation(row),
+      transferId: row.transfer_id === null ? null : Number(row.transfer_id),
       balance: account.openingBalance - BigInt(row.before_anchor) + BigInt(row.cumulative),
     }));
   }

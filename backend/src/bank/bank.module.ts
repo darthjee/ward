@@ -42,6 +42,10 @@ import { ReconciliationQuery } from './reconciliation.query.js';
 import { ReconciliationService } from './reconciliation.service.js';
 import { TransactionService } from './transaction.service.js';
 import { TransactionWriter } from './transaction.writer.js';
+import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
+import { TransferDestinationResolver } from './transfer-destination.resolver.js';
+import { TransferService } from './transfer.service.js';
+import { TransferWriter } from './transfer.writer.js';
 
 // Re-exported so the resident `BankModuleLoader` reaches the service classes
 // only through its dynamic `import()` of this file.
@@ -55,6 +59,7 @@ export { ProviderBillPaymentService } from './provider-bill-payment.service.js';
 export { ProviderBillService } from './provider-bill.service.js';
 export { ReconciliationService } from './reconciliation.service.js';
 export { TransactionService } from './transaction.service.js';
+export { TransferService } from './transfer.service.js';
 
 /**
  * The lazy `bank` domain module: every service, query and piece of business
@@ -117,6 +122,10 @@ export { TransactionService } from './transaction.service.js';
     ReconciliationViewer,
     TransactionService,
     TransactionWriter,
+    TransferCounterpartQuery,
+    TransferDestinationResolver,
+    TransferService,
+    TransferWriter,
   ],
   exports: [
     AccountService,
@@ -130,6 +139,7 @@ export { TransactionService } from './transaction.service.js';
     ProviderBillService,
     ReconciliationService,
     TransactionService,
+    TransferService,
   ],
 })
 // NestJS module classes are intentionally empty; all behavior lives in @Module().

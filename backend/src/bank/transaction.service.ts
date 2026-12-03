@@ -20,6 +20,7 @@ import {
   type TransactionResponse,
 } from './transaction-response.js';
 import { TransactionWriter } from './transaction.writer.js';
+import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
 
 const AMOUNT_RULES = { nonZero: true };
 
@@ -39,6 +40,7 @@ export class TransactionService {
   private readonly registry: AccountTypeRegistry;
   private readonly ledgerQuery: LedgerQuery;
   private readonly writer: TransactionWriter;
+  private readonly counterpartQuery: TransferCounterpartQuery;
 
   /**
    * @param {Repository<Transaction>} transactionRepository - The transaction repository.
@@ -46,6 +48,7 @@ export class TransactionService {
    * @param {AccountTypeRegistry} registry - The account type handlers.
    * @param {LedgerQuery} ledgerQuery - The ledger SQL.
    * @param {TransactionWriter} writer - The locked PATCH and DELETE.
+   * @param {TransferCounterpartQuery} counterpartQuery - The batched transfer counterpart lookup.
    */
   constructor(
     @InjectRepository(Transaction) transactionRepository: Repository<Transaction>,
@@ -53,12 +56,14 @@ export class TransactionService {
       registry: AccountTypeRegistry,
       ledgerQuery: LedgerQuery,
       writer: TransactionWriter,
+      counterpartQuery: TransferCounterpartQuery,
   ) {
     this.transactionRepository = transactionRepository;
     this.accounts = accounts;
     this.registry = registry;
     this.ledgerQuery = ledgerQuery;
     this.writer = writer;
+    this.counterpartQuery = counterpartQuery;
   }
 
   /**
@@ -77,7 +82,9 @@ export class TransactionService {
     const rows = page > pagination.total_pages ? [] : await this.ledgerQuery.page(owner, account, page, LEDGER_PER_PAGE);
     const opening = page === pagination.total_pages ? await this.ledgerQuery.openingEffective(account) : null;
 
-    return serializeLedger(account, rows, opening, pagination, lastReconciledDate);
+    const counterparts = await this.counterpartQuery.counterparts(owner, rows);
+
+    return serializeLedger(account, rows, opening, pagination, lastReconciledDate, counterparts);
   }
 
   /**
@@ -100,9 +107,9 @@ export class TransactionService {
       sentToAccountantAt: null,
     });
 
-    // A just-created transaction is on no statement (even dated inside a finished period) and
-    // cannot be referenced by a bill payment yet.
-    return serializeTransaction(await this.transactionRepository.save(transaction), account, false, null);
+    // A just-created transaction is on no statement (even dated inside a finished period), cannot
+    // be referenced by a bill payment yet and is not part of a transfer.
+    return serializeTransaction(await this.transactionRepository.save(transaction), account, false, null, null);
   }
 
   /**

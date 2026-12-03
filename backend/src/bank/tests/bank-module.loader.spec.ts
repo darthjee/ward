@@ -8,6 +8,7 @@ import { BillService } from '../bill.service.js';
 import { CalendarService } from '../calendar.service.js';
 import { ReconciliationService } from '../reconciliation.service.js';
 import { TransactionService } from '../transaction.service.js';
+import { TransferService } from '../transfer.service.js';
 
 describe('BankModuleLoader', () => {
   it('loads BankModule through the lazy loader and resolves its services', async () => {
@@ -19,6 +20,7 @@ describe('BankModuleLoader', () => {
     const calendar = { name: 'calendar' };
     const reconciliations = { name: 'reconciliations' };
     const transactions = { name: 'transactions' };
+    const transfers = { name: 'transfers' };
     const byToken = new Map<unknown, object>([
       [AccountService, accounts],
       [AccountantService, accountant],
@@ -28,6 +30,7 @@ describe('BankModuleLoader', () => {
       [CalendarService, calendar],
       [ReconciliationService, reconciliations],
       [TransactionService, transactions],
+      [TransferService, transfers],
     ]);
     const moduleRef = { get: jest.fn((token: unknown) => byToken.get(token)) };
     const lazy = { loadOnFirstRequest: jest.fn(async (load: () => unknown) => {
@@ -42,10 +45,11 @@ describe('BankModuleLoader', () => {
     expect(moduleRef.get).toHaveBeenCalledWith(AccountantService);
     expect(moduleRef.get).toHaveBeenCalledWith(ReconciliationService);
     expect(moduleRef.get).toHaveBeenCalledWith(TransactionService);
+    expect(moduleRef.get).toHaveBeenCalledWith(TransferService);
     expect(moduleRef.get).toHaveBeenCalledWith(CalendarService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillPaymentService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillHistoryService);
-    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, reconciliations, transactions });
+    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, reconciliations, transactions, transfers });
   });
 });
