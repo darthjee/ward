@@ -79,6 +79,7 @@ export default function useAccountDetail(base) {
     ledgerController,
     detailController,
     currency: ledger.data?.account.currency,
+    accountName: ledger.data?.account.name,
     page,
     confirmation,
     setConfirmation,

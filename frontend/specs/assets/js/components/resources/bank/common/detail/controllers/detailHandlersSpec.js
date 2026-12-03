@@ -19,6 +19,7 @@ describe('buildDetailHandlers', () => {
       ledgerController: jasmine.createSpyObj('ledgerController', ['submit']),
       detailController: jasmine.createSpyObj('detailController', ['archive', 'unarchive', 'deleteAccount', 'deleteTransaction']),
       currency: 'BRL',
+      accountName: 'Checking',
       page: 2,
       confirmation: null,
       setConfirmation: jasmine.createSpy('setConfirmation'),
@@ -189,7 +190,7 @@ describe('buildDetailHandlers', () => {
     it('confirms before deleting a transaction', () => {
       build().onDeleteTransaction(ROW);
 
-      expect(deps.setConfirmation).toHaveBeenCalledWith({ kind: 'transaction', transaction: ROW });
+      expect(deps.setConfirmation).toHaveBeenCalledWith({ kind: 'transaction', transaction: ROW, accountName: 'Checking' });
 
       build({ confirmation: { kind: 'transaction', transaction: ROW } }).onConfirm();
 
