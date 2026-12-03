@@ -2,16 +2,7 @@
 
 Organizations let domain data belong to a group of users instead of one user. They are a
 general concept that any module may reuse, so they live in the `auth` module next to `User`,
-not in `bank`. Part of the [Auth module](../auth.md). Decided by Epic
-[#26](https://github.com/darthjee/ward/issues/26) (sub-issues
-[#28](https://github.com/darthjee/ward/issues/28) and
-[#40](https://github.com/darthjee/ward/issues/40)), built by
-[#46](https://github.com/darthjee/ward/issues/46) (backend) and
-[#47](https://github.com/darthjee/ward/issues/47) (frontend). The permission system (role
-enforcement) comes from the *Organization permission system* epic
-[#81](https://github.com/darthjee/ward/issues/81), built by
-[#143](https://github.com/darthjee/ward/issues/143) (backend) and
-[#144](https://github.com/darthjee/ward/issues/144) (frontend).
+not in `bank`. Part of the [Auth module](../auth.md).
 
 Related pages, not duplicated here:
 
@@ -100,9 +91,8 @@ and **enforced on every request**. The roles are ranked `user` < `admin` < `owne
   writes one `owner` row in the same DB transaction as the organization.
 - The only organization-level actions are **create** (any approved user) and **rename**
   (`admin` or `owner`). There is no leave, transfer-ownership or close action.
-- Registration touches only `auth_users`: no organization and no membership are created. (The
-  first organization spec, #28, auto-created one at registration; #40 reversed that before it
-  was built.) Users create organizations from the **Create organization** entry of the context
+- Registration touches only `auth_users`: no organization and no membership are created. Users
+  create organizations from the **Create organization** entry of the context
   switcher, through `POST /orgs.json`.
 - With no way to join, every organization has exactly one member: its owner.
 - **Target behaviour**, for the deferred epics:
@@ -314,25 +304,3 @@ User-owned modules keep the usual per-user checks.
 - Move a record between owners: [#93](https://github.com/darthjee/ward/issues/93)
 - Share a personal record with an organization:
   [#94](https://github.com/darthjee/ward/issues/94)
-
-## Differences from the original spec
-
-- **Table names** are `auth_organizations` / `auth_organization_memberships` (the spec said
-  `organizations` / `organization_memberships`), following the module's `auth_` prefix. Their
-  FKs are `ON DELETE RESTRICT`.
-- **Exactly one owner** is enforced by code (`OrganizationService#create` is the only writer),
-  not by a DB constraint.
-- **Name validation** also rejects control characters and counts the length in code points.
-- **`PATCH /orgs/:orgId.json`** validates the body first, so an invalid body answers 400 even
-  for an unknown or foreign organization. This reveals nothing, since the 400 depends only on
-  the body; owner-scoped routes answer their 404 first.
-- **The owner-context mechanism** has concrete names: `OwnerContextGuard` (global `APP_GUARD`),
-  the `ORGANIZATION_MEMBERSHIP_LOOKUP` port (`findRole`), `@OwnerScopedController()`,
-  `@OwnerScoped()`, `@CurrentOwner()`, `@MinOrgRole()` and the `ownerWhere()` /
-  `ownerSqlWhere()` helpers. The spec only said "a
-  core guard behind a DI token".
-- **Unknown body fields** are rejected by `@StrictBody()`, not by the whitelist
-  `ValidationPipe`.
-- **No `/api` prefix in the backend**: routes are `/orgs.json`, `/bank/...` and so on; the
-  proxy adds `/api`. The spec wrote `/api/...`.
-- **The organization list** is ordered by id.
