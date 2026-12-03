@@ -20,3 +20,14 @@ export function accountNotFoundInBody(): UnprocessableEntityException {
 export function currencyMismatch(): UnprocessableEntityException {
   return new UnprocessableEntityException({ code: ErrorCodes.CURRENCY_MISMATCH, message: 'currency mismatch' });
 }
+
+/**
+ * The 422 of a transfer whose destination is its own source account.
+ * @returns {UnprocessableEntityException} 422 "transfer to the same account".
+ */
+export function transferSameAccount(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ErrorCodes.TRANSFER_SAME_ACCOUNT,
+    message: 'transfer to the same account',
+  });
+}
