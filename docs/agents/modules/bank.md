@@ -12,8 +12,7 @@ tracks:
 Bank data is **user-or-organization-owned**: every record belongs to exactly one owner, the
 user (Personal) or an organization (see
 [Organizations → Data ownership](auth/organizations.md#data-ownership)).
-Provider bills (a provider holding N recurring / one-off bills)
-came with Epic [#119](https://github.com/darthjee/ward/issues/119).
+A provider holds N provider bills, each recurring or one-off.
 
 ## Index
 
@@ -133,9 +132,3 @@ no bank route may ever be `public`. None goes into Navi's warm-up.
   transaction.
 - **Memory** — no idle cost (lazy) and no heavy dependency: currency data comes from the
   built-in `Intl`, the accountant CSV is built in the browser.
-
-## Differences from the original spec
-
-- Backend routes have no `/api` prefix (the proxy adds it); the specs wrote `/api/bank/...`.
-- The owner lookup indexes are the two unique active-name indexes, not separate indexes.
-- Page-specific differences are listed at the end of each concern page.
