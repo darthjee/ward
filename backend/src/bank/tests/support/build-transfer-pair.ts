@@ -1,4 +1,5 @@
 import { buildReconciliationServices } from './build-reconciliation-services.js';
+import { buildTransactionWriters } from './build-transaction-writers.js';
 import { PaymentGeneratedQuery } from './in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from './in-memory-transfer-counterpart.query.js';
 import type { OwnerContext } from '../../../core/owner-context.js';
@@ -9,8 +10,6 @@ import { RegularAccountHandler } from '../../account-types/regular-account.handl
 import { Account } from '../../entities/account.entity.js';
 import { Transaction } from '../../entities/transaction.entity.js';
 import { TransactionService } from '../../transaction.service.js';
-import { TransactionWriter } from '../../transaction.writer.js';
-import { TransferPairWriter } from '../../transfer-pair.writer.js';
 
 /**
  * Builds the transaction service and both writers over the in-memory bank repositories, seeded
@@ -62,9 +61,9 @@ export async function buildTransferPair(owner?: OwnerContext) {
   const registry = new AccountTypeRegistry([new RegularAccountHandler()]);
   const paymentGenerated = new PaymentGeneratedQuery(repos.billPayments, repos.accounts);
   const counterpartQuery = new TransferCounterpartQuery(repos.transactions, repos.accounts, repos.reconciliations);
-  const collaborators = [paymentGenerated as never, query as never, registry, counterpartQuery as never] as const;
-  const pairWriter = new TransferPairWriter(transactionRepository as never, ...collaborators);
-  const writer = new TransactionWriter(transactionRepository as never, ...collaborators, pairWriter);
+  const { writer, pairWriter } = buildTransactionWriters(
+    transactionRepository, { paymentGenerated, reconciliationQuery: query, registry, counterpartQuery },
+  );
   const accounts = {
     findOwned: async (who: OwnerContext, id: number): Promise<Account> => {
       const found = await repos.accounts.findOneBy({ ...accountOwnerWhere(who), id });
