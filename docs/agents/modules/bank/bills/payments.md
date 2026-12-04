@@ -77,8 +77,7 @@ overdue again.
 - Undo finds the row with **no schedule check**, so off-schedule payments can still be undone;
   paying keeps the strict 404.
 
-**Check order** on pay / skip: path 404, then body 400, then the paying-account 422, then the
-409.
+**Check order** on pay / skip: see [Routes — Bank → Bills → Pay, skip and undo](../../../backend/routes/bank/bills.md#pay-skip-and-undo) ([provider bills](../../../backend/routes/bank/provider-bills.md) add the `:dueDate` 404).
 
 Paying a bill as one linked operation is part of the *Linked transfers* epic
 ([#86](https://github.com/darthjee/ward/issues/86)).
@@ -98,8 +97,7 @@ Paying a bill as one linked operation is part of the *Linked transfers* epic
 - **Payment body** — `status`; for `paid` also `paid_on`, `amount`, `paying_account_id` and
   `record_charge` (providers and one-offs only). Extra fields on a skip, or `record_charge` on a
   debt → 400.
-- **Calendar range** — `from` / `to` required, `from` ≤ `to`, `to − from` ≤ 366 days, no
-  repeated parameter; otherwise 400.
+- **Calendar range** — see [Routes — Bank → Calendar](../../../backend/routes/bank/calendar.md).
 
 ## Bill history
 
