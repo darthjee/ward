@@ -18,8 +18,6 @@ and [Provider bills](../../backend/routes/bank.md#provider-bills).
   ledger) may hold **several recurring bills** (an ISP's internet, phone and mobile), each with
   its own schedule; their occurrences are computed per request from each bill.
 - **Every bill belongs to an account** — there is no bill without a provider (or debt) account.
-  Epic [#119](https://github.com/darthjee/ward/issues/119) reversed the earlier "no standalone
-  recurring bills" decision only in that a provider may now hold several recurring bills.
 - **One-offs** are provider bills with `kind = one_off`, for what no schedule models (a yearly
   tax, a fine, a repair).
 - Only `monthly` and `yearly` periods; other periods are decided against.
@@ -128,10 +126,9 @@ A schedule lives in two places:
 
 - **Recurring provider bills** — `expected_amount`, `charge_frequency`, `due_day`,
   `due_month`, `bills_from`, `show_in_calendar` and the per-bill `paying_account_id` (see
-  [Provider bills](#provider-bills)). The provider itself carries no schedule (its seven
-  schedule columns were dropped by [#125](https://github.com/darthjee/ward/issues/125)), and
-  there is no provider-level default paying account: one default could not serve bills with
-  different paying accounts.
+  [Provider bills](#provider-bills)). The provider itself carries no schedule, and there
+  is no provider-level default paying account: one default could not serve bills with different
+  paying accounts.
 - **Debt accounts** — the instalment, frequency, `dueDay` and `dueMonth` on the debt, plus three
   fields on `bank_debt_details` (migration `20261108120022-bank-add-schedule-fields.ts`):
 
@@ -317,8 +314,8 @@ Paying a bill as one linked operation is part of the *Linked transfers* epic
 
 - **Path ids** (`:accountId`, `:id`) — the uniform 404, never 403. On the account-level
   occurrence payment and `bill-payments.json` routes, a path account that is not a debt → 404
-  (providers use the per-bill routes since #125, and get the same uniform 404 here). A `:dueDate` that is not an occurrence (off-schedule, before
-  `billsFrom`, hidden or archived account) → 404.
+  (providers use the per-bill routes, and get the same uniform 404 here). A `:dueDate` that is not
+  an occurrence (off-schedule, before `billsFrom`, hidden or archived account) → 404.
 - **Body account ids** (`provider_account_id`, `paying_account_id`) that are unknown, another
   owner's, in the other context, of the wrong type or an archived paying account (or archived
   provider) → **422 `ACCOUNT_NOT_FOUND`**, one generic body that never says which reason
@@ -412,18 +409,3 @@ On top of the [ownership contract](../bank.md#bank-ownership-contract):
 - Calendar feed (iCal / `.ics`): [#102](https://github.com/darthjee/ward/issues/102)
 - Automatic bill import: [#103](https://github.com/darthjee/ward/issues/103)
 - Projected balance: [#104](https://github.com/darthjee/ward/issues/104)
-
-## Differences from the original spec
-
-- **`paying_account`** — schedule fields and bills return `paying_account: { id, name } | null`;
-  requests take `paying_account_id`.
-- **Archived provider** — `GET`, `PATCH` and `DELETE /bills/:id.json` answer 404 for a bill
-  whose provider is archived (the spec only said such bills leave the Calendar).
-- **A schedule needs `bills_from`** — a `null` `bills_from` with `due_day` set means no
-  schedule ([#56](https://github.com/darthjee/ward/issues/56)).
-- **Provider bills** ([#119](https://github.com/darthjee/ward/issues/119)) — the provider-bills
-  `GET` reads a bill of an archived provider (one place of the split-provider spec said `404`);
-  `PATCH` / `DELETE` still answer `404`. `source_bill` is also set on one-off (`bill`)
-  occurrences, not only recurring ones.
-- The other details decided in #56 (the virtual generated column, undo codes, envelopes,
-  totals, pagination, description truncation, the `paid_on` limit) are recorded above.
