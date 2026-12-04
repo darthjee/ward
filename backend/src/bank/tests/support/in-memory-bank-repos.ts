@@ -17,7 +17,7 @@ import { sameDescription } from '../../provider-bill-conflicts.js';
 // (`ER_DUP_ENTRY`), the transactions' `ON DELETE RESTRICT` FK (`ER_ROW_IS_REFERENCED_2`) and the
 // details tables' `ON DELETE CASCADE` FK. Reads return copies, so a failed write
 // never leaves a half-mutated row behind (like a rolled-back statement). The real schema is
-// covered by `bank-schema.integration-spec.ts`.
+// covered by the `bank-schema.*.integration-spec.ts` specs.
 
 type Row = { id?: number; createdAt?: Date; updatedAt?: Date };
 

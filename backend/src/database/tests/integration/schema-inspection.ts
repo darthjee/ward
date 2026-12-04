@@ -59,6 +59,23 @@ export async function indexNames(ds: DataSource, table: string): Promise<string[
 }
 
 /**
+ * Lists the columns of one index, in index order.
+ *
+ * @param ds - an initialized test data source.
+ * @param table - the table name.
+ * @param index - the index name.
+ * @returns the column names of the index, ordered by their position in it.
+ */
+export async function indexColumns(ds: DataSource, table: string, index: string): Promise<string[]> {
+  const rows: Array<{ column: string }> = await ds.query(
+    `SELECT COLUMN_NAME AS \`column\` FROM information_schema.STATISTICS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ? ORDER BY SEQ_IN_INDEX`,
+    [table, index],
+  );
+  return rows.map(({ column }) => column);
+}
+
+/**
  * Inserts a bare user row (columns that exist from the first migration on) and returns its id.
  *
  * @param ds - an initialized test data source.
