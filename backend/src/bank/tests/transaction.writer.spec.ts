@@ -1,10 +1,9 @@
+import { PERSONAL } from './account.test-support.js';
 import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../account-types/regular-account.handler.js';
 import type { Transaction } from '../entities/transaction.entity.js';
-import { TransactionWriter } from '../transaction.writer.js';
-import { TransferPairWriter } from '../transfer-pair.writer.js';
-import { PERSONAL } from './account.test-support.js';
 import { buildReconciliationServices } from './support/build-reconciliation-services.js';
+import { buildTransactionWriters } from './support/build-transaction-writers.js';
 import { PaymentGeneratedQuery } from './support/in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from './support/in-memory-transfer-counterpart.query.js';
 
@@ -17,14 +16,12 @@ async function setup() {
   const other = await context.seedTransaction(destination.id, '2026-01-10', 500n);
   const counterpartQuery = new TransferCounterpartQuery(repos.transactions, repos.accounts, repos.reconciliations);
   const lookup = jest.spyOn(counterpartQuery, 'counterparts');
-  const collaborators = [
-    new PaymentGeneratedQuery(repos.billPayments, repos.accounts) as never,
-    query as never,
-    new AccountTypeRegistry([new RegularAccountHandler(), Object.assign(new RegularAccountHandler(), { type: 'investment' })]),
-    counterpartQuery as never,
-  ] as const;
-  const pairWriter = new TransferPairWriter({ manager } as never, ...collaborators);
-  const writer = new TransactionWriter({ manager } as never, ...collaborators, pairWriter);
+  const { writer, pairWriter } = buildTransactionWriters({ manager } as never, {
+    paymentGenerated: new PaymentGeneratedQuery(repos.billPayments, repos.accounts),
+    reconciliationQuery: query,
+    registry: new AccountTypeRegistry([new RegularAccountHandler(), Object.assign(new RegularAccountHandler(), { type: 'investment' })]),
+    counterpartQuery,
+  });
   const link = (...rows: Transaction[]): void => {
     rows.forEach((row) => Object.assign(repos.transactions.rows.find((stored) => stored.id === row.id) as Transaction, { transferId: 8 }));
   };
