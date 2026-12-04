@@ -91,7 +91,7 @@ JWT-protected (no `@Public()`), served by `auth/organization.controller.ts` and 
 `OrganizationService`. Bodies come only through `@StrictBody()` and accept only `name`. Every
 miss (unknown, malformed or non-member `:orgId`, a non-member global admin included) answers
 the uniform 404. See [Organizations](auth/organizations.md) for the rules and
-[Auth routes](../backend/routes/auth.md#organization-routes) for the per-endpoint detail.
+[Auth routes](../backend/routes/auth/organizations.md) for the per-endpoint detail.
 
 | Route | Body | Response | Cache class |
 |---|---|---|---|
