@@ -87,7 +87,7 @@ future-dated transactions later needs no data migration.
 | `description` | yes | yes | Trimmed, non-blank, at most 255 characters |
 | `notes` | no | yes | At most 2000 characters |
 | `reconciliationId` | no | no | Nullable FK to `bank_reconciliations`: `NULL` is uncleared, an open statement means ticked, a finished one means cleared. Set only by the [reconciliation](reconciliation.md#reconciliation-entity) routes, never by a transaction body |
-| `sentToAccountantAt` | no | no | Nullable `DATETIME`, provider-expense charges only, set and cleared by the [accountant hand-off](provider-expense.md#accountant-hand-off) |
+| `sentToAccountantAt` | no | no | Nullable `DATETIME`, provider-expense charges only, set and cleared by the [accountant hand-off](provider-expense.md#accountant-hand-off); the `sent_to_accountant_at` key is absent, not `null`, on every other transaction and ledger row |
 | `createdAt` / `updatedAt` | — | — | |
 
 - **Cleared rows are locked** — a row linked to a finished [reconciliation](reconciliation.md)
@@ -166,14 +166,3 @@ contract with no exception. It reads the resident config and does not load the l
 - Transaction categories: [#89](https://github.com/darthjee/ward/issues/89)
 - Ledger filters: [#90](https://github.com/darthjee/ward/issues/90)
 - Projected balance: [#104](https://github.com/darthjee/ward/issues/104)
-
-## Differences from the original spec
-
-- **`sent_to_accountant_at`** is present only on provider-expense charges; on every other
-  transaction and ledger row the key is **absent**, not `null`
-  ([#71](https://github.com/darthjee/ward/issues/71)).
-- A `PATCH` that turns a sent charge positive (a payment) clears its mark
-  ([#71](https://github.com/darthjee/ward/issues/71)).
-- **Within a day**, rows are ordered by `id` newest first (the spec said "by insertion order").
-- A ledger page past the last answers `transactions: []` and `opening: null`; `total_pages` is
-  at least 1.

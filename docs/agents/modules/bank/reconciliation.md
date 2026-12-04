@@ -1,8 +1,7 @@
 # Bank — Reconciliation
 
 Statement checkpoints, cleared transactions and their lock, for every account type of the
-[bank module](../bank.md). Epic [#85](https://github.com/darthjee/ward/issues/85), built by #164
-to #168 and folded into these docs by #157.
+[bank module](../bank.md).
 
 The routes are in [Routes — Bank](../../backend/routes/bank.md#reconciliations) and the UI is in
 [Bank — UI](ui.md#reconciliation). This page holds the model and the rules behind them.
@@ -297,7 +296,7 @@ stay off the list payload.
 
 - **Flag only** (cleared flag and cleared balance, compared by eye): rejected. Ward never knows
   the statement balance, so it cannot surface a mismatch itself.
-- **Flag plus statement plus import**: rejected for this epic. Parsers, fuzzy matching and an
+- **Flag plus statement plus import**: rejected. Parsers, fuzzy matching and an
   upload surface are a much larger, separate concern.
 - **Full lock** (no edit at all on a cleared row): rejected. It blocks harmless typo fixes in
   description and notes.
@@ -310,7 +309,7 @@ stay off the list payload.
 
 ## Deferred
 
-Recorded here with the follow-up epics created at fold time (#157):
+Follow-up epics:
 
 - Statement import (OFX / CSV upload and automatic matching): [#175](https://github.com/darthjee/ward/issues/175)
 - Statement-to-ledger drill-down (open the ledger filtered to one statement's rows): [#176](https://github.com/darthjee/ward/issues/176)

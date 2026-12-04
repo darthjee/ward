@@ -19,6 +19,9 @@ Code: `frontend/assets/js/components/resources/bank/` and
 - **Wrong-type deep links** redirect to the account's own section (a debt opened under
   `<ui>/accounts/:id` goes to `<ui>/debts/:id`, and so on); `GET /accounts/:id.json` returns any
   type.
+- **Stale remembered context** — a remembered context is checked against the loaded `/orgs.json`
+  list (no 404 request), and only at the entry hash; a direct stale URL renders `NotFound` with
+  "Go to Personal".
 - User input (names, notes, descriptions) is always rendered escaped, and no owner field is
   shown or sent.
 - **Role-gated controls** — in an organization, a `user` does not see the admin-only controls
@@ -43,8 +46,7 @@ The header's **Bank** dropdown has **Accounts**, **Debts**, **Investments**, **P
 
 The submenus are built on shared `bank/common` pieces (list, detail with ledger, inline
 transaction form, header and archive actions, common form fields, type guard, confirmation
-modal, error alert, schedule fields), parameterised per type, never copied
-([#55](https://github.com/darthjee/ward/issues/55)).
+modal, error alert, schedule fields), parameterised per type, never copied.
 
 - **List** — one type only, sorted by name, no pagination, amounts formatted with `Intl` in each
   account's currency and **no grand total** (currencies may differ). A *Show archived* toggle
@@ -177,7 +179,7 @@ account number, currency, balance.
 ## Providers
 
 `<ui>/providers…`: `provider_expense` accounts. A provider holds N
-[provider bills](bills.md#provider-bills) (epic [#119](https://github.com/darthjee/ward/issues/119)).
+[provider bills](bills.md#provider-bills).
 
 - **List** — columns name, provider, balance, **Bills**, for-accountant marker, currency (no total
   row). **New provider** button and an **Accountant hand-off** link. The right-aligned **Bills**
@@ -237,7 +239,8 @@ account number, currency, balance.
 
 **Debts** keep the account-level schedule:
 
-- **Create / Edit** gain **Bills from** (filled with today when a due day is first entered),
+- **Create / Edit** gain **Bills from** (filled with the browser's local today when a due day is
+  first entered; the backend fallback uses UTC today),
   **Show in Calendar** (on by default) and **Default paying account** (the owner's non-archived
   `regular` accounts in the account's currency; optional).
 - **Detail** shows those three values and a **Bill history**: payments and skips, newest first,
@@ -282,8 +285,7 @@ the Providers list.
 
 ## Calendar
 
-The Calendar lists the occurrences of debts, providers and one-off bills
-([#77](https://github.com/darthjee/ward/issues/77)):
+The Calendar lists the occurrences of debts, providers and one-off bills:
 
 - **Menu** — a **Calendar** entry in the Bank menu, at `<ui>/calendar`, per owner context.
 - **List view** (`<ui>/calendar`, the default):
@@ -304,13 +306,16 @@ The Calendar lists the occurrences of debts, providers and one-off bills
   nominal one when the weekend shift moved it ("due Sat 14, moved to Mon 16"), and the status.
   It links to the debt / provider detail page, or to the one-off bill's edit page.
 - **Pay** dialog (open / overdue) — amount (pre-filled from the expected amount, required; empty
-  when there is none), paid on (default today, not after today), paying account (pre-filled from
+  when there is none), paid on (default today; the browser's local today is the latest date
+  offered, while the server accepts up to UTC today plus one day), paying account (pre-filled from
   the default, required when that is null or archived), and **Also record the charge** for
   `provider_bill` and `bill` entries, on by default. Pay, Skip and Undo target the per-bill route
   (`provider-bills/:id/occurrences/:dueDate/payment.json`) for provider bills,
   `bills/:id/payment.json` for one-off `bill` entries, and the account route for debts. A 409
   reloads the entry.
-- **Skip** (open / overdue) and **Undo** (paid / skipped) ask for confirmation.
+- **Skip** (open / overdue) and **Undo** (paid / skipped) ask for confirmation. Undoing a paid
+  provider-bill or one-off bill entry also warns that the recorded charge may already have been
+  sent to the accountant.
 
 Decisions:
 
@@ -332,33 +337,3 @@ Decisions:
 Deferred: one view across Personal and every organization, *Combined calendar across owners*
 ([#101](https://github.com/darthjee/ward/issues/101)); subscribing from an external calendar
 app, *Calendar feed (iCal / `.ics`)* ([#102](https://github.com/darthjee/ward/issues/102)).
-
-## Differences from the original spec
-
-- **Paid on** may not be after the browser's local today, while the server accepts up to the
-  UTC today plus one day.
-- The **Also record the charge** box is shown for provider and one-off bill entries (the server
-  rejects `record_charge` for debts).
-- **Accounts list** has an extra Branch column.
-- **Delete** shows only on active accounts with no transactions.
-- **Add / edit bill**: save, cancel and delete return to the provider page (or the Providers
-  list); the paying account is required on edit too; the due date defaults to the local today;
-  409 `BILL_PAID` is shown on save as well as on delete; an unavailable `?provider=` is silently
-  dropped.
-- **Context switch** — `/bank/bills/...` maps to the Providers list.
-- **Bill history**: Undo is hidden on archived accounts; the "sent charge" warning is always
-  shown for paid provider and one-off payments; the list is paginated with an "Off-schedule"
-  badge.
-- **"Bills from" autofill** uses the browser's local today, while the backend fallback uses UTC
-  today.
-- **Calendar label** — one combined `<bill> / <provider>` link text, not separately styled primary
-  and secondary labels (split-provider spec, [#124](https://github.com/darthjee/ward/issues/124)).
-- **Pay amount** is required on every entry, not only when the expected amount is `null`.
-- **Provider bills** — the per-bill history page has a header and a back link; the Bills block
-  shows the expected amount on one-off rows too and is paginated; a refused delete gets a
-  kind-specific message; the provider select is locked when editing a recurring bill; Add bill
-  also appears in the shortcut bar.
-- **Stale remembered context** is checked against the loaded `/orgs.json` list (no 404
-  request), and only at the entry hash; a direct stale URL renders `NotFound` with "Go to
-  Personal".
-- **The accountant CSV** uses CRLF line endings.
