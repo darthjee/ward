@@ -1,7 +1,7 @@
+import { PERSONAL } from './account.test-support.js';
 import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../account-types/regular-account.handler.js';
 import type { Transaction } from '../entities/transaction.entity.js';
-import { PERSONAL } from './account.test-support.js';
 import { buildReconciliationServices } from './support/build-reconciliation-services.js';
 import { buildTransactionWriters } from './support/build-transaction-writers.js';
 import { PaymentGeneratedQuery } from './support/in-memory-payment-generated.query.js';
