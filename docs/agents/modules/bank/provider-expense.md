@@ -50,7 +50,7 @@ provider bills (see [bills.md § Provider bills](bills.md#provider-bills)).
   `provider_tax_id` `null`).
 - `for_accountant` never accepts `null`; `provider_tax_id` does, to clear it.
 - The nested `provider_expense` body accepts only `for_accountant` and `provider_tax_id`; any
-  other key (including a former schedule field such as `due_day`) → `400`.
+  other key (including a schedule field such as `due_day`) → `400`.
 - A currency change (only before any transaction) rescales every bill's `expected_amount` in
   one transaction with row locks (`200.00` BRL → `200` JPY; `12.50` BRL → JPY → 400, and the
   whole PATCH fails), and re-checks every bill's `paying_account_id`.
@@ -105,7 +105,9 @@ provider bills (see [bills.md § Provider bills](bills.md#provider-bills)).
 ### Marking as sent
 
 - **Mark as sent** is an explicit action, never automatic on download. It posts **exactly the
-  previewed ids**, never a re-evaluated range, and stamps `sentToAccountantAt`.
+  previewed ids**, never a re-evaluated range, and stamps `sentToAccountantAt`. The timestamp is
+  truncated to whole seconds, as stored by the `DATETIME` column, so the reply matches what is
+  read back later.
 - Re-marking is idempotent and keeps the original timestamp. **Mark as unsent** clears it (a
   per-charge undo on the provider detail page).
 - **All-or-nothing** — the ids are resolved in one owner-scoped query that locks the
@@ -182,9 +184,3 @@ prefills its amount from the provider's single recurring bill (empty with zero o
 - Refunds via categories: [#89](https://github.com/darthjee/ward/issues/89)
 - Linked transfers: [#86](https://github.com/darthjee/ward/issues/86)
 - Per-transaction bill link: [#140](https://github.com/darthjee/ward/issues/140)
-
-## Differences from the original spec
-
-- The **mark timestamp** is truncated to whole seconds, as stored by the `DATETIME` column, so
-  the reply matches what is read back later.
-- The **CSV** uses CRLF line endings (the spec didn't say).
