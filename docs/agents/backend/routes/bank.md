@@ -182,7 +182,7 @@ rules are in [Bank — Debt accounts](../../modules/bank/debt.md).
   unknown, another owner's, in the other context, not `regular` or archived → `422
   ACCOUNT_NOT_FOUND` (one generic body); a visible account of another currency → `422
   CURRENCY_MISMATCH`. A currency-changing account PATCH re-checks the stored default.
-- **`bills_summary`** (list only, [#133](https://github.com/darthjee/ward/issues/133)) — every
+- **`bills_summary`** (list only) — every
   `provider_expense` row of `GET <base>/accounts.json` (active and archived) carries a
   top-level field:
 
@@ -246,10 +246,9 @@ transaction routes unchanged.
 
 - Present on list rows, the detail and the create / update / archive / unarchive responses of
   provider-expense accounts; absent on other types. Loaded with one query per type on the list
-  (no N+1). Since [#125](https://github.com/darthjee/ward/issues/125) the provider carries no
-  schedule: the former schedule keys (`expected_amount`, `charge_frequency`, `due_day`,
-  `due_month`, `bills_from`, `show_in_calendar`, `paying_account`) are **absent**. The schedule
-  lives on each provider bill (see [Provider bills](#provider-bills)).
+  (no N+1). The provider carries no schedule, and none of `expected_amount`, `charge_frequency`,
+  `due_day`, `due_month`, `bills_from`, `show_in_calendar` or `paying_account` appears in its
+  payload. The schedule lives on each provider bill (see [Provider bills](#provider-bills)).
 - **Create** — optional; without it a row is still created (`for_accountant` `true`,
   `provider_tax_id` `null`).
 - **PATCH** — merged partially (omitted fields unchanged, `null` clears `provider_tax_id`).
@@ -258,7 +257,7 @@ transaction routes unchanged.
   `400`).
 - **`provider_tax_id`** — free text, trimmed, blank → `null`, at most 32 characters, no
   format check.
-- **`400`** — `provider_expense: null`, unknown fields inside it (**including any former
+- **`400`** — `provider_expense: null`, unknown fields inside it (**including any
   schedule field**, e.g. `provider_expense.due_day`), `provider_expense` on another type;
   `for_accountant` `null` (not nullable); `provider_tax_id` over 32.
 - **`409 ACCOUNT_ARCHIVED`** — any `provider_expense` field on an archived provider-expense
@@ -424,7 +423,7 @@ day, Saturday / Sunday → Monday); nothing is generated ahead of time. Tables:
 | GET | `<base>/accounts/:accountId/bill-payments.json?page=` | — | `200 { payments, pagination }` | `400` invalid `page`; `404` (also for regular / investment accounts) | `user-scoped` |
 
 The account-level `occurrences/:dueDate/payment.json` and `bill-payments.json` routes serve
-**debt accounts only** since #125: a `provider_expense` account answers the same uniform `404`
+**debt accounts only**: a `provider_expense` account answers the same uniform `404`
 as an unknown or foreign account. Providers are paid and listed per bill via
 `<base>/provider-bills/:id/occurrences/:dueDate/payment.json` and
 `<base>/provider-bills/:id/bill-payments.json` (see [Provider bills](#provider-bills)). The
@@ -449,9 +448,8 @@ as an unknown or foreign account. Providers are paid and listed per bill via
 ```
 
 - `kind` is the `OccurrenceKind`: `debt`, `provider_bill` (recurring provider bill) or `bill`
-  (one-off); `provider_bill` was named `provider` until
-  [#125](https://github.com/darthjee/ward/issues/125). `source_bill: { id, description }` is set
-  for both provider kinds and `null` for debts; `notes` never appears. `status` is `open`, `overdue`, `paid` or `skipped`;
+  (one-off). `source_bill: { id, description }` is set for both provider kinds and `null` for
+  debts; `notes` never appears. `status` is `open`, `overdue`, `paid` or `skipped`;
   `payment` is `{ id, status, paid_on, amount, paying_account: { id, name } | null }` or `null`.
 - `calendar.json` lists the occurrences whose **effective** date is in `[from, to]`, sorted by
   `effective_date`, then `kind`, the source bill id, the source account id and the one-off bill
@@ -493,7 +491,7 @@ a debt → `400`. Check order: path `404`, body `400`, paying account `422`, the
 
 - `:dueDate` is the **nominal** date (`YYYY-MM-DD`). A date that is not an occurrence
   (off-schedule, before `bills_from`, hidden or archived account) or, on the account-level
-  route, a non-debt account (providers included since #125) → `404`.
+  route, a non-debt account (providers included) → `404`.
 - **`paid`** writes the `bank_bill_payments` row plus a payment (+) on the source account, a
   withdrawal (−) on the paying account and, with `record_charge`, an unsent charge (−) on the
   provider (it feeds the accountant hand-off), all dated `paid_on`, described
@@ -710,18 +708,6 @@ are in [Bank — Bills → Provider bills](../../modules/bank/bills.md#provider-
 | 409 | `TRANSACTION_CLEARED` | Undo of a payment whose linked transaction is cleared |
 | 409 | `OCCURRENCE_ALREADY_PAID` | Paying or skipping an occurrence that already has a row |
 | 422 | `ACCOUNT_NOT_FOUND` / `CURRENCY_MISMATCH` | `paying_account_id` (or a one-off's move target currency) fails the checks; generic body |
-
-### Removed routes
-
-[#125](https://github.com/darthjee/ward/issues/125) removed the provider-level schedule:
-
-- the account-level provider aliases for pay / undo / history
-  (`accounts/:accountId/occurrences/:dueDate/payment.json`, `accounts/:accountId/bill-payments.json`)
-  now answer the uniform `404` for a `provider_expense` account; they remain for **debts only**;
-- the former schedule keys on the `provider_expense` object now answer `400`;
-- `409 PROVIDER_HAS_MULTIPLE_BILLS` no longer exists.
-
-`bills.json`, `bills/:id.json` and `bills/:id/payment.json` remain, for **one-offs only**.
 
 ### Caching
 
