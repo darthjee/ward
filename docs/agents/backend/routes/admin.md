@@ -106,7 +106,7 @@ self-deny is refused. The row is kept, so username and email stay taken.
 
 Mints a fresh password-reset token via `PasswordResetService#issueToken`, without invalidating
 the user's other outstanding tokens. Redeeming it for a denied user fails like an unknown token
-(see [Auth routes](auth.md#post-authreset-passwordjson)).
+(see [Auth routes](auth/password-recovery.md#post-authreset-passwordjson)).
 
 ### `POST /admin/users/:id/send-recovery-email.json`
 

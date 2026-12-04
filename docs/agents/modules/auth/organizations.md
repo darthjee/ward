@@ -6,7 +6,7 @@ not in `bank`. Part of the [Auth module](../auth.md).
 
 Related pages, not duplicated here:
 
-- [Auth routes](../../backend/routes/auth.md#organization-routes) — per-endpoint behavior.
+- [Auth routes](../../backend/routes/auth/organizations.md) — per-endpoint behavior.
 - [Frontend](../../architecture/frontend.md#owner-context-organizations) — context switcher,
   remembered context, router.
 - [Bank module](../bank.md) — the first user-or-organization-owned module and its
@@ -69,7 +69,7 @@ and **enforced on every request**. The roles are ranked `user` < `admin` < `owne
 
 - **Reads are open to every member**: every `GET` needs only membership.
 - The per-route matrix is in [Bank routes → Minimum role](../../backend/routes/bank.md#minimum-role);
-  the rename rule is in [Auth routes](../../backend/routes/auth.md#patch-orgsorgidjson).
+  the rename rule is in [Auth routes](../../backend/routes/auth/organizations.md#patch-orgsorgidjson).
 - **The personal context counts as `owner`**: the JWT user may do everything on their own data.
 - **No action is owner-only today.** The owner-only actions arrive with the deferred epics.
 - **Target member-management rules**, for [#82](https://github.com/darthjee/ward/issues/82) and
