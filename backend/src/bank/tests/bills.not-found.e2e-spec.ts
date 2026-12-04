@@ -26,7 +26,7 @@ describe('one-off bills - not found (e2e)', () => {
   describe.each(CONTEXTS)('in the %s context', (_context, orgId) => {
     describe('recurring provider bills stay out of the one-off contract', () => {
       const seedRecurring = async () => {
-        const fee = await provider(orgId);
+        const fee = await provider(app, orgId);
         const recurring = await repos.bills.save(Object.assign(repos.bills.create({}), {
           providerAccountId: fee.id,
           payingAccountId: null,
@@ -54,7 +54,7 @@ describe('one-off bills - not found (e2e)', () => {
       };
 
       it('lists one-offs only, with the amount in the body', async () => {
-        const { fee, bill } = await createBill(orgId);
+        const { fee, bill } = await createBill(app, orgId);
         await repos.bills.save(Object.assign(repos.bills.create({}), {
           providerAccountId: fee.id,
           payingAccountId: null,
@@ -74,10 +74,10 @@ describe('one-off bills - not found (e2e)', () => {
       it.each([['kind', 'recurring'], ['due_day', 5], ['charge_frequency', 'monthly'], ['due_month', 3], ['bills_from', '2026-01-01'], ['show_in_calendar', false]])(
         'rejects %s on POST and PATCH with 400',
         async (field, value) => {
-          const { body } = await setup(orgId);
-          const { bill } = await createBill(orgId);
+          const { body } = await setup(app, orgId);
+          const { bill } = await createBill(app, orgId);
 
-          await post(orgId, { ...body, [field]: value }).expect(400);
+          await post(app, orgId, { ...body, [field]: value }).expect(400);
           await send(app, 'patch', billPath(orgId, bill.id), ALICE, { [field]: value }).expect(400);
         },
       );
@@ -105,7 +105,7 @@ describe('one-off bills - not found (e2e)', () => {
     });
 
     it('hides the bills of an archived provider (404, and absent from the list)', async () => {
-      const { fee, bill } = await createBill(orgId);
+      const { fee, bill } = await createBill(app, orgId);
       await send(app, 'post', `${base(orgId)}/accounts/${fee.id}/archive.json`, ALICE).expect(200);
 
       expect((await send(app, 'get', billPath(orgId, bill.id), ALICE).expect(404)).body).toEqual(NOT_FOUND_BODY);
@@ -121,9 +121,9 @@ describe('one-off bills - not found (e2e)', () => {
     beforeAll(async () => {
       fixtures = await createOwnerFixtures(app);
       const billOf = async (user: string, orgId: number | null) => {
-        const fee = await provider(orgId, {}, user);
-        const paying = await regular(orgId, {}, user);
-        return (await post(orgId, { provider_account_id: fee.id, paying_account_id: paying.id, due_date: '2026-03-10', amount: '1', description: 'x' }, user)
+        const fee = await provider(app, orgId, {}, user);
+        const paying = await regular(app, orgId, {}, user);
+        return (await post(app, orgId, { provider_account_id: fee.id, paying_account_id: paying.id, due_date: '2026-03-10', amount: '1', description: 'x' }, user)
           .expect(201)).body.id as number;
       };
       bills = {

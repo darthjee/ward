@@ -25,9 +25,9 @@ describe('one-off bills - races (e2e)', () => {
   describe.each(CONTEXTS)('in the %s context', (_context, orgId) => {
     describe('races past the pre-checks (payment read under the bill row lock)', () => {
       it('answers 409 on delete when a payment is recorded meanwhile, keeping the bill and the payment', async () => {
-        const { fee, bill } = await createBill(orgId);
+        const { fee, bill } = await createBill(app, orgId);
         const locks = repos.bills.locks.length;
-        beforeNextTransaction(app, () => addPayment(fee.id, bill.id, 'paid'));
+        beforeNextTransaction(app, () => addPayment(repos, fee.id, bill.id, 'paid'));
 
         const response = await send(app, 'delete', billPath(orgId, bill.id), ALICE).expect(409);
 
@@ -38,9 +38,9 @@ describe('one-off bills - races (e2e)', () => {
       });
 
       it('answers 409 on a provider change when a payment is recorded meanwhile, leaving the payment on its provider', async () => {
-        const { fee, bill } = await createBill(orgId);
-        const other = await provider(orgId);
-        beforeNextTransaction(app, () => addPayment(fee.id, bill.id, 'paid'));
+        const { fee, bill } = await createBill(app, orgId);
+        const other = await provider(app, orgId);
+        beforeNextTransaction(app, () => addPayment(repos, fee.id, bill.id, 'paid'));
 
         const response = await send(app, 'patch', billPath(orgId, bill.id), ALICE, { provider_account_id: other.id }).expect(409);
 
@@ -50,12 +50,12 @@ describe('one-off bills - races (e2e)', () => {
       });
 
       it('answers the uniform 404 when the bill is deleted or moved meanwhile', async () => {
-        const { bill } = await createBill(orgId);
+        const { bill } = await createBill(app, orgId);
         beforeNextTransaction(app, () => repos.bills.delete({ id: bill.id }));
         expect((await send(app, 'patch', billPath(orgId, bill.id), ALICE, { description: 'Late' }).expect(404)).body).toEqual(NOT_FOUND_BODY);
 
-        const moved = await createBill(orgId);
-        const other = await provider(orgId);
+        const moved = await createBill(app, orgId);
+        const other = await provider(app, orgId);
         beforeNextTransaction(app, () => {
           (repos.bills.rows.find((row) => row.id === moved.bill.id) as { providerAccountId: number }).providerAccountId = other.id;
         });
