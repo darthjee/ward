@@ -1,0 +1,54 @@
+# Bank — Bills → Calendar
+
+Part of [Bank — Bills](../bills.md). How occurrences are derived (recurrence) and the shape the Calendar routes return.
+
+## Recurrence
+
+Applies to occurrences derived from debt accounts and recurring provider bills (pure helper
+`occurrence-generator.ts`). Each recurring bill is its own series: a provider with three
+recurring bills produces three series.
+
+- **A schedule exists** when `dueDay` **and** `billsFrom` are set, `showInCalendar` is `true`
+  and the account (for a bill, its provider) is not archived.
+- **Start** — the first occurrence is the first due date on or after `billsFrom`. The opening
+  date is not used, so an old loan produces no backlog of phantom overdue instalments.
+- **End** — open-ended. `instalmentCount` and a zero balance are not stop conditions; only
+  archiving or `showInCalendar` `false` stop it.
+- **Clamp** — `dueDay` 29–31 → the month's last day (31 → 30 Apr; 29–31 → 28 Feb, or 29 Feb in
+  leap years); yearly 29 Feb → 28 Feb in non-leap years. Exactly one occurrence per period.
+- **Weekends** — an occurrence on Saturday or Sunday has an **effective** date on the next
+  Monday. No holidays, no per-account rule: the *Business-day calendar for bills* epic
+  ([#100](https://github.com/darthjee/ward/issues/100)).
+- **Nominal vs effective** — the **nominal** date is after the clamp, before the shift.
+  Payments are keyed by the nominal date; the effective date is only for display and the
+  overdue check, so changing the shift rule never orphans a payment. One-off bills: both are
+  `dueDate`.
+- **Archived accounts** produce no occurrences, past or future; their payments stay stored and
+  reappear on unarchive.
+- **Overdue** — open (neither paid nor skipped) with an effective date before UTC today.
+
+## Occurrence shape
+
+The Calendar routes return derived occurrences and one-off bills in one `snake_case` shape:
+
+| Field | Notes |
+|---|---|
+| `kind` | `OccurrenceKind`: `debt`, `provider_bill` (derived from a recurring provider bill) or `bill` (one-off) |
+| `source_account` | `{ id, name, type }`: the debt / provider (for a one-off, its provider) |
+| `source_bill` | `{ id, description }` of the provider bill (recurring or one-off), `null` for debts; never `notes` |
+| `bill` | `{ id, description }` for one-offs, `null` otherwise |
+| `nominal_date` / `effective_date` | See [Recurrence](#recurrence) |
+| `expected_amount` | Decimal string, or `null` when the bill / account has none (the Pay dialog then requires an amount) |
+| `currency` | The source account's currency |
+| `status` | `open`, `overdue`, `paid` or `skipped` |
+| `payment` | `{ id, status, paid_on, amount, paying_account }` for paid / skipped, else `null` |
+| `default_paying_account` | `{ id, name }` or `null` |
+
+Sort: `effective_date`, then `kind`, then the **bill id before the source account id**, so two
+bills of one provider on the same day order deterministically. The 366-day range and the
+1000-occurrence caps count **total** occurrences across all bills, and `overdue.json` is bounded
+the same way, listing each recurring bill's unpaid occurrences independently.
+
+Accounts are exposed by id and name only. Totals are one entry per currency, never summed; the
+exact envelopes are in the [routes page](../../../backend/routes/bank/calendar.md#calendar-envelope-and-totals).
+

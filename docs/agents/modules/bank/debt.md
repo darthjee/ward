@@ -35,11 +35,11 @@ CASCADE`, no owner columns):
 | `interestPeriod` | `monthly` \| `yearly` | Required with `interestRate`, and only then |
 | `instalmentAmount` | `BIGINT` minor units, > 0 | Expected payment; within the amount bound; the bill's expected amount |
 | `instalmentFrequency` | `monthly` \| `yearly` | Default `monthly` |
-| `dueDay` | int 1–31 | Day an instalment is due; 29–31 clamp to the month's end (see [bills.md](bills.md#recurrence)) |
+| `dueDay` | int 1–31 | Day an instalment is due; 29–31 clamp to the month's end (see [bills.md → Calendar](bills/calendar.md#recurrence)) |
 | `dueMonth` | int 1–12 | Required when `yearly`, rejected when `monthly` |
 | `instalmentCount` | int 1–2147483647 | Informational; empty = open-ended |
 
-Plus the bill [schedule fields](bills.md#schedule-fields) (`billsFrom`, `showInCalendar`,
+Plus the bill [schedule fields](bills/provider-bills.md#schedule-fields) (`billsFrom`, `showInCalendar`,
 `payingAccountId`).
 
 ### Rules

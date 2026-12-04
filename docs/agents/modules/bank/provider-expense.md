@@ -2,7 +2,7 @@
 
 A provider-expense account is an `Account` with `type` `provider_expense`: **one account per
 provider** (one tax id, one ledger: an energy company, an ISP, a software vendor), which may
-hold several [provider bills](bills.md#provider-bills) (an ISP's internet, phone and mobile),
+hold several [provider bills](bills/provider-bills.md#provider-bills) (an ISP's internet, phone and mobile),
 tracking what the provider charges
 and what is paid to it. It also carries the **business expenses for the accountant**. It reuses
 [accounts.md](accounts.md) and [transactions.md](transactions.md). Part of the
@@ -41,7 +41,7 @@ CASCADE`, no owner columns):
 
 The provider carries **no schedule**: the schedule (expected amount, frequency, due day / month,
 `bills_from`, `show_in_calendar`) and the **default paying account** live on each of its
-provider bills (see [bills.md § Provider bills](bills.md#provider-bills)).
+provider bills (see [bills.md § Provider bills](bills/provider-bills.md#provider-bills)).
 `forAccountant` stays on the provider because it classifies the relationship, not one charge.
 
 ### Rules
