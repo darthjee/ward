@@ -5,7 +5,7 @@
 Served by `ProviderBillsController` and `ProviderBillPaymentsController`, delegating to the lazy
 `ProviderBillService`, `ProviderBillPaymentService` and `BillHistoryService`; bills resolve
 through `ProviderBillResolver`. The rules (kinds, validation matrix, payment keys, ownership)
-are in [Bank — Bills → Provider bills](../../../modules/bank/bills.md#provider-bills).
+are in [Bank — Bills → Provider bills](../../../modules/bank/bills/provider-bills.md#provider-bills).
 
 | Method | Route | Body | Success | Errors | Cache class |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ are in [Bank — Bills → Provider bills](../../../modules/bank/bills.md#provid
   (required, trimmed, at most 255), and optionally `expected_amount` (decimal string, `> 0`),
   `paying_account_id`, `notes` (at most 2000), the recurring group (`charge_frequency`,
   `due_day`, `due_month`, `bills_from`, `show_in_calendar`) and `due_date`, following the
-  [validation matrix](../../../modules/bank/bills.md#kinds). The body never accepts `id`,
+  [validation matrix](../../../modules/bank/bills/provider-bills.md#kinds). The body never accepts `id`,
   `created_at` or an owner.
 - **Update body** — the same fields, all optional (`null` clears), validated on the merged
   state, plus `kind` (accepted only when equal to the stored value, otherwise `409`) and

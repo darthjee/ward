@@ -179,7 +179,7 @@ account number, currency, balance.
 ## Providers
 
 `<ui>/providers…`: `provider_expense` accounts. A provider holds N
-[provider bills](bills.md#provider-bills).
+[provider bills](bills/provider-bills.md#provider-bills).
 
 - **List** — columns name, provider, balance, **Bills**, for-accountant marker, currency (no total
   row). **New provider** button and an **Accountant hand-off** link. The right-aligned **Bills**

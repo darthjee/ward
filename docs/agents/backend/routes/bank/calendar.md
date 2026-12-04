@@ -2,7 +2,7 @@
 
 [Routes — Bank](../bank.md) holds the base paths, shared rules and minimum role.
 
-Served by `CalendarController`, delegating to the lazy `CalendarService`; the occurrence-generation rules are in [Bills](bills.md).
+Served by `CalendarController`, delegating to the lazy `CalendarService`; the occurrence-generation rules are in [Bank — Bills → Calendar](../../../modules/bank/bills/calendar.md).
 
 | Method | Route | Body | Success | Errors | Cache class |
 |---|---|---|---|---|---|

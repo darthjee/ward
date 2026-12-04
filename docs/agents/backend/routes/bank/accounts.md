@@ -89,7 +89,7 @@ rules are in [Bank — Debt accounts](../../../modules/bank/debt.md).
 - **`409 ACCOUNT_ARCHIVED`** — any `debt` field on an archived debt (a field failing the
   format checks above is still a `400`, rejected by the validation pipe first).
 
-- **Schedule fields** (bills, see [Bank — Bills](../../../modules/bank/bills.md#schedule-fields)) — the object also
+- **Schedule fields** (bills, see [Bank — Bills](../../../modules/bank/bills/provider-bills.md#schedule-fields)) — the object also
   accepts `bills_from` (`YYYY-MM-DD` or `null`), `show_in_calendar` (boolean, not nullable,
   default `true`) and `paying_account_id` (positive integer or `null`), and returns
   `bills_from`, `show_in_calendar` and `paying_account: { id, name } | null` (never the raw

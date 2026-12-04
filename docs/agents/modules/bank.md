@@ -23,7 +23,10 @@ A provider holds N provider bills, each recurring or one-off.
 | [bank/debt.md](bank/debt.md) | Debt accounts: fields, sign rules, payments and interest, instalments as bills |
 | [bank/investment.md](bank/investment.md) | Investment accounts: ledger as current value, movements, informational fields |
 | [bank/provider-expense.md](bank/provider-expense.md) | Provider-expense accounts: payable ledger, provider fields, the accountant hand-off |
-| [bank/bills.md](bank/bills.md) | Hybrid bill model, provider bills and their kinds, schedule fields, recurrence, paying / skipping / undoing, payment keys |
+| [bank/bills.md](bank/bills.md) | Bills index: hybrid bill model, scope, data sensitivity and ownership, owning module, edge cases |
+| [bank/bills/provider-bills.md](bank/bills/provider-bills.md) | The `ProviderBill` entity and kinds, schedule fields, one-off bills (`bills.json` projection) |
+| [bank/bills/payments.md](bank/bills/payments.md) | Paying, skipping and undoing, payment keys, validation, bill history |
+| [bank/bills/calendar.md](bank/bills/calendar.md) | Recurrence rules and the occurrence shape |
 | [bank/reconciliation.md](bank/reconciliation.md) | Statement checkpoints, cleared transactions and their lock, the lock matrix, concurrency |
 | [bank/ui.md](bank/ui.md) | The Bank menu, per-type submenus, provider bills, Add / edit bill, Bill history, Calendar |
 
