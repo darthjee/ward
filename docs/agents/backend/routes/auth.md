@@ -4,7 +4,7 @@ Authentication and session management routes, served by two controllers under th
 prefix: `AuthController` (`auth/auth.controller.ts`, the classic routes below — login,
 register, refresh, logoff, status, recover, reset-password — all `@Public()`, since they exist to
 establish, renew or check credentials and must be reachable without an already-valid access
-token; plus the authenticated `PATCH /auth/account.json`) and
+token; plus the authenticated `GET /auth/account.json` and `PATCH /auth/account.json`) and
 `AuthorizationRequestController` (`auth/authorization-request.controller.ts`, the five
 device-authorization routes below — `create`/`poll` are `@Public()` for the same reason,
 `mine`/`authorize`/`deny` require the default `JwtGuard`). The organization routes
