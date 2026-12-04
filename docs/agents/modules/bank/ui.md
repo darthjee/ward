@@ -72,7 +72,7 @@ Statement reconciliation lives on the shared `bank/common` account detail page, 
 account types get it with no per-type copy (code under `bank/common/reconciliation/` and
 `bank/common/detail/`; client `ReconciliationsClient.js`, spread into `BankClient`). The model and
 rules are in [Reconciliation](reconciliation.md); the routes in
-[Routes — Bank](../../backend/routes/bank.md#reconciliations).
+[Routes — Bank](../../backend/routes/bank/reconciliations.md).
 
 ### Entry point and role gating
 

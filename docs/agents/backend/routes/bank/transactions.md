@@ -1,0 +1,66 @@
+# Routes — Bank → Transactions
+
+[Routes — Bank](../bank.md) holds the base paths, shared rules and minimum role.
+
+| Method | Route | Body | Success | Errors | Cache class |
+|---|---|---|---|---|---|
+| GET | `<base>/accounts/:accountId/transactions.json?page=N` | — | `200` ledger envelope | `400` invalid `page`; `404` | `user-scoped` |
+| POST | `<base>/accounts/:accountId/transactions.json` | `CreateTransactionDto` | `201` transaction | `400`; `404`; `409 ACCOUNT_ARCHIVED` | `never` |
+| PATCH | `<base>/accounts/:accountId/transactions/:transactionId.json` | `UpdateTransactionDto` | `200` transaction | `400`; `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED` | `never` |
+| DELETE | `<base>/accounts/:accountId/transactions/:transactionId.json` | — | `204` (hard delete) | `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED` | `never` |
+
+`CreateTransactionDto`: `date` (required), `amount` (required signed decimal string, non-zero,
+validated against the **account's** currency), `description` (required, trimmed, non-blank, at
+most 255 characters), `notes` (optional, at most 2000 characters). `UpdateTransactionDto`: the
+same fields, all optional. A transaction never moves between accounts.
+
+Transaction response: `{ id, date, amount, description, notes, payment_generated, reconciliation, created_at, updated_at }`.
+
+- **`payment_generated`** — boolean, never `null`: `true` when a bill payment of the same owner
+  (joined through its source account, filtered by the owner) references the transaction as its
+  payment, withdrawal or charge transaction. Always `false` on create. A PATCH runs the lookup
+  once and returns its value (for every role; a `user` editing a `true` one gets the `403`).
+
+- **`sent_to_accountant_at`** — present **only** on a charge (negative amount) of a
+  `provider_expense` account: the ISO timestamp of the accountant hand-off mark, or `null` when
+  unsent. On payments of provider-expense accounts and on every transaction of other account
+  types the key is **absent** (not `null`), so those responses are unchanged. The same rule
+  applies to the ledger rows (never on the virtual opening row).
+- The body never accepts `sent_to_accountant_at` / `sentToAccountantAt` (`400`); the mark is
+  set and cleared only by the [hand-off routes](accountant.md). A PATCH keeps the mark,
+  except one that turns a sent charge positive (a payment), which clears it; flipping it back
+  yields an unsent charge.
+
+## Ledger envelope and pagination
+
+The project's first paginated route; the `pagination` block is the convention for later ones.
+
+```json
+{
+  "transactions": [ { "id": 7, "date": "2026-11-01", "amount": "-12.50",
+                      "description": "…", "notes": null, "payment_generated": false,
+                      "reconciliation": null, "balance": "987.50" } ],
+  "opening": { "date": "2026-10-01", "amount": "1000.00", "balance": "1000.00" },
+  "last_reconciled_date": null,
+  "pagination": { "page": 1, "per_page": 50, "total_pages": 3, "total_count": 120 }
+}
+```
+
+- 50 rows per page, newest first (within a day, by `id`, newest first).
+- Rows of provider-expense **charges** also carry `sent_to_accountant_at` (ISO timestamp or
+  `null`); the key is absent on every other row and on `opening` (see
+  [Transactions](transactions.md)).
+- `payment_generated` (boolean, never `null`) is computed per row inside the ledger query with
+  a correlated, owner-scoped `EXISTS` over `bank_bill_payments` (no query per row), with the same
+  rule as the transaction response.
+- `reconciliation` is `null` (uncleared) or `{ id, status: 'open' | 'finished', statement_date }`;
+  `last_reconciled_date` is the latest finished `statement_date` or `null`. See
+  [Reconciliation locks on existing routes](reconciliations.md#reconciliation-locks-on-existing-routes).
+- `balance` is the running balance, computed with a window function over the account's whole
+  ledger before the `LIMIT`, so it is correct across pages.
+- `opening` is the virtual opening row (`opening_balance` − SUM(transactions dated before
+  `opening_date`); its `balance` equals its `amount`). It is set only on the last page and is
+  `null` on every other page.
+- `page` defaults to `1`; a non-numeric or `< 1` page → `400`. A page past the last answers
+  `transactions: []` and `opening: null` with the same metadata. `total_pages` is at least 1, so
+  an empty ledger has one page holding the opening row.

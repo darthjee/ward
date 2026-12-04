@@ -3,7 +3,7 @@
 Statement checkpoints, cleared transactions and their lock, for every account type of the
 [bank module](../bank.md).
 
-The routes are in [Routes — Bank](../../backend/routes/bank.md#reconciliations) and the UI is in
+The routes are in [Routes — Bank](../../backend/routes/bank/reconciliations.md) and the UI is in
 [Bank — UI](ui.md#reconciliation). This page holds the model and the rules behind them.
 
 ## Overview
@@ -117,7 +117,7 @@ latency target is set.
 - The ledger query adds the statement to each row with a `LEFT JOIN` placed **outside** the window
   subquery, on the at most 50 limited rows, so the whole-ledger window `SUM` of the running
   balance is not widened. See
-  [Routes — Bank](../../backend/routes/bank.md#reconciliation-locks-on-existing-routes).
+  [Routes — Bank](../../backend/routes/bank/reconciliations.md#reconciliation-locks-on-existing-routes).
 
 **Debt sign.** `statementBalance` is stored signed like the ledger. On a debt the statement shows
 the positive amount owed, so the UI negates it (as it does for the opening balance) and the API
@@ -160,7 +160,7 @@ always takes and returns the signed value.
 - **Opening anchor.** `openingDate` and `openingBalance` are locked once any statement exists,
   open or finished: 409 `ACCOUNT_RECONCILED`. The currency is locked the same way
   (`CURRENCY_LOCKED`). See [Accounts](accounts.md#statements) and
-  [Routes — Bank](../../backend/routes/bank.md#reconciliation-locks-on-existing-routes).
+  [Routes — Bank](../../backend/routes/bank/reconciliations.md#reconciliation-locks-on-existing-routes).
 - The accountant hand-off mark and the cleared marker are independent (see
   [Provider expense](provider-expense.md)).
 
@@ -255,7 +255,7 @@ the 512 MB Render tier.
 | Response fields | Every new field is derived from the caller's own, owner-scoped account and carries no owner, user or member field. The ledger-row `reconciliation` comes from a `LEFT JOIN` on `r.id = t.reconciliation_id AND r.account_id = t.account_id`, and the cleared-balance `SUM` is scoped the same way |
 | Account payload | `last_reconciliation` and `open_reconciliation_id` are on the account **detail only**, not on the list: no list UI reads them, and `statement_balance` is financial data that nothing on the list needs |
 | Data sensitivity | Statement balances are financial data. Bodies are never logged, and TypeORM query or parameter logging must stay off on these routes. All new 409 messages are fixed static text: they never carry a balance, difference, sum, date, id or count. 400 messages never echo the offending value |
-| Cache | No route is `public`. GETs are `user-scoped`, writes are `never` with `InvalidatesOwner()`. Navi warms nothing. See [Routes — Bank](../../backend/routes/bank.md#reconciliation-caching) |
+| Cache | No route is `public`. GETs are `user-scoped`, writes are `never` with `InvalidatesOwner()`. Navi warms nothing. See [Routes — Bank](../../backend/routes/bank/reconciliations.md#reconciliation-caching) |
 
 ### Input bounds
 
