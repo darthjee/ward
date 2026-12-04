@@ -11,15 +11,8 @@ tracks:
 
 Bank data is **user-or-organization-owned**: every record belongs to exactly one owner, the
 user (Personal) or an organization (see
-[Organizations → Data ownership](auth/organizations.md#data-ownership)). Built by Epic
-[#26](https://github.com/darthjee/ward/issues/26): backend
-[#48](https://github.com/darthjee/ward/issues/48), [#50](https://github.com/darthjee/ward/issues/50),
-[#52](https://github.com/darthjee/ward/issues/52), [#54](https://github.com/darthjee/ward/issues/54),
-[#71](https://github.com/darthjee/ward/issues/71), [#56](https://github.com/darthjee/ward/issues/56);
-frontend [#49](https://github.com/darthjee/ward/issues/49), [#51](https://github.com/darthjee/ward/issues/51),
-[#53](https://github.com/darthjee/ward/issues/53), [#55](https://github.com/darthjee/ward/issues/55),
-[#57](https://github.com/darthjee/ward/issues/57) and [#77](https://github.com/darthjee/ward/issues/77)
-(Calendar views, still open). Provider bills (a provider holding N recurring / one-off bills)
+[Organizations → Data ownership](auth/organizations.md#data-ownership)).
+Provider bills (a provider holding N recurring / one-off bills)
 came with Epic [#119](https://github.com/darthjee/ward/issues/119).
 
 ## Index
