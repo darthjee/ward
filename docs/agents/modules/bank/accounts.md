@@ -5,7 +5,7 @@ type ([debt](debt.md), [investment](investment.md), [provider expense](provider-
 adds only its own fields and reuses everything here. The ledger, balances and currency are in
 [transactions.md](transactions.md). Part of the [Bank module](../bank.md).
 
-Endpoints: [Routes — Bank → Accounts](../../backend/routes/bank.md#accounts).
+Endpoints: [Routes — Bank → Accounts](../../backend/routes/bank/accounts.md).
 
 ## Common account fields
 

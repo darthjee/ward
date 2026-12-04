@@ -10,6 +10,18 @@ entity/event-focused `docs/agents/modules/` pages.
 - [Bank](routes/bank.md) — `/bank/*.json` and `/orgs/:orgId/bank/*.json`: accounts
   (regular, debt, investment and provider-expense), transactions and the paginated ledger,
   the accountant hand-off, bills and the calendar (one-off bills, pay / skip / undo, bill
-  history), settings. Complete: every bank route is listed there.
+  history), settings. The index holds the cross-cutting rules (base paths, shared rules,
+  minimum role, settings); each part holds one controller (or a tightly coupled pair):
+  - [Accounts](routes/bank/accounts.md)
+  - [Transactions](routes/bank/transactions.md)
+  - [Accountant hand-off](routes/bank/accountant.md)
+  - [Calendar](routes/bank/calendar.md)
+  - [Bills](routes/bank/bills.md)
+  - [Provider bills](routes/bank/provider-bills.md)
+  - [Reconciliations](routes/bank/reconciliations.md)
 
 Future backend modules add their own entry here as they land.
+
+When a domain page is split, it uses `<domain>.md` (an index with the cross-cutting rules) plus
+`<domain>/<part>.md` (one part per controller or tightly coupled controller pair), as `bank`
+does.

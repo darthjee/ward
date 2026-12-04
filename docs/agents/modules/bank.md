@@ -106,7 +106,10 @@ See [Routes — Bank](../backend/routes/bank.md). Ten thin resident controllers
 `AccountantController`, `CalendarController`, `BillsController`, `BillPaymentsController`,
 `ProviderBillsController`, `ProviderBillPaymentsController`, `ReconciliationsController`)
 load the lazy `BankModule` on the first bank request and delegate to its services.
-`settings.json` reads the resident `BANK_CONFIG` and does not load the module.
+`settings.json` reads the resident `BANK_CONFIG` and does not load the module. The most used
+parts are [Accounts](../backend/routes/bank/accounts.md),
+[Transactions](../backend/routes/bank/transactions.md) and
+[Bills](../backend/routes/bank/bills.md).
 
 ## Cache classes
 

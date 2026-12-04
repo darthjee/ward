@@ -5,7 +5,7 @@ investment** (a specific CDB, fund…). A broker holding several assets is sever
 accounts. It reuses [accounts.md](accounts.md) and [transactions.md](transactions.md), and adds
 only what is specific to investments. Part of the [Bank module](../bank.md).
 
-Endpoints: [Routes — Bank → Investment object](../../backend/routes/bank.md#investment-object).
+Endpoints: [Routes — Bank → Investment object](../../backend/routes/bank/accounts.md#investment-object).
 
 ## Ledger as the current value
 

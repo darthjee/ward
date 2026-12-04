@@ -5,7 +5,7 @@ name rule and archive vs delete of [accounts.md](accounts.md) and the ledger of
 [transactions.md](transactions.md), and adds only the debt fields below. Part of the
 [Bank module](../bank.md).
 
-Endpoints: [Routes — Bank → Debt object](../../backend/routes/bank.md#debt-object).
+Endpoints: [Routes — Bank → Debt object](../../backend/routes/bank/accounts.md#debt-object).
 
 ## Ledger and sign rules
 

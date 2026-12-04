@@ -4,7 +4,7 @@ The **ledger** every account carries, how its **balance** is obtained, the `Tran
 entity, **currency** handling and the bank **settings**. Part of the
 [Bank module](../bank.md); the account fields and rules are in [accounts.md](accounts.md).
 
-Endpoints: [Routes — Bank → Transactions](../../backend/routes/bank.md#transactions) and
+Endpoints: [Routes — Bank → Transactions](../../backend/routes/bank/transactions.md) and
 [Settings](../../backend/routes/bank.md#settings).
 
 ## Ledger

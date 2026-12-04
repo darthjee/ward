@@ -8,8 +8,8 @@ and what is paid to it. It also carries the **business expenses for the accounta
 [accounts.md](accounts.md) and [transactions.md](transactions.md). Part of the
 [Bank module](../bank.md).
 
-Endpoints: [Routes — Bank → Provider-expense object](../../backend/routes/bank.md#provider-expense-object)
-and [Accountant hand-off](../../backend/routes/bank.md#accountant-hand-off).
+Endpoints: [Routes — Bank → Provider-expense object](../../backend/routes/bank/accounts.md#provider-expense-object)
+and [Accountant hand-off](../../backend/routes/bank/accountant.md).
 
 ## Payable ledger
 

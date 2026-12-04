@@ -6,8 +6,8 @@ derived from the debt account's own schedule, and a provider-expense account hol
 Calendar merges both. Part of the [Bank module](../bank.md); the
 pages are in [ui.md](ui.md).
 
-Endpoints: [Routes — Bank → Bills and calendar](../../backend/routes/bank.md#bills-and-calendar)
-and [Provider bills](../../backend/routes/bank.md#provider-bills).
+Endpoints: [Routes — Bank → Bills and calendar](../../backend/routes/bank/bills.md) ([calendar](../../backend/routes/bank/calendar.md))
+and [Provider bills](../../backend/routes/bank/provider-bills.md).
 
 ## Scope
 
@@ -35,7 +35,7 @@ to [#89](https://github.com/darthjee/ward/issues/89); receipts on paid bills to
 
 Entity `ProviderBill`, table `bank_provider_bills` (renamed from `bank_bills`, so one-off ids
 survived). One row per charge; many rows per provider. Managed through the provider-bills routes
-([Routes — Bank → Provider bills](../../backend/routes/bank.md#provider-bills)).
+([Routes — Bank → Provider bills](../../backend/routes/bank/provider-bills.md)).
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -227,7 +227,7 @@ bills of one provider on the same day order deterministically. The 366-day range
 the same way, listing each recurring bill's unpaid occurrences independently.
 
 Accounts are exposed by id and name only. Totals are one entry per currency, never summed; the
-exact envelopes are in the [routes page](../../backend/routes/bank.md#calendar-envelope-and-totals).
+exact envelopes are in the [routes page](../../backend/routes/bank/calendar.md#calendar-envelope-and-totals).
 
 ## Paying, skipping and undoing
 
