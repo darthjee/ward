@@ -1,21 +1,11 @@
 import type { INestApplication } from '@nestjs/common';
-import {
-  ALICE,
-  ALICE_ORG,
-  base,
-  BOB,
-  BOB_ORG,
-  buildBankTestApp,
-  createAccount,
-  NOT_FOUND_BODY,
-  send,
-  withoutTimestamp,
-} from './support/build-bank-test-app.js';
+import { type AccountRoute, describeCaching, describeUniform404 } from './support/account-type-e2e.js';
+import { ALICE, ALICE_ORG, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
 import type { ProviderExpenseResponse } from '../account-types/provider-expense-details.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './support/in-memory-ledger.query.js';
 import { ProviderBillsSummaryQuery } from './support/in-memory-provider-bills-summary.query.js';
-import { NOT_FOUND_CASES, ownerKeysIn, type OwnerFixtures } from './support/owner-matrix.js';
+import { ownerKeysIn } from './support/owner-matrix.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
@@ -26,7 +16,6 @@ jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./suppor
 // docs/agents/backend/routes/bank.md): the generic account routes with `type: provider_expense` and a nested
 // `provider_expense` object, in both owner contexts.
 
-type Method = 'get' | 'post' | 'patch' | 'delete';
 type Body = Record<string, unknown>;
 
 const DEFAULT_PROVIDER_EXPENSE = { for_accountant: true, provider_tax_id: null };
@@ -49,7 +38,7 @@ const SCHEDULE_FIELDS: Array<[string, unknown]> = [
 
 const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
 
-const PROVIDER_ROUTES: Array<[string, Method, (prefix: string, id: number | string) => string, object?]> = [
+const PROVIDER_ROUTES: AccountRoute[] = [
   ['GET detail', 'get', (prefix, id) => `${prefix}/accounts/${id}.json`],
   ['PATCH provider_expense', 'patch', (prefix, id) => `${prefix}/accounts/${id}.json`, { provider_expense: { for_accountant: false } }],
   ['DELETE', 'delete', (prefix, id) => `${prefix}/accounts/${id}.json`],
@@ -542,74 +531,23 @@ describe('provider-expense accounts (e2e)', () => {
     });
   });
 
-  describe('uniform 404', () => {
-    let fixtures: OwnerFixtures;
-    let reference: object;
-
-    beforeAll(async () => {
-      fixtures = {
-        alicePersonal: (await createProvider(null)).id,
-        aliceOrg: (await createProvider(ALICE_ORG)).id,
-        bobPersonal: (await createProvider(null, {}, BOB)).id,
-        bobOrg: (await createProvider(BOB_ORG, {}, BOB)).id,
-      } as OwnerFixtures;
-      reference = withoutTimestamp(await send(app, 'get', '/bank/accounts/999999.json', ALICE).expect(404));
-    });
-
-    it('has the standard not-found body', () => {
-      expect(reference).toEqual({ error: NOT_FOUND_BODY.error, statusCode: 404 });
-    });
-
-    describe.each(PROVIDER_ROUTES)('%s', (_route, method, path, body) => {
-      it.each(NOT_FOUND_CASES.map((matrixCase) => [matrixCase.label, matrixCase]))(
-        'answers the identical 404 for %s',
-        async (_label, { user, admin, orgId, accountId }) => {
-          const response = await send(app, method, path(base(orgId), accountId(fixtures)), user, body, admin);
-
-          expect(response.status).toBe(404);
-          expect(withoutTimestamp(response)).toEqual(reference);
-        },
-      );
-    });
-
-    it('answers the identical 404 on the provider list and create for a non-member :orgId', async () => {
-      const list = await send(app, 'get', `/orgs/${BOB_ORG}/bank/accounts.json?type=provider_expense`, ALICE).expect(404);
-      const create = await send(app, 'post', `/orgs/${BOB_ORG}/bank/accounts.json`, ALICE, { type: 'provider_expense', name: 'x' })
-        .expect(404);
-
-      [list, create].forEach((response) => expect(withoutTimestamp(response)).toEqual(reference));
-    });
-
-    it('changed nothing', () => {
-      [fixtures.alicePersonal, fixtures.aliceOrg, fixtures.bobPersonal, fixtures.bobOrg].forEach((id) => {
-        expect(repos.accounts.rows.find((row) => row.id === id)?.archivedAt).toBeNull();
-        expect(detailsOf(id)).toMatchObject({ forAccountant: true, providerTaxId: null });
-        expect(repos.transactions.rows.some((row) => row.accountId === id)).toBe(false);
-      });
-    });
+  describeUniform404({
+    type: 'provider_expense',
+    label: 'provider',
+    routes: PROVIDER_ROUTES,
+    getApp: () => app,
+    getRepos: () => repos,
+    create: createProvider,
+    assertUnchanged: (id) => {
+      expect(detailsOf(id)).toMatchObject({ forAccountant: true, providerTaxId: null });
+      expect(repos.transactions.rows.some((row) => row.accountId === id)).toBe(false);
+    },
   });
 
-  describe('caching', () => {
-    it('sends X-Cache-Allow and the user-scoped Cache-Control on GETs', async () => {
-      const created = await createProvider(null);
-
-      for (const path of ['/bank/accounts.json?type=provider_expense', `/bank/accounts/${created.id}.json`]) {
-        const response = await send(app, 'get', path, ALICE).expect(200);
-        expect(response.headers['x-cache-allow']).toBe('true');
-        expect(response.headers['x-skip-cache']).toBeUndefined();
-        expect(response.headers['cache-control']).toBe('private, no-store');
-      }
-    });
-
-    it('marks writes as never', async () => {
-      const created = await send(app, 'post', '/bank/accounts.json', ALICE, { type: 'provider_expense', name: uniqueName('Cache') })
-        .expect(201);
-      const patched = await patch(null, created.body.id, { provider_expense: { for_accountant: false } }).expect(200);
-
-      [created, patched].forEach((response) => {
-        expect(response.headers['x-skip-cache']).toBe('true');
-        expect(response.headers['cache-control']).toBe('no-store');
-      });
-    });
+  describeCaching({
+    type: 'provider_expense',
+    getApp: () => app,
+    create: createProvider,
+    patchBody: { provider_expense: { for_accountant: false } },
   });
 });
