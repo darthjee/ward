@@ -1,5 +1,5 @@
-import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
 import { DUE_DATE, PAID_AMOUNT } from './bills.fixtures.js';
+import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
 import { BillPayment } from '../../entities/bill-payment.entity.js';
 
 // Writers of the in-memory repos for the one-off bills e2e specs; they take `repos` explicitly so
