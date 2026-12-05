@@ -19,6 +19,7 @@ import { BillSourceResolver } from './bill-source.resolver.js';
 import { BillService } from './bill.service.js';
 import { CalendarQuery } from './calendar.query.js';
 import { CalendarService } from './calendar.service.js';
+import { CounterpartTransactionResolver } from './counterpart-transaction.resolver.js';
 import { Account } from './entities/account.entity.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
 import { DebtDetails } from './entities/debt-details.entity.js';
@@ -44,6 +45,7 @@ import { TransactionService } from './transaction.service.js';
 import { TransactionWriter } from './transaction.writer.js';
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
 import { TransferDestinationResolver } from './transfer-destination.resolver.js';
+import { TransferLinkWriter } from './transfer-link.writer.js';
 import { TransferPairWriter } from './transfer-pair.writer.js';
 import { TransferService } from './transfer.service.js';
 import { TransferWriter } from './transfer.writer.js';
@@ -113,6 +115,7 @@ export { TransferService } from './transfer.service.js';
     BillSourceResolver,
     CalendarQuery,
     CalendarService,
+    CounterpartTransactionResolver,
     LedgerQuery,
     PaymentGeneratedQuery,
     ProviderBillPaymentService,
@@ -125,6 +128,7 @@ export { TransferService } from './transfer.service.js';
     TransactionWriter,
     TransferCounterpartQuery,
     TransferDestinationResolver,
+    TransferLinkWriter,
     TransferPairWriter,
     TransferService,
     TransferWriter,
