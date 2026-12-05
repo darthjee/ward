@@ -11,12 +11,13 @@ function classified(attrs) {
 
 describe('transferErrors', () => {
   it('maps the pair codes', () => {
-    expect([...TRANSFER_MESSAGES.keys()]).toEqual(['TRANSFER_COUNTERPART_CLEARED', 'ACCOUNT_ARCHIVED']);
+    expect([...TRANSFER_MESSAGES.keys()]).toEqual(['TRANSFER_COUNTERPART_CLEARED', 'ACCOUNT_ARCHIVED', 'BILL_PAYMENT_TRANSACTION']);
   });
 
   [
     ['TRANSFER_COUNTERPART_CLEARED', 'The other side, in Savings, is cleared — undo its statement first.'],
     ['ACCOUNT_ARCHIVED', 'The other side, in Savings, is archived.'],
+    ['BILL_PAYMENT_TRANSACTION', 'Undo the payment from the bill instead.'],
   ].forEach(([code, message]) => {
     it(`replaces the message of ${code} on a linked row`, () => {
       expect(transferErrorFor(classified({ code }), linkedRow()))

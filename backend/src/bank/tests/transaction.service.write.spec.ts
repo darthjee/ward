@@ -230,7 +230,8 @@ describe('TransactionService', () => {
 
         await service.update(asRole('user'), 1, 5, { description: 'Tea' });
 
-        expect(paymentGenerated.isPaymentGenerated).toHaveBeenCalledTimes(1);
+        // The service's pre-check and the writer's own check under the locks.
+        expect(paymentGenerated.isPaymentGenerated).toHaveBeenCalledTimes(2);
         expect(transactionRepository.save).toHaveBeenCalled();
       });
 
@@ -247,13 +248,13 @@ describe('TransactionService', () => {
         ['an organization admin', asRole('admin')],
         ['an organization owner', asRole('owner')],
         ['the personal context', PERSONAL],
-      ])('allows %s, running the lookup once', async (_label, owner) => {
+      ])('allows %s, running the pre-check and the writer\'s lookup', async (_label, owner) => {
         const { service, transactionRepository, paymentGenerated } = generatedBy('paymentTransactionId');
 
         await service.update(owner, 1, 5, { description: 'Tea' });
 
         expect(transactionRepository.save).toHaveBeenCalled();
-        expect(paymentGenerated.isPaymentGenerated).toHaveBeenCalledTimes(1);
+        expect(paymentGenerated.isPaymentGenerated).toHaveBeenCalledTimes(2);
         expect(paymentGenerated.isPaymentGenerated).toHaveBeenCalledWith(owner, 5);
       });
 
@@ -285,7 +286,7 @@ describe('TransactionService', () => {
         payment_generated: false,
       });
 
-      expect(paymentGenerated.isPaymentGenerated).toHaveBeenCalledTimes(1);
+      expect(paymentGenerated.isPaymentGenerated).toHaveBeenCalledTimes(2);
       expect(transactionRepository.save).toHaveBeenCalled();
     });
 
@@ -329,11 +330,26 @@ describe('TransactionService', () => {
       expect(await conflictCode(service.update(PERSONAL, 1, 5, { description: 'Tea' }))).toBe(ErrorCodes.CONCURRENT_UPDATE);
     });
 
-    it('checks the archived account (409) before the payment-generated 403', async () => {
+    it('checks the payment-generated 403 before the archived account 409', async () => {
+      const { service, billPaymentRepository, manager } = setupTransactionService({ account: buildAccount({ archivedAt: new Date() }) });
+      billPaymentRepository.rows.push(Object.assign(new BillPayment(), { id: 1, sourceAccountId: 1, chargeTransactionId: 5 }));
+
+      await expect(service.update({ ...ORGANIZATION, role: 'user' }, 1, 5, {})).rejects.toThrow(ForbiddenException);
+      expect(manager.transaction).not.toHaveBeenCalled();
+    });
+
+    it('still answers the archived 409 to an admin on a payment-generated row', async () => {
       const { service, billPaymentRepository } = setupTransactionService({ account: buildAccount({ archivedAt: new Date() }) });
       billPaymentRepository.rows.push(Object.assign(new BillPayment(), { id: 1, sourceAccountId: 1, chargeTransactionId: 5 }));
 
-      expect(await conflictCode(service.update({ ...ORGANIZATION, role: 'user' }, 1, 5, {}))).toBe(ErrorCodes.ACCOUNT_ARCHIVED);
+      expect(await conflictCode(service.update({ ...ORGANIZATION, role: 'admin' }, 1, 5, {}))).toBe(ErrorCodes.ACCOUNT_ARCHIVED);
+    });
+
+    it('answers the 400 of a bad amount before the payment-generated 403', async () => {
+      const { service, billPaymentRepository } = setupTransactionService({ account: buildAccount() });
+      billPaymentRepository.rows.push(Object.assign(new BillPayment(), { id: 1, sourceAccountId: 1, chargeTransactionId: 5 }));
+
+      await expect(service.update({ ...ORGANIZATION, role: 'user' }, 1, 5, { amount: '0' })).rejects.toThrow(BadRequestException);
     });
 
     it('rejects an invalid amount before locking anything', async () => {

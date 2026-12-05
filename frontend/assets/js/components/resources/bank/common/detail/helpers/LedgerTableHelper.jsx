@@ -7,7 +7,8 @@ import { visibleRows } from '../../reconciliation/controllers/eligibility.js';
 import ClearedMarker from '../../reconciliation/ClearedMarker.jsx';
 import UnreconciledWarningBadge from '../../reconciliation/UnreconciledWarningBadge.jsx';
 import TransferMarker from '../../transfers/TransferMarker.jsx';
-import { isPairLocked } from '../../transfers/controllers/transferRow.js';
+import BillPaymentUndoHint from '../../transfers/BillPaymentUndoHint.jsx';
+import { isBillPaymentPair, isPairLocked } from '../../transfers/controllers/transferRow.js';
 import { canUnlinkRow } from '../../transfers/controllers/linkCandidates.js';
 import TransferRowActionsHelper from '../../transfers/helpers/TransferRowActionsHelper.jsx';
 
@@ -27,15 +28,24 @@ function renderNotes(notes) {
 
 /**
  * Render a row's Delete button, offered only to a role that may delete, and never on a
- * pair-locked row (cleared, or linked to a cleared or archived counterpart).
+ * pair-locked row (cleared, or linked to a cleared or archived counterpart). A linked
+ * bill-payment row gets the "Undo the payment from the bill" hint instead, locked or not.
  *
  * @param {object} transaction - The ledger row.
  * @param {{canDelete: boolean, busy: boolean}} state - Table state.
  * @param {{onDeleteTransaction: Function}} handlers - Row handlers.
- * @returns {React.ReactElement|null} The button, or `null`.
+ * @returns {React.ReactElement|null} The button, the hint, or `null`.
  */
 function renderDelete(transaction, { canDelete, busy }, handlers) {
-  if (!canDelete || isPairLocked(transaction)) {
+  if (!canDelete) {
+    return null;
+  }
+
+  if (isBillPaymentPair(transaction)) {
+    return <BillPaymentUndoHint transaction={transaction} />;
+  }
+
+  if (isPairLocked(transaction)) {
     return null;
   }
 

@@ -284,6 +284,15 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
   };
 
   const transfers = createInMemoryBankRepo(Transfer);
+  const deleteTransfer = transfers.delete;
+  // `bank_transactions.transfer_id` is ON DELETE RESTRICT: a transfer row outlives its transactions only by error.
+  transfers.delete = async (where: Where) => {
+    const doomed = new Set(transfers.rows.filter((row) => matches(row, where)).map((row) => row.id));
+
+    if (transactions.rows.some((row) => doomed.has(row.transferId as number))) throw mysqlError('ER_ROW_IS_REFERENCED_2');
+
+    return deleteTransfer(where);
+  };
 
   return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, reconciliations, transfers };
 }

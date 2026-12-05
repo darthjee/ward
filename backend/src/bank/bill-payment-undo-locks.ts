@@ -1,10 +1,12 @@
-import type { EntityManager } from 'typeorm';
+import { In, type EntityManager } from 'typeorm';
 import { Account } from './entities/account.entity.js';
 import type { BillPayment } from './entities/bill-payment.entity.js';
 import type { Reconciliation } from './entities/reconciliation.entity.js';
+import { Transaction } from './entities/transaction.entity.js';
 import { transactionCleared } from './reconciliation-conflicts.js';
 import { lockStatement } from './reconciliation-guards.js';
 import type { ReconciliationQuery } from './reconciliation.query.js';
+import { lockTransfer } from './transfer-locks.js';
 
 // The locks of a payment undo, in the fixed order of `docs/agents/modules/bank/reconciliation.md`, *Concurrency*
 // (*Concurrency*): the account rows in ascending id, then the open statements of those accounts,
@@ -58,16 +60,38 @@ export async function lockPaymentAccounts(manager: EntityManager, payment: BillP
 }
 
 /**
+ * Reads the transfer id of a linked bill pair from whichever of the payment and withdrawal rows still
+ * exists (both carry the same id). A plain read is enough inside the write transaction, unlike the
+ * pair writer's pre-read: a bill pair's `transfer_id` never changes, because link and unlink refuse
+ * payment-generated rows.
+ * @param {EntityManager} manager - The write transaction's manager.
+ * @param {BillPayment} payment - The payment row.
+ * @returns {Promise<number | null>} The transfer id; `null` for a skip, a charge-only leftover or an unlinked payment.
+ */
+async function readTransferId(manager: EntityManager, payment: BillPayment): Promise<number | null> {
+  const ids = [payment.paymentTransactionId, payment.withdrawalTransactionId].filter((id): id is number => id !== null);
+
+  if (ids.length === 0) {
+    return null;
+  }
+
+  const rows = await manager.getRepository(Transaction).find({ where: { id: In(ids) } });
+
+  return rows.find((row) => row.transferId !== null && row.transferId !== undefined)?.transferId ?? null;
+}
+
+/**
  * Locks the open statement of each account that has one (the accounts are already locked), then the
- * linked transaction rows, and refuses the undo when any of them is cleared.
+ * `bank_transfers` row of a linked pair (`FOR UPDATE`, serializing the undo against a mirrored edit),
+ * then the linked transaction rows, and refuses the undo when any of them is cleared.
  * @param {EntityManager} manager - The write transaction's manager.
  * @param {ReconciliationQuery} query - The statement lookups and the row lock.
  * @param {BillPayment} payment - The payment row.
- * @returns {Promise<void>}
+ * @returns {Promise<number | null>} The locked transfer id, or `null` when the payment is not linked.
  * @throws {ConflictException} 409 `TRANSACTION_CLEARED` when a linked row belongs to a finished statement.
  *   A ticked row passes: it is deleted and its tick goes with it.
  */
-export async function lockPaymentRows(manager: EntityManager, query: ReconciliationQuery, payment: BillPayment): Promise<void> {
+export async function lockPaymentRows(manager: EntityManager, query: ReconciliationQuery, payment: BillPayment): Promise<number | null> {
   const linked = linkedTransactions(payment);
   const open = new Map<number, Reconciliation | null>();
 
@@ -81,6 +105,12 @@ export async function lockPaymentRows(manager: EntityManager, query: Reconciliat
     open.set(accountId, statement);
   }
 
+  const transferId = await readTransferId(manager, payment);
+
+  if (transferId !== null) {
+    await lockTransfer(manager, transferId);
+  }
+
   for (const [accountId, ids] of linked) {
     const rows = await query.lockTransactions(manager, accountId, ids);
 
@@ -88,4 +118,6 @@ export async function lockPaymentRows(manager: EntityManager, query: Reconciliat
       throw transactionCleared();
     }
   }
+
+  return transferId;
 }

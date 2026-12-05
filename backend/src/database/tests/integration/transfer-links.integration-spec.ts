@@ -88,7 +88,7 @@ describe('linking and unlinking existing transactions as transfers (MySQL)', () 
     const owned = { findOwned: async (_owner: unknown, id: number) => accounts.findOneByOrFail({ id, userId: 1 }) };
 
     linkWriter = new TransferLinkWriter(transactions, new CounterpartTransactionResolver(transactions), paymentGenerated, query, counterpartQuery);
-    service = new TransactionService(transactions, owned as never, registry, {} as never, writer, counterpartQuery, pairWriter);
+    service = new TransactionService(transactions, owned as never, registry, {} as never, writer, counterpartQuery, pairWriter, paymentGenerated);
   });
 
   beforeEach(async () => {

@@ -86,8 +86,12 @@ On top of the [ownership contract](../bank.md#bank-ownership-contract):
 1. **Archived paying account** — can't be chosen for a new payment (422); if it is the stored
    default, the Pay dialog requires another choice. Existing payments are unaffected.
 2. **Archived provider** — all its bills leave the Calendar, and come back on unarchive.
-3. **Linked transaction edited or deleted by hand** — the payment row stays; undo removes only
-   the transactions that still exist.
+3. **Linked transaction edited or deleted by hand** — for a **linked pair** (payment-generated
+   with a `transfer`), deleting either row is refused (409 `BILL_PAYMENT_TRANSACTION`, undo the
+   payment instead) and an amount edit is mirrored on the other side and also updates the
+   payment's `amount` (the charge never follows). Only unlinked legacy pairs (see the backfill in
+   [Payments](bills/payments.md#paying-skipping-and-undoing)) and the charge keep the old
+   behaviour: the payment row stays and undo removes only the transactions that still exist.
 4. **Deleted paying account** — `ON DELETE SET NULL` on the default and on payment rows; the
    payment stays recorded.
 5. **Deleted source account or bill** — its payment rows go with it (`ON DELETE CASCADE`). The
@@ -95,7 +99,6 @@ On top of the [ownership contract](../bank.md#bank-ownership-contract):
 
 ## Deferred
 
-- Linked transfers (paying as one linked operation): [#86](https://github.com/darthjee/ward/issues/86)
 - Per-transaction bill link: [#140](https://github.com/darthjee/ward/issues/140)
 - Archive an individual provider bill: [#141](https://github.com/darthjee/ward/issues/141)
 - Currency conversion (Calendar totals across currencies): [#88](https://github.com/darthjee/ward/issues/88)

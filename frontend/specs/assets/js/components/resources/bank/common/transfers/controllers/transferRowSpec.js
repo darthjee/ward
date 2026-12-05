@@ -1,6 +1,6 @@
 import {
   counterpartAmountHint, counterpartHref, counterpartLockHint, counterpartOf, isCounterpartLocked,
-  isLinked, isPairLocked, transferOf,
+  isBillPaymentPair, isLinked, isPairLocked, transferOf,
 } from '../../../../../../../../../assets/js/components/resources/bank/common/transfers/controllers/transferRow.js';
 import linkedRow from '../../../../../../../../support/linkedRow.js';
 
@@ -30,6 +30,21 @@ describe('transferRow', () => {
   describe('isLinked', () => {
     it('is true for a linked row', () => {
       expect(isLinked(linkedRow())).toBeTrue();
+    });
+  });
+
+  describe('isBillPaymentPair', () => {
+    [
+      ['a linked payment-generated row', linkedRow({}, { payment_generated: true }), true],
+      ['a linked manual row', linkedRow({}, { payment_generated: false }), false],
+      ['a linked row without the flag', linkedRow(), false],
+      ['a charge row', { payment_generated: true, transfer: null }, false],
+      ['a payment-generated row without transfer', { payment_generated: true }, false],
+      ['no row', null, false],
+    ].forEach(([label, row, expected]) => {
+      it(`is ${expected} for ${label}`, () => {
+        expect(isBillPaymentPair(row)).toBe(expected);
+      });
     });
   });
 

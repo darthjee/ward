@@ -32,6 +32,13 @@ In an organization (see [Organizations → Roles](../auth/organizations.md#roles
 - editing a **payment-generated transaction** (one a bill payment created as its payment,
   withdrawal or charge transaction) needs `admin`. This depends on the record, so
   `TransactionService` checks it, not the route decorator; a `user` gets the uniform `403`;
+- a **linked bill-payment row** (payment-generated with a `transfer`, i.e. the payment and
+  withdrawal of a paid bill) follows the pair rules of [Transfers](transfers.md), plus: `DELETE`
+  of either row is `409 BILL_PAYMENT_TRANSACTION` ("Undo the payment from the bill instead"),
+  checked before the cleared / archived 409s; a mirrored amount edit also updates
+  `bank_bill_payments.amount` in the same DB transaction (the payment's `paid_on` and the
+  charge are untouched). The charge row stays outside the group and keeps its own edit / delete
+  rules. A `user` editing a payment-generated row gets the 403 before any 409;
 - every transaction in a response (ledger rows, create and update) carries
   `payment_generated: boolean`, owner-scoped; the UI hides Edit on such a row from a `user`.
 

@@ -45,6 +45,7 @@ import { BankExpandProviderBills20261117120025 } from '../../migrations/20261117
 import { BankContractProviderBills20261120120026 } from '../../migrations/20261120120026-bank-contract-provider-bills.js';
 import { BankCreateReconciliations20261123120027 } from '../../migrations/20261123120027-bank-create-reconciliations.js';
 import { BankCreateTransfers20261201120028 } from '../../migrations/20261201120028-bank-create-transfers.js';
+import { BankLinkBillPaymentTransfers20261205120029 } from '../../migrations/20261205120029-bank-link-bill-payment-transfers.js';
 
 type MigrationClass = new () => MigrationInterface;
 type MysqlOptions = MysqlConnectionOptions;
@@ -84,6 +85,7 @@ export const MIGRATIONS: ReadonlyArray<{ file: string; migration: MigrationClass
   { file: '20261120120026-bank-contract-provider-bills', migration: BankContractProviderBills20261120120026 },
   { file: '20261123120027-bank-create-reconciliations', migration: BankCreateReconciliations20261123120027 },
   { file: '20261201120028-bank-create-transfers', migration: BankCreateTransfers20261201120028 },
+  { file: '20261205120029-bank-link-bill-payment-transfers', migration: BankLinkBillPaymentTransfers20261205120029 },
 ];
 
 /** Every entity the app maps, so repositories resolve against the test database. */

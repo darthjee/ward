@@ -1,5 +1,6 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js';
+import { BillPayment } from '../entities/bill-payment.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
 import { buildTransferPair } from './support/build-transfer-pair.js';
 import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from './support/transaction-service-setup.js';
@@ -147,6 +148,146 @@ describe('TransactionService', () => {
       expect(await conflictCode(pair.service.delete(pair.owner, pair.checking.id, pair.source.id)))
         .toBe(ErrorCodes.TRANSFER_COUNTERPART_CLEARED);
       expect(pair.repos.transactions.rows).toHaveLength(2);
+    });
+  });
+
+  describe('a bill pair', () => {
+    // The pair seeded by `buildTransferPair` is a paid bill: the destination (savings, +5.00) is the payment on
+    // the debt account, the source (checking, -5.00) the withdrawal, and a charge sits on savings outside the group.
+    async function buildBillPair(owner?: Parameters<typeof buildTransferPair>[0]) {
+      const pair = await buildTransferPair(owner);
+      const charge = await pair.repos.transactions.save(pair.repos.transactions.create({
+        accountId: pair.savings.id, date: '2026-01-10', amount: -500n, description: 'Charge', notes: null,
+      }));
+      const payment = pair.repos.billPayments.create({
+        sourceAccountId: pair.savings.id,
+        payingAccountId: pair.checking.id,
+        status: 'paid',
+        amount: 500n,
+        paidOn: '2026-01-10',
+        paymentTransactionId: pair.destination.id,
+        withdrawalTransactionId: pair.source.id,
+        chargeTransactionId: charge.id,
+      } as Partial<BillPayment>);
+      await pair.repos.billPayments.save(payment);
+
+      return { ...pair, charge, payment };
+    }
+
+    describe('delete', () => {
+      it.each(['source', 'destination'] as const)('answers BILL_PAYMENT_TRANSACTION from the %s side, deleting nothing', async (name) => {
+        const pair = await buildBillPair();
+
+        expect(await conflictCode(pair.service.delete(pair.owner, pair[name].accountId, pair[name].id)))
+          .toBe(ErrorCodes.BILL_PAYMENT_TRANSACTION);
+        expect(pair.repos.transactions.rows).toHaveLength(3);
+        expect(pair.repos.transfers.rows).toHaveLength(1);
+        expect(pair.manager.transaction).not.toHaveBeenCalled();
+      });
+
+      it('wins over an archived account (either side)', async () => {
+        const pair = await buildBillPair();
+        pair.account(pair.savings.id).archivedAt = new Date();
+
+        expect(await conflictCode(pair.service.delete(pair.owner, pair.checking.id, pair.source.id)))
+          .toBe(ErrorCodes.BILL_PAYMENT_TRANSACTION);
+      });
+
+      it.each(['source', 'destination'] as const)('wins over a cleared %s side', async (name) => {
+        const pair = await buildBillPair();
+        const statement = await pair.seedStatement(pair[name].accountId, '2026-01-31', 0n, true);
+        Object.assign(pair.stored(pair[name].id) as Transaction, { reconciliationId: statement.id });
+
+        expect(await conflictCode(pair.service.delete(pair.owner, pair.checking.id, pair.source.id)))
+          .toBe(ErrorCodes.BILL_PAYMENT_TRANSACTION);
+      });
+
+      it('still deletes the charge, which is outside the group', async () => {
+        const pair = await buildBillPair();
+
+        await pair.service.delete(pair.owner, pair.savings.id, pair.charge.id);
+
+        expect(pair.stored(pair.charge.id)).toBeUndefined();
+        expect(pair.repos.transactions.rows).toHaveLength(2);
+      });
+    });
+
+    describe('update', () => {
+      const ADMIN = { ...ORGANIZATION, role: 'admin' } as const;
+      const USER = { ...ORGANIZATION, role: 'user' } as const;
+
+      it.each([
+        ['source', '-7.50', -750n, 750n],
+        ['destination', '7.50', 750n, -750n],
+      ] as const)('mirrors an amount edit from the %s side onto the counterpart and the bill payment', async (name, amount, edited, mirrored) => {
+        const pair = await buildBillPair();
+        const other = name === 'source' ? 'destination' : 'source';
+
+        await pair.service.update(pair.owner, pair[name].accountId, pair[name].id, { amount });
+
+        expect(pair.stored(pair[name].id)?.amount).toBe(edited);
+        expect(pair.stored(pair[other].id)?.amount).toBe(mirrored);
+        expect(pair.repos.billPayments.rows[0]).toMatchObject({ amount: 750n, paidOn: '2026-01-10' });
+        expect(pair.stored(pair.charge.id)?.amount).toBe(-500n);
+      });
+
+      it('leaves the bill payment alone for an unchanged amount or a date edit', async () => {
+        const pair = await buildBillPair();
+
+        await pair.service.update(pair.owner, pair.checking.id, pair.source.id, { amount: '-5' });
+        await pair.service.update(pair.owner, pair.checking.id, pair.source.id, { date: '2026-01-12', description: 'Out' });
+
+        expect(pair.repos.billPayments.rows[0]).toMatchObject({ amount: 500n, paidOn: '2026-01-10' });
+        expect(pair.stored(pair.destination.id)).toMatchObject({ date: '2026-01-10', description: pair.destination.description });
+      });
+
+      it('answers 403 to an organization user before any 409', async () => {
+        const pair = await buildBillPair(ADMIN);
+        pair.account(pair.checking.id).archivedAt = new Date();
+        pair.account(pair.savings.id).archivedAt = new Date();
+
+        await expect(pair.service.update(USER, pair.checking.id, pair.source.id, { description: 'x' })).rejects.toThrow(ForbiddenException);
+        await expect(pair.service.update(USER, pair.savings.id, pair.destination.id, { amount: '6' })).rejects.toThrow(ForbiddenException);
+      });
+
+      it('answers 403 to a user when only the counterpart account is archived', async () => {
+        const pair = await buildBillPair(ADMIN);
+        pair.account(pair.savings.id).archivedAt = new Date();
+
+        await expect(pair.service.update(USER, pair.checking.id, pair.source.id, { amount: '-6' })).rejects.toThrow(ForbiddenException);
+      });
+
+      it('answers the sign-flip 400 to a user before the 403', async () => {
+        const pair = await buildBillPair(ADMIN);
+
+        await expect(pair.service.update(USER, pair.checking.id, pair.source.id, { amount: '6' })).rejects.toThrow(BadRequestException);
+      });
+
+      it('answers the archived and counterpart-cleared 409s to an admin', async () => {
+        const pair = await buildBillPair(ADMIN);
+        const statement = await pair.seedStatement(pair.savings.id, '2026-01-31', 0n, true);
+        Object.assign(pair.stored(pair.destination.id) as Transaction, { reconciliationId: statement.id });
+
+        expect(await conflictCode(pair.service.update(ADMIN, pair.checking.id, pair.source.id, { amount: '-6' })))
+          .toBe(ErrorCodes.TRANSFER_COUNTERPART_CLEARED);
+
+        pair.account(pair.savings.id).archivedAt = new Date();
+
+        expect(await conflictCode(pair.service.update(ADMIN, pair.checking.id, pair.source.id, { amount: '-6' })))
+          .toBe(ErrorCodes.ACCOUNT_ARCHIVED);
+        expect(pair.repos.billPayments.rows[0]?.amount).toBe(500n);
+      });
+    });
+  });
+
+  describe('a manual transfer mirror', () => {
+    it('touches no bill payment', async () => {
+      const pair = await buildTransferPair();
+      pair.repos.billPayments.rows.push(Object.assign(new BillPayment(), { id: 9, sourceAccountId: pair.savings.id, amount: 500n }));
+
+      await pair.service.update(pair.owner, pair.checking.id, pair.source.id, { amount: '-7' });
+
+      expect(pair.repos.billPayments.rows[0]?.amount).toBe(500n);
     });
   });
 });

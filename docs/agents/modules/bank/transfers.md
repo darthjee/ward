@@ -24,9 +24,10 @@ Per-endpoint reference: [Routes — Bank → Transfers](../../backend/routes/ban
   may disagree; there is no automatic "Transfer to …" relabelling and no amount fix-up.
 - **Direction** comes from the signs; the body carries no direction.
 - **Link → unlink → link again** is allowed; each link creates a new `bank_transfers` row.
-- **Bill payments** (#180) are out of scope: a payment-generated row can be neither linked nor
-  unlinked by these routes (unlinking a bill payment is the Undo flow). #180 must keep that rule
-  when it moves bill payments onto the link model.
+- **Bill payments** ([#180](https://github.com/darthjee/ward/issues/180)) are linked by the
+  payment writer, not by these routes: a payment-generated row can be neither linked nor unlinked
+  here (taking a bill pair apart is the Undo flow). See
+  [Bills → Payments](bills/payments.md#paying-skipping-and-undoing).
 
 ## Validation when linking
 

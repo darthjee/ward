@@ -8,6 +8,7 @@ import { BillPayment } from '../entities/bill-payment.entity.js';
 import { ProviderBill } from '../entities/provider-bill.entity.js';
 import { Reconciliation } from '../entities/reconciliation.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
+import { Transfer } from '../entities/transfer.entity.js';
 import { paymentCommand, type PaymentCommand } from '../payment-body.js';
 import { paymentDescription } from '../payment-description.js';
 import { PERSONAL } from './account.test-support.js';
@@ -43,6 +44,9 @@ function fakeDatabase(failOn?: number, error: Error = new Error('write failed'))
     openStatement: jest.fn(async (_accountId: number, _manager?: unknown): Promise<Partial<Reconciliation> | null> => null),
     lockTransactions: jest.fn(async (_manager: unknown, _accountId: number, _ids: number[]): Promise<Array<{ id: number; reconciliationId: number | null }>> => []),
   };
+  // The undo's plain read of the pair rows' `transfer_id` (none by default: an unlinked payment).
+  const findTransactions = jest.fn(async (_options?: unknown): Promise<Array<{ id: number; transferId: number | null }>> => []);
+  const lockTransferRead = jest.fn(async (options?: unknown) => Object.assign(new Transfer(), { id: (options as { where: { id: number } }).where.id }));
   const lockStatementRead = jest.fn(async (options?: unknown) => Object.assign(new Reconciliation(), { id: (options as { where: { id: number } }).where.id }));
 
   const transaction = async <R>(work: (manager: unknown) => Promise<R>): Promise<R> => {
@@ -65,6 +69,18 @@ function fakeDatabase(failOn?: number, error: Error = new Error('write failed'))
             return lockStatementRead(options);
           }
 
+          if (entity === Transfer) {
+            order.push('transfer');
+            return lockTransferRead(options);
+          }
+
+          return Promise.reject(new Error('unexpected read'));
+        },
+        find: (options: unknown) => {
+          if (entity === Transaction) {
+            return findTransactions(options);
+          }
+
           return Promise.reject(new Error('unexpected read'));
         },
         create: (fields: Record<string, unknown>) => ({ ...fields }),
@@ -72,13 +88,13 @@ function fakeDatabase(failOn?: number, error: Error = new Error('write failed'))
           writes += 1;
           if (writes === failOn) throw error;
           const saved = { ...row, id: nextId++ };
-          staged.push({ entity: entity === Transaction ? 'transaction' : 'payment', row: saved });
+          staged.push({ entity: entity === Transaction ? 'transaction' : entity === Transfer ? 'transfer' : 'payment', row: saved });
           return saved;
         },
         delete: async (where: Record<string, unknown>) => {
           writes += 1;
           if (writes === failOn) throw error;
-          staged.push({ entity: entity === Transaction ? 'delete-transactions' : 'delete-payment', row: where });
+          staged.push({ entity: entity === Transaction ? 'delete-transactions' : entity === Transfer ? 'delete-transfer' : 'delete-payment', row: where });
           return { affected: 1 };
         },
       }),
@@ -90,7 +106,7 @@ function fakeDatabase(failOn?: number, error: Error = new Error('write failed'))
 
   const repository = { findOneBy, manager: { transaction } };
 
-  return { writer: new BillPaymentWriter(repository as never, { resolve } as never, reconciliation as never), committed, reconciliation, lockStatementRead, findOneBy, findOne, findProvider, resolve, order };
+  return { writer: new BillPaymentWriter(repository as never, { resolve } as never, reconciliation as never), committed, reconciliation, lockStatementRead, findTransactions, lockTransferRead, findOneBy, findOne, findProvider, resolve, order };
 }
 
 describe('BillPaymentWriter', () => {
@@ -100,14 +116,46 @@ describe('BillPaymentWriter', () => {
     const row = await writer.record(PERSONAL, TARGET, PAID);
 
     expect(committed.map(({ entity, row: written }) => [entity, written.accountId ?? null, written.amount])).toEqual([
+      ['transfer', null, undefined],
       ['transaction', 3, 1000n],
       ['transaction', 9, -1000n],
       ['transaction', 3, -1000n],
       ['payment', null, 1000n],
     ]);
-    expect(committed.slice(0, 3).every(({ row: written }) =>
+    expect(committed.slice(1, 4).every(({ row: written }) =>
       written.date === '2026-01-12' && written.description === 'Loan — 2026-01-10' && written.sentToAccountantAt === null)).toBe(true);
-    expect(row).toMatchObject({ status: 'paid', paymentTransactionId: 100, withdrawalTransactionId: 101, chargeTransactionId: 102 });
+    expect(row).toMatchObject({ status: 'paid', paymentTransactionId: 101, withdrawalTransactionId: 102, chargeTransactionId: 103 });
+  });
+
+  it('links the payment and the withdrawal to one transfer row and leaves the charge unlinked', async () => {
+    const { writer, committed } = fakeDatabase();
+
+    await writer.record(PERSONAL, TARGET, PAID);
+
+    const transfers = committed.filter(({ entity }) => entity === 'transfer');
+    const [payment, withdrawal, charge] = committed.filter(({ entity }) => entity === 'transaction').map(({ row }) => row);
+    expect(transfers).toHaveLength(1);
+    expect(payment.transferId).toBe(transfers[0].row.id);
+    expect(withdrawal.transferId).toBe(transfers[0].row.id);
+    expect(charge.transferId).toBeNull();
+  });
+
+  it('writes no charge row to link when record_charge is false', async () => {
+    const { writer, committed } = fakeDatabase();
+
+    await writer.record(PERSONAL, TARGET, { ...PAID, recordCharge: false });
+
+    const transactions = committed.filter(({ entity }) => entity === 'transaction').map(({ row }) => row);
+    expect(transactions).toHaveLength(2);
+    expect(transactions.every(({ transferId }) => transferId === committed[0].row.id)).toBe(true);
+  });
+
+  it('creates no transfer row for a skip', async () => {
+    const { writer, committed } = fakeDatabase();
+
+    await writer.record(PERSONAL, TARGET, { status: 'skipped' });
+
+    expect(committed.some(({ entity }) => entity === 'transfer')).toBe(false);
   });
 
   it('writes the target\'s provider bill id on the row', async () => {
@@ -121,7 +169,7 @@ describe('BillPaymentWriter', () => {
   it('records no charge without record_charge, and only the row for a skip', async () => {
     const paid = fakeDatabase();
     await paid.writer.record(PERSONAL, TARGET, { ...PAID, recordCharge: false });
-    expect(paid.committed.map(({ entity }) => entity)).toEqual(['transaction', 'transaction', 'payment']);
+    expect(paid.committed.map(({ entity }) => entity)).toEqual(['transfer', 'transaction', 'transaction', 'payment']);
 
     const skipped = fakeDatabase();
     const row = await skipped.writer.record(PERSONAL, TARGET, { status: 'skipped' });
@@ -129,7 +177,7 @@ describe('BillPaymentWriter', () => {
     expect(row).toMatchObject({ status: 'skipped', paidOn: null, amount: null, payingAccountId: null });
   });
 
-  it.each([1, 2, 3, 4])('rolls everything back when write #%i fails', async (failOn) => {
+  it.each([1, 2, 3, 4, 5])('rolls everything back when write #%i fails', async (failOn) => {
     const { writer, committed } = fakeDatabase(failOn);
 
     await expect(writer.record(PERSONAL, TARGET, PAID)).rejects.toThrow('write failed');
@@ -292,6 +340,53 @@ describe('BillPaymentWriter', () => {
       expect(lockStatementRead.mock.calls.map(([options]) => (options as { where: { id: number } }).where.id)).toEqual([30, 90]);
       expect(reconciliation.lockTransactions.mock.calls.map(([, accountId, ids]) => [accountId, ids])).toEqual([[3, [10]], [9, [11, 12]]]);
       expect(order).toEqual(['provider', 'provider', 'statement', 'statement']);
+    });
+
+    it('locks the transfer row after the statements and before the transaction rows, then deletes it after the transactions', async () => {
+      const { writer, reconciliation, findTransactions, lockTransferRead, order, committed } = fakeDatabase();
+      findTransactions.mockResolvedValue([{ id: 10, transferId: 77 }, { id: 11, transferId: 77 }]);
+      reconciliation.openStatement.mockImplementation(async () => ({ id: 20 }));
+      reconciliation.lockTransactions.mockImplementation(async () => {
+        order.push('rows');
+        return [];
+      });
+
+      await writer.remove(paid());
+
+      expect(lockTransferRead).toHaveBeenCalledWith({ where: { id: 77 }, lock: { mode: 'pessimistic_write' } });
+      expect(order).toEqual(['provider', 'provider', 'statement', 'statement', 'transfer', 'rows', 'rows']);
+      expect(committed.map(({ entity, row }) => [entity, row])).toEqual([
+        ['delete-transactions', expect.anything()],
+        ['delete-transfer', { id: 77 }],
+        ['delete-payment', { id: 5 }],
+      ]);
+    });
+
+    it('reads the transfer id from the withdrawal when the payment row is gone', async () => {
+      const { writer, findTransactions, lockTransferRead } = fakeDatabase();
+      findTransactions.mockResolvedValue([{ id: 10, transferId: 77 }]);
+
+      await writer.remove(Object.assign(paid(), { paymentTransactionId: null }));
+
+      expect(lockTransferRead).toHaveBeenCalledTimes(1);
+    });
+
+    it('skips the transfer lock and delete for an unlinked payment and for a skip', async () => {
+      const { writer, lockTransferRead, committed } = fakeDatabase();
+
+      await writer.remove(paid());
+
+      expect(lockTransferRead).not.toHaveBeenCalled();
+      expect(committed.map(({ entity }) => entity)).toEqual(['delete-transactions', 'delete-payment']);
+    });
+
+    it('deletes nothing, transfer included, when a linked row is cleared', async () => {
+      const { writer, reconciliation, findTransactions, committed } = fakeDatabase();
+      findTransactions.mockResolvedValue([{ id: 10, transferId: 77 }]);
+      reconciliation.lockTransactions.mockResolvedValue([{ id: 10, reconciliationId: 7 }]);
+
+      expect(await codeOf(writer.remove(paid()))).toMatchObject({ code: ErrorCodes.TRANSACTION_CLEARED });
+      expect(committed).toEqual([]);
     });
 
     it('locks a single account once when the paying account is the source', async () => {

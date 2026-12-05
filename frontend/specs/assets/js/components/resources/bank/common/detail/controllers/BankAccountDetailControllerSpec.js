@@ -120,6 +120,7 @@ describe('BankAccountDetailController', () => {
   [
     ['TRANSFER_COUNTERPART_CLEARED', 'The other side, in Savings, is cleared — undo its statement first.'],
     ['ACCOUNT_ARCHIVED', 'The other side, in Savings, is archived.'],
+    ['BILL_PAYMENT_TRANSACTION', 'Undo the payment from the bill instead.'],
   ].forEach(([code, message]) => {
     it(`shows the counterpart message of ${code} on a linked-row delete and reloads`, async () => {
       deps.client.deleteTransaction.and.rejectWith(new ApiError(409, 'Refused', code));
@@ -129,6 +130,14 @@ describe('BankAccountDetailController', () => {
       expect(deps.setError).toHaveBeenCalledWith(jasmine.objectContaining({ code, messages: [message] }));
       expect(deps.reload).toHaveBeenCalled();
     });
+  });
+
+  it('keeps the server message of an unknown 409 on a bill-pair delete', async () => {
+    deps.client.deleteTransaction.and.rejectWith(new ApiError(409, 'Cleared', 'TRANSACTION_CLEARED'));
+
+    await controller.deleteTransaction(linkedRow({}, { payment_generated: true }));
+
+    expect(deps.setError).toHaveBeenCalledWith(jasmine.objectContaining({ code: 'TRANSACTION_CLEARED', messages: ['Cleared'] }));
   });
 
   it('reloads on a linked-row 404', async () => {

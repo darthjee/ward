@@ -7,7 +7,7 @@
 | GET | `<base>/accounts/:accountId/transactions.json?page=N` | — | `200` ledger envelope | `400` invalid `page`; `404` | `user-scoped` |
 | POST | `<base>/accounts/:accountId/transactions.json` | `CreateTransactionDto` | `201` transaction | `400`; `404`; `409 ACCOUNT_ARCHIVED` | `never` |
 | PATCH | `<base>/accounts/:accountId/transactions/:transactionId.json` | `UpdateTransactionDto` | `200` transaction | `400`; `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED` | `never` |
-| DELETE | `<base>/accounts/:accountId/transactions/:transactionId.json` | — | `204` (hard delete) | `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED` | `never` |
+| DELETE | `<base>/accounts/:accountId/transactions/:transactionId.json` | — | `204` (hard delete) | `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `BILL_PAYMENT_TRANSACTION` | `never` |
 
 `CreateTransactionDto`: `date` (required), `amount` (required signed decimal string, non-zero,
 validated against the **account's** currency), `description` (required, trimmed, non-blank, at

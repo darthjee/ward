@@ -2,12 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, type EntityManager, type Repository } from 'typeorm';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
+import { syncBillPaymentAmount } from './bill-payment-amount-sync.js';
 import type { Account } from './entities/account.entity.js';
 import type { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
 import { PaymentGeneratedQuery } from './payment-generated.query.js';
-import { concurrentUpdate, mapDeadlock, transactionCleared } from './reconciliation-conflicts.js';
+import { concurrentUpdate, mapDeadlock } from './reconciliation-conflicts.js';
 import { assertNotArchived, lockAccount, lockStatement } from './reconciliation-guards.js';
 import { ReconciliationQuery, type LockedTransaction } from './reconciliation.query.js';
 import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from './transaction-edit-rules.js';
@@ -15,6 +16,7 @@ import { serializeTransaction, type TransactionResponse } from './transaction-re
 import { transferCounterpartCleared } from './transfer-conflicts.js';
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
 import { lockPairAccounts, lockPairRows, lockTransfer } from './transfer-locks.js';
+import { assertDeletable, assertNotBillPayment } from './transfer-pair-guards.js';
 import type { OwnerContext } from '../core/owner-context.js';
 import { ownerNotFound } from '../core/parse-id.js';
 
@@ -104,7 +106,8 @@ export class TransferPairWriter {
    * @returns {Promise<void>}
    * @throws {NotFoundException} The uniform 404 when a part of the transfer is not found.
    * @throws {ConflictException} 409 `ACCOUNT_ARCHIVED` (either account), `TRANSACTION_CLEARED`,
-   *   `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE`.
+   *   `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE`; 409 `BILL_PAYMENT_TRANSACTION` when a side
+   *   is a bill-payment row (re-checked under the locks).
    */
   async delete(owner: OwnerContext, accountId: number, transactionId: number): Promise<void> {
     await mapDeadlock(() => this.#deletePair(owner, { id: transactionId, accountId }));
@@ -148,7 +151,6 @@ export class TransferPairWriter {
 
   // Both transactions first: the FK from them to the transfer row is `ON DELETE RESTRICT`.
   async #deletePair(owner: OwnerContext, ref: RowRef): Promise<void> {
-    // Outside the write transaction, like the pre-reads of `#updatePair`.
     const transferId = await this.#findTransferId(ref);
     const counterpartRef = await this.#findCounterpart(transferId, ref.id);
 
@@ -159,7 +161,11 @@ export class TransferPairWriter {
 
       const rows = await lockPairRows(manager, this.query, [ref, counterpartRef]);
 
-      assertDeletable(await this.#reread(manager, transferId, side, rows), await this.#reread(manager, transferId, other, rows));
+      const addressed = await this.#reread(manager, transferId, side, rows);
+      const counterpart = await this.#reread(manager, transferId, other, rows);
+
+      await assertNotBillPayment(this.paymentGenerated, owner, [addressed, counterpart]);
+      assertDeletable(addressed, counterpart);
 
       await manager.getRepository(Transaction).delete({ id: In([ref.id, counterpartRef.id]) });
       await manager.getRepository(Transfer).delete({ id: transferId });
@@ -272,8 +278,7 @@ export class TransferPairWriter {
     return serializeTransaction(saved, edited.account, paymentGenerated, statement, counterparts.get(saved.id) ?? null);
   }
 
-  // Decided on the amount re-read under the locks: an unchanged one (a retry, or a form sending
-  // every field) writes nothing on the counterpart, even a cleared one.
+  // Decided on the amount re-read under the locks: an unchanged one writes nothing (even a cleared counterpart).
   async #mirror(manager: EntityManager, edited: LockedTransaction, counterpart: LockedSide, amount: bigint): Promise<void> {
     if (amount === edited.amount) {
       return;
@@ -285,16 +290,6 @@ export class TransferPairWriter {
 
     counterpart.transaction.amount = -amount;
     await manager.getRepository(Transaction).save(counterpart.transaction);
-  }
-}
-
-// The addressed side always wins: its own code names the statement the caller can act on.
-function assertDeletable(addressed: LockedSide, counterpart: LockedSide): void {
-  if (cleared(addressed.locked, addressed.open)) {
-    throw transactionCleared();
-  }
-
-  if (cleared(counterpart.locked, counterpart.open)) {
-    throw transferCounterpartCleared();
+    await syncBillPaymentAmount(manager, [edited.id, counterpart.id], amount);
   }
 }

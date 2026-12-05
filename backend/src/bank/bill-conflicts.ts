@@ -20,3 +20,13 @@ export function billPaid(): ConflictException {
     message: 'The bill is paid; undo the payment first',
   });
 }
+
+/**
+ * @returns {ConflictException} 409: a linked bill-payment transaction cannot be deleted by hand.
+ */
+export function billPaymentTransaction(): ConflictException {
+  return new ConflictException({
+    code: ErrorCodes.BILL_PAYMENT_TRANSACTION,
+    message: 'Undo the payment from the bill instead',
+  });
+}

@@ -593,7 +593,8 @@ describe('bank schema (MySQL)', () => {
 
   describe('down', () => {
     it('drops bank_transfers, then bank_reconciliations, restores the provider schedule, drops the bill tables, then the schedule fields, then sent_to_accountant_at, then bank_provider_expense_details, bank_investment_details, bank_debt_details, then bank_transactions, then bank_accounts', async () => {
-      // First undo the transfers (drops the table and the transactions link).
+      // First undo the bill payment transfers link (data only), then the transfers (drops the table and the transactions link).
+      await ds.undoLastMigration();
       await ds.undoLastMigration();
       expect(await tableNames(ds)).not.toContain(TRANSFERS);
       expect(await columnInfo(ds, TRANSACTIONS, 'transfer_id')).toBeUndefined();

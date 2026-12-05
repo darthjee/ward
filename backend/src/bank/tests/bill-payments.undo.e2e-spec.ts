@@ -32,6 +32,7 @@ jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-le
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../accountant-charges.query.js', () => jest.requireActual('./support/in-memory-accountant-charges.query.js'));
+jest.mock('../payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
 jest.mock('../reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
 jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
@@ -59,6 +60,10 @@ describe('bill payments - undo and provider bills (e2e)', () => {
         }).expect(201)).body.id;
         await payBill(app, orgId, billOf(repos, fee.id), '2026-01-05', paid(checking.id)).expect(201);
         const withdrawal = repos.transactions.rows.find((row) => row.accountId === checking.id)?.id as number;
+        // A pre-backfill payment is unlinked: only then can its withdrawal be deleted by hand.
+        repos.transactions.rows.forEach((row) => {
+          row.transferId = null;
+        });
         await send(app, 'delete', `${base(orgId)}/accounts/${checking.id}/transactions/${withdrawal}.json`, ALICE).expect(204);
 
         const response = await undoBill(app, orgId, billOf(repos, fee.id), '2026-01-05').expect(204);
