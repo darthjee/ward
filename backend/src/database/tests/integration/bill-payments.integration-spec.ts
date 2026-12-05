@@ -7,6 +7,7 @@ import { BillPayment } from '../../../bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../bank/entities/provider-bill.entity.js';
 import { Reconciliation } from '../../../bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../bank/entities/transaction.entity.js';
+import { Transfer } from '../../../bank/entities/transfer.entity.js';
 import { PayingAccountResolver } from '../../../bank/paying-account.resolver.js';
 import { ProviderBillResolver } from '../../../bank/provider-bill.resolver.js';
 import { ProviderBillService } from '../../../bank/provider-bill.service.js';
@@ -69,6 +70,72 @@ describe('bill payment writes (MySQL)', () => {
     await writer.remove(row);
     expect(await transactions.count()).toBe(0);
     expect(await payments.count()).toBe(0);
+    expect(await ds.getRepository(Transfer).count()).toBe(0);
+  });
+
+  describe('the linked pair', () => {
+    async function pay(recordCharge: boolean) {
+      const provider = await insertAccount('provider_expense');
+      const paying = await insertAccount('regular');
+      const target = { sourceAccountId: provider.id, billId: null, providerBillId: null, nominal: '2026-01-05', label: 'Fee', currency: 'BRL' };
+      const row = await writer.record(ALICE, target, { ...PAID, recordCharge, payingAccountId: paying.id });
+
+      return { row };
+    }
+
+    it('links the payment and the withdrawal to one transfer row and leaves the charge out', async () => {
+      const { row } = await pay(true);
+
+      const [payment, withdrawal, charge] = await Promise.all([row.paymentTransactionId, row.withdrawalTransactionId, row.chargeTransactionId]
+        .map((id) => transactions.findOneByOrFail({ id: id as number })));
+      expect(payment.transferId).not.toBeNull();
+      expect(withdrawal.transferId).toBe(payment.transferId);
+      expect(charge.transferId).toBeNull();
+      expect(await ds.getRepository(Transfer).count()).toBe(1);
+    });
+
+    it('removes the transfer row on undo without tripping the RESTRICT FK', async () => {
+      const { row } = await pay(false);
+
+      await writer.remove(row);
+
+      expect(await ds.getRepository(Transfer).count()).toBe(0);
+      expect(await transactions.count()).toBe(0);
+    });
+
+    it('serializes an undo behind a holder of the transfer row lock', async () => {
+      const { row } = await pay(true);
+      const transferId = (await transactions.findOneByOrFail({ id: row.paymentTransactionId as number })).transferId as number;
+      const runner = ds.createQueryRunner();
+      await runner.startTransaction();
+      await runner.manager.getRepository(Transfer).findOne({ where: { id: transferId }, lock: { mode: 'pessimistic_write' } });
+
+      let done = false;
+      const undone = writer.remove(row).then(() => {
+        done = true;
+      });
+      await settle();
+      expect(done).toBe(false);
+      await runner.commitTransaction();
+      await runner.release();
+      await undone;
+
+      expect(await ds.getRepository(Transfer).count()).toBe(0);
+      expect(await payments.count()).toBe(0);
+    });
+
+    it('undoes an unlinked (pre-backfill) payment as before', async () => {
+      const { row } = await pay(true);
+      const { transferId } = await transactions.findOneByOrFail({ id: row.paymentTransactionId as number });
+      await transactions.update({ id: row.paymentTransactionId as number }, { transferId: null });
+      await transactions.update({ id: row.withdrawalTransactionId as number }, { transferId: null });
+      await ds.getRepository(Transfer).delete({ id: transferId as number });
+
+      await writer.remove(row);
+
+      expect(await transactions.count()).toBe(0);
+      expect(await payments.count()).toBe(0);
+    });
   });
 
   describe('undo under the reconciliation locks', () => {

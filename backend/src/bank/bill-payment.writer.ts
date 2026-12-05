@@ -120,9 +120,9 @@ export class BillPaymentWriter {
 
   /**
    * Undoes a payment: deletes the transactions it created that still exist
-   * (even a charge already sent to the accountant), then the row. One DB transaction takes the
-   * account rows (ascending id), the open statements, then the linked transaction rows, and
-   * re-checks the archived rule under those locks.
+   * (even a charge already sent to the accountant), then the transfer row of a linked pair, then the row. One DB
+   * transaction takes the account rows (ascending id), the open statements, the transfer row, then the linked
+   * transaction rows, and re-checks the archived rule under those locks.
    * @param {BillPayment} payment - The payment row.
    * @returns {Promise<void>}
    * @throws {NotFoundException} 404 for a skip on an archived source.
@@ -142,10 +142,15 @@ export class BillPaymentWriter {
       }
 
       assertUndoable(payment, source, accounts.get(payment.payingAccountId ?? 0) ?? null);
-      await lockPaymentRows(manager, this.reconciliation, payment);
+      const transferId = await lockPaymentRows(manager, this.reconciliation, payment);
 
       if (ids.length > 0) {
         await manager.getRepository(Transaction).delete({ id: In(ids) });
+      }
+
+      // The FK is ON DELETE RESTRICT: the transfer row goes after its transactions.
+      if (transferId !== null) {
+        await manager.getRepository(Transfer).delete({ id: transferId });
       }
 
       await manager.getRepository(BillPayment).delete({ id: payment.id });
