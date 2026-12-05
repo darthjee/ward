@@ -66,6 +66,30 @@ modal, error alert, schedule fields), parameterised per type, never copied.
   date defaults to today, opening balance to 0. `type` is never shown: it comes from the
   submenu.
 
+## Linked transfers: link / unlink
+
+[#181](https://github.com/darthjee/ward/issues/181) — on the shared `bank/common` account
+detail ledger (rules: [Bank — Transfers](transfers.md)).
+
+- **Link as transfer** — on an unlinked, non-payment-generated row of an active account, opens
+  a two-step picker (`transfers/LinkTransferModal.jsx`):
+  1. **Account** — the owner's active accounts of the same currency, excluding this account and
+     `provider_expense` (the same list as the new-transfer destination select, shared through
+     `eligibleDestinations` / `useTransferDestinations`).
+  2. **Row** — that account's paginated ledger. Rows that can't be linked are shown disabled
+     with a reason computed client-side (`transfers/controllers/linkCandidates.js`): "bill
+     payment", "already linked", "amount doesn't match" (amount ≠ −X, compared as decimal
+     strings). Choosing an enabled row calls the link POST, then closes and reloads.
+- **Unlink transfer** — on a linked, non-payment-generated row (also on an archived account),
+  with a confirmation: "Both rows stay as independent transactions in `<this>` and
+  `<counterpart>`."
+- **Errors** — `TRANSACTION_NOT_LINKABLE` (per `reason` / `side`), `TRANSFER_AMOUNT_MISMATCH`,
+  `TRANSACTION_NOT_FOUND` and `TRANSACTION_NOT_LINKED` map to readable messages
+  (`transfers/controllers/transferErrors.js`, `linkErrorFor`); on a 409 / 422 the picker reloads
+  the row page (a race lost between listing and linking is the realistic case).
+- **Role gating** — both actions need `ACTIONS.WRITE` via `useCan`; readers see neither. The
+  server stays the enforcement.
+
 ## Reconciliation
 
 Statement reconciliation lives on the shared `bank/common` account detail page, so all four
