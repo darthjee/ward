@@ -2,7 +2,8 @@ import type { INestApplication } from '@nestjs/common';
 import { todayUtc } from '../ledger-date.js';
 import { addDays } from '../occurrence-generator.js';
 import { buildBankTestApp } from './support/build-bank-test-app.js';
-import { CONTEXTS, reconciliationClient } from './support/reconciliation-e2e.js';
+import { CONTEXTS } from './support/bank-e2e.js';
+import { reconciliationClient } from './support/reconciliation-e2e.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));

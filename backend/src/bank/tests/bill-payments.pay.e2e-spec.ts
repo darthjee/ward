@@ -1,13 +1,11 @@
 import type { INestApplication } from '@nestjs/common';
 import { todayUtc } from '../ledger-date.js';
 import { addDays } from '../occurrence-generator.js';
+import { ACCOUNT_NOT_FOUND, type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import {
-  ACCOUNT_NOT_FOUND,
   archive,
   billPaymentPath,
-  type Body,
   calendarRow,
-  CONTEXTS,
   createBill,
   debt,
   paid,
@@ -15,7 +13,6 @@ import {
   payBill,
   provider,
   regular,
-  uniqueName,
 } from './support/bill-payments.fixtures.js';
 import { billOf, ledgerOf } from './support/bill-payments.repo-queries.js';
 import {

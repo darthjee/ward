@@ -1,11 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
+import { ACCOUNT_NOT_FOUND, CONTEXTS } from './support/bank-e2e.js';
 import {
-  ACCOUNT_NOT_FOUND,
   addRecurring,
   archive,
   billPaymentPath,
   calendarRow,
-  CONTEXTS,
   createBill,
   debt,
   paid,

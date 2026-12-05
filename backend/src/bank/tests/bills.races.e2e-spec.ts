@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
-import { billPath, CONTEXTS, createBill, provider } from './support/bills.fixtures.js';
+import { CONTEXTS } from './support/bank-e2e.js';
+import { billPath, createBill, provider } from './support/bills.fixtures.js';
 import { addPayment } from './support/bills.repo-queries.js';
 import { ALICE, beforeNextTransaction, buildBankTestApp, NOT_FOUND_BODY, send } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';

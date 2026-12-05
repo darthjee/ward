@@ -11,7 +11,8 @@ import {
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { mysqlError } from './support/in-memory-where.js';
 import { ORG_MEMBERS, seedOrgRoles } from './support/owner-matrix.js';
-import { CONTEXTS, reconciliationClient, type ReconciliationClient } from './support/reconciliation-e2e.js';
+import { CONTEXTS } from './support/bank-e2e.js';
+import { reconciliationClient, type ReconciliationClient } from './support/reconciliation-e2e.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
