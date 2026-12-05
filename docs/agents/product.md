@@ -22,7 +22,7 @@ added one at a time, so Ward grows as new needs show up.
 |---|---|---|---|
 | [Auth](modules/auth.md) | Always-on | Accounts, login, sessions, device authorization, user approval, admin user tooling | Implemented |
 | [Mail](modules/mail.md) | Always-on (service-only) | Transactional email (e.g. password recovery) | Implemented |
-| [Bank](modules/bank.md) | Lazy | Bank accounts, business expenses to send to the accountant, bills to pay | Implemented (Calendar views pending [#77](https://github.com/darthjee/ward/issues/77)) |
+| [Bank](modules/bank.md) | Lazy | Bank accounts, business expenses to send to the accountant, bills to pay | Implemented |
 | `protocol` | Lazy | Protocol numbers of requests made to companies (support tickets, complaints, service calls) | Planned |
 | `car-performance` | Lazy | Fuel consumption and cost per car | Planned |
 | `links` | Lazy | Links saved to check later | Planned |
@@ -79,11 +79,8 @@ More modules will follow. Each one gets its own page under `modules/` once speci
 
 ### `bank`
 
-Tracks bank accounts, business expenses handed to the accountant, and bills to pay. Decided by
-Epics [#26](https://github.com/darthjee/ward/issues/26),
-[#119](https://github.com/darthjee/ward/issues/119) (provider bills) and
-[#85](https://github.com/darthjee/ward/issues/85) (reconciliation) and documented in
-[Bank](modules/bank.md):
+Tracks bank accounts, business expenses handed to the accountant, and bills to pay.
+Documented in [Bank](modules/bank.md):
 
 - one `Account` entity with four types (`regular`, `debt`, `investment`, `provider_expense`),
   each with a ledger whose balance is computed from an opening anchor and the transactions;
@@ -98,11 +95,10 @@ Epics [#26](https://github.com/darthjee/ward/issues/26),
   transactions in one DB transaction;
 - statement reconciliation: the user ticks the ledger rows that appear on the bank statement and
   finishes at difference 0, which marks them cleared and locks their `amount`, `date` and
-  delete (Epic [#85](https://github.com/darthjee/ward/issues/85), see
-  [Reconciliation](modules/bank/reconciliation.md));
+  delete (see [Reconciliation](modules/bank/reconciliation.md));
 - user-or-organization-owned (see Domain data ownership above).
 
-The concerns it deferred are open GitHub epics, linked from each `modules/bank/` page.
+The concerns `bank` defers are open GitHub epics, linked from each `modules/bank/` page.
 
 ## Planned modules — what is known and what is open
 
@@ -137,8 +133,8 @@ decided in each module's own issue and recorded in `modules/<name>.md`.
   modules involved exist. Bill reminders and a cross-module calendar are tracked as epics
   [#99](https://github.com/darthjee/ward/issues/99) and
   [#98](https://github.com/darthjee/ward/issues/98).
-- **Bank and organization follow-ups** — every concern deferred by the bank and organization
-  specs is an open epic (#82–#104), linked from the page of [Bank](modules/bank.md) or
+- **Bank and organization follow-ups** — every concern still deferred by the bank and organization
+  specs is tracked as an open epic, linked from the page of [Bank](modules/bank.md) or
   [Organizations](modules/auth/organizations.md) that mentions it.
 
 ## What's still open

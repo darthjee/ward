@@ -5,7 +5,7 @@ investment** (a specific CDB, fund…). A broker holding several assets is sever
 accounts. It reuses [accounts.md](accounts.md) and [transactions.md](transactions.md), and adds
 only what is specific to investments. Part of the [Bank module](../bank.md).
 
-Endpoints: [Routes — Bank → Investment object](../../backend/routes/bank.md#investment-object).
+Endpoints: [Routes — Bank → Investment object](../../backend/routes/bank/accounts.md#investment-object).
 
 ## Ledger as the current value
 
@@ -55,8 +55,7 @@ Investment fields, all optional and **informational only** (never used in a comp
 - An investment always has a details row (every field `null` when created without an
   `investment` object).
 - PATCH merges partially; `null` clears. The `yield_rate` ↔ `yield_period` pair is checked on
-  the stored details with the request merged on top
-  ([#52](https://github.com/darthjee/ward/issues/52)); the rate is cleared by sending both
+  the stored details with the request merged on top; the rate is cleared by sending both
   `null`.
 - On an archived investment, any `investment` field → 409 `ACCOUNT_ARCHIVED` (format errors are
   still 400 first).
@@ -79,8 +78,3 @@ Investment fields, all optional and **informational only** (never used in a comp
 - Investment valuation history: [#92](https://github.com/darthjee/ward/issues/92)
 - Linked transfers: [#86](https://github.com/darthjee/ward/issues/86)
 - Currency conversion: [#88](https://github.com/darthjee/ward/issues/88)
-
-## Differences from the original spec
-
-None beyond the details decided during implementation (#52), recorded above: the merged-state
-paired rule, the `maturity_date` and `liquidity_days` ranges and the rate formatting.

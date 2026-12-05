@@ -9,6 +9,9 @@ import { ledgerPageHref } from '../ledgerPageHref.js';
 import StatementsHistory from '../../reconciliation/StatementsHistory.jsx';
 import ReconcileSectionHelper from '../../reconciliation/helpers/ReconcileSectionHelper.jsx';
 import { ledgerReconcile } from '../../reconciliation/helpers/reconcileLayout.js';
+import TransferForm from '../../transfers/TransferForm.jsx';
+import { canTransfer } from '../../transfers/canTransfer.js';
+import { counterpartOf, isLinked } from '../../transfers/controllers/transferRow.js';
 
 /**
  * Render a section slot, or nothing when the section has none.
@@ -45,13 +48,30 @@ export const SENT_WARNING = 'This charge was already sent to the accountant; the
   + 'hold will not change.';
 
 /**
+ * Name what a transaction delete removes: the row, or both sides of its transfer.
+ *
+ * @param {object} transaction - The transaction to delete.
+ * @param {string} accountName - The page's account name.
+ * @returns {string} The question and its consequence.
+ */
+function deleteQuestion(transaction, accountName) {
+  if (!isLinked(transaction)) {
+    return `Delete the transaction “${transaction.description}”? This cannot be undone.`;
+  }
+
+  return `Delete the transfer “${transaction.description}”? This deletes both sides of the transfer `
+    + `(${accountName} and ${counterpartOf(transaction).account_name}). This cannot be undone.`;
+}
+
+/**
  * Build the delete-transaction body, warning when the charge was already sent.
  *
  * @param {object} transaction - The transaction to delete.
+ * @param {string} accountName - The page's account name (named on a transfer).
  * @returns {string} The body.
  */
-function transactionBody(transaction) {
-  const body = `Delete the transaction “${transaction.description}”? This cannot be undone.`;
+function transactionBody(transaction, accountName) {
+  const body = deleteQuestion(transaction, accountName);
 
   return transaction.sent_to_accountant_at ? `${body} ${SENT_WARNING}` : body;
 }
@@ -65,7 +85,7 @@ const CONFIRM_KINDS = new Map([
   }],
   ['transaction', {
     title: 'Delete transaction',
-    body: (confirmation) => transactionBody(confirmation.transaction),
+    body: (confirmation) => transactionBody(confirmation.transaction, confirmation.accountName),
     confirmLabel: 'Delete',
   }],
   ['sentEdit', {
@@ -94,7 +114,7 @@ function confirmPending(confirmation, state) {
  * Render the confirmation for the open kind (delete account, delete transaction, save a sent
  * charge).
  *
- * @param {object|null} confirmation - The open confirmation (`{ kind, transaction }`).
+ * @param {object|null} confirmation - The open confirmation (`{ kind, transaction, accountName }`).
  * @param {object} state - Page state.
  * @param {object} handlers - `onConfirm` / `onCancelConfirm`.
  * @returns {React.ReactElement} The modal.
@@ -172,9 +192,11 @@ function renderLoaded(state, handlers, options) {
       <BankErrorAlert error={state.error} onRetry={handlers.onRetry} onDismiss={handlers.onDismiss} />
       <h2 className="h4 mt-4">Ledger</h2>
       {renderSlot(options.renderShortcuts, account, handlers, state)}
+      {canTransfer(account, state) && <TransferForm context={state.context} account={account} reload={handlers.onRetryLoad} />}
       {renderForm(readOnly, state.form, handlers)}
       {LedgerTableHelper.render({
         ledger,
+        context: state.context,
         currency: account.currency,
         editingId: state.form.editing?.id ?? null,
         readOnly,
@@ -227,14 +249,14 @@ function renderBody(state, handlers, options) {
 const AccountDetailHelper = {
   /**
    * Render an account detail page with its ledger: the back link to the section list, the
-   * section's header, the alert, the optional shortcuts above the inline form, the ledger
-   * table, the pagination and the delete confirmation.
+   * section's header, the alert, the optional shortcuts and the Transfer row (see
+   * `canTransfer`) above the inline form, the ledger table, the pagination and the delete confirmation.
    *
    * @param {{context: object, accountId: (number|string), page: number,
    *   data: ({account: object, ledger: object}|null), loadError: (object|null),
    *   error: (object|null), form: object, actionPending: (string|null),
    *   confirmation: (object|null), canManageAccounts: boolean, canDelete: boolean,
-   *   canEditPaymentTransactions: boolean, reconcile: object}} state -
+   *   canWrite: boolean, canEditPaymentTransactions: boolean, reconcile: object}} state -
    *   Page state, including the caller's permissions.
    * @param {object} handlers - Page handlers (see `buildDetailHandlers`).
    * @param {{base: string, backLabel: string, renderHeader: Function,

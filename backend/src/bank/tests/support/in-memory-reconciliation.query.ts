@@ -38,7 +38,7 @@ export class ReconciliationQuery {
     return this.transactions.rows
       .filter((row) => row.accountId === accountId && ids.includes(row.id))
       .sort((a, b) => a.id - b.id)
-      .map(({ id, date, amount, reconciliationId }) => ({ id, date, amount, reconciliationId }));
+      .map(({ id, date, amount, reconciliationId, transferId }) => ({ id, date, amount, reconciliationId, transferId }));
   }
 
   async lockTicked(_manager: Manager, accountId: number, statementId: number): Promise<number[]> {

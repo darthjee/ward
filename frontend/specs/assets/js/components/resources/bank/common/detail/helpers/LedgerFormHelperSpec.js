@@ -2,6 +2,7 @@ import LedgerFormHelper, { CLEARED_HINT } from '../../../../../../../../../asset
 import { initialLedgerForm } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/hooks/useLedgerForm.js';
 import { classifyError } from '../../../../../../../../../assets/js/components/resources/bank/common/bankErrors.js';
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import linkedRow from '../../../../../../../../support/linkedRow.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 
 function findAll(node, predicate, acc = []) {
@@ -89,16 +90,74 @@ describe('LedgerFormHelper', () => {
     expect(handlers.onToggleNotes).toHaveBeenCalled();
   });
 
+  function controls(form) {
+    const tree = LedgerFormHelper.render(state(form), handlers);
+    const named = (name) => findAll(tree, (node) => node.props?.name === name)[0];
+    const directionButtons = findAll(tree, (node) => node.props?.['aria-pressed'] !== undefined);
+
+    return { named, directionButtons };
+  }
+
+  describe('linked rows', () => {
+    const finished = { id: 2, status: 'finished', statement_date: '2026-03-31' };
+
+    it('disables the direction toggle', () => {
+      const { directionButtons } = controls({ editing: linkedRow() });
+
+      expect(directionButtons.length).toBe(2);
+      directionButtons.forEach((button) => expect(button.props.disabled).toBeTrue());
+    });
+
+    it('keeps date and amount editable on an open pair, hinting the mirrored amount', () => {
+      const { named } = controls({ editing: linkedRow() });
+
+      expect(named('date').props.readOnly).toBeFalse();
+      expect(named('amount').props.readOnly).toBeFalse();
+      expect(output({ editing: linkedRow() }).contains('Also updates Savings.')).toBeTrue();
+    });
+
+    [['cleared', { cleared: true }], ['archived', { account_archived: true }]].forEach(([label, counterpart]) => {
+      it(`locks only the amount when the counterpart is ${label}`, () => {
+        const editing = linkedRow(counterpart);
+        const { named } = controls({ editing, notesOpen: true });
+        const page = output({ editing });
+
+        expect(named('amount').props.readOnly).toBeTrue();
+        expect(named('date').props.readOnly).toBeFalse();
+        expect(named('description').props.readOnly).toBeUndefined();
+        expect(named('notes').props.readOnly).toBeUndefined();
+        expect(page.contains(`Locked — the other side, in Savings, is ${label}.`)).toBeTrue();
+        expect(page.contains('Also updates')).toBeFalse();
+      });
+    });
+
+    it('keeps the cleared hint and locks when the row itself is cleared', () => {
+      const editing = linkedRow({ cleared: true }, { reconciliation: finished });
+      const { named } = controls({ editing });
+      const page = output({ editing });
+
+      expect(named('date').props.readOnly).toBeTrue();
+      expect(named('amount').props.readOnly).toBeTrue();
+      expect(page.contains(CLEARED_HINT)).toBeTrue();
+      expect(page.contains('the other side')).toBeFalse();
+    });
+
+    [['a null transfer', { transfer: null }], ['no transfer field', {}]].forEach(([label, attrs]) => {
+      it(`leaves a row with ${label} unchanged`, () => {
+        const editing = { id: 3, description: 'Coffee', ...attrs };
+        const { named, directionButtons } = controls({ editing });
+        const page = output({ editing });
+
+        expect(named('amount').props.readOnly).toBeFalse();
+        directionButtons.forEach((button) => expect(button.props.disabled).toBeFalse());
+        expect(page.contains('Also updates')).toBeFalse();
+        expect(page.contains('the other side')).toBeFalse();
+      });
+    });
+  });
+
   describe('locked fields on a cleared row', () => {
     const cleared = { id: 3, description: 'Coffee', reconciliation: { id: 2, status: 'finished', statement_date: '2026-03-31' } };
-
-    function controls(form) {
-      const tree = LedgerFormHelper.render(state(form), handlers);
-      const named = (name) => findAll(tree, (node) => node.props?.name === name)[0];
-      const directionButtons = findAll(tree, (node) => node.props?.['aria-pressed'] !== undefined);
-
-      return { named, directionButtons };
-    }
 
     it('makes date and amount read-only and disables the direction toggle', () => {
       const { named, directionButtons } = controls({ editing: cleared });

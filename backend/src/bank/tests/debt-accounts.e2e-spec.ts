@@ -1,29 +1,18 @@
 import type { INestApplication } from '@nestjs/common';
-import {
-  ALICE,
-  ALICE_ORG,
-  base,
-  BOB,
-  BOB_ORG,
-  buildBankTestApp,
-  createAccount,
-  NOT_FOUND_BODY,
-  send,
-  withoutTimestamp,
-} from './support/build-bank-test-app.js';
+import { type AccountRoute, describeCaching, describeRequestLogging, describeUniform404 } from './support/account-type-e2e.js';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './support/in-memory-ledger.query.js';
-import { NOT_FOUND_CASES, ownerKeysIn, type OwnerFixtures } from './support/owner-matrix.js';
+import { ownerKeysIn } from './support/owner-matrix.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 // Debt accounts (docs/agents/modules/bank/debt.md, docs/agents/backend/routes/bank.md): the generic
 // account routes with `type: debt` and a nested `debt` object, in both owner contexts.
-
-type Method = 'get' | 'post' | 'patch' | 'delete';
-type Body = Record<string, unknown>;
 
 const DEFAULT_DEBT = {
   interest_rate: null,
@@ -52,9 +41,7 @@ const FULL_DEBT = {
 
 const FULL_DEBT_RESPONSE = { ...FULL_DEBT, paying_account: null };
 
-const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
-
-const DEBT_ROUTES: Array<[string, Method, (prefix: string, id: number | string) => string, object?]> = [
+const DEBT_ROUTES: AccountRoute[] = [
   ['GET detail', 'get', (prefix, id) => `${prefix}/accounts/${id}.json`],
   ['PATCH debt', 'patch', (prefix, id) => `${prefix}/accounts/${id}.json`, { debt: { due_day: 5 } }],
   ['DELETE', 'delete', (prefix, id) => `${prefix}/accounts/${id}.json`],
@@ -62,8 +49,6 @@ const DEBT_ROUTES: Array<[string, Method, (prefix: string, id: number | string) 
   ['POST unarchive', 'post', (prefix, id) => `${prefix}/accounts/${id}/unarchive.json`],
   ['GET transactions', 'get', (prefix, id) => `${prefix}/accounts/${id}/transactions.json`],
 ];
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 describe('debt accounts (e2e)', () => {
   let app: INestApplication;
@@ -423,107 +408,31 @@ describe('debt accounts (e2e)', () => {
     });
   });
 
-  describe('uniform 404', () => {
-    let fixtures: OwnerFixtures;
-    let reference: object;
-
-    beforeAll(async () => {
-      fixtures = {
-        alicePersonal: (await createDebt(null)).id,
-        aliceOrg: (await createDebt(ALICE_ORG)).id,
-        bobPersonal: (await createDebt(null, {}, BOB)).id,
-        bobOrg: (await createDebt(BOB_ORG, {}, BOB)).id,
-      } as OwnerFixtures;
-      reference = withoutTimestamp(await send(app, 'get', '/bank/accounts/999999.json', ALICE).expect(404));
-    });
-
-    it('has the standard not-found body', () => {
-      expect(reference).toEqual({ error: NOT_FOUND_BODY.error, statusCode: 404 });
-    });
-
-    describe.each(DEBT_ROUTES)('%s', (_route, method, path, body) => {
-      it.each(NOT_FOUND_CASES.map((matrixCase) => [matrixCase.label, matrixCase]))(
-        'answers the identical 404 for %s',
-        async (_label, { user, admin, orgId, accountId }) => {
-          const response = await send(app, method, path(base(orgId), accountId(fixtures)), user, body, admin);
-
-          expect(response.status).toBe(404);
-          expect(withoutTimestamp(response)).toEqual(reference);
-        },
-      );
-    });
-
-    it('answers the identical 404 on the debt list and create for a non-member :orgId', async () => {
-      const list = await send(app, 'get', `/orgs/${BOB_ORG}/bank/accounts.json?type=debt`, ALICE).expect(404);
-      const create = await send(app, 'post', `/orgs/${BOB_ORG}/bank/accounts.json`, ALICE, { type: 'debt', name: 'x' }).expect(404);
-
-      [list, create].forEach((response) => expect(withoutTimestamp(response)).toEqual(reference));
-    });
-
-    it('changed nothing', () => {
-      [fixtures.alicePersonal, fixtures.aliceOrg, fixtures.bobPersonal, fixtures.bobOrg].forEach((id) => {
-        expect(repos.accounts.rows.find((row) => row.id === id)?.archivedAt).toBeNull();
-        expect(detailsOf(id)?.dueDay).toBeNull();
-      });
-    });
+  describeUniform404({
+    type: 'debt',
+    label: 'debt',
+    routes: DEBT_ROUTES,
+    getApp: () => app,
+    getRepos: () => repos,
+    create: createDebt,
+    assertUnchanged: (id) => expect(detailsOf(id)?.dueDay).toBeNull(),
   });
 
-  describe('caching', () => {
-    it('sends X-Cache-Allow and the user-scoped Cache-Control on GETs', async () => {
-      const created = await createDebt(null);
-
-      for (const path of ['/bank/accounts.json?type=debt', `/bank/accounts/${created.id}.json`]) {
-        const response = await send(app, 'get', path, ALICE).expect(200);
-        expect(response.headers['x-cache-allow']).toBe('true');
-        expect(response.headers['x-skip-cache']).toBeUndefined();
-        expect(response.headers['cache-control']).toBe('private, no-store');
-      }
-    });
-
-    it('marks writes as never', async () => {
-      const created = await send(app, 'post', '/bank/accounts.json', ALICE, { type: 'debt', name: uniqueName('Cache') }).expect(201);
-      const patched = await patch(null, created.body.id, { debt: { due_day: 3 } }).expect(200);
-
-      [created, patched].forEach((response) => {
-        expect(response.headers['x-skip-cache']).toBe('true');
-        expect(response.headers['cache-control']).toBe('no-store');
-      });
-    });
-  });
+  describeCaching({ type: 'debt', getApp: () => app, create: createDebt, patchBody: { debt: { due_day: 3 } } });
 });
 
-describe('debt accounts request / response logging (e2e)', () => {
-  let app: INestApplication;
-
-  beforeAll(async () => {
-    ({ app } = await buildBankTestApp({ WARD_LOG_LEVEL: 'debug' }));
-  }, 30_000);
-
-  afterAll(async () => {
-    await app.close();
-  });
-
-  it('never logs request or response bodies', async () => {
-    const methods = ['debug', 'info', 'log', 'warn', 'error'] as const;
-    const spies = methods.map((method) => jest.spyOn(console, method).mockImplementation(() => undefined));
-
-    try {
-      const created = await createAccount(app, ALICE, null, {
-        type: 'debt',
-        name: 'Secret creditor loan',
-        notes: 'secret-note-marker',
-        debt: { instalment_amount: '4321.98', interest_rate: '7.6543', interest_period: 'yearly' },
-      });
-      await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { debt: { instalment_count: 77 } }).expect(200);
-      await send(app, 'get', `/bank/accounts/${created.id}.json`, ALICE).expect(200);
-      await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { debt: { due_day: 99 } }).expect(400);
-
-      const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls));
-      ['Secret creditor loan', 'secret-note-marker', '4321.98', '7.6543'].forEach((marker) => {
-        expect(logged).not.toContain(marker);
-      });
-    } finally {
-      spies.forEach((spy) => spy.mockRestore());
-    }
-  });
+describeRequestLogging({
+  title: 'debt accounts request / response logging (e2e)',
+  exercise: async (app) => {
+    const created = await createAccount(app, ALICE, null, {
+      type: 'debt',
+      name: 'Secret creditor loan',
+      notes: 'secret-note-marker',
+      debt: { instalment_amount: '4321.98', interest_rate: '7.6543', interest_period: 'yearly' },
+    });
+    await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { debt: { instalment_count: 77 } }).expect(200);
+    await send(app, 'get', `/bank/accounts/${created.id}.json`, ALICE).expect(200);
+    await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { debt: { due_day: 99 } }).expect(400);
+  },
+  secrets: ['Secret creditor loan', 'secret-note-marker', '4321.98', '7.6543'],
 });

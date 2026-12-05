@@ -227,7 +227,7 @@ describe('reconciliation SQL (MySQL)', () => {
         const locked = await ds.transaction((manager) => query.lockTransactions(manager, account.id, [b.id, foreign.id, a.id, 99_999]));
 
         expect(locked.map((row) => row.id)).toEqual([a.id, b.id]);
-        expect(locked[0]).toEqual({ id: a.id, date: '2026-02-01', amount: 5n, reconciliationId: null });
+        expect(locked[0]).toEqual({ id: a.id, date: '2026-02-01', amount: 5n, reconciliationId: null, transferId: null });
       });
     });
 

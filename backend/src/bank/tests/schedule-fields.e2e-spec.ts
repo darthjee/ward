@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { todayUtc } from '../ledger-date.js';
+import { ACCOUNT_NOT_FOUND, type Body, CONTEXTS, CURRENCY_MISMATCH, uniqueName } from './support/bank-e2e.js';
 import { ALICE, ALICE_ORG, base, BOB, buildBankTestApp, createAccount, send, withoutTimestamp } from './support/build-bank-test-app.js';
 import { ownerKeysIn } from './support/owner-matrix.js';
 
@@ -11,15 +12,7 @@ jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./supp
 // providers carry their schedule on provider bills since #125): bills_from lifecycle,
 // show_in_calendar default and the paying_account_id 422 rules, in both owner contexts.
 
-type Body = Record<string, unknown>;
-
-const ACCOUNT_NOT_FOUND = { error: { code: 'ACCOUNT_NOT_FOUND', message: 'account not found' }, statusCode: 422 };
-const CURRENCY_MISMATCH = { error: { code: 'CURRENCY_MISMATCH', message: 'currency mismatch' }, statusCode: 422 };
-
-const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
 const TYPES = ['debt'] as const;
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 describe('schedule fields (e2e)', () => {
   let app: INestApplication;

@@ -1,6 +1,6 @@
 # Project Instructions
 
-_Last updated: 2026-11-01_
+_Last updated: 2026-12-03_
 
 Ward is a personal, modular web application for organising everyday life. It consolidates
 independent utilities into a single NestJS backend and React/Vite frontend, served together
@@ -11,7 +11,7 @@ own tables, routes, frontend client and pages, and modules are added one at a ti
 |--------|------|---------|--------|
 | `auth` | Always-on | Accounts and login: username/password, JWT `access_token` cookie + rotating refresh token, device-authorization, admin approval | Implemented |
 | `mail` | Always-on (service-only) | Transactional email | Implemented |
-| `bank` | Lazy | Bank accounts, business expenses to send to the accountant, bills to pay (user-or-organization-owned) — see [Bank](docs/agents/modules/bank.md) | Implemented (Calendar views pending #77) |
+| `bank` | Lazy | Bank accounts, business expenses to send to the accountant, bills to pay (user-or-organization-owned) — see [Bank](docs/agents/modules/bank.md) | Implemented |
 | `protocol` | Lazy | Protocol numbers of requests made to companies | Planned |
 | `car-performance` | Lazy | Fuel consumption and cost per car | Planned |
 | `links` | Lazy | Links saved to check later | Planned |

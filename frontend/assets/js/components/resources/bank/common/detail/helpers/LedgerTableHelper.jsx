@@ -3,9 +3,11 @@ import Button from 'react-bootstrap/cjs/Button.js';
 import { formatMoney } from '../../amounts.js';
 import { formatDate } from '../../dates.js';
 import TickCellHelper from '../../reconciliation/helpers/TickCellHelper.jsx';
-import { isCleared, visibleRows } from '../../reconciliation/controllers/eligibility.js';
+import { visibleRows } from '../../reconciliation/controllers/eligibility.js';
 import ClearedMarker from '../../reconciliation/ClearedMarker.jsx';
 import UnreconciledWarningBadge from '../../reconciliation/UnreconciledWarningBadge.jsx';
+import TransferMarker from '../../transfers/TransferMarker.jsx';
+import { isPairLocked } from '../../transfers/controllers/transferRow.js';
 
 /**
  * Render a transaction's notes, read-only, beneath its description.
@@ -22,7 +24,8 @@ function renderNotes(notes) {
 }
 
 /**
- * Render a row's Delete button, offered only to a role that may delete, and never on a cleared row.
+ * Render a row's Delete button, offered only to a role that may delete, and never on a
+ * pair-locked row (cleared, or linked to a cleared or archived counterpart).
  *
  * @param {object} transaction - The ledger row.
  * @param {{canDelete: boolean, busy: boolean}} state - Table state.
@@ -30,7 +33,7 @@ function renderNotes(notes) {
  * @returns {React.ReactElement|null} The button, or `null`.
  */
 function renderDelete(transaction, { canDelete, busy }, handlers) {
-  if (!canDelete || isCleared(transaction)) {
+  if (!canDelete || isPairLocked(transaction)) {
     return null;
   }
 
@@ -118,6 +121,7 @@ function renderRow(transaction, state, handlers) {
         {transaction.description}
         {renderNotes(transaction.notes)}
         <ClearedMarker transaction={transaction} />
+        <TransferMarker transaction={transaction} context={state.context} />
         <UnreconciledWarningBadge transaction={transaction} lastReconciledDate={state.ledger.last_reconciled_date} />
         {state.renderRowExtra ? state.renderRowExtra(transaction) : null}
       </td>
@@ -161,12 +165,13 @@ const LedgerTableHelper = {
    * first as returned, with the opening row last on the last page. A page past the end shows
    * "No transactions on this page" with a link to page 1.
    *
-   * @param {{ledger: object, currency: string, editingId: (number|null), readOnly: boolean,
+   * @param {{ledger: object, context: object, currency: string, editingId: (number|null), readOnly: boolean,
    *   busy: boolean, canDelete: boolean, canEditPaymentTransactions: boolean, page: number,
    *   firstPageHref: string, renderRowExtra: Function, reconcile: object}} state - Table state (`canDelete`:
    *   whether the caller's role may delete transactions; `canEditPaymentTransactions`: whether
    *   it may edit payment-generated ones); the optional `renderRowExtra(transaction)` adds content under a row's
-   *   description (also on an archived account).
+   *   description (also on an archived account). A linked row shows the transfer marker, whose link
+   *   keeps the owner `context`.
    * @param {{onEdit: Function, onDeleteTransaction: Function, reconcile: object}} handlers -
    *   Row handlers (`reconcile.onToggle` ticks a row). With `state.reconcile` (reconcile mode:
    *   `{ account, statement, ticked, onlyUncleared }`) a leading Cleared checkbox column is

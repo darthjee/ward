@@ -11,16 +11,8 @@ tracks:
 
 Bank data is **user-or-organization-owned**: every record belongs to exactly one owner, the
 user (Personal) or an organization (see
-[Organizations → Data ownership](auth/organizations.md#data-ownership)). Built by Epic
-[#26](https://github.com/darthjee/ward/issues/26): backend
-[#48](https://github.com/darthjee/ward/issues/48), [#50](https://github.com/darthjee/ward/issues/50),
-[#52](https://github.com/darthjee/ward/issues/52), [#54](https://github.com/darthjee/ward/issues/54),
-[#71](https://github.com/darthjee/ward/issues/71), [#56](https://github.com/darthjee/ward/issues/56);
-frontend [#49](https://github.com/darthjee/ward/issues/49), [#51](https://github.com/darthjee/ward/issues/51),
-[#53](https://github.com/darthjee/ward/issues/53), [#55](https://github.com/darthjee/ward/issues/55),
-[#57](https://github.com/darthjee/ward/issues/57) and [#77](https://github.com/darthjee/ward/issues/77)
-(Calendar views, still open). Provider bills (a provider holding N recurring / one-off bills)
-came with Epic [#119](https://github.com/darthjee/ward/issues/119).
+[Organizations → Data ownership](auth/organizations.md#data-ownership)).
+A provider holds N provider bills, each recurring or one-off.
 
 ## Index
 
@@ -31,7 +23,10 @@ came with Epic [#119](https://github.com/darthjee/ward/issues/119).
 | [bank/debt.md](bank/debt.md) | Debt accounts: fields, sign rules, payments and interest, instalments as bills |
 | [bank/investment.md](bank/investment.md) | Investment accounts: ledger as current value, movements, informational fields |
 | [bank/provider-expense.md](bank/provider-expense.md) | Provider-expense accounts: payable ledger, provider fields, the accountant hand-off |
-| [bank/bills.md](bank/bills.md) | Hybrid bill model, provider bills and their kinds, schedule fields, recurrence, paying / skipping / undoing, payment keys |
+| [bank/bills.md](bank/bills.md) | Bills index: hybrid bill model, scope, data sensitivity and ownership, owning module, edge cases |
+| [bank/bills/provider-bills.md](bank/bills/provider-bills.md) | The `ProviderBill` entity and kinds, schedule fields, one-off bills (`bills.json` projection) |
+| [bank/bills/payments.md](bank/bills/payments.md) | Paying, skipping and undoing, payment keys, validation, bill history |
+| [bank/bills/calendar.md](bank/bills/calendar.md) | Recurrence rules and the occurrence shape |
 | [bank/reconciliation.md](bank/reconciliation.md) | Statement checkpoints, cleared transactions and their lock, the lock matrix, concurrency |
 | [bank/ui.md](bank/ui.md) | The Bank menu, per-type submenus, provider bills, Add / edit bill, Bill history, Calendar |
 
@@ -114,7 +109,10 @@ See [Routes — Bank](../backend/routes/bank.md). Ten thin resident controllers
 `AccountantController`, `CalendarController`, `BillsController`, `BillPaymentsController`,
 `ProviderBillsController`, `ProviderBillPaymentsController`, `ReconciliationsController`)
 load the lazy `BankModule` on the first bank request and delegate to its services.
-`settings.json` reads the resident `BANK_CONFIG` and does not load the module.
+`settings.json` reads the resident `BANK_CONFIG` and does not load the module. The most used
+parts are [Accounts](../backend/routes/bank/accounts.md),
+[Transactions](../backend/routes/bank/transactions.md) and
+[Bills](../backend/routes/bank/bills.md).
 
 ## Cache classes
 
@@ -140,9 +138,3 @@ no bank route may ever be `public`. None goes into Navi's warm-up.
   transaction.
 - **Memory** — no idle cost (lazy) and no heavy dependency: currency data comes from the
   built-in `Intl`, the accountant CSV is built in the browser.
-
-## Differences from the original spec
-
-- Backend routes have no `/api` prefix (the proxy adds it); the specs wrote `/api/bank/...`.
-- The owner lookup indexes are the two unique active-name indexes, not separate indexes.
-- Page-specific differences are listed at the end of each concern page.

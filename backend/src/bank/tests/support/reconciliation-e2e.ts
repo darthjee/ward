@@ -1,16 +1,11 @@
 import type { INestApplication } from '@nestjs/common';
 import type request from 'supertest';
-import { ALICE, ALICE_ORG, base, createAccount, send } from './build-bank-test-app.js';
+import { type Body, uniqueName } from './bank-e2e.js';
+import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
 
 // Fixtures shared by the reconciliation e2e specs (`reconciliations`, `reconciliation-ticks`,
 // `reconciliation-bounds`, `reconciliation-lifecycle`): paths, an account, ledger rows and
 // statements created through the API.
-
-export type Body = Record<string, unknown>;
-
-export const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 /**
  * @param {INestApplication} app - The app.

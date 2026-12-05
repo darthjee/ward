@@ -83,7 +83,7 @@
 | Subdirectory / File | Description |
 |---|---|
 | `architecture/` | Per-area architecture pages (`proxy.md`, `frontend.md`, `backend.md`, `modular-pattern.md`, `infra.md`) |
-| `modules/` | One page per backend module (tier, entities, events, config, rules), plus `<module>/<topic>.md` sub-pages — `auth.md` (+ `auth/user-approval.md`, `auth/organizations.md`), `mail.md` and `bank.md` (+ `bank/accounts.md`, `transactions.md`, `debt.md`, `investment.md`, `provider-expense.md`, `bills.md`, `ui.md`) today; each domain module adds its own |
+| `modules/` | One page per backend module (tier, entities, events, config, rules), plus `<module>/<topic>.md` sub-pages — `auth.md` (+ `auth/user-approval.md`, `auth/organizations.md`), `mail.md` and `bank.md` (+ `bank/accounts.md`, `transactions.md`, `debt.md`, `investment.md`, `provider-expense.md`, `bills.md` with `bills/provider-bills.md`, `bills/payments.md`, `bills/calendar.md`, `ui.md`) today; each domain module adds its own |
 | `specs/` | Temporary per-feature spec folders (`specs/<feature>/`), listed in and governed by `specs.md`; each is deleted once its feature is folded into the permanent docs |
 | `plans/` | Implementation plans, one directory per issue |
 | `issues/` | Detailed specs for open issues, one file per issue |

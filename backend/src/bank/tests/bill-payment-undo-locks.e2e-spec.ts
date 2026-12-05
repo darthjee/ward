@@ -1,7 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
+import { CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import { ALICE, base, beforeNextTransaction, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { CONTEXTS, reconciliationClient } from './support/reconciliation-e2e.js';
+import { reconciliationClient } from './support/reconciliation-e2e.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
@@ -17,7 +18,6 @@ jest.mock('../reconciliation.query.js', () => jest.requireActual('./support/in-m
 type Route = 'debt occurrence' | 'one-off bill' | 'provider-bill occurrence';
 
 const ROUTES: Route[] = ['debt occurrence', 'one-off bill', 'provider-bill occurrence'];
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 const PAID = (payingId: number) => ({ status: 'paid', paid_on: '2026-01-12', amount: '490.00', paying_account_id: payingId });
 
 describe('bill payment undo locks (e2e)', () => {

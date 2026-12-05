@@ -18,6 +18,7 @@ const RAW_ROW = {
   reconciliation_id: null,
   reconciliation_reconciled_at: null,
   reconciliation_statement_date: null,
+  transfer_id: null,
   cumulative: '-1250',
   before_anchor: '0',
 };
@@ -82,6 +83,29 @@ describe('LedgerQuery#page reconciliation', () => {
       { id: 3, status: 'open', statementDate: '2026-10-31' },
       { id: 2, status: 'finished', statementDate: '2026-09-30' },
     ]);
+  });
+});
+
+describe('LedgerQuery#page transfer link', () => {
+  const owner = { kind: 'user', userId: 7 } as const;
+
+  it('selects transfer_id without joining the counterpart', async () => {
+    const { ledger, repository } = setup([]);
+
+    await ledger.page(owner, buildAccount({ id: 4 }), 1, 50);
+
+    const [sql] = (repository.query.mock.calls[0] as unknown) as [string];
+    expect(sql).toMatch(/ledger\.transfer_id/);
+    expect(sql).toMatch(/t\.account_id, t\.transfer_id/);
+    expect(sql).not.toMatch(/bank_transfers/);
+  });
+
+  it('maps transfer_id to a number, or null when the row is not linked', async () => {
+    const { ledger } = setup([{ ...RAW_ROW, transfer_id: '9' }, RAW_ROW]);
+
+    const rows = await ledger.page(owner, buildAccount({ openingBalance: 0n }), 1, 50);
+
+    expect(rows.map((row) => row.transferId)).toEqual([9, null]);
   });
 });
 

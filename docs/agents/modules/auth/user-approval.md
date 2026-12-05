@@ -81,6 +81,9 @@ Related pages, not duplicated here:
 `AuthService`; no service reads the variable directly. See
 [environment-variables.md](../../environment-variables.md).
 
+The refresh token travels in the request body and lives in `localStorage` (no cookie), there is
+no default user, and env vars use the `WARD_` prefix.
+
 ## What each endpoint does per status
 
 Only these `@Public()` endpoints look at the real status, because the gate does not cover them.
@@ -135,21 +138,3 @@ existing row to `approved`, then makes it `NOT NULL`. Every code path that creat
 status explicitly, so an implicit default can never silently grant or deny access. The backfill
 is kept so a database that already has users is not locked out when it runs the migration. Seed migrations running after it must insert
 `status: 'approved'` explicitly.
-
-## Reference
-
-Ported from Kerghan's user-approval flow:
-
-- Kerghan feature page:
-  [modules/auth/user-approval.md](https://github.com/darthjee/kerghan/blob/main/docs/agents/modules/auth/user-approval.md)
-- Kerghan epic [#389](https://github.com/darthjee/kerghan/issues/389) and docs fold
-  [#394](https://github.com/darthjee/kerghan/issues/394)
-- Kerghan commits:
-  [`3f3c691`](https://github.com/darthjee/kerghan/commit/3f3c691) (session-lookup gate),
-  [`b29312e`](https://github.com/darthjee/kerghan/commit/b29312e) (user side),
-  [`a4b0c3e`](https://github.com/darthjee/kerghan/commit/a4b0c3e) (admin side),
-  [`0314aa9`](https://github.com/darthjee/kerghan/commit/0314aa9) (docs folded)
-- Citadel epic [#1](https://github.com/darthjee/citadel/issues/1)
-
-Citadel adaptations: the refresh token travels in the request body and lives in `localStorage`
-(no cookie), there is no default user, and env vars use the `WARD_` prefix.

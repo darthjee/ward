@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { BillPayment } from '../entities/bill-payment.entity.js';
+import { CONTEXTS } from './support/bank-e2e.js';
 import {
   ALICE,
   beforeNextTransaction,
@@ -11,13 +12,14 @@ import {
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { mysqlError } from './support/in-memory-where.js';
 import { ORG_MEMBERS, seedOrgRoles } from './support/owner-matrix.js';
-import { CONTEXTS, reconciliationClient, type ReconciliationClient } from './support/reconciliation-e2e.js';
+import { reconciliationClient, type ReconciliationClient } from './support/reconciliation-e2e.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 // The lock matrix of `docs/agents/modules/bank/reconciliation.md` (*Lock matrix*) on `PATCH` and `DELETE
 // .../transactions/:id.json` (api/existing-routes.md): the rows are the three states of a

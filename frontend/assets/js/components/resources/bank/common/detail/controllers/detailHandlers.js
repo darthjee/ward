@@ -94,14 +94,14 @@ function runConfirmed(deps) {
  */
 function actionHandlers(deps) {
   const {
-    detailController, setConfirmation, error, setError, reload,
+    detailController, accountName, setConfirmation, error, setError, reload,
   } = deps;
 
   return {
     onArchive: () => detailController.archive(),
     onUnarchive: () => detailController.unarchive(),
     onDeleteAccount: () => setConfirmation({ kind: 'account' }),
-    onDeleteTransaction: (transaction) => setConfirmation({ kind: 'transaction', transaction }),
+    onDeleteTransaction: (transaction) => setConfirmation({ kind: 'transaction', transaction, accountName }),
     onConfirm: () => runConfirmed(deps),
     onCancelConfirm: () => setConfirmation(null),
     onRetry: () => error?.retry?.(),
@@ -124,8 +124,10 @@ function actionHandlers(deps) {
  * @param {object} deps.ledgerController - The {@link LedgerFormController}.
  * @param {object} deps.detailController - The {@link BankAccountDetailController}.
  * @param {string} deps.currency - The account currency.
+ * @param {string} deps.accountName - The account name (shown when deleting a transfer).
  * @param {number} deps.page - The current ledger page.
- * @param {object|null} deps.confirmation - The open confirmation (`{ kind, transaction }`).
+ * @param {object|null} deps.confirmation - The open confirmation
+ *   (`{ kind, transaction, accountName }`).
  * @param {Function} deps.setConfirmation - Opens / closes the confirmation.
  * @param {object|null} deps.error - The page alert's error (may carry `retry`).
  * @param {Function} deps.setError - Sets the page alert's error.

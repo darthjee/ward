@@ -18,6 +18,7 @@ jest.mock('../payment-generated.query.js', () => jest.requireActual('./support/i
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const isoDay = (offsetDays: number): string => new Date(Date.now() + offsetDays * DAY_MS).toISOString().slice(0, 10);
@@ -72,6 +73,7 @@ describe('bank transaction routes (e2e)', () => {
         notes: 'January',
         payment_generated: false,
         reconciliation: null,
+        transfer: null,
         created_at: expect.any(String),
         updated_at: expect.any(String),
       });
@@ -243,7 +245,7 @@ describe('bank transaction routes (e2e)', () => {
       // 30 transactions dated before the anchor (Dec 2025): opening = 1000.00 - 30 × 1.00.
       expect(last.body.opening).toEqual({ date: '2026-01-01', amount: '970.00', balance: '970.00' });
       expect(first.body.transactions[0]).toEqual({
-        id: 100120, date: expect.any(String), amount: '1.00', description: 't120', notes: null, payment_generated: false, reconciliation: null, balance: '1090.00',
+        id: 100120, date: expect.any(String), amount: '1.00', description: 't120', notes: null, payment_generated: false, reconciliation: null, transfer: null, balance: '1090.00',
       });
       expect([...first.body.transactions, ...second.body.transactions, ...last.body.transactions]
         .every((row: { payment_generated: unknown }) => row.payment_generated === false)).toBe(true);

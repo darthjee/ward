@@ -6,7 +6,7 @@ import { Transaction } from './entities/transaction.entity.js';
 import { HISTORY_PER_PAGE } from './pagination.js';
 
 /** The narrow columns of a transaction row locked by a ticks request (never the whole entity). */
-export type LockedTransaction = Pick<Transaction, 'id' | 'date' | 'amount' | 'reconciliationId'>;
+export type LockedTransaction = Pick<Transaction, 'id' | 'date' | 'amount' | 'reconciliationId' | 'transferId'>;
 
 /** One history page: the statements newest first, and the account's total count. */
 export interface HistoryPage {
@@ -50,7 +50,7 @@ export class ReconciliationQuery {
     return manager
       .getRepository(Transaction)
       .createQueryBuilder('t')
-      .select(['t.id', 't.date', 't.amount', 't.reconciliationId'])
+      .select(['t.id', 't.date', 't.amount', 't.reconciliationId', 't.transferId'])
       .where('t.account_id = :account', { account: accountId })
       .andWhere('t.id IN (:...ids)', { ids })
       .orderBy('t.id', 'ASC')
