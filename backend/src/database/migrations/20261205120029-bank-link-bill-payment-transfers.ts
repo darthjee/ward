@@ -44,8 +44,8 @@ interface QualifyingRow {
  * Data migration: links the payment (+) and the withdrawal (−) of every existing paid bill
  * payment through a new `bank_transfers` row, so old payments behave like the ones written from
  * now on. One transfer per payment, in payment id order (a per-row loop: the tables are small
- * and no schema change is needed). Idempotent: a payment whose rows are already linked no longer
- * qualifies. `down` unlinks every bill pair, including the ones written after `up`, and deletes
+ * and no schema change is needed). Each link must touch exactly two rows, otherwise the migration
+ * throws. Idempotent: a payment whose rows are already linked no longer qualifies. `down` unlinks every bill pair, including the ones written after `up`, and deletes
  * their transfer rows; manual transfers never involve a bill-payment row and are untouched.
  */
 export class BankLinkBillPaymentTransfers20261205120029 implements MigrationInterface {
@@ -55,7 +55,16 @@ export class BankLinkBillPaymentTransfers20261205120029 implements MigrationInte
     for (const row of rows) {
       const inserted = (await queryRunner.query(INSERT_TRANSFER_SQL)) as { insertId: number };
 
-      await queryRunner.query(LINK_PAIR_SQL, [inserted.insertId, row.payment_transaction_id, row.withdrawal_transaction_id]);
+      const linked = (await queryRunner.query(LINK_PAIR_SQL, [
+        inserted.insertId,
+        row.payment_transaction_id,
+        row.withdrawal_transaction_id,
+      ])) as { affectedRows?: number } | undefined;
+
+      // Both rows must be linked (they qualified as unlinked); anything else fails the migration loudly.
+      if (linked?.affectedRows !== 2) {
+        throw new Error(`Bill payment ${row.payment_id}: expected to link 2 transaction rows, linked ${linked?.affectedRows ?? 0}`);
+      }
     }
   }
 

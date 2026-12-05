@@ -38,7 +38,7 @@ describe('BankLinkBillPaymentTransfers20261205120029', () => {
           ];
         }
 
-        return sql === INSERT_TRANSFER_SQL ? { insertId: nextTransfer++ } : undefined;
+        return sql === INSERT_TRANSFER_SQL ? { insertId: nextTransfer++ } : { affectedRows: 2 };
       });
 
       await migration.up(asQueryRunner(runner));
@@ -50,6 +50,27 @@ describe('BankLinkBillPaymentTransfers20261205120029', () => {
         [INSERT_TRANSFER_SQL],
         [LINK_PAIR_SQL, [41, 20, 21]],
       ]);
+    });
+
+    it.each([
+      ['no row', { affectedRows: 0 }],
+      ['one row', { affectedRows: 1 }],
+      ['an unreported count', undefined],
+    ])('throws, linking nothing further, when the update touches %s', async (_label, result) => {
+      const runner = fakeQueryRunner();
+      runner.query.mockImplementation(async (sql: string) => {
+        if (sql === QUALIFYING_PAYMENTS_SQL) {
+          return [
+            { payment_id: 1, payment_transaction_id: 10, withdrawal_transaction_id: 11 },
+            { payment_id: 2, payment_transaction_id: 20, withdrawal_transaction_id: 21 },
+          ];
+        }
+
+        return sql === INSERT_TRANSFER_SQL ? { insertId: 40 } : result;
+      });
+
+      await expect(migration.up(asQueryRunner(runner))).rejects.toThrow('Bill payment 1: expected to link 2 transaction rows');
+      expect(runner.query).toHaveBeenCalledTimes(3);
     });
 
     it('writes nothing when no payment qualifies', async () => {
