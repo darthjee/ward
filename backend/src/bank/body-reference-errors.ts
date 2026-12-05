@@ -31,3 +31,28 @@ export function transferSameAccount(): UnprocessableEntityException {
     message: 'transfer to the same account',
   });
 }
+
+/**
+ * The generic 422 of a transaction id sent in a request body
+ * (`counterpart_transaction_id`) that is unknown, of another owner or
+ * context, on a `provider_expense` account, or on an archived account. The
+ * body is identical for every reason, so nothing can be probed.
+ * @returns {UnprocessableEntityException} 422 "transaction not found".
+ */
+export function transactionNotFoundInBody(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ErrorCodes.TRANSACTION_NOT_FOUND,
+    message: 'transaction not found',
+  });
+}
+
+/**
+ * The 422 of a link whose two rows do not mirror each other (`a.amount !== -b.amount`).
+ * @returns {UnprocessableEntityException} 422 "transfer amount mismatch".
+ */
+export function transferAmountMismatch(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ErrorCodes.TRANSFER_AMOUNT_MISMATCH,
+    message: 'transfer amounts do not mirror each other',
+  });
+}

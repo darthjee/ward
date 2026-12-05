@@ -33,6 +33,22 @@ describe('ApiError', () => {
     expect(error.details).toBeUndefined();
   });
 
+  it('carries the optional reason and side extras', () => {
+    const error = new ApiError(409, 'not linkable', 'TRANSACTION_NOT_LINKABLE', undefined, {
+      reason: 'already_linked', side: 'counterpart',
+    });
+
+    expect(error.reason).toBe('already_linked');
+    expect(error.side).toBe('counterpart');
+  });
+
+  it('leaves reason and side undefined when not given', () => {
+    const error = new ApiError(409, 'conflict', 'CONCURRENT_UPDATE');
+
+    expect(error.reason).toBeUndefined();
+    expect(error.side).toBeUndefined();
+  });
+
   it('is not marked as a session expiry by default', () => {
     const error = new ApiError(401, 'Unauthorized');
 

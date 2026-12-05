@@ -78,6 +78,46 @@ describe('HttpExceptionFilter', () => {
     });
   });
 
+  describe('with an object response carrying reason and side', () => {
+    const NOT_LINKABLE = ErrorCodes.TRANSACTION_NOT_LINKABLE;
+
+    it.each([
+      ['already_linked', 'self'],
+      ['payment_generated', 'counterpart'],
+    ])('copies the allowlisted reason %s and side %s for TRANSACTION_NOT_LINKABLE', (reason, side) => {
+      const body = catchAndGetBody(new ConflictException({ code: NOT_LINKABLE, message: 'm', reason, side, other: 'dropped' }));
+
+      expect(body.error).toEqual({ code: NOT_LINKABLE, message: 'm', reason, side });
+    });
+
+    it('copies only the field that is present', () => {
+      const body = catchAndGetBody(new ConflictException({ code: NOT_LINKABLE, message: 'm', side: 'counterpart' }));
+
+      expect(body.error).toEqual({ code: NOT_LINKABLE, message: 'm', side: 'counterpart' });
+    });
+
+    it('drops non-string reason and side', () => {
+      const body = catchAndGetBody(new ConflictException({ code: NOT_LINKABLE, message: 'm', reason: 1, side: { a: 1 } }));
+
+      expect(body.error).toEqual({ code: NOT_LINKABLE, message: 'm' });
+    });
+
+    it('drops unknown reason and side values', () => {
+      const body = catchAndGetBody(new ConflictException({ code: NOT_LINKABLE, message: 'm', reason: 'secret 42', side: 'other' }));
+
+      expect(body.error).toEqual({ code: NOT_LINKABLE, message: 'm' });
+    });
+
+    it.each([
+      ['another specific code', 'X'],
+      ['no specific code', undefined],
+    ])('drops even allowlisted values under %s', (_label, code) => {
+      const body = catchAndGetBody(new ConflictException({ code, message: 'm', reason: 'already_linked', side: 'self' }));
+
+      expect(body.error).toEqual({ code: code ?? ErrorCodes.CONFLICT, message: 'm' });
+    });
+  });
+
   describe('with an object response without a string message', () => {
     it('falls back to the exception message', () => {
       const body = catchAndGetBody(new HttpException({ other: 'x' }, 400));

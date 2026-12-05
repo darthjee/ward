@@ -69,6 +69,16 @@ describe('useAccountDetail', () => {
     expect(state.canEditPaymentTransactions).toBeFalse();
   });
 
+  it('starts with the link picker closed, with its handlers', () => {
+    installFakeWindow({ location: { hash: '#/bank/accounts/7' } });
+
+    const { state, handlers } = probe('/bank/accounts');
+
+    expect(state.linkRow).toBeNull();
+    expect(handlers.onLinkTransfer).toEqual(jasmine.any(Function));
+    expect(handlers.onUnlinkTransfer).toEqual(jasmine.any(Function));
+  });
+
   describe('canWrite', () => {
     [
       ['owner', true], ['admin', true], ['user', true], [null, false], ['stranger', false],

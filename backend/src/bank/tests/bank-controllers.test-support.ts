@@ -18,6 +18,8 @@ export function fakeLoader() {
   };
   const transfers = {
     create: jest.fn(async () => ({ transfer: { id: 3 } })),
+    link: jest.fn(async () => ({ transfer: { id: 4 } })),
+    unlink: jest.fn(async () => undefined),
   };
   const accountant = {
     preview: jest.fn(async () => ({ charges: [] })),

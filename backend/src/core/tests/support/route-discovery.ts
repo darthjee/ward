@@ -31,6 +31,7 @@ export const KNOWN_CONTROLLERS = [
   'ReconciliationsController',
   'SettingsController',
   'TransactionsController',
+  'TransferLinksController',
   'TransfersController',
 ];
 

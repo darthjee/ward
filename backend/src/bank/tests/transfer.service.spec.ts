@@ -17,9 +17,13 @@ function setup(accounts: Account[]) {
   });
   const findOneBy = async (where: Record<string, unknown>) => accounts.find((account) => matches(account, where)) ?? null;
   const create = jest.fn(async () => ({ transfer: { id: 1 } }));
-  const service = new TransferService({ findOwned } as never, new TransferDestinationResolver({ findOneBy } as never), { create } as never);
+  const link = jest.fn(async () => ({ transfer: { id: 2 } }));
+  const unlink = jest.fn(async () => undefined);
+  const service = new TransferService(
+    { findOwned } as never, new TransferDestinationResolver({ findOneBy } as never), { create } as never, { link, unlink } as never,
+  );
 
-  return { service, create };
+  return { service, create, link, unlink };
 }
 
 const source = (fields: Partial<Account> = {}) => buildAccount({ id: 1, ...fields });
@@ -55,5 +59,19 @@ describe('TransferService', () => {
     expect((failure as { getStatus(): number }).getStatus()).toBe(status);
     expect(JSON.stringify((failure as { getResponse(): unknown }).getResponse())).toContain(text);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it('delegates a link to the link writer with the counterpart id', async () => {
+    const { service, link } = setup([]);
+
+    await expect(service.link(PERSONAL, 1, 5, { counterpart_transaction_id: 9 })).resolves.toEqual({ transfer: { id: 2 } });
+    expect(link).toHaveBeenCalledWith(PERSONAL, 1, 5, 9);
+  });
+
+  it('delegates an unlink to the link writer', async () => {
+    const { service, unlink } = setup([]);
+
+    await expect(service.unlink(PERSONAL, 1, 5)).resolves.toBeUndefined();
+    expect(unlink).toHaveBeenCalledWith(PERSONAL, 1, 5);
   });
 });
