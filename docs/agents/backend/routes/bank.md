@@ -1,7 +1,8 @@
 # Routes — Bank
 
-Routes of the lazy `bank` module (`backend/src/bank/`), served by ten thin resident
-controllers: `AccountsController`, `TransactionsController`, `SettingsController`,
+Routes of the lazy `bank` module (`backend/src/bank/`), served by twelve thin resident
+controllers: `AccountsController`, `TransactionsController`, `TransfersController`,
+`TransferLinksController`, `SettingsController`,
 `AccountantController`, `CalendarController`, `BillsController`, `BillPaymentsController`,
 `ProviderBillsController`, `ProviderBillPaymentsController` and `ReconciliationsController`. Each is
 declared with `@OwnerScopedController('bank')`, so every route is mounted under **both** base
@@ -12,7 +13,7 @@ paths (the external `/api` prefix is added by the proxy):
 
 The controllers parse the ids, load the lazy `BankModule` on the first bank request
 (`BankModuleLoader` → `LazyModuleLoaderService#loadOnFirstRequest()`) and delegate to its
-`AccountService` / `TransactionService` / `AccountantService` / `CalendarService` /
+`AccountService` / `TransactionService` / `TransferService` / `AccountantService` / `CalendarService` /
 `BillService` / `BillPaymentService` / `BillHistoryService` / `ProviderBillService` /
 `ProviderBillPaymentService` / `ReconciliationService` (provider bills resolve owner-scoped through
 `ProviderBillResolver`; default paying accounts go through `PayingAccountResolver`). `settings.json` reads the
@@ -61,6 +62,7 @@ passes every check. Every `GET` is open to every member, and nothing needs `owne
 | POST | `accounts/:accountId/transactions.json` | `user` |
 | PATCH | `accounts/:accountId/transactions/:transactionId.json` | `user` (`admin` if payment-generated) |
 | DELETE | `accounts/:accountId/transactions/:transactionId.json` | `admin` |
+| POST / DELETE | `accounts/:accountId/transactions/:transactionId/transfer.json` (link / unlink) | `user` |
 | POST / PATCH | `bills.json`, `bills/:id.json` | `user` |
 | DELETE | `bills/:id.json` | `admin` |
 | POST | `accounts/:accountId/occurrences/:dueDate/payment.json`, `bills/:id/payment.json` | `user` |
@@ -98,6 +100,7 @@ Each part holds the endpoints of one controller (or a tightly coupled pair) and 
 
 - [Accounts](bank/accounts.md) — `AccountsController`
 - [Transactions](bank/transactions.md) — `TransactionsController`
+- [Transfers](bank/transfers.md) — `TransferLinksController` (link / unlink existing transactions)
 - [Accountant hand-off](bank/accountant.md) — `AccountantController`
 - [Calendar](bank/calendar.md) — `CalendarController`
 - [Bills](bank/bills.md) — `BillsController` and `BillPaymentsController`

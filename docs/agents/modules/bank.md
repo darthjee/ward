@@ -20,6 +20,7 @@ A provider holds N provider bills, each recurring or one-off.
 |---|---|
 | [bank/accounts.md](bank/accounts.md) | Common account fields, name uniqueness, archive vs delete, regular accounts, data sensitivity |
 | [bank/transactions.md](bank/transactions.md) | Ledger, opening anchor, computed balances, `Transaction`, currency, categories, settings |
+| [bank/transfers.md](bank/transfers.md) | Linked transfers: linking / unlinking existing transactions, validation, locks, reconciliation neutrality |
 | [bank/debt.md](bank/debt.md) | Debt accounts: fields, sign rules, payments and interest, instalments as bills |
 | [bank/investment.md](bank/investment.md) | Investment accounts: ledger as current value, movements, informational fields |
 | [bank/provider-expense.md](bank/provider-expense.md) | Provider-expense accounts: payable ledger, provider fields, the accountant hand-off |
@@ -104,8 +105,9 @@ organization ([#94](https://github.com/darthjee/ward/issues/94)).
 
 ## Routes
 
-See [Routes — Bank](../backend/routes/bank.md). Ten thin resident controllers
-(`AccountsController`, `TransactionsController`, `SettingsController`,
+See [Routes — Bank](../backend/routes/bank.md). Twelve thin resident controllers
+(`AccountsController`, `TransactionsController`, `TransfersController`,
+`TransferLinksController`, `SettingsController`,
 `AccountantController`, `CalendarController`, `BillsController`, `BillPaymentsController`,
 `ProviderBillsController`, `ProviderBillPaymentsController`, `ReconciliationsController`)
 load the lazy `BankModule` on the first bank request and delegate to its services.

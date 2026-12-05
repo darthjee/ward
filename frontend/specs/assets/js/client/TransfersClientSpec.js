@@ -28,7 +28,7 @@ describe('TransfersClient', () => {
   function lastCall() {
     const [path, options] = globalThis.fetch.calls.mostRecent().args;
 
-    return { path, method: options.method, body: JSON.parse(options.body) };
+    return { path, method: options.method, body: options.body && JSON.parse(options.body) };
   }
 
   async function sentBody(attrs) {
@@ -76,5 +76,54 @@ describe('TransfersClient', () => {
 
   it('createTransfer is exposed through BankClient', () => {
     expect(BankClient.createTransfer).toBe(TransfersClient.createTransfer);
+  });
+
+  describe('.linkTransfer', () => {
+    CONTEXTS.forEach(([label, context, prefix]) => {
+      it(`posts the counterpart id on the transaction's transfer in ${label}`, async () => {
+        stub({ transfer: { id: 1 } });
+        await TransfersClient.linkTransfer(context, 3, 7, 11);
+
+        expect(lastCall()).toEqual({
+          path: `${prefix}/bank/accounts/3/transactions/7/transfer.json`,
+          method: 'POST',
+          body: { counterpart_transaction_id: 11 },
+        });
+      });
+    });
+
+    it('resolves the created transfer', async () => {
+      stub({ transfer: { id: 1, source: {}, destination: {} } });
+
+      expect(await TransfersClient.linkTransfer({ kind: 'personal' }, 3, 7, 11))
+        .toEqual({ transfer: { id: 1, source: {}, destination: {} } });
+    });
+
+    it('is exposed through BankClient', () => {
+      expect(BankClient.linkTransfer).toBe(TransfersClient.linkTransfer);
+    });
+  });
+
+  describe('.unlinkTransfer', () => {
+    CONTEXTS.forEach(([label, context, prefix]) => {
+      it(`deletes the transaction's transfer in ${label}`, async () => {
+        globalThis.fetch = fetchSequence([{ ok: true, status: 204 }]);
+        await TransfersClient.unlinkTransfer(context, 3, 7);
+
+        expect(lastCall()).toEqual({
+          path: `${prefix}/bank/accounts/3/transactions/7/transfer.json`, method: 'DELETE', body: undefined,
+        });
+      });
+    });
+
+    it('resolves an empty object on 204', async () => {
+      globalThis.fetch = fetchSequence([{ ok: true, status: 204 }]);
+
+      expect(await TransfersClient.unlinkTransfer({ kind: 'personal' }, 3, 7)).toEqual({});
+    });
+
+    it('is exposed through BankClient', () => {
+      expect(BankClient.unlinkTransfer).toBe(TransfersClient.unlinkTransfer);
+    });
   });
 });

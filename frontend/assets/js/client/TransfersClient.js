@@ -15,6 +15,18 @@ function optionalText(text) {
 }
 
 /**
+ * Build the context-aware path of a transaction's transfer sub-resource.
+ *
+ * @param {object} context - The owner context.
+ * @param {number|string} accountId - The account id.
+ * @param {number|string} transactionId - The transaction id.
+ * @returns {string} The API path, with the `.json` suffix.
+ */
+function transferPath(context, accountId, transactionId) {
+  return accountPath(context, accountId, `/transactions/${transactionId}/transfer`);
+}
+
+/**
  * HTTP calls for linked transfers, spread into {@link BankClient}.
  *
  * @description Every method takes the owner context first. The body is whitelisted to
@@ -42,6 +54,34 @@ const TransfersClient = {
       accountPath(context, sourceAccountId, '/transfers'),
       whitelist(normalized, TRANSFER_FIELDS),
     );
+  },
+
+  /**
+   * Link an existing transaction to a counterpart transaction on another account, as a transfer.
+   *
+   * @param {object} context - The owner context.
+   * @param {number|string} accountId - The path transaction's account id.
+   * @param {number|string} transactionId - The path transaction id.
+   * @param {number} counterpartTransactionId - The counterpart transaction id.
+   * @returns {Promise<object|undefined>} The created `{ transfer }`.
+   */
+  async linkTransfer(context, accountId, transactionId, counterpartTransactionId) {
+    return ApiClient.postJson(
+      transferPath(context, accountId, transactionId),
+      { counterpart_transaction_id: counterpartTransactionId },
+    );
+  },
+
+  /**
+   * Unlink a transaction from its transfer, keeping both transactions.
+   *
+   * @param {object} context - The owner context.
+   * @param {number|string} accountId - The transaction's account id.
+   * @param {number|string} transactionId - The linked transaction id.
+   * @returns {Promise<object|undefined>} The (empty) parsed `204` body.
+   */
+  async unlinkTransfer(context, accountId, transactionId) {
+    return ApiClient.deleteJson(transferPath(context, accountId, transactionId));
   },
 };
 

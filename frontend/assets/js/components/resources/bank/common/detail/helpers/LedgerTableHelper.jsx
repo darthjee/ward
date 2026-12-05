@@ -8,6 +8,8 @@ import ClearedMarker from '../../reconciliation/ClearedMarker.jsx';
 import UnreconciledWarningBadge from '../../reconciliation/UnreconciledWarningBadge.jsx';
 import TransferMarker from '../../transfers/TransferMarker.jsx';
 import { isPairLocked } from '../../transfers/controllers/transferRow.js';
+import { canUnlinkRow } from '../../transfers/controllers/linkCandidates.js';
+import TransferRowActionsHelper from '../../transfers/helpers/TransferRowActionsHelper.jsx';
 
 /**
  * Render a transaction's notes, read-only, beneath its description.
@@ -62,25 +64,59 @@ function renderEdit(transaction, { canEditPaymentTransactions }, handlers) {
 }
 
 /**
- * Render a row's Edit / Delete buttons (hidden on an archived account). Edit is offered on
- * ordinary rows, and on payment-generated rows only to a role that may edit payment
- * transactions; Delete only to a role that may delete.
+ * Render a row's writes: Edit, Delete and Link as transfer (hidden on an archived account).
+ * Edit is offered on ordinary rows, and on payment-generated rows only to a role that may edit
+ * payment transactions; Delete only to a role that may delete.
  *
  * @param {object} transaction - The ledger row.
- * @param {{readOnly: boolean, busy: boolean, canDelete: boolean,
- *   canEditPaymentTransactions: boolean}} state - Table state.
- * @param {{onEdit: Function, onDeleteTransaction: Function}} handlers - Row handlers.
- * @returns {React.ReactElement|null} The actions cell, or `null`.
+ * @param {object} state - Table state.
+ * @param {object} handlers - Row handlers.
+ * @returns {React.ReactElement|null} The buttons, or `null` on an archived account.
  */
-function renderActions(transaction, state, handlers) {
+function renderWrites(transaction, state, handlers) {
   if (state.readOnly) {
     return null;
   }
 
   return (
-    <td className="text-end text-nowrap">
+    <>
       {renderEdit(transaction, state, handlers)}
       {renderDelete(transaction, state, handlers)}
+      {TransferRowActionsHelper.renderLink(transaction, state, handlers)}
+    </>
+  );
+}
+
+/**
+ * Whether the table has an actions column: always on an active account, and on an archived
+ * one only when a writer may unlink one of the rows.
+ *
+ * @param {Array<object>} transactions - The shown rows.
+ * @param {{readOnly: boolean, canWrite: boolean}} state - Table state.
+ * @returns {boolean} True when the actions column is shown.
+ */
+function showsActions(transactions, state) {
+  return !state.readOnly || Boolean(state.canWrite && transactions.some(canUnlinkRow));
+}
+
+/**
+ * Render a row's actions cell: its writes, then **Unlink transfer** (see
+ * `TransferRowActionsHelper`), also offered on an archived account.
+ *
+ * @param {object} transaction - The ledger row.
+ * @param {object} state - Table state (with `actions`: whether the column is shown).
+ * @param {object} handlers - Row handlers.
+ * @returns {React.ReactElement|null} The actions cell, or `null` without an actions column.
+ */
+function renderActions(transaction, state, handlers) {
+  if (!state.actions) {
+    return null;
+  }
+
+  return (
+    <td className="text-end text-nowrap">
+      {renderWrites(transaction, state, handlers)}
+      {TransferRowActionsHelper.renderUnlink(transaction, state, handlers)}
     </td>
   );
 }
@@ -151,7 +187,7 @@ function renderOpening(opening, state) {
       <td>Opening balance</td>
       <td className="text-end text-nowrap">{formatMoney(opening.amount, state.currency)}</td>
       <td className="text-end text-nowrap">{formatMoney(opening.balance, state.currency)}</td>
-      {state.readOnly ? null : <td />}
+      {state.actions ? <td /> : null}
     </tr>
   );
 }
@@ -166,13 +202,15 @@ const LedgerTableHelper = {
    * "No transactions on this page" with a link to page 1.
    *
    * @param {{ledger: object, context: object, currency: string, editingId: (number|null), readOnly: boolean,
-   *   busy: boolean, canDelete: boolean, canEditPaymentTransactions: boolean, page: number,
+   *   canWrite: boolean, busy: boolean, canDelete: boolean, canEditPaymentTransactions: boolean, page: number,
    *   firstPageHref: string, renderRowExtra: Function, reconcile: object}} state - Table state (`canDelete`:
    *   whether the caller's role may delete transactions; `canEditPaymentTransactions`: whether
-   *   it may edit payment-generated ones); the optional `renderRowExtra(transaction)` adds content under a row's
+   *   it may edit payment-generated ones; `canWrite`: whether it may link / unlink transfers, Unlink
+   *   being offered also on an archived account); the optional `renderRowExtra(transaction)` adds content under a row's
    *   description (also on an archived account). A linked row shows the transfer marker, whose link
    *   keeps the owner `context`.
-   * @param {{onEdit: Function, onDeleteTransaction: Function, reconcile: object}} handlers -
+   * @param {{onEdit: Function, onDeleteTransaction: Function, onLinkTransfer: Function,
+   *   onUnlinkTransfer: Function, reconcile: object}} handlers -
    *   Row handlers (`reconcile.onToggle` ticks a row). With `state.reconcile` (reconcile mode:
    *   `{ account, statement, ticked, onlyUncleared }`) a leading Cleared checkbox column is
    *   added, ineligible rows are dimmed and the opening row has no checkbox.
@@ -183,6 +221,7 @@ const LedgerTableHelper = {
     const transactions = state.reconcile
       ? visibleRows(state.ledger.transactions, state.reconcile, state.reconcile.onlyUncleared)
       : state.ledger.transactions;
+    const rowState = { ...state, actions: showsActions(transactions, state) };
 
     if (transactions.length === 0 && !opening) {
       return (
@@ -203,12 +242,12 @@ const LedgerTableHelper = {
             <th>Description</th>
             <th className="text-end">Amount</th>
             <th className="text-end">Balance</th>
-            {state.readOnly ? null : <th aria-label="Actions" />}
+            {rowState.actions ? <th aria-label="Actions" /> : null}
           </tr>
         </thead>
         <tbody>
-          {transactions.map((transaction) => renderRow(transaction, state, handlers))}
-          {renderOpening(opening, state)}
+          {transactions.map((transaction) => renderRow(transaction, rowState, handlers))}
+          {renderOpening(opening, rowState)}
         </tbody>
       </Table>
     );

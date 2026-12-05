@@ -11,6 +11,8 @@ export interface ErrorPayload {
   code: string;
   message: string;
   details?: string[];
+  reason?: string;
+  side?: string;
 }
 
 /**
@@ -31,6 +33,40 @@ export interface ErrorResponseBody {
 interface HttpExceptionResponse {
   code?: unknown;
   message?: unknown;
+  reason?: unknown;
+  side?: unknown;
+}
+
+/** The only `reason` values a body may carry (`TRANSACTION_NOT_LINKABLE`). */
+const ALLOWED_REASONS: readonly string[] = ['already_linked', 'payment_generated'];
+
+/** The only `side` values a body may carry (`TRANSACTION_NOT_LINKABLE`). */
+const ALLOWED_SIDES: readonly string[] = ['self', 'counterpart'];
+
+/**
+ * Picks the allowlisted extra fields (`reason`, `side`) a throw site may attach to its response
+ * object: only for `TRANSACTION_NOT_LINKABLE`, and only known values; every other key or value
+ * is dropped.
+ * @param {string | undefined} code - The throw site's specific code.
+ * @param {HttpExceptionResponse} raw - The exception's response object.
+ * @returns {Pick<ErrorPayload, 'reason' | 'side'>} The allowed fields only.
+ */
+function extraFieldsOf(code: string | undefined, raw: HttpExceptionResponse): Pick<ErrorPayload, 'reason' | 'side'> {
+  const extra: Pick<ErrorPayload, 'reason' | 'side'> = {};
+
+  if (code !== ErrorCodes.TRANSACTION_NOT_LINKABLE) {
+    return extra;
+  }
+
+  if (typeof raw.reason === 'string' && ALLOWED_REASONS.includes(raw.reason)) {
+    extra.reason = raw.reason;
+  }
+
+  if (typeof raw.side === 'string' && ALLOWED_SIDES.includes(raw.side)) {
+    extra.side = raw.side;
+  }
+
+  return extra;
 }
 
 /**
@@ -149,7 +185,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
       return { code: categoryCodeFor(status), message: raw };
     }
 
-    const { code, message } = raw as HttpExceptionResponse;
+    const response = raw as HttpExceptionResponse;
+    const { code, message } = response;
     const specificCode = typeof code === 'string' ? code : undefined;
 
     if (Array.isArray(message)) {
@@ -160,6 +197,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     return {
       code: specificCode ?? categoryCodeFor(status),
       message: typeof message === 'string' ? message : exception.message,
+      ...extraFieldsOf(specificCode, response),
     };
   }
 

@@ -16,6 +16,37 @@ export function transferDirectionFixed(): BadRequestException {
   });
 }
 
+/** Why a row cannot be linked (or unlinked) as a transfer. */
+export type NotLinkableReason = 'already_linked' | 'payment_generated';
+
+/** Which row of the link request is blocking: the path row or the named counterpart. */
+export type NotLinkableSide = 'self' | 'counterpart';
+
+/**
+ * The `reason` / `side` pair is carried inside `error` by the exception filter.
+ * @param {NotLinkableReason} reason - Why the row is blocked.
+ * @param {NotLinkableSide} side - Which row is blocked.
+ * @returns {ConflictException} 409: one of the rows is already linked or is a bill payment.
+ */
+export function transactionNotLinkable(reason: NotLinkableReason, side: NotLinkableSide): ConflictException {
+  return new ConflictException({
+    code: ErrorCodes.TRANSACTION_NOT_LINKABLE,
+    message: 'This transaction cannot be linked as a transfer.',
+    reason,
+    side,
+  });
+}
+
+/**
+ * @returns {ConflictException} 409: the row is not part of a transfer, so there is nothing to unlink.
+ */
+export function transactionNotLinked(): ConflictException {
+  return new ConflictException({
+    code: ErrorCodes.TRANSACTION_NOT_LINKED,
+    message: 'This transaction is not linked to a transfer.',
+  });
+}
+
 /**
  * @returns {ConflictException} 409: the other side of the transfer is part of a finished reconciliation.
  */

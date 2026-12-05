@@ -17,12 +17,15 @@ describe('BankAccountDetailController', () => {
       reload: jasmine.createSpy('reload'),
       onNotFound: jasmine.createSpy('onNotFound'),
       navigate: jasmine.createSpy('navigate'),
-      client: jasmine.createSpyObj('client', ['archiveAccount', 'unarchiveAccount', 'deleteAccount', 'deleteTransaction']),
+      client: jasmine.createSpyObj('client', [
+        'archiveAccount', 'unarchiveAccount', 'deleteAccount', 'deleteTransaction', 'unlinkTransfer',
+      ]),
     };
     deps.client.archiveAccount.and.resolveTo({ id: 12, account_number: '•••• 1234' });
     deps.client.unarchiveAccount.and.resolveTo({ id: 12 });
     deps.client.deleteAccount.and.resolveTo({});
     deps.client.deleteTransaction.and.resolveTo({});
+    deps.client.unlinkTransfer.and.resolveTo({});
     controller = new BankAccountDetailController(deps);
   });
 

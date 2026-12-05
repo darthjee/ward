@@ -1,12 +1,12 @@
 import BankClient from '../../../../../../client/BankClient.js';
 import { contextHash } from '../../../../../../utils/context/ownerContext.js';
 import { classifyError } from '../../bankErrors.js';
-import { transferErrorFor } from '../../transfers/controllers/transferErrors.js';
+import { linkErrorFor, transferErrorFor } from '../../transfers/controllers/transferErrors.js';
 import { navigate } from '../../currentHash.js';
 
 /**
- * Controller for the account detail page's actions: archive, unarchive, delete the account and
- * delete a transaction.
+ * Controller for the account detail page's actions: archive, unarchive, delete the account,
+ * delete a transaction and unlink a transfer.
  *
  * @description Each action sets its `pending` key while in flight (its button / the modal's
  * confirm is disabled, so a double click never sends twice). Write responses carry a masked
@@ -14,7 +14,7 @@ import { navigate } from '../../currentHash.js';
  * Errors: an account `404` → Not-found; a `409` → the message in the alert, then a reload
  * (`ACCOUNT_ARCHIVED` hides the writes, `ACCOUNT_HAS_TRANSACTIONS` hides Delete); network / 5xx
  * → the alert with Retry. Deleting a linked row, the pair errors show a transfer-specific
- * message (see `transferErrorFor`).
+ * message (see `transferErrorFor`); unlinking, the link / unlink errors do (see `linkErrorFor`).
  */
 export default class BankAccountDetailController {
   /**
@@ -97,13 +97,29 @@ export default class BankAccountDetailController {
   }
 
   /**
+   * Unlink a transfer, keeping both rows, then reload the current page.
+   *
+   * @param {object} transaction - The linked ledger row.
+   * @returns {Promise<void>} Resolves once handled.
+   */
+  unlinkTransfer(transaction) {
+    return this.run(
+      'unlink',
+      () => this.client.unlinkTransfer(this.context, this.accountId, transaction.id),
+      undefined,
+      { transaction, unlink: true },
+    );
+  }
+
+  /**
    * Run an action.
    *
    * @param {string} key - The pending key.
    * @param {Function} request - Sends the request.
    * @param {Function} [onDone] - Called on success (default: reload).
-   * @param {{transaction: (object|undefined)}} [options] - `transaction`: the ledger row the
-   *   action concerns; its `404` is not the account's (reload instead of Not-found).
+   * @param {{transaction: (object|undefined), unlink: (boolean|undefined)}} [options] -
+   *   `transaction`: the ledger row the action concerns; its `404` is not the account's (reload
+   *   instead of Not-found); `unlink`: the errors get the link / unlink messages.
    * @returns {Promise<void>} Resolves once handled.
    */
   async run(key, request, onDone = () => this.reload(), options = {}) {
@@ -136,12 +152,13 @@ export default class BankAccountDetailController {
    *
    * @param {Error} error - The error thrown by the client.
    * @param {Function} retry - Re-runs the action.
-   * @param {{transaction: (object|undefined)}} options - The ledger row the action concerned,
-   *   if any.
+   * @param {{transaction: (object|undefined), unlink: (boolean|undefined)}} options - The
+   *   ledger row the action concerned, if any, and whether the action is an unlink.
    * @returns {void} Nothing.
    */
-  handleError(error, retry, { transaction = null }) {
-    const classified = transferErrorFor(classifyError(error), transaction);
+  handleError(error, retry, { transaction = null, unlink = false }) {
+    const base = classifyError(error);
+    const classified = unlink ? linkErrorFor(base, error) : transferErrorFor(base, transaction);
 
     if (classified.kind === 'sessionExpired') {
       return;

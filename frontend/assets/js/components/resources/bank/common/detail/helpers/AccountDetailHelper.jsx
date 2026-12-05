@@ -1,6 +1,5 @@
 import BankErrorAlert from '../../BankErrorAlert.jsx';
 import BankPagination from '../../BankPagination.jsx';
-import ConfirmModal from '../../ConfirmModal.jsx';
 import { localToday } from '../../dates.js';
 import LedgerFormHelper from './LedgerFormHelper.jsx';
 import LedgerTableHelper from './LedgerTableHelper.jsx';
@@ -11,7 +10,8 @@ import ReconcileSectionHelper from '../../reconciliation/helpers/ReconcileSectio
 import { ledgerReconcile } from '../../reconciliation/helpers/reconcileLayout.js';
 import TransferForm from '../../transfers/TransferForm.jsx';
 import { canTransfer } from '../../transfers/canTransfer.js';
-import { counterpartOf, isLinked } from '../../transfers/controllers/transferRow.js';
+import LinkTransferModal from '../../transfers/LinkTransferModal.jsx';
+import DetailConfirmHelper from './DetailConfirmHelper.jsx';
 
 /**
  * Render a section slot, or nothing when the section has none.
@@ -41,99 +41,6 @@ function renderForm(readOnly, form, handlers) {
   }
 
   return LedgerFormHelper.render({ form, today: localToday(), idPrefix: 'ledger-' }, handlers);
-}
-
-/** Warning shown before changing or deleting a charge already sent to the accountant. */
-export const SENT_WARNING = 'This charge was already sent to the accountant; the copy they '
-  + 'hold will not change.';
-
-/**
- * Name what a transaction delete removes: the row, or both sides of its transfer.
- *
- * @param {object} transaction - The transaction to delete.
- * @param {string} accountName - The page's account name.
- * @returns {string} The question and its consequence.
- */
-function deleteQuestion(transaction, accountName) {
-  if (!isLinked(transaction)) {
-    return `Delete the transaction “${transaction.description}”? This cannot be undone.`;
-  }
-
-  return `Delete the transfer “${transaction.description}”? This deletes both sides of the transfer `
-    + `(${accountName} and ${counterpartOf(transaction).account_name}). This cannot be undone.`;
-}
-
-/**
- * Build the delete-transaction body, warning when the charge was already sent.
- *
- * @param {object} transaction - The transaction to delete.
- * @param {string} accountName - The page's account name (named on a transfer).
- * @returns {string} The body.
- */
-function transactionBody(transaction, accountName) {
-  const body = deleteQuestion(transaction, accountName);
-
-  return transaction.sent_to_accountant_at ? `${body} ${SENT_WARNING}` : body;
-}
-
-/** Title, body and confirm label per confirmation kind. */
-const CONFIRM_KINDS = new Map([
-  ['account', {
-    title: 'Delete account',
-    body: () => 'Delete this account? This cannot be undone.',
-    confirmLabel: 'Delete',
-  }],
-  ['transaction', {
-    title: 'Delete transaction',
-    body: (confirmation) => transactionBody(confirmation.transaction, confirmation.accountName),
-    confirmLabel: 'Delete',
-  }],
-  ['sentEdit', {
-    title: 'Save sent charge',
-    body: () => `${SENT_WARNING} Save the change anyway?`,
-    confirmLabel: 'Save',
-  }],
-]);
-
-/**
- * Whether the open confirmation's action is in flight.
- *
- * @param {object|null} confirmation - The open confirmation.
- * @param {object} state - Page state (`actionPending`, `form`).
- * @returns {boolean} True while the confirmed action runs.
- */
-function confirmPending(confirmation, state) {
-  if (confirmation?.kind === 'sentEdit') {
-    return Boolean(state.form.pending);
-  }
-
-  return state.actionPending === 'delete';
-}
-
-/**
- * Render the confirmation for the open kind (delete account, delete transaction, save a sent
- * charge).
- *
- * @param {object|null} confirmation - The open confirmation (`{ kind, transaction, accountName }`).
- * @param {object} state - Page state.
- * @param {object} handlers - `onConfirm` / `onCancelConfirm`.
- * @returns {React.ReactElement} The modal.
- */
-function renderConfirm(confirmation, state, handlers) {
-  const kind = CONFIRM_KINDS.get(confirmation?.kind) ?? CONFIRM_KINDS.get('account');
-
-  return (
-    <ConfirmModal
-      show={Boolean(confirmation)}
-      title={kind.title}
-      confirmLabel={kind.confirmLabel}
-      pending={confirmPending(confirmation, state)}
-      onConfirm={handlers.onConfirm}
-      onCancel={handlers.onCancelConfirm}
-    >
-      {confirmation ? kind.body(confirmation) : null}
-    </ConfirmModal>
-  );
 }
 
 /**
@@ -200,6 +107,7 @@ function renderLoaded(state, handlers, options) {
         currency: account.currency,
         editingId: state.form.editing?.id ?? null,
         readOnly,
+        canWrite: state.canWrite,
         busy: Boolean(state.actionPending),
         canDelete: state.canDelete,
         canEditPaymentTransactions: state.canEditPaymentTransactions,
@@ -221,7 +129,14 @@ function renderLoaded(state, handlers, options) {
         historyVersion={state.reconcile?.historyVersion ?? 0}
         onUndone={() => onHistoryUndone(handlers)}
       />
-      {renderConfirm(state.confirmation, state, handlers)}
+      {DetailConfirmHelper.render(state.confirmation, state, handlers)}
+      <LinkTransferModal
+        context={state.context}
+        account={account}
+        row={state.linkRow}
+        onClose={handlers.onCloseLink}
+        onLinked={handlers.onLinked}
+      />
     </>
   );
 }
@@ -250,12 +165,13 @@ const AccountDetailHelper = {
   /**
    * Render an account detail page with its ledger: the back link to the section list, the
    * section's header, the alert, the optional shortcuts and the Transfer row (see
-   * `canTransfer`) above the inline form, the ledger table, the pagination and the delete confirmation.
+   * `canTransfer`) above the inline form, the ledger table, the pagination, the confirmation
+   * (see `DetailConfirmHelper`) and the **Link as transfer** picker of `linkRow`.
    *
    * @param {{context: object, accountId: (number|string), page: number,
    *   data: ({account: object, ledger: object}|null), loadError: (object|null),
    *   error: (object|null), form: object, actionPending: (string|null),
-   *   confirmation: (object|null), canManageAccounts: boolean, canDelete: boolean,
+   *   confirmation: (object|null), linkRow: (object|null), canManageAccounts: boolean, canDelete: boolean,
    *   canWrite: boolean, canEditPaymentTransactions: boolean, reconcile: object}} state -
    *   Page state, including the caller's permissions.
    * @param {object} handlers - Page handlers (see `buildDetailHandlers`).
