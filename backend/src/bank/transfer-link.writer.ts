@@ -83,7 +83,7 @@ export class TransferLinkWriter {
     // before the locks. The path checks come first, so a stranger never learns about the counterpart.
     await this.#findPathAccount(owner, accountId);
     await this.#findRow({ id: transactionId, accountId });
-    const counterpartRef = await this.resolver.locate(counterpartId);
+    const counterpartRef = await this.resolver.locate(owner, counterpartId);
 
     return mapDeadlock(() => this.transactionRepository.manager.transaction(async (manager) => {
       const locked = await this.resolver.lockAccounts(manager, owner, accountId, counterpartRef.accountId);

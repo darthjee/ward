@@ -28,8 +28,10 @@ export interface LockedLinkAccounts {
  * moves, so the writer keeps the transfer lock order (accounts in ascending
  * id, then the `bank_transfers` row, then the transaction rows):
  *
- * 1. `locate` — an unlocked pre-read of the counterpart's account id, made
- *    before (outside) the write transaction;
+ * 1. `locate` — an unlocked, **owner-scoped** pre-read of the counterpart's
+ *    account id, made before (outside) the write transaction, so another
+ *    owner's counterpart is rejected before any lock is taken (no foreign
+ *    account row is ever locked, no lock-wait oracle);
  * 2. `lockAccounts` — both accounts locked in ascending account id order;
  * 3. `check` — the rules applied to the **locked** counterpart account.
  *
@@ -48,15 +50,20 @@ export class CounterpartTransactionResolver {
   }
 
   /**
-   * Reads where the counterpart lives, without a lock (the owner is checked on its locked account).
+   * Reads where the counterpart lives, without a lock but owner-scoped: the row's account must be
+   * the owner's (the owner is checked again on its locked account).
+   * @param {OwnerContext} owner - The resolved owner.
    * @param {number} counterpartId - The body's counterpart transaction id.
    * @returns {Promise<TransactionRef>} The counterpart's id and account id.
-   * @throws {UnprocessableEntityException} 422 "transaction not found" when the row does not exist.
+   * @throws {UnprocessableEntityException} 422 "transaction not found" when the row does not exist
+   *   or its account is not the owner's.
    */
-  async locate(counterpartId: number): Promise<TransactionRef> {
+  async locate(owner: OwnerContext, counterpartId: number): Promise<TransactionRef> {
     const row = await this.transactionRepository.findOneBy({ id: counterpartId });
+    const account = row && await this.transactionRepository.manager.getRepository(Account)
+      .findOneBy({ ...accountOwnerWhere(owner), id: row.accountId });
 
-    if (!row) {
+    if (!row || !account) {
       throw transactionNotFoundInBody();
     }
 

@@ -232,6 +232,28 @@ describe('TransferLinkWriter.link', () => {
       await expect(s.link(s.checking.id, s.out.id, 99)).rejects.toEqual(transactionNotFoundInBody());
     });
 
+    it('rejects another owner\'s counterpart before the write transaction, locking nothing', async () => {
+      const s = await setup();
+      s.account(s.savings.id).userId = 8;
+      const transaction = jest.spyOn(s.writer['transactionRepository'].manager, 'transaction');
+
+      await expect(s.link()).rejects.toEqual(transactionNotFoundInBody());
+      expect(s.locks).toEqual([]);
+      expect(transaction).not.toHaveBeenCalled();
+    });
+
+    it('re-checks the counterpart owner under the lock', async () => {
+      const s = await setup();
+      const lockAccounts = s.writer['resolver'].lockAccounts.bind(s.writer['resolver']);
+      jest.spyOn(s.writer['resolver'], 'lockAccounts').mockImplementation(async (...args) => {
+        s.account(s.savings.id).userId = 8;
+        return lockAccounts(...args);
+      });
+
+      await expect(s.link()).rejects.toEqual(transactionNotFoundInBody());
+      expect(s.repos.transfers.rows).toHaveLength(0);
+    });
+
     it('answers 404 when the path row is gone under the lock', async () => {
       const s = await setup();
       const lock = s.query.lockTransactions.bind(s.query);

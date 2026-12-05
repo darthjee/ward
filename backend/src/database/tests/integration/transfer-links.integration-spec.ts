@@ -206,4 +206,27 @@ describe('linking and unlinking existing transactions as transfers (MySQL)', () 
     expect(await archiving).toBeGreaterThanOrEqual(released);
     expect(await transferIdOf(destination)).toBe(transfer.id);
   });
+
+  it('rejects another owner\'s counterpart with the uniform 422 without waiting on its account lock', async () => {
+    const source = await insertRow(-10000n);
+    const foreign = await insertRow(10000n);
+    await accounts.update({ id: foreign.accountId }, { userId: 2 });
+    const runner = ds.createQueryRunner();
+    await runner.startTransaction();
+    // The other owner holds its account row: a link that tried to lock it would wait here.
+    await runner.manager.getRepository(Account).findOne({ where: { id: foreign.accountId }, lock: { mode: 'pessimistic_write' } });
+
+    try {
+      const [result] = await Promise.allSettled([link(source, foreign)]);
+
+      expect(statusOf(result)).toBe(422);
+      expect((result as PromiseRejectedResult).reason.response).toMatchObject({ code: 'TRANSACTION_NOT_FOUND' });
+    } finally {
+      await runner.commitTransaction();
+      await runner.release();
+    }
+
+    expect(await transferIdOf(source)).toBeNull();
+    expect(await transfers.count()).toBe(0);
+  });
 });

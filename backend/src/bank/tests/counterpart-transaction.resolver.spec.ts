@@ -17,22 +17,37 @@ describe('CounterpartTransactionResolver', () => {
       return accounts.find((row) => matches(row, where)) ?? null;
     });
     const manager = { getRepository: jest.fn(() => ({ findOne })) };
-    const resolver = new CounterpartTransactionResolver({ findOneBy } as never);
+    const accountFindOneBy = jest.fn(async (where: Record<string, unknown>) => accounts.find((row) => matches(row, where)) ?? null);
+    const repository = { findOneBy, manager: { getRepository: jest.fn(() => ({ findOneBy: accountFindOneBy })) } };
+    const resolver = new CounterpartTransactionResolver(repository as never);
 
-    return { resolver, manager: manager as never, calls };
+    return { resolver, manager: manager as never, calls, findOne };
   };
 
   describe('locate', () => {
     it('returns the counterpart id and account id', async () => {
-      const { resolver } = setup([], [{ id: 9, accountId: 5 }]);
+      const { resolver } = setup([buildAccount({ id: 5 })], [{ id: 9, accountId: 5 }]);
 
-      await expect(resolver.locate(9)).resolves.toEqual({ id: 9, accountId: 5 });
+      await expect(resolver.locate(PERSONAL, 9)).resolves.toEqual({ id: 9, accountId: 5 });
     });
 
     it('answers the uniform 422 for a missing transaction', async () => {
       const { resolver } = setup();
 
-      await expect(resolver.locate(9)).rejects.toEqual(transactionNotFoundInBody());
+      await expect(resolver.locate(PERSONAL, 9)).rejects.toEqual(transactionNotFoundInBody());
+    });
+
+    it('answers the uniform 422 for another owner\'s transaction without taking any lock', async () => {
+      const { resolver, findOne } = setup([buildAccount({ id: 5, userId: 8 })], [{ id: 9, accountId: 5 }]);
+
+      await expect(resolver.locate(PERSONAL, 9)).rejects.toEqual(transactionNotFoundInBody());
+      expect(findOne).not.toHaveBeenCalled();
+    });
+
+    it('answers the uniform 422 for a personal transaction in an organization context', async () => {
+      const { resolver } = setup([buildAccount({ id: 5 })], [{ id: 9, accountId: 5 }]);
+
+      await expect(resolver.locate(ORGANIZATION as OwnerContext, 9)).rejects.toEqual(transactionNotFoundInBody());
     });
   });
 
