@@ -5,7 +5,7 @@ type ([debt](debt.md), [investment](investment.md), [provider expense](provider-
 adds only its own fields and reuses everything here. The ledger, balances and currency are in
 [transactions.md](transactions.md). Part of the [Bank module](../bank.md).
 
-Endpoints: [Routes — Bank → Accounts](../../backend/routes/bank.md#accounts).
+Endpoints: [Routes — Bank → Accounts](../../backend/routes/bank/accounts.md).
 
 ## Common account fields
 
@@ -113,7 +113,7 @@ Accounts and ledgers are financial data. These rules apply to the whole `bank` m
 - **Never stored** — bank credentials, card numbers or CVVs. Ward never connects to banks (no
   open banking, no scraping).
 - **Account number at rest** — not encrypted: it is not a credential, it is optional, and the
-  DB connection is over TLS ([#11](https://github.com/darthjee/ward/issues/11)).
+  DB connection is over TLS.
 - **Account number in responses** — masked (`•••• ` plus the last 4 characters) in every
   response except the detail (`GET <base>/accounts/:accountId.json`), which returns it in full.
 - **No authorship column** — there is no `created_by`: a record has a single owner and nothing
@@ -134,17 +134,3 @@ Accounts and ledgers are financial data. These rules apply to the whole `bank` m
 - Authorship / audit trail: [#95](https://github.com/darthjee/ward/issues/95)
 - Statement audit log: [#177](https://github.com/darthjee/ward/issues/177)
 - Move an account between owners: [#93](https://github.com/darthjee/ward/issues/93)
-
-## Differences from the original spec
-
-- **Account number** is masked in **every** response except the detail (create, update, archive
-  and unarchive included), not only in the list.
-- **`opening_date`** is optional in the API: it defaults to UTC today and accepts dates up to
-  UTC today + 1 day.
-- **Archive and unarchive** answer 200 with the account and are idempotent.
-- **`?type=`** — an unknown type on the list answers 400.
-- **No `has_transactions` flag** in the account response: the frontend decides whether to show
-  Delete from the loaded ledger.
-- **Deleting an account** also deletes its one-off bills and skip-only payment rows
-  (`ON DELETE CASCADE`), which the account spec didn't mention.
-- **Name comparison** is accent-sensitive as well as case-insensitive.

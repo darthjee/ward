@@ -1,5 +1,6 @@
 import { buildPagination } from '../pagination.js';
 import { handOffMark, serializeLedger, serializeTransaction } from '../transaction-response.js';
+import { pairCounterparts, type TransferLegRow } from '../transfer-counterpart.query.js';
 import { buildAccount } from './account.test-support.js';
 import { Reconciliation } from '../entities/reconciliation.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
@@ -20,6 +21,10 @@ function buildTransaction(fields: Partial<Transaction> = {}): Transaction {
     updatedAt: new Date(1),
     ...fields,
   });
+}
+
+function leg(fields: Partial<TransferLegRow> = {}): TransferLegRow {
+  return { id: 4, transferId: 5, accountId: 1, accountName: 'Checking', accountType: 'regular', accountArchived: false, cleared: false, ...fields };
 }
 
 describe('handOffMark', () => {
@@ -50,6 +55,7 @@ describe('serializeTransaction', () => {
       notes: 'n',
       payment_generated: false,
       reconciliation: null,
+      transfer: null,
       created_at: new Date(0),
       updated_at: new Date(1),
     });
@@ -77,12 +83,73 @@ describe('serializeTransaction', () => {
 });
 
 describe('serializeTransaction transfer', () => {
-  it('never leaks the transfer link, even when the transaction is part of one', () => {
-    const response = serializeTransaction(buildTransaction({ transferId: 5 }), buildAccount(), false, null);
+  const linked = buildTransaction({ transferId: 5 });
+  const counterparts = (transferRow: Partial<TransferLegRow> = {}) => pairCounterparts([linked], [
+    leg({ id: 3 }),
+    leg({ id: 4, accountId: 2, accountName: 'Savings', accountType: 'investment', ...transferRow }),
+  ]);
+  const serialize = (transfer: ReturnType<typeof pairCounterparts>) =>
+    serializeTransaction(linked, buildAccount(), false, null, transfer.get(linked.id));
 
+  it('is null on an unlinked row, never leaking the raw transfer id', () => {
+    const response = serializeTransaction(buildTransaction(), buildAccount(), false, null);
+
+    expect(response.transfer).toBeNull();
     expect(response).not.toHaveProperty('transfer_id');
     expect(response).not.toHaveProperty('transferId');
-    expect(response).not.toHaveProperty('transfer');
+  });
+
+  it('carries the counterpart of a linked row, without its account number', () => {
+    const response = serialize(counterparts());
+
+    expect(response.transfer).toEqual({
+      id: 5,
+      counterpart: {
+        transaction_id: 4,
+        account_id: 2,
+        account_name: 'Savings',
+        account_type: 'investment',
+        account_archived: false,
+        cleared: false,
+      },
+    });
+    expect(response).not.toHaveProperty('transfer_id');
+    expect(response).not.toHaveProperty('transferId');
+    expect(JSON.stringify(response.transfer)).not.toMatch(/number|balance|currency/);
+  });
+
+  it('tells when the counterpart is cleared and its account archived', () => {
+    expect(serialize(counterparts({ cleared: true, accountArchived: true })).transfer?.counterpart)
+      .toMatchObject({ cleared: true, account_archived: true });
+  });
+
+  it('is null on an orphan leg (no other row carries its transfer id)', () => {
+    expect(serialize(pairCounterparts([linked], [leg({ id: 3 })])).transfer).toBeNull();
+  });
+});
+
+describe('serializeLedger transfer', () => {
+  const account = buildAccount({ currency: 'BRL' });
+  const base = { date: '2026-11-01', amount: -1n, description: 'x', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n };
+  const rows = [{ ...base, id: 3, transferId: 5 }, { ...base, id: 2, transferId: 6 }, { ...base, id: 1, transferId: null }];
+
+  it('looks each row up in the counterpart map, null for an orphan leg and an unlinked row', () => {
+    const map = pairCounterparts(rows, [leg({ id: 3 }), leg({ id: 4 }), leg({ id: 2, transferId: 6 })]);
+
+    const response = serializeLedger(account, rows, null, buildPagination(1, 50, 3), null, map);
+
+    expect(response.transactions.map((row) => row.transfer?.counterpart.transaction_id ?? row.transfer)).toEqual([4, null, null]);
+    response.transactions.forEach((row) => {
+      expect(row).toHaveProperty('transfer');
+      expect(row).not.toHaveProperty('transferId');
+      expect(row).not.toHaveProperty('transfer_id');
+    });
+  });
+
+  it('is present as null on the rows of a provider-expense ledger', () => {
+    const response = serializeLedger(provider, [rows[2]], null, buildPagination(1, 50, 1), null);
+
+    expect(response.transactions[0].transfer).toBeNull();
   });
 });
 
@@ -103,11 +170,11 @@ describe('serializeTransaction reconciliation', () => {
 
 describe('serializeLedger', () => {
   const account = buildAccount({ currency: 'BRL', openingDate: '2026-10-01' });
-  const rows = [{ id: 7, date: '2026-11-01', amount: -1250n, description: 'x', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, balance: 98750n }];
+  const rows = [{ id: 7, date: '2026-11-01', amount: -1250n, description: 'x', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 98750n }];
 
   it('builds the envelope with the opening row', () => {
     expect(serializeLedger(account, rows, 100000n, buildPagination(1, 50, 1), '2026-10-31')).toEqual({
-      transactions: [{ id: 7, date: '2026-11-01', amount: '-12.50', description: 'x', notes: null, payment_generated: false, reconciliation: null, balance: '987.50' }],
+      transactions: [{ id: 7, date: '2026-11-01', amount: '-12.50', description: 'x', notes: null, payment_generated: false, reconciliation: null, transfer: null, balance: '987.50' }],
       opening: { date: '2026-10-01', amount: '1000.00', balance: '1000.00' },
       pagination: { page: 1, per_page: 50, total_pages: 1, total_count: 1 },
       last_reconciled_date: '2026-10-31',
@@ -149,9 +216,9 @@ describe('serializeLedger', () => {
 
   it('marks only the charges of a provider-expense account, never the opening row', () => {
     const providerRows = [
-      { id: 8, date: '2026-11-02', amount: 5000n, description: 'Payment', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, balance: 1n },
-      { id: 7, date: '2026-11-01', amount: -1250n, description: 'Charge', notes: null, sentToAccountantAt: SENT_AT, paymentGenerated: false, reconciliation: null, balance: 2n },
-      { id: 6, date: '2026-10-30', amount: -100n, description: 'Charge', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, balance: 3n },
+      { id: 8, date: '2026-11-02', amount: 5000n, description: 'Payment', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n },
+      { id: 7, date: '2026-11-01', amount: -1250n, description: 'Charge', notes: null, sentToAccountantAt: SENT_AT, paymentGenerated: false, reconciliation: null, transferId: null, balance: 2n },
+      { id: 6, date: '2026-10-30', amount: -100n, description: 'Charge', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 3n },
     ];
 
     const response = serializeLedger(provider, providerRows, 0n, buildPagination(1, 50, 3), null);

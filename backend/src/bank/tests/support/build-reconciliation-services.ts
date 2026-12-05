@@ -6,13 +6,16 @@ import { ownerNotFound } from '../../../core/parse-id.js';
 import { Account } from '../../entities/account.entity.js';
 import { Reconciliation } from '../../entities/reconciliation.entity.js';
 import { Transaction } from '../../entities/transaction.entity.js';
+import { Transfer } from '../../entities/transfer.entity.js';
 import { ReconciliationLifecycleWriter } from '../../reconciliation-lifecycle.writer.js';
 import { ReconciliationTicksWriter } from '../../reconciliation-ticks.writer.js';
 import { ReconciliationViewer } from '../../reconciliation-viewer.js';
 import { ReconciliationService } from '../../reconciliation.service.js';
 import { buildAccount, PERSONAL } from '../account.test-support.js';
 
-const ENTITY_NAMES = new Map<unknown, string>([[Account, 'Account'], [Reconciliation, 'Reconciliation'], [Transaction, 'Transaction']]);
+const ENTITY_NAMES = new Map<unknown, string>([
+  [Account, 'Account'], [Reconciliation, 'Reconciliation'], [Transaction, 'Transaction'], [Transfer, 'Transfer'],
+]);
 
 /**
  * Builds the reconciliation service graph over the in-memory bank repositories and the in-memory
@@ -37,8 +40,8 @@ export function buildReconciliationServices() {
   };
 
   const repositoryFor = (entity: unknown): Record<string, unknown> => {
-    const repo = (entity === Account ? repos.accounts : entity === Transaction ? repos.transactions : repos.reconciliations) as
-      unknown as Record<string, (...args: unknown[]) => unknown>;
+    const byEntity = new Map<unknown, unknown>([[Account, repos.accounts], [Transaction, repos.transactions], [Transfer, repos.transfers]]);
+    const repo = (byEntity.get(entity) ?? repos.reconciliations) as Record<string, (...args: unknown[]) => unknown>;
 
     return {
       ...repo,

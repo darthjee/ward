@@ -26,8 +26,6 @@ Out of scope for the release pipeline:
 
 - **Navi cache warm-up.** Most of Ward's data is user-scoped, and no warm-up job runs after a
   release (see [cache-warmer.md](cache-warmer.md)).
-- **TLS between the backend and MySQL.** Tracked in
-  [#11](https://github.com/darthjee/ward/issues/11).
 
 ## Triggers
 
@@ -296,11 +294,6 @@ The Tent proxy cache holds `public` responses and per-caller `user-scoped` respo
 the hashed access token (see [architecture/caching.md](architecture/caching.md)). Resetting the
 cache folder on deploy is safe: entries repopulate on the next reads.
 
-### Known gaps
-
-- **No TLS to MySQL**: the backend connects to the database without TLS. Tracked in
-  [#11](https://github.com/darthjee/ward/issues/11).
-
 ## Releasing a version
 
 1. On a branch, run `scripts/bump_version.sh X.Y.Z`. It sets `"version"` in
@@ -402,7 +395,6 @@ Walk these after the first tag release (and after any change to the pipeline):
 
 ## Reference
 
-- Epic: https://github.com/darthjee/ward/issues/10 (sub-issues #12 to #16)
 - `deploy_frontend.sh` 0.12.0: https://github.com/darthjee/docker/blob/main/scripts/0.12.0/home/sbin/deploy_frontend.sh
 - Tent image shipping the script: https://github.com/darthjee/tent/blob/main/dockerfiles/tent/Dockerfile
 - Closest precedent (Render + SSH + base-image matrix): https://github.com/darthjee/kerghan/blob/main/.circleci/config.yml

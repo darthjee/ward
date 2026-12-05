@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, uniqueName } from './support/bank-e2e.js';
 import {
   ALICE,
   ALICE_ORG,
@@ -19,13 +20,13 @@ jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in
 jest.mock('../reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../accountant-charges.query.js', () => jest.requireActual('./support/in-memory-accountant-charges.query.js'));
+jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 // The per-role matrix of #143: every owner-scoped bank write route, under `/orgs/:orgId/bank/...`,
 // against an `owner`, an `admin`, a `user` and a non-member. A role at or above the route's
 // `@MinOrgRole` gets 2xx, a lower role the uniform 403, and a non-member the uniform 404. Fixtures
 // are created by Alice (the organization's original owner) before each request.
 
-type Body = Record<string, unknown>;
 type Method = 'post' | 'patch' | 'delete';
 
 interface Prepared {
@@ -41,8 +42,6 @@ interface RouteCase {
 }
 
 const ROLES = [OrgRole.OWNER, OrgRole.ADMIN, OrgRole.USER];
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 describe('organization roles on bank writes (e2e)', () => {
   let app: INestApplication;

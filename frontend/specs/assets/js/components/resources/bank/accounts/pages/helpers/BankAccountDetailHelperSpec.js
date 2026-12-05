@@ -51,6 +51,7 @@ function state(overrides = {}) {
     confirmation: null,
     canManageAccounts: true,
     canDelete: true,
+    canWrite: true,
     ...overrides,
   };
 }
@@ -62,6 +63,10 @@ function output(overrides) {
 describe('BankAccountDetailHelper', () => {
   it('renders the header, the inline form at the top of the ledger, then the table', () => {
     expect(output().containsInOrder('Main', 'Ledger', 'New transaction', 'Salary', 'Opening balance')).toBeTrue();
+  });
+
+  it('offers Transfer alone between the Ledger heading and the inline form', () => {
+    expect(output().containsInOrder('Ledger', '>Transfer</button>', 'New transaction')).toBeTrue();
   });
 
   it('hides Delete from the ledger total_count', () => {

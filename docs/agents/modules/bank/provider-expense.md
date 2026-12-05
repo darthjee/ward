@@ -2,14 +2,14 @@
 
 A provider-expense account is an `Account` with `type` `provider_expense`: **one account per
 provider** (one tax id, one ledger: an energy company, an ISP, a software vendor), which may
-hold several [provider bills](bills.md#provider-bills) (an ISP's internet, phone and mobile),
+hold several [provider bills](bills/provider-bills.md#provider-bills) (an ISP's internet, phone and mobile),
 tracking what the provider charges
 and what is paid to it. It also carries the **business expenses for the accountant**. It reuses
 [accounts.md](accounts.md) and [transactions.md](transactions.md). Part of the
 [Bank module](../bank.md).
 
-Endpoints: [Routes — Bank → Provider-expense object](../../backend/routes/bank.md#provider-expense-object)
-and [Accountant hand-off](../../backend/routes/bank.md#accountant-hand-off).
+Endpoints: [Routes — Bank → Provider-expense object](../../backend/routes/bank/accounts.md#provider-expense-object)
+and [Accountant hand-off](../../backend/routes/bank/accountant.md).
 
 ## Payable ledger
 
@@ -41,7 +41,7 @@ CASCADE`, no owner columns):
 
 The provider carries **no schedule**: the schedule (expected amount, frequency, due day / month,
 `bills_from`, `show_in_calendar`) and the **default paying account** live on each of its
-provider bills (see [bills.md § Provider bills](bills.md#provider-bills)).
+provider bills (see [bills.md § Provider bills](bills/provider-bills.md#provider-bills)).
 `forAccountant` stays on the provider because it classifies the relationship, not one charge.
 
 ### Rules
@@ -50,7 +50,7 @@ provider bills (see [bills.md § Provider bills](bills.md#provider-bills)).
   `provider_tax_id` `null`).
 - `for_accountant` never accepts `null`; `provider_tax_id` does, to clear it.
 - The nested `provider_expense` body accepts only `for_accountant` and `provider_tax_id`; any
-  other key (including a former schedule field such as `due_day`) → `400`.
+  other key (including a schedule field such as `due_day`) → `400`.
 - A currency change (only before any transaction) rescales every bill's `expected_amount` in
   one transaction with row locks (`200.00` BRL → `200` JPY; `12.50` BRL → JPY → 400, and the
   whole PATCH fails), and re-checks every bill's `paying_account_id`.
@@ -105,7 +105,9 @@ provider bills (see [bills.md § Provider bills](bills.md#provider-bills)).
 ### Marking as sent
 
 - **Mark as sent** is an explicit action, never automatic on download. It posts **exactly the
-  previewed ids**, never a re-evaluated range, and stamps `sentToAccountantAt`.
+  previewed ids**, never a re-evaluated range, and stamps `sentToAccountantAt`. The timestamp is
+  truncated to whole seconds, as stored by the `DATETIME` column, so the reply matches what is
+  read back later.
 - Re-marking is idempotent and keeps the original timestamp. **Mark as unsent** clears it (a
   per-charge undo on the provider detail page).
 - **All-or-nothing** — the ids are resolved in one owner-scoped query that locks the
@@ -182,9 +184,3 @@ prefills its amount from the provider's single recurring bill (empty with zero o
 - Refunds via categories: [#89](https://github.com/darthjee/ward/issues/89)
 - Linked transfers: [#86](https://github.com/darthjee/ward/issues/86)
 - Per-transaction bill link: [#140](https://github.com/darthjee/ward/issues/140)
-
-## Differences from the original spec
-
-- The **mark timestamp** is truncated to whole seconds, as stored by the `DATETIME` column, so
-  the reply matches what is read back later.
-- The **CSV** uses CRLF line endings (the spec didn't say).

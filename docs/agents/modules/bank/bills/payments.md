@@ -1,0 +1,115 @@
+# Bank — Bills → Payments
+
+Part of [Bank — Bills](../bills.md). Paying, skipping and undoing an occurrence, the payment keys, validation and bill history.
+
+## Paying, skipping and undoing
+
+One `bank_bill_payments` row per occurrence:
+
+| Column | Notes |
+|---|---|
+| `sourceAccountId` | The debt / provider (for a bill, its provider); FK, `ON DELETE CASCADE` |
+| `providerBillId` | Set for recurring provider bills; indexed FK to `bank_provider_bills`, `ON DELETE CASCADE` |
+| `billId` | Set for one-offs; FK to `bank_provider_bills`, `ON DELETE CASCADE` |
+| `dueDate` | The **nominal** due date |
+| `status` | `paid` \| `skipped` |
+| `paidOn` | `paid` only; at most UTC today + 1 day |
+| `amount` | `paid` only; > 0 |
+| `payingAccountId` | `paid` only; FK, `ON DELETE SET NULL` |
+| `paymentTransactionId`, `withdrawalTransactionId`, `chargeTransactionId` | The transactions the payment created; FKs, `ON DELETE SET NULL` |
+
+- Paying twice → 409 `OCCURRENCE_ALREADY_PAID`; two different bills of one provider paid on
+  the same date both succeed (see [Payment keys](#payment-keys)).
+- No owner columns: the row inherits the owner from its source account.
+- **Undo vs. cleared rows** — all three undos (debt occurrence, one-off, provider-bill
+  occurrence) answer 409 `TRANSACTION_CLEARED` when any linked payment, withdrawal or charge
+  transaction is cleared by a finished [reconciliation](../reconciliation.md#lock-matrix) statement.
+  If a linked transaction is only ticked, the undo deletes it and the tick goes with it. Bill and
+  provider-bill DELETE are unchanged: a paid bill is already 409.
+
+### Payment keys
+
+Every payment row falls under exactly one unique key:
+
+| Payments of | Identity | Key |
+|---|---|---|
+| Debt occurrences | `(source_account_id, due_date)` | `UNIQUE (source_account_id, derived_due_date)`, `derived_due_date = IF(bill_id IS NULL AND provider_bill_id IS NULL, due_date, NULL)` |
+| Recurring provider bills | `(provider_bill_id, due_date)` | `UNIQUE (provider_bill_id, provider_bill_due_date)`, `provider_bill_due_date = IF(provider_bill_id IS NOT NULL, due_date, NULL)` |
+| One-off bills | `(bill_id)` | `UNIQUE (bill_id)` |
+
+- The debt key is **narrowed** to rows with neither bill id; otherwise it would also cover
+  recurring provider-bill payments (which keep `bill_id NULL`) and reject two bills of one
+  provider paid on the same date.
+- **Pitfall** — both generated columns must stay **VIRTUAL** and **unmapped** by the entity
+  (TypeORM never writes them): MySQL refuses a STORED generated column over a cascading FK.
+  `due_date` remains the real, mapped column.
+- The payment writer locks the `ProviderBill` row `FOR UPDATE` and re-checks the payment in the
+  same transaction (the unique keys stay the final guard), so the lock is per bill.
+- The calendar's payment-map key is `${providerBillId}:${nominal}` for provider bills and
+  `${sourceAccountId}:${nominal}` for debts.
+
+**Paid** — the row and its ledger transactions are written in **one DB transaction**; if any
+part fails, nothing is saved:
+
+- **debt** — a payment (+) on the debt and a withdrawal (−) on the paying account;
+- **provider bill** (recurring or one-off, paid per bill) — a payment (+) on the provider and a withdrawal (−) on the
+  paying account, plus, with **"Also record the charge"** (`record_charge`, default `true`), an
+  unsent charge (−) on the provider that feeds the [accountant
+  hand-off](../provider-expense.md#accountant-hand-off).
+
+They are ordinary transactions, dated `paidOn`, described
+`"<bill description | account name> — <nominal date>"` (only the label is truncated, by code
+points, so the text stays within 255 and the date suffix is kept), and editable later. The paid
+amount may differ from the expected one. **No partial payments**: one payment closes the
+occurrence.
+
+**Skipped** — writes only the row, with no amount and no transactions. A skipped occurrence is
+neither open nor overdue.
+
+**Undo** — `204`; deletes the row and the transactions it created **that still exist** (a charge
+already sent to the accountant included), in one DB transaction, so the occurrence is open or
+overdue again.
+
+- No payment → 404.
+- A `paid` payment whose source or paying account is archived → 409 `ACCOUNT_ARCHIVED` (unarchive
+  first). A skip on an archived source, or a one-off of an archived provider → 404 (the
+  occurrence is hidden).
+- Undo finds the row with **no schedule check**, so off-schedule payments can still be undone;
+  paying keeps the strict 404.
+
+**Check order** on pay / skip: see [Routes — Bank → Bills → Pay, skip and undo](../../../backend/routes/bank/bills.md#pay-skip-and-undo) ([provider bills](../../../backend/routes/bank/provider-bills.md) add the `:dueDate` 404).
+
+Paying a bill as one linked operation is part of the *Linked transfers* epic
+([#86](https://github.com/darthjee/ward/issues/86)).
+
+## Validation
+
+- **Path ids** (`:accountId`, `:id`) — the uniform 404, never 403. On the account-level
+  occurrence payment and `bill-payments.json` routes, a path account that is not a debt → 404
+  (providers use the per-bill routes, and get the same uniform 404 here). A `:dueDate` that is not
+  an occurrence (off-schedule, before `billsFrom`, hidden or archived account) → 404.
+- **Body account ids** (`provider_account_id`, `paying_account_id`) that are unknown, another
+  owner's, in the other context, of the wrong type or an archived paying account (or archived
+  provider) → **422 `ACCOUNT_NOT_FOUND`**, one generic body that never says which reason
+  applied.
+- **Currency** — a visible same-owner account with another currency → **422
+  `CURRENCY_MISMATCH`**. This allows no probing: the account is already visible.
+- **Payment body** — `status`; for `paid` also `paid_on`, `amount`, `paying_account_id` and
+  `record_charge` (providers and one-offs only). Extra fields on a skip, or `record_charge` on a
+  debt → 400.
+- **Calendar range** — see [Routes — Bank → Calendar](../../../backend/routes/bank/calendar.md).
+
+## Bill history
+
+`accounts/:accountId/bill-payments.json` lists the payment rows of a debt account, and
+`provider-bills/:id/bill-payments.json` those of **one** provider bill, newest due date first,
+paginated. Each row says whether it is **off-schedule**: its due date is not a nominal
+occurrence of the **current** schedule pattern of that debt or that bill (`due_day`,
+`due_month`, frequency, `bills_from`; archived and `show_in_calendar` are ignored, and with no
+`due_day` every derived row is off-schedule). Editing one bill never marks another bill's
+payments off-schedule.
+
+**Schedule edits after payments** are always allowed. Payments that no longer match are kept,
+never deleted: they show as off-schedule in the history, not on the Calendar, and come back if
+the schedule changes back. An archived account's (or provider's) history stays readable.
+

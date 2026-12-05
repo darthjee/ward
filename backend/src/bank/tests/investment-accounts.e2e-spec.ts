@@ -1,30 +1,19 @@
 import type { INestApplication } from '@nestjs/common';
-import {
-  ALICE,
-  ALICE_ORG,
-  base,
-  BOB,
-  BOB_ORG,
-  buildBankTestApp,
-  createAccount,
-  NOT_FOUND_BODY,
-  send,
-  withoutTimestamp,
-} from './support/build-bank-test-app.js';
+import { type AccountRoute, describeCaching, describeRequestLogging, describeUniform404 } from './support/account-type-e2e.js';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './support/in-memory-ledger.query.js';
-import { NOT_FOUND_CASES, ownerKeysIn, type OwnerFixtures } from './support/owner-matrix.js';
+import { ownerKeysIn } from './support/owner-matrix.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 // Investment accounts (docs/agents/modules/bank/investment.md, docs/agents/backend/routes/bank.md): the
 // generic account routes with `type: investment` and a nested `investment` object, in both owner
 // contexts.
-
-type Method = 'get' | 'post' | 'patch' | 'delete';
-type Body = Record<string, unknown>;
 
 const NULL_INVESTMENT = {
   kind: null,
@@ -44,9 +33,7 @@ const FULL_INVESTMENT = {
 
 const KINDS = ['fixed_income', 'fund', 'stocks', 'savings', 'pension', 'crypto', 'other'];
 
-const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
-
-const INVESTMENT_ROUTES: Array<[string, Method, (prefix: string, id: number | string) => string, object?]> = [
+const INVESTMENT_ROUTES: AccountRoute[] = [
   ['GET detail', 'get', (prefix, id) => `${prefix}/accounts/${id}.json`],
   ['PATCH investment', 'patch', (prefix, id) => `${prefix}/accounts/${id}.json`, { investment: { liquidity_days: 5 } }],
   ['DELETE', 'delete', (prefix, id) => `${prefix}/accounts/${id}.json`],
@@ -59,8 +46,6 @@ const INVESTMENT_ROUTES: Array<[string, Method, (prefix: string, id: number | st
     description: 'Application',
   }],
 ];
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 describe('investment accounts (e2e)', () => {
   let app: INestApplication;
@@ -440,112 +425,41 @@ describe('investment accounts (e2e)', () => {
     });
   });
 
-  describe('uniform 404', () => {
-    let fixtures: OwnerFixtures;
-    let reference: object;
-
-    beforeAll(async () => {
-      fixtures = {
-        alicePersonal: (await createInvestment(null)).id,
-        aliceOrg: (await createInvestment(ALICE_ORG)).id,
-        bobPersonal: (await createInvestment(null, {}, BOB)).id,
-        bobOrg: (await createInvestment(BOB_ORG, {}, BOB)).id,
-      } as OwnerFixtures;
-      reference = withoutTimestamp(await send(app, 'get', '/bank/accounts/999999.json', ALICE).expect(404));
-    });
-
-    it('has the standard not-found body', () => {
-      expect(reference).toEqual({ error: NOT_FOUND_BODY.error, statusCode: 404 });
-    });
-
-    describe.each(INVESTMENT_ROUTES)('%s', (_route, method, path, body) => {
-      it.each(NOT_FOUND_CASES.map((matrixCase) => [matrixCase.label, matrixCase]))(
-        'answers the identical 404 for %s',
-        async (_label, { user, admin, orgId, accountId }) => {
-          const response = await send(app, method, path(base(orgId), accountId(fixtures)), user, body, admin);
-
-          expect(response.status).toBe(404);
-          expect(withoutTimestamp(response)).toEqual(reference);
-        },
-      );
-    });
-
-    it('answers the identical 404 on the investment list and create for a non-member :orgId', async () => {
-      const list = await send(app, 'get', `/orgs/${BOB_ORG}/bank/accounts.json?type=investment`, ALICE).expect(404);
-      const create = await send(app, 'post', `/orgs/${BOB_ORG}/bank/accounts.json`, ALICE, { type: 'investment', name: 'x' })
-        .expect(404);
-
-      [list, create].forEach((response) => expect(withoutTimestamp(response)).toEqual(reference));
-    });
-
-    it('changed nothing', () => {
-      [fixtures.alicePersonal, fixtures.aliceOrg, fixtures.bobPersonal, fixtures.bobOrg].forEach((id) => {
-        expect(repos.accounts.rows.find((row) => row.id === id)?.archivedAt).toBeNull();
-        expect(detailsOf(id)?.liquidityDays).toBeNull();
-        expect(repos.transactions.rows.some((row) => row.accountId === id)).toBe(false);
-      });
-    });
+  describeUniform404({
+    type: 'investment',
+    label: 'investment',
+    routes: INVESTMENT_ROUTES,
+    getApp: () => app,
+    getRepos: () => repos,
+    create: createInvestment,
+    assertUnchanged: (id) => {
+      expect(detailsOf(id)?.liquidityDays).toBeNull();
+      expect(repos.transactions.rows.some((row) => row.accountId === id)).toBe(false);
+    },
   });
 
-  describe('caching', () => {
-    it('sends X-Cache-Allow and the user-scoped Cache-Control on GETs', async () => {
-      const created = await createInvestment(null);
-
-      for (const path of ['/bank/accounts.json?type=investment', `/bank/accounts/${created.id}.json`]) {
-        const response = await send(app, 'get', path, ALICE).expect(200);
-        expect(response.headers['x-cache-allow']).toBe('true');
-        expect(response.headers['x-skip-cache']).toBeUndefined();
-        expect(response.headers['cache-control']).toBe('private, no-store');
-      }
-    });
-
-    it('marks writes as never', async () => {
-      const created = await send(app, 'post', '/bank/accounts.json', ALICE, { type: 'investment', name: uniqueName('Cache') })
-        .expect(201);
-      const patched = await patch(null, created.body.id, { investment: { liquidity_days: 3 } }).expect(200);
-
-      [created, patched].forEach((response) => {
-        expect(response.headers['x-skip-cache']).toBe('true');
-        expect(response.headers['cache-control']).toBe('no-store');
-      });
-    });
+  describeCaching({
+    type: 'investment',
+    getApp: () => app,
+    create: createInvestment,
+    patchBody: { investment: { liquidity_days: 3 } },
   });
 });
 
-describe('investment accounts request / response logging (e2e)', () => {
-  let app: INestApplication;
-
-  beforeAll(async () => {
-    ({ app } = await buildBankTestApp({ WARD_LOG_LEVEL: 'debug' }));
-  }, 30_000);
-
-  afterAll(async () => {
-    await app.close();
-  });
-
-  it('never logs request or response bodies', async () => {
-    const methods = ['debug', 'info', 'log', 'warn', 'error'] as const;
-    const spies = methods.map((method) => jest.spyOn(console, method).mockImplementation(() => undefined));
-
-    try {
-      const created = await createAccount(app, ALICE, null, {
-        type: 'investment',
-        name: 'Secret broker CDB',
-        bank_name: 'Secret broker',
-        notes: 'secret-note-marker',
-        investment: { yield_rate: '7.6543', yield_period: 'yearly', maturity_date: '2031-07-19' },
-      });
-      await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { investment: { liquidity_days: 77777 } }).expect(200);
-      await send(app, 'get', `/bank/accounts/${created.id}.json`, ALICE).expect(200);
-      await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { opening_balance: '4321.98' }).expect(400);
-      await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { investment: { liquidity_days: -1 } }).expect(400);
-
-      const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls));
-      ['Secret broker', 'secret-note-marker', '7.6543', '2031-07-19', '77777', '4321.98'].forEach((marker) => {
-        expect(logged).not.toContain(marker);
-      });
-    } finally {
-      spies.forEach((spy) => spy.mockRestore());
-    }
-  });
+describeRequestLogging({
+  title: 'investment accounts request / response logging (e2e)',
+  exercise: async (app) => {
+    const created = await createAccount(app, ALICE, null, {
+      type: 'investment',
+      name: 'Secret broker CDB',
+      bank_name: 'Secret broker',
+      notes: 'secret-note-marker',
+      investment: { yield_rate: '7.6543', yield_period: 'yearly', maturity_date: '2031-07-19' },
+    });
+    await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { investment: { liquidity_days: 77777 } }).expect(200);
+    await send(app, 'get', `/bank/accounts/${created.id}.json`, ALICE).expect(200);
+    await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { opening_balance: '4321.98' }).expect(400);
+    await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { investment: { liquidity_days: -1 } }).expect(400);
+  },
+  secrets: ['Secret broker', 'secret-note-marker', '7.6543', '2031-07-19', '77777', '4321.98'],
 });

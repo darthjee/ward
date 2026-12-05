@@ -31,6 +31,7 @@ export const KNOWN_CONTROLLERS = [
   'ReconciliationsController',
   'SettingsController',
   'TransactionsController',
+  'TransfersController',
 ];
 
 export type ClassConstructor = new (...args: never[]) => unknown;

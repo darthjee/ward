@@ -44,6 +44,7 @@ function output(overrides = {}, account = {}) {
     confirmation: null,
     canManageAccounts: true,
     canDelete: true,
+    canWrite: true,
     ...overrides,
   }, HANDLERS));
 }
@@ -69,6 +70,10 @@ describe('BankDebtDetailHelper', () => {
     )).toBeTrue();
   });
 
+  it('offers Transfer after the debt shortcuts', () => {
+    expect(output().containsInOrder('Add payment', 'Add interest', '>Transfer</button>', 'New transaction')).toBeTrue();
+  });
+
   it('links back to the Debts list, Edit and the ledger pages under the Debts section', () => {
     const page = output();
 
@@ -87,6 +92,8 @@ describe('BankDebtDetailHelper', () => {
 
   it('hides the shortcuts and the inline form on an archived debt', () => {
     const page = output({}, { archived_at: '2026-02-01T00:00:00.000Z' });
+
+    expect(page.contains('>Transfer</button>')).toBeFalse();
 
     expect(page.contains('Add payment')).toBeFalse();
     expect(page.contains('Add interest')).toBeFalse();

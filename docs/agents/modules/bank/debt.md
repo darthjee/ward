@@ -5,7 +5,7 @@ name rule and archive vs delete of [accounts.md](accounts.md) and the ledger of
 [transactions.md](transactions.md), and adds only the debt fields below. Part of the
 [Bank module](../bank.md).
 
-Endpoints: [Routes — Bank → Debt object](../../backend/routes/bank.md#debt-object).
+Endpoints: [Routes — Bank → Debt object](../../backend/routes/bank/accounts.md#debt-object).
 
 ## Ledger and sign rules
 
@@ -35,11 +35,11 @@ CASCADE`, no owner columns):
 | `interestPeriod` | `monthly` \| `yearly` | Required with `interestRate`, and only then |
 | `instalmentAmount` | `BIGINT` minor units, > 0 | Expected payment; within the amount bound; the bill's expected amount |
 | `instalmentFrequency` | `monthly` \| `yearly` | Default `monthly` |
-| `dueDay` | int 1–31 | Day an instalment is due; 29–31 clamp to the month's end (see [bills.md](bills.md#recurrence)) |
+| `dueDay` | int 1–31 | Day an instalment is due; 29–31 clamp to the month's end (see [bills.md → Calendar](bills/calendar.md#recurrence)) |
 | `dueMonth` | int 1–12 | Required when `yearly`, rejected when `monthly` |
 | `instalmentCount` | int 1–2147483647 | Informational; empty = open-ended |
 
-Plus the bill [schedule fields](bills.md#schedule-fields) (`billsFrom`, `showInCalendar`,
+Plus the bill [schedule fields](bills/provider-bills.md#schedule-fields) (`billsFrom`, `showInCalendar`,
 `payingAccountId`).
 
 ### Rules
@@ -48,9 +48,8 @@ Plus the bill [schedule fields](bills.md#schedule-fields) (`billsFrom`, `showInC
   every field `null` and `instalment_frequency` `monthly`.
 - PATCH merges the `debt` object partially; `null` clears a field. The paired rules
   (`interest_rate` ↔ `interest_period`, `yearly` ↔ `due_month`) are checked on the **stored
-  details with the request merged on top**, not on the body alone
-  ([#50](https://github.com/darthjee/ward/issues/50)). The rate is cleared by sending both
-  `null`. `yearly` → `monthly` clears `due_month`.
+  details with the request merged on top**, not on the body alone. The rate is cleared by
+  sending both `null`. `yearly` → `monthly` clears `due_month`.
 - A currency change (only before any transaction) rescales the stored `instalment_amount`,
   keeping its decimal value (400 when it can't be represented).
 - On an archived debt, any `debt` field → 409 `ACCOUNT_ARCHIVED`, but a field failing the basic
@@ -90,10 +89,3 @@ bills.
 - Linked transfers: [#86](https://github.com/darthjee/ward/issues/86)
 - Transaction categories (payment / interest / fee): [#89](https://github.com/darthjee/ward/issues/89)
 - Currency conversion: [#88](https://github.com/darthjee/ward/issues/88)
-
-## Differences from the original spec
-
-- The schedule fields come back as `paying_account: { id, name } | null`; the request takes
-  `paying_account_id` (see [bills.md](bills.md#differences-from-the-original-spec)).
-- The paired rules on PATCH and the currency rescale were decided during implementation (#50)
-  and are recorded above.

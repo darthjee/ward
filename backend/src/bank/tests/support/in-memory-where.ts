@@ -13,6 +13,7 @@ const isSet = (value: unknown): boolean => value !== null && value !== undefined
 const OPERATORS: Record<string, (actual: never, value: never) => boolean> = {
   isNull: (actual) => !isSet(actual),
   in: (actual, value: unknown[]) => value.includes(actual),
+  not: (actual, value) => actual !== value,
   between: (actual, [low, high]: [never, never]) => isSet(actual) && actual >= low && actual <= high,
   lessThan: (actual, value) => isSet(actual) && actual < value,
 };

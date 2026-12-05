@@ -1,5 +1,6 @@
 import BankAccountDetailController from '../../../../../../../../../assets/js/components/resources/bank/common/detail/controllers/BankAccountDetailController.js';
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import linkedRow from '../../../../../../../../support/linkedRow.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 
 describe('BankAccountDetailController', () => {
@@ -108,6 +109,29 @@ describe('BankAccountDetailController', () => {
     deps.client.deleteTransaction.and.rejectWith(new ApiError(404, 'Not Found'));
 
     await controller.deleteTransaction({ id: 3 });
+
+    expect(deps.onNotFound).not.toHaveBeenCalled();
+    expect(deps.reload).toHaveBeenCalled();
+  });
+
+  [
+    ['TRANSFER_COUNTERPART_CLEARED', 'The other side, in Savings, is cleared — undo its statement first.'],
+    ['ACCOUNT_ARCHIVED', 'The other side, in Savings, is archived.'],
+  ].forEach(([code, message]) => {
+    it(`shows the counterpart message of ${code} on a linked-row delete and reloads`, async () => {
+      deps.client.deleteTransaction.and.rejectWith(new ApiError(409, 'Refused', code));
+
+      await controller.deleteTransaction(linkedRow());
+
+      expect(deps.setError).toHaveBeenCalledWith(jasmine.objectContaining({ code, messages: [message] }));
+      expect(deps.reload).toHaveBeenCalled();
+    });
+  });
+
+  it('reloads on a linked-row 404', async () => {
+    deps.client.deleteTransaction.and.rejectWith(new ApiError(404, 'Not Found'));
+
+    await controller.deleteTransaction(linkedRow());
 
     expect(deps.onNotFound).not.toHaveBeenCalled();
     expect(deps.reload).toHaveBeenCalled();

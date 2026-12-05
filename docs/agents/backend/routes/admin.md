@@ -39,8 +39,8 @@ An `:id` that is not an integer answers `400` (`ParseIntPipe`); an unknown `:id`
 `q` matches `username` or `email` case-insensitively (`ILike`); `status` filters by account
 status; both are optional and ANDed. With neither, every account is returned, unpaginated.
 `currentUserId` is the caller's own id (`@CurrentUser().sub`), so the admin page can hide deny on
-the admin's own row (`status.json` also returns `userId` in its logged-in answer since #47, but
-the admin page keeps using `currentUserId`).
+the admin's own row (`status.json` also returns `userId` in its logged-in answer, but the admin
+page keeps using `currentUserId`).
 
 ### `POST /admin/users/:id/edit.json`
 
@@ -106,7 +106,7 @@ self-deny is refused. The row is kept, so username and email stay taken.
 
 Mints a fresh password-reset token via `PasswordResetService#issueToken`, without invalidating
 the user's other outstanding tokens. Redeeming it for a denied user fails like an unknown token
-(see [Auth routes](auth.md#post-authreset-passwordjson)).
+(see [Auth routes](auth/password-recovery.md#post-authreset-passwordjson)).
 
 ### `POST /admin/users/:id/send-recovery-email.json`
 

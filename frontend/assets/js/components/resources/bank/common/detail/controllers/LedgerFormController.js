@@ -1,5 +1,6 @@
 import BankClient from '../../../../../../client/BankClient.js';
 import { classifyError } from '../../bankErrors.js';
+import { transferErrorFor } from '../../transfers/controllers/transferErrors.js';
 import { validateLedgerValues } from './ledgerFormFields.js';
 
 /**
@@ -11,7 +12,8 @@ import { validateLedgerValues } from './ledgerFormFields.js';
  * current page (running balances change). Errors: `400` → shown on the row, values kept; `409`
  * and `404` → the message in the page alert, then a reload (an account `404` then shows
  * Not-found); network / 5xx → the page alert with Retry; a session-expired failure shows nothing (the
- * login modal is already open) and only resets `pending`.
+ * login modal is already open) and only resets `pending`. Editing a linked row, the pair errors
+ * and a refused sign flip show a transfer-specific message (see `transferErrorFor`).
  */
 export default class LedgerFormController {
   /**
@@ -82,7 +84,7 @@ export default class LedgerFormController {
       this.reset();
       this.afterSave(editing, page);
     } catch (error) {
-      this.handleError(error, () => this.submit(form, { currency, page }));
+      this.handleError(error, () => this.submit(form, { currency, page }), editing);
     }
   }
 
@@ -107,10 +109,11 @@ export default class LedgerFormController {
    *
    * @param {Error} error - The error thrown by the client.
    * @param {Function} retry - Re-sends the request.
+   * @param {object|null} [editing] - The edited transaction, or `null` on a create.
    * @returns {void} Nothing.
    */
-  handleError(error, retry) {
-    const classified = classifyError(error);
+  handleError(error, retry, editing = null) {
+    const classified = transferErrorFor(classifyError(error), editing);
 
     this.update({ pending: false });
 

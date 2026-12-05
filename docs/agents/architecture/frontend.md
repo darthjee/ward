@@ -228,8 +228,8 @@ The frontend side of [User approval](../modules/auth/user-approval.md):
 
 ## Owner context (organizations)
 
-The frontend side of [Organizations](../modules/auth/organizations.md) (#47). Every
-user-or-organization-owned module (starting with `bank`, #49) registers its routes once and
+The frontend side of [Organizations](../modules/auth/organizations.md). Every
+user-or-organization-owned module (starting with `bank`) registers its routes once and
 works in both contexts. This section covers only the cross-cutting mechanics; the bank pages
 themselves are described in [Bank — UI](../modules/bank/ui.md).
 
@@ -279,7 +279,7 @@ themselves are described in [Bank — UI](../modules/bank/ui.md).
 
 ### Permissions (organization roles)
 
-The frontend side of [Organizations → Roles](../modules/auth/organizations.md#roles) (#144).
+The frontend side of [Organizations → Roles](../modules/auth/organizations.md#roles).
 The backend is the authority; the frontend only hides what the role cannot do.
 
 - **Role on the owner context** — `buildOwnerContextValue` (`OwnerContextProvider.jsx`) adds
