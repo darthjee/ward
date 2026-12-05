@@ -22,10 +22,21 @@ function counterpartArchivedMessage(name) {
   return `The other side, in ${name}, is archived.`;
 }
 
+/**
+ * The message of a refused delete of a linked bill-payment row.
+ *
+ * @description Fixed text; the counterpart's name is not used.
+ * @returns {string} The message.
+ */
+function billPaymentMessage() {
+  return 'Undo the payment from the bill instead.';
+}
+
 /** User-facing message of each pair error code, built from the counterpart account's name. */
 export const TRANSFER_MESSAGES = new Map([
   ['TRANSFER_COUNTERPART_CLEARED', counterpartClearedMessage],
   ['ACCOUNT_ARCHIVED', counterpartArchivedMessage],
+  ['BILL_PAYMENT_TRANSACTION', billPaymentMessage],
 ]);
 
 /** Message of a refused sign flip on a linked row. */

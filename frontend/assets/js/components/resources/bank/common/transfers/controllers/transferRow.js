@@ -24,6 +24,18 @@ export function isLinked(row) {
 }
 
 /**
+ * Whether a ledger row is one side of a linked bill payment.
+ *
+ * @description A bill payment's pair (the payment and the withdrawal) cannot be deleted from
+ * the ledger; the payment has to be undone from the bill.
+ * @param {object|null|undefined} row - The ledger row.
+ * @returns {boolean} True when the row is payment-generated and linked.
+ */
+export function isBillPaymentPair(row) {
+  return Boolean(row?.payment_generated) && isLinked(row);
+}
+
+/**
  * The other side of a linked row.
  *
  * @param {object|null|undefined} row - The ledger row.
