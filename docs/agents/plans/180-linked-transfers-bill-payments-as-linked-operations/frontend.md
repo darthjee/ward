@@ -16,95 +16,100 @@ Main plan: [plan.md](plan.md)
 
 ## Context
 
-All paths are under `frontend/assets/js/components/resources/bank/`.
+All paths are under `frontend/assets/js/components/resources/bank/common/`.
 
-- **Ledger rows**: `common/detail/helpers/LedgerTableHelper.jsx`.
+- **Transfer helpers** (#186 / #181), in `transfers/`:
+  - `controllers/transferRow.js`: `transferOf`, `isLinked`, `counterpartOf`, `isPairLocked`.
+  - `TransferMarker.jsx`: the ⇄ marker. It keys on `transfer` alone, so it already shows on bill
+    pairs once the backend links them.
+  - `controllers/linkCandidates.js`: `canUnlinkRow` already excludes `payment_generated` rows, so
+    Unlink is never offered on a bill pair.
+  - `controllers/transferErrors.js`: `TRANSFER_MESSAGES`, a `Map` from code to a message builder
+    taking the counterpart account name, applied by `transferErrorFor(classified, row)` on linked
+    rows.
+- **Ledger rows**: `detail/helpers/LedgerTableHelper.jsx`.
   - `renderEdit` hides Edit when `payment_generated && !canEditPaymentTransactions`. That is the
     admin gate, and it stays as is.
-  - `renderDelete` hides Delete when `!canDelete || isCleared(transaction)`.
-- **Row hints**: small components in `common/reconciliation/` (`ClearedMarker.jsx`,
-  `UnreconciledWarningBadge.jsx`) that return null when not applicable.
-- **Delete errors**: they go through `BankAccountDetailController.handleError`, which calls plain
-  `classifyError` (`common/bankErrors.js`) and has no code map. There is no i18n layer.
-- **Prerequisite**: the ⇄ marker and the "also updates `<counterpart>`" amount hint come from
-  #186. Nothing transfer-related exists yet in the frontend. Once #186 is merged, both apply to bill
-  pairs automatically, because they key on `transfer` alone. Verify that no `payment_generated`
-  condition in #186 suppresses them.
+  - `renderDelete` hides Delete when `!canDelete || isPairLocked(transaction)`.
+- **Delete and edit errors**: `BankAccountDetailController.handleError` and
+  `LedgerFormController.handleError` both run `transferErrorFor(classifyError(error), row)`.
+- **Amount hint**: "also updates `<counterpart>`" comes from #186 (`LedgerFormHelper`). It keys on
+  `transfer`, so it applies to bill pairs (admin only, since Edit is hidden for `user`).
 
 ## Implementation Steps
 
 ### Step 1 — Delete lock and Undo hint on bill-pair rows
 
-1. Add a predicate `isBillPaymentPair(transaction)`, returning
-   `Boolean(transaction.payment_generated && transaction.transfer)`. Put it in a small helper
-   module next to the ledger helper, e.g. `common/detail/helpers/billPaymentPair.js`.
-2. Add a hint component `common/detail/components/BillPaymentUndoHint.jsx`, or place it next to
-   the existing row hints.
+1. Add a predicate `isBillPaymentPair(row)` to `transfers/controllers/transferRow.js`, returning
+   `Boolean(row?.payment_generated) && isLinked(row)`.
+2. Add a hint component `transfers/BillPaymentUndoHint.jsx`, next to `TransferMarker.jsx`.
    - It renders the text "Undo the payment from the bill" for bill-pair rows.
    - It returns null otherwise.
 3. In `LedgerTableHelper.renderDelete`:
-   - when `isBillPaymentPair(transaction)`, render the hint instead of the Delete button;
-   - keep the existing `!canDelete` and `isCleared` short-circuits.
-4. Show the hint only where Delete would otherwise be possible. Rows in an archived account
-   (`readOnly`) show no actions, as today.
+   - keep the `!canDelete` short-circuit first, so a `user` sees neither Delete nor the hint;
+   - then, when `isBillPaymentPair(transaction)`, render the hint instead of the Delete button.
+     Do this **before** the `isPairLocked` check: undo is the only way out for a bill pair even
+     when it is locked, and the hint explains why there is no Delete;
+   - otherwise keep the `isPairLocked` short-circuit.
+4. Rows in an archived account (`readOnly`) show no writes, as today.
 5. The charge row (`payment_generated` without `transfer`) and manual-transfer rows keep their
-   Delete button.
+   current Delete behaviour.
 
 **Specs**:
 
 - `LedgerTableHelperSpec.js`: extend the `ROWS` fixture with:
-  - a bill-pair row;
+  - a bill-pair row (also one with a cleared counterpart);
   - a charge row;
   - a manual-transfer row.
 
   Then assert:
-  - Delete is hidden and the hint is shown on the bill pair;
-  - Delete is present on the others;
-  - Edit gating is unchanged.
-- A spec for the predicate and for the hint component.
+  - Delete is hidden and the hint is shown on the bill pair, locked or not;
+  - neither is shown without `canDelete`;
+  - Delete is present on the charge and on the unlocked manual transfer;
+  - Edit gating is unchanged;
+  - no Unlink on the bill pair (regression).
+- `transferRowSpec.js`: `isBillPaymentPair`.
+- `BillPaymentUndoHintSpec.js` (new): the hint component.
 
 ### Step 2 — Map `BILL_PAYMENT_TRANSACTION` to the Undo message
 
 Map the new error code to a fixed message, so a race (for example a stale page) still shows the
 right text.
 
-- Add `BILL_PAYMENT_TRANSACTION → "Undo the payment from the bill instead."` as a code-to-message
-  map in `common/bankErrors.js`, or as a small map used by the detail controllers. Follow the
-  `RECONCILIATION_MESSAGES` `Map` pattern.
-- Apply it in `BankAccountDetailController.handleError` (delete).
-- Apply it in `LedgerFormController.handleError` too, which is harmless: PATCH never returns this
-  code, but the shared mapper keeps both controllers consistent.
-- Unknown codes still fall back to the server message.
+- Add `['BILL_PAYMENT_TRANSACTION', () => 'Undo the payment from the bill instead.']` to
+  `TRANSFER_MESSAGES` in `transfers/controllers/transferErrors.js`. The builder ignores the
+  counterpart name.
+- Both detail controllers already apply `transferErrorFor`, so no controller change is needed.
+  PATCH never returns this code, which is harmless.
+- Unknown codes, and errors on unlinked rows, still fall back to the server message (which carries
+  the same text).
 
-**Specs**: `BankAccountDetailControllerSpec.js`, covering:
+**Specs**:
 
-- a 409 `BILL_PAYMENT_TRANSACTION` on delete shows the mapped message;
-- other 409s are unchanged.
+- `transferErrorsSpec.js`: `BILL_PAYMENT_TRANSACTION` on a linked row gives the mapped message.
+- `BankAccountDetailControllerSpec.js`: a 409 `BILL_PAYMENT_TRANSACTION` on delete shows the
+  mapped message, and other 409s are unchanged.
 
 ## Files to Change
 
 - `frontend/assets/js/components/resources/bank/common/detail/helpers/LedgerTableHelper.jsx`:
   replace Delete with the hint on bill-pair rows.
-- `frontend/assets/js/components/resources/bank/common/detail/helpers/billPaymentPair.js` (new):
+- `frontend/assets/js/components/resources/bank/common/transfers/controllers/transferRow.js`:
   the `isBillPaymentPair` predicate.
-- `frontend/assets/js/components/resources/bank/common/detail/components/BillPaymentUndoHint.jsx`
-  (new): the hint component.
-- `frontend/assets/js/components/resources/bank/common/bankErrors.js`: the code-to-message map
-  with `BILL_PAYMENT_TRANSACTION`.
-- `frontend/assets/js/components/resources/bank/common/detail/controllers/BankAccountDetailController.js`:
-  use the mapped message in `handleError`.
-- `frontend/assets/js/components/resources/bank/common/detail/controllers/LedgerFormController.js`:
-  use the same mapper.
+- `frontend/assets/js/components/resources/bank/common/transfers/BillPaymentUndoHint.jsx` (new):
+  the hint component.
+- `frontend/assets/js/components/resources/bank/common/transfers/controllers/transferErrors.js`:
+  `BILL_PAYMENT_TRANSACTION` in `TRANSFER_MESSAGES`.
 - `frontend/specs/assets/js/components/resources/bank/common/detail/helpers/LedgerTableHelperSpec.js`:
   bill-pair, charge and manual-transfer rows.
-- `frontend/specs/assets/js/components/resources/bank/common/detail/helpers/billPaymentPairSpec.js`
+- `frontend/specs/assets/js/components/resources/bank/common/transfers/controllers/transferRowSpec.js`:
+  the predicate.
+- `frontend/specs/assets/js/components/resources/bank/common/transfers/BillPaymentUndoHintSpec.js`
   (new).
-- `frontend/specs/assets/js/components/resources/bank/common/detail/components/BillPaymentUndoHintSpec.js`
-  (new).
+- `frontend/specs/assets/js/components/resources/bank/common/transfers/controllers/transferErrorsSpec.js`:
+  the new code.
 - `frontend/specs/assets/js/components/resources/bank/common/detail/controllers/BankAccountDetailControllerSpec.js`:
-  the error mapping.
-- `frontend/specs/assets/js/components/resources/bank/common/bankErrorsSpec.js`: the map, if the
-  map lives in `bankErrors.js`.
+  the delete error.
 
 ## CI Checks
 
@@ -113,8 +118,4 @@ right text.
 
 ## Notes
 
-- **Blocking dependency**: #186. Its marker and amount hint must exist. If #186 restricts them to
-  `payment_generated: false` rows, lift that restriction for bill pairs.
-- **Amount hint**: "also updates `<counterpart>`" only shows to admins on bill pairs, because Edit
-  is already hidden for `user` on payment-generated rows.
 - **No link to the bill**: there is no link from the row to the bill in v1.

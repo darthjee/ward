@@ -8,6 +8,9 @@ Extend `BillPaymentWriter.remove()` and the undo lock helpers.
   transfer id from the payment or withdrawal row.
   - Read it from whichever of the two still exists.
   - Both rows carry the same `transferId`.
+  - A plain read inside the write transaction is fine here, unlike `TransferPairWriter`, which
+    pre-reads outside it for REPEATABLE READ reasons. A bill pair's `transfer_id` never changes
+    (#181 refuses unlinking payment-generated rows). Say so in a code comment.
 - Lock that `bank_transfers` row `FOR UPDATE`.
   - This serializes undo against #184's mirrored edit (edge case 6).
 - Pre-check reads in `undoPayment()` need no transfer lock. Keep them as plain reads.
@@ -46,7 +49,8 @@ cases 1 and 2) have no transfer.
 - `backend/src/bank/bill-payment.writer.ts` (`remove()`): delete the transfer row between the
   transactions and the bill payment.
 - `backend/src/bank/bill-payment-undo-locks.ts`: add the transfer-row `FOR UPDATE` between the
-  statement and transaction locks. Reuse #184's transfer-lock helper if one exists.
+  statement and transaction locks. `lockPaymentRows` currently does both, so split it or pass a
+  callback. Reuse `lockTransfer` from `transfer-locks.ts`.
 - `backend/src/bank/tests/bill-payment.writer.spec.ts`: the undo cases.
 - `backend/src/database/tests/integration/bill-payments.integration-spec.ts`: the RESTRICT and
   race cases.

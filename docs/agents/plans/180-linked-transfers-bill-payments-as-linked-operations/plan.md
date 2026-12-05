@@ -26,24 +26,19 @@ outside the group.
 - [backend](backend.md)
 - [frontend](frontend.md)
 
-## Prerequisites (blocking)
+## Prerequisites (merged)
 
-This issue builds on code that does not exist yet on `main`:
+This issue builds on the linked-transfer work, all merged on `main`:
 
-- **#183**: the `transfer` response field and its batched counterpart lookup.
-- **#184**: the pair-aware `PATCH` / `DELETE`:
-  - mirrored amount;
-  - `TRANSFER_COUNTERPART_CLEARED`;
-  - transfer-row `FOR UPDATE`.
-- **#186**: the frontend ⇄ marker and the "also updates `<counterpart>`" hint.
-
-Only #182 (the `bank_transfers` table and `bank_transactions.transfer_id`) is merged.
-
-- The backend work must start after #183 and #184 are merged.
-- The frontend work must start after #186 is merged.
-
-If this plan is picked up earlier, stop and report rather than re-implementing those issues
-here.
+- **#182**: the `bank_transfers` table and `bank_transactions.transfer_id`.
+- **#183**: the `transfer` response field and its batched counterpart lookup
+  (`TransferCounterpartQuery`).
+- **#184**: the pair-aware `PATCH` / `DELETE` in `TransferPairWriter` (mirrored amount,
+  `TRANSFER_COUNTERPART_CLEARED`, transfer-row `FOR UPDATE` via `lockTransfer`).
+- **#186**: the frontend ⇄ marker (`TransferMarker`) and the "also updates `<counterpart>`" hint.
+- **#181**: link / unlink. It already refuses linking and unlinking payment-generated rows
+  (409 `TRANSACTION_NOT_LINKABLE`, reason `payment_generated`), and the frontend hides Unlink on
+  them. The "bill pairs are not unlinkable" constraint needs no work here.
 
 ## Shared contracts
 
@@ -65,6 +60,9 @@ here.
 - **Roles are unchanged**:
   - Bill-pair rows are payment-generated, so a `PATCH` needs `admin` (a `user` gets 403).
   - `DELETE` already needs `admin` (guard).
+- **Check order on the transaction routes**: 404 → 400 → 403 → 409 for plain and linked rows.
+  The payment-generated 403 and the `BILL_PAYMENT_TRANSACTION` 409 are pre-checked in
+  `TransactionService`, before either writer runs (see backend.md).
 - **Lock order** (shared by undo, #184's pair edit and pair delete; see backend.md):
   1. accounts `FOR UPDATE`, ascending id;
   2. open statements;
@@ -81,11 +79,16 @@ here.
 
   No new routes or fields.
 - **`cache`**: confirm nothing changes for Navi. There are no new routes, and owner-prefix
-  invalidation already covers both ledgers.
-- **`architect`** updates the docs in the same PR, unless #187 already covers them:
+  invalidation already covers both ledgers. Also confirm that the bill-history routes sit under
+  the same owner prefix: a mirrored amount edit on a bill pair now changes bill history too.
+- **`architect`** updates the docs in the same PR (#187, which folds the linked-transfer specs
+  into the permanent docs, is still open):
   - `docs/agents/modules/bank/bills.md` (*Paying, skipping and undoing*): the pair is linked, undo
     removes the transfer row, and the lock order.
+  - `docs/agents/modules/bank/bills.md` (*Edge cases*, item 3 "Linked transaction edited or
+    deleted by hand"): rewrite it for linked pairs. Deleting a pair row is refused, and an amount
+    edit mirrors and updates the payment amount. Only unlinked legacy pairs and the charge keep
+    the old behaviour.
   - `docs/agents/modules/bank/transactions.md` (*Roles* and the linked-transfers section): the
     bill-pair rules, `BILL_PAYMENT_TRANSACTION`, the `bank_bill_payments.amount` sync, and the
     charge outside the group.
-  - Record in #181 that bill-payment pairs must not be unlinkable.

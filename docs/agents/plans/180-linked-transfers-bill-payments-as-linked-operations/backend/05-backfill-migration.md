@@ -2,8 +2,9 @@
 
 Add a data migration `backend/src/database/migrations/<YYYYMMDD>12NNNN-bank-link-bill-payment-transfers.ts`.
 
-- Use the next running counter after the latest migration on `main` at implementation time. That is
-  `…120029` unless #183 or #184 added one.
+- Use the next running counter after the latest migration on `main` at implementation time. That
+  is `…120029` (the latest is `20261201120028-bank-create-transfers.ts`), unless another one
+  merges first.
 - Name the class `BankLinkBillPaymentTransfers<timestamp>`.
 
 **Qualifying payments**:
