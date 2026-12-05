@@ -4,6 +4,7 @@ import { ReconciliationQuery } from './in-memory-reconciliation.query.js';
 import type { OwnerContext } from '../../../core/owner-context.js';
 import { ownerNotFound } from '../../../core/parse-id.js';
 import { Account } from '../../entities/account.entity.js';
+import { BillPayment } from '../../entities/bill-payment.entity.js';
 import { Reconciliation } from '../../entities/reconciliation.entity.js';
 import { Transaction } from '../../entities/transaction.entity.js';
 import { Transfer } from '../../entities/transfer.entity.js';
@@ -40,7 +41,7 @@ export function buildReconciliationServices() {
   };
 
   const repositoryFor = (entity: unknown): Record<string, unknown> => {
-    const byEntity = new Map<unknown, unknown>([[Account, repos.accounts], [Transaction, repos.transactions], [Transfer, repos.transfers]]);
+    const byEntity = new Map<unknown, unknown>([[Account, repos.accounts], [Transaction, repos.transactions], [Transfer, repos.transfers], [BillPayment, repos.billPayments]]);
     const repo = (byEntity.get(entity) ?? repos.reconciliations) as Record<string, (...args: unknown[]) => unknown>;
 
     return {

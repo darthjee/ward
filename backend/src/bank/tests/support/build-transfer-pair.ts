@@ -74,7 +74,7 @@ export async function buildTransferPair(owner?: OwnerContext) {
     },
   };
   const service = new TransactionService(
-    transactionRepository as never, accounts as never, registry, {} as never, writer, counterpartQuery as never, pairWriter,
+    transactionRepository as never, accounts as never, registry, {} as never, writer, counterpartQuery as never, pairWriter, paymentGenerated as never,
   );
   const stored = (id: number): Transaction | undefined => repos.transactions.rows.find((row) => row.id === id);
   const account = (id: number): Account => repos.accounts.rows.find((row) => row.id === id) as Account;

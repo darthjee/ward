@@ -80,8 +80,9 @@ describe('linked transfer edit and delete (MySQL)', () => {
 
     const registry = new AccountTypeRegistry([new RegularAccountHandler()]);
     const counterpartQuery = new TransferCounterpartQuery(transactions);
+    const paymentGenerated = new PaymentGeneratedQuery(ds.getRepository(BillPayment));
     const collaborators = [
-      new PaymentGeneratedQuery(ds.getRepository(BillPayment)),
+      paymentGenerated,
       new ReconciliationQuery(reconciliations, transactions),
       registry,
       counterpartQuery,
@@ -90,7 +91,7 @@ describe('linked transfer edit and delete (MySQL)', () => {
     const writer = new TransactionWriter(transactions, ...collaborators, pairWriter);
     const owned = { findOwned: async (_owner: unknown, id: number) => accounts.findOneByOrFail({ id, userId: 1 }) };
 
-    service = new TransactionService(transactions, owned as never, registry, {} as never, writer, counterpartQuery, pairWriter);
+    service = new TransactionService(transactions, owned as never, registry, {} as never, writer, counterpartQuery, pairWriter, paymentGenerated);
   });
 
   beforeEach(async () => {

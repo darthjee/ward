@@ -165,6 +165,7 @@ export function setupTransactionService(options: TransactionServiceSetupOptions 
     writer,
     counterpartQuery as never,
     pairWriter,
+    paymentGenerated as never,
   );
 
   return {

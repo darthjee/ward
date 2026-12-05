@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, type EntityManager, type Repository } from 'typeorm';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
+import { syncBillPaymentAmount } from './bill-payment-amount-sync.js';
 import type { Account } from './entities/account.entity.js';
 import type { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
@@ -148,7 +149,6 @@ export class TransferPairWriter {
 
   // Both transactions first: the FK from them to the transfer row is `ON DELETE RESTRICT`.
   async #deletePair(owner: OwnerContext, ref: RowRef): Promise<void> {
-    // Outside the write transaction, like the pre-reads of `#updatePair`.
     const transferId = await this.#findTransferId(ref);
     const counterpartRef = await this.#findCounterpart(transferId, ref.id);
 
@@ -272,8 +272,7 @@ export class TransferPairWriter {
     return serializeTransaction(saved, edited.account, paymentGenerated, statement, counterparts.get(saved.id) ?? null);
   }
 
-  // Decided on the amount re-read under the locks: an unchanged one (a retry, or a form sending
-  // every field) writes nothing on the counterpart, even a cleared one.
+  // Decided on the amount re-read under the locks: an unchanged one writes nothing (even a cleared counterpart).
   async #mirror(manager: EntityManager, edited: LockedTransaction, counterpart: LockedSide, amount: bigint): Promise<void> {
     if (amount === edited.amount) {
       return;
@@ -285,6 +284,7 @@ export class TransferPairWriter {
 
     counterpart.transaction.amount = -amount;
     await manager.getRepository(Transaction).save(counterpart.transaction);
+    await syncBillPaymentAmount(manager, [edited.id, counterpart.id], amount);
   }
 }
 

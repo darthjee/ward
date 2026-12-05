@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { accountArchived } from './account-conflicts.js';
+import { billPaymentTransaction } from './bill-conflicts.js';
 import type { OwnerContext } from '../core/owner-context.js';
 import { ownerNotFound } from '../core/parse-id.js';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
@@ -13,6 +14,8 @@ import type { Account } from './entities/account.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { LedgerQuery } from './ledger.query.js';
 import { buildPagination, LEDGER_PER_PAGE } from './pagination.js';
+import { PaymentGeneratedQuery } from './payment-generated.query.js';
+import { assertMayEdit } from './transaction-edit-rules.js';
 import {
   serializeLedger,
   serializeTransaction,
@@ -45,6 +48,7 @@ export class TransactionService {
   private readonly writer: TransactionWriter;
   private readonly counterpartQuery: TransferCounterpartQuery;
   private readonly pairWriter: TransferPairWriter;
+  private readonly paymentGenerated: PaymentGeneratedQuery;
 
   /**
    * @param {Repository<Transaction>} transactionRepository - The transaction repository.
@@ -54,6 +58,7 @@ export class TransactionService {
    * @param {TransactionWriter} writer - The locked PATCH and DELETE.
    * @param {TransferCounterpartQuery} counterpartQuery - The batched transfer counterpart lookup.
    * @param {TransferPairWriter} pairWriter - The locked writes of linked transfer rows.
+   * @param {PaymentGeneratedQuery} paymentGenerated - The owner-scoped payment-generated lookup (pre-checks).
    */
   constructor(
     @InjectRepository(Transaction) transactionRepository: Repository<Transaction>,
@@ -63,6 +68,7 @@ export class TransactionService {
       writer: TransactionWriter,
       counterpartQuery: TransferCounterpartQuery,
       pairWriter: TransferPairWriter,
+      paymentGenerated: PaymentGeneratedQuery,
   ) {
     this.transactionRepository = transactionRepository;
     this.accounts = accounts;
@@ -71,6 +77,7 @@ export class TransactionService {
     this.writer = writer;
     this.counterpartQuery = counterpartQuery;
     this.pairWriter = pairWriter;
+    this.paymentGenerated = paymentGenerated;
   }
 
   /**
@@ -141,14 +148,15 @@ export class TransactionService {
     const account = await this.#ledgerAccount(owner, accountId);
 
     const row = await this.#findTransaction(account, transactionId);
+    const linked = row.transferId !== null && row.transferId !== undefined;
+    // The 400s first, then the 403, then the writers' 409s: the check order of the route.
+    const edit = linked ? linkedEdit(account, row, dto) : plainEdit(account, dto);
 
-    if (row.transferId !== null && row.transferId !== undefined) {
-      return this.pairWriter.update(owner, accountId, row, linkedEdit(account, row, dto));
-    }
+    assertMayEdit(owner, await this.paymentGenerated.isPaymentGenerated(owner, row.id));
 
-    const amount = dto.amount === undefined ? undefined : parseAmountInput('amount', dto.amount, account.currency, AMOUNT_RULES);
-
-    return this.writer.update(owner, accountId, transactionId, editOf(dto, amount));
+    return linked
+      ? this.pairWriter.update(owner, accountId, row, edit)
+      : this.writer.update(owner, accountId, transactionId, edit);
   }
 
   /**
@@ -158,10 +166,17 @@ export class TransactionService {
    * @param {number} transactionId - The transaction id.
    * @returns {Promise<void>}
    * @throws {NotFoundException} The uniform 404 when not found in this owned account.
-   * @throws {ConflictException} 409 when the account is archived.
+   * @throws {ConflictException} 409 `BILL_PAYMENT_TRANSACTION` for a linked bill-payment row (undo the
+   *   payment from the bill instead; it wins over the archived and cleared 409s); 409 when the account is archived.
    */
   async delete(owner: OwnerContext, accountId: number, transactionId: number): Promise<void> {
-    await this.#ledgerAccount(owner, accountId);
+    const account = await this.#ledgerAccount(owner, accountId);
+    const row = await this.#findTransaction(account, transactionId);
+
+    if (row.transferId !== null && row.transferId !== undefined && await this.paymentGenerated.isPaymentGenerated(owner, row.id)) {
+      throw billPaymentTransaction();
+    }
+
     await this.writer.delete(owner, accountId, transactionId);
   }
 
@@ -198,6 +213,12 @@ export class TransactionService {
 
 function editOf(dto: UpdateTransactionDto, amount: bigint | undefined): TransactionEdit {
   return { amount, date: dto.date, description: dto.description, notes: dto.notes };
+}
+
+function plainEdit(account: Account, dto: UpdateTransactionDto): TransactionEdit {
+  const amount = dto.amount === undefined ? undefined : parseAmountInput('amount', dto.amount, account.currency, AMOUNT_RULES);
+
+  return editOf(dto, amount);
 }
 
 // The `400`s of a linked row, answered from the pre-read row before any lock: the stored sign of a
