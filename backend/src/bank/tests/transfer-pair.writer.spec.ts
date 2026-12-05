@@ -371,6 +371,60 @@ describe('TransferPairWriter.delete', () => {
     expect(pair.repos.transactions.rows).toEqual([]);
   });
 
+  describe('bill-payment guard under the locks', () => {
+    it.each<SideName>(['source', 'destination'])('refuses with BILL_PAYMENT_TRANSACTION when the %s row is payment-generated, deleting nothing', async (side) => {
+      const pair = await buildTransferPair();
+      generate(pair);
+      Object.assign(pair.repos.billPayments.rows[0] as BillPayment, side === 'source'
+        ? { paymentTransactionId: pair.source.id }
+        : { paymentTransactionId: pair.destination.id });
+
+      expect(await codeOf(remove(pair, 'source'))).toBe(ErrorCodes.BILL_PAYMENT_TRANSACTION);
+      expectUntouched(pair);
+    });
+
+    it('is reached through the single-row writer', async () => {
+      const pair = await buildTransferPair();
+      generate(pair);
+
+      expect(await codeOf(pair.writer.delete(pair.owner, pair.checking.id, pair.source.id))).toBe(ErrorCodes.BILL_PAYMENT_TRANSACTION);
+      expectUntouched(pair);
+    });
+
+    it('re-checks after the locks, catching a payment linked after an unlocked pre-read', async () => {
+      const pair = await buildTransferPair();
+      const delete_ = jest.spyOn(pair.repos.transactions, 'delete');
+      pair.manager.transaction.mockImplementationOnce(async (work) => {
+        generate(pair);
+
+        return work(pair.manager);
+      });
+
+      expect(await codeOf(remove(pair, 'source'))).toBe(ErrorCodes.BILL_PAYMENT_TRANSACTION);
+      expect(delete_).not.toHaveBeenCalled();
+      expectUntouched(pair);
+    });
+
+    it('wins over the cleared check', async () => {
+      const pair = await buildTransferPair();
+      generate(pair);
+      await reconcile(pair, 'source', true);
+
+      expect(await codeOf(remove(pair, 'source'))).toBe(ErrorCodes.BILL_PAYMENT_TRANSACTION);
+    });
+
+    it('leaves a manual transfer deletable', async () => {
+      const pair = await buildTransferPair();
+      pair.repos.billPayments.rows.push(
+        Object.assign(new BillPayment(), { id: 1, sourceAccountId: pair.checking.id, chargeTransactionId: 999 }),
+      );
+
+      await remove(pair, 'source');
+
+      expect(pair.repos.transactions.rows).toEqual([]);
+    });
+  });
+
   it('answers 404 when the transfer row is gone, deleting nothing', async () => {
     const pair = await buildTransferPair();
     pair.repos.transfers.rows.length = 0;
