@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
-import { billPath, type Body, CONTEXTS, createBill, post, provider, regular, setup } from './support/bills.fixtures.js';
+import { type Body, CONTEXTS } from './support/bank-e2e.js';
+import { billPath, createBill, post, provider, regular, setup } from './support/bills.fixtures.js';
 import { ALICE, ALICE_ORG, base, BOB, BOB_ORG, buildBankTestApp, NOT_FOUND_BODY, send, withoutTimestamp } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { createOwnerFixtures, NOT_FOUND_CASES, type OwnerFixtures } from './support/owner-matrix.js';

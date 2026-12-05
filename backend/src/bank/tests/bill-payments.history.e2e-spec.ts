@@ -1,10 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import {
   addRecurring,
   archive,
   billPaymentPath,
   calendarRow,
-  CONTEXTS,
   createBill,
   debt,
   history,
@@ -15,10 +15,8 @@ import {
   perBillPath,
   provider,
   regular,
-  uniqueName,
   undoBill,
   unarchive,
-  type Body,
 } from './support/bill-payments.fixtures.js';
 import { billOf, recurringOf } from './support/bill-payments.repo-queries.js';
 import {

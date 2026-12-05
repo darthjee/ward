@@ -1,9 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
+import { CONTEXTS } from './support/bank-e2e.js';
 import { ADMIN, ALICE_ORG, BOB, buildBankTestApp, beforeNextTransaction, NOT_FOUND_BODY, send, withoutTimestamp } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { ORG_MEMBERS, seedOrgRoles, UNIFORM_403 } from './support/owner-matrix.js';
-import { CONTEXTS, reconciliationClient } from './support/reconciliation-e2e.js';
+import { reconciliationClient } from './support/reconciliation-e2e.js';
 import { OrgRole } from '../../core/org-role.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));

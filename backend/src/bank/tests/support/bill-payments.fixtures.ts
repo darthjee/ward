@@ -1,17 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, uniqueName } from './bank-e2e.js';
 import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
-import type { Body } from './reconciliation-e2e.js';
 
 // Builders, paths and request wrappers shared by the bill-payments e2e specs (`pay`, `undo`,
 // `history`). Each one reads only `app`; the readers of the in-memory repos live in
 // `bill-payments.repo-queries.ts`.
-
-export type { Body } from './reconciliation-e2e.js';
-export { CONTEXTS } from './reconciliation-e2e.js';
-
-export const ACCOUNT_NOT_FOUND = { error: { code: 'ACCOUNT_NOT_FOUND', message: 'account not found' }, statusCode: 422 };
-
-export const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 export const regular = (app: INestApplication, orgId: number | null, fields: Body = {}, user = ALICE) =>
   createAccount(app, user, orgId, { name: uniqueName('Checking'), opening_date: '2026-01-01', ...fields });

@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import {
   ADMIN,
   ALICE,
@@ -27,12 +28,7 @@ jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./supp
 // occurrence shape, status, sorting, totals, the 366-day cap, archived / hidden sources and the
 // owner-context matrix. January 2026: the 5th is a Monday, the 10th a Saturday (effective 12th).
 
-type Body = Record<string, unknown>;
-
-const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
 const JANUARY = 'from=2026-01-01&to=2026-01-31';
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 describe('calendar (e2e)', () => {
   let app: INestApplication;

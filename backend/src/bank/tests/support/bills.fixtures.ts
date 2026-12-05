@@ -1,13 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
-import { uniqueName } from './bill-payments.fixtures.js';
+import { type Body, uniqueName } from './bank-e2e.js';
 import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
-import type { Body } from './reconciliation-e2e.js';
 
 // Builders, paths and request wrappers shared by the one-off bills e2e specs (`crud`, `not-found`,
 // `races`). Each one reads only `app`; the repo access lives in `bills.repo-queries.ts`.
-
-export type { Body } from './reconciliation-e2e.js';
-export { ACCOUNT_NOT_FOUND, CONTEXTS, uniqueName } from './bill-payments.fixtures.js';
 
 export const DUE_DATE = '2026-03-10';
 export const PAID_AMOUNT = 15050n;

@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, uniqueName } from './support/bank-e2e.js';
 import {
   ALICE,
   ALICE_ORG,
@@ -26,7 +27,6 @@ jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./suppor
 // `@MinOrgRole` gets 2xx, a lower role the uniform 403, and a non-member the uniform 404. Fixtures
 // are created by Alice (the organization's original owner) before each request.
 
-type Body = Record<string, unknown>;
 type Method = 'post' | 'patch' | 'delete';
 
 interface Prepared {
@@ -42,8 +42,6 @@ interface RouteCase {
 }
 
 const ROLES = [OrgRole.OWNER, OrgRole.ADMIN, OrgRole.USER];
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 describe('organization roles on bank writes (e2e)', () => {
   let app: INestApplication;

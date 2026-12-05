@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import {
   ALICE,
   ALICE_ORG,
@@ -27,12 +28,8 @@ jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./suppor
 // docs/agents/backend/routes/bank.md, plus the decisions of #71), in both
 // owner contexts. The real SQL is covered by `accountant-charges.integration-spec.ts`.
 
-type Body = Record<string, unknown>;
-
-const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
 const DAY_MS = 24 * 60 * 60 * 1000;
 const isoDay = (offsetDays: number): string => new Date(Date.now() + offsetDays * DAY_MS).toISOString().slice(0, 10);
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 const OCTOBER = 'from=2026-10-01&to=2026-10-31';
 
 const VALIDATION_FAILED = { code: 'VALIDATION_FAILED', message: expect.any(String) };
