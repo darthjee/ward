@@ -155,6 +155,8 @@ describe('bank schema (MySQL)', () => {
         await seedPayment(provider, '2026-01-05');
         await ds.runMigrations();
 
+        await ds.undoLastMigration(); // bill payment transfers link (data only)
+
         await ds.undoLastMigration(); // transfers
         await ds.undoLastMigration(); // reconciliations
         await ds.undoLastMigration();
@@ -247,6 +249,8 @@ describe('bank schema (MySQL)', () => {
       await seedRecurring(several, 'Rent', { expected_amount: 100 });
       await seedRecurring(several, 'Fee', { expected_amount: 200 });
 
+      await ds.undoLastMigration(); // bill payment transfers link (data only)
+
       await ds.undoLastMigration(); // transfers
       await ds.undoLastMigration(); // reconciliations
       await ds.undoLastMigration();
@@ -263,6 +267,8 @@ describe('bank schema (MySQL)', () => {
     it('down falls back to the column defaults for a recurring bill with NULL frequency and visibility', async () => {
       const provider = await seedProvider('Nullish');
       await seedRecurring(provider, 'Rent', { charge_frequency: null, show_in_calendar: null });
+
+      await ds.undoLastMigration(); // bill payment transfers link (data only)
 
       await ds.undoLastMigration(); // transfers
       await ds.undoLastMigration(); // reconciliations
