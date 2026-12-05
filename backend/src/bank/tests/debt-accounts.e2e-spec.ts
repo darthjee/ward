@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import { type AccountRoute, describeCaching, describeRequestLogging, describeUniform404 } from './support/account-type-e2e.js';
-import { ALICE, ALICE_ORG, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './support/in-memory-ledger.query.js';
 import { ownerKeysIn } from './support/owner-matrix.js';
@@ -12,8 +13,6 @@ jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./suppor
 
 // Debt accounts (docs/agents/modules/bank/debt.md, docs/agents/backend/routes/bank.md): the generic
 // account routes with `type: debt` and a nested `debt` object, in both owner contexts.
-
-type Body = Record<string, unknown>;
 
 const DEFAULT_DEBT = {
   interest_rate: null,
@@ -42,8 +41,6 @@ const FULL_DEBT = {
 
 const FULL_DEBT_RESPONSE = { ...FULL_DEBT, paying_account: null };
 
-const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
-
 const DEBT_ROUTES: AccountRoute[] = [
   ['GET detail', 'get', (prefix, id) => `${prefix}/accounts/${id}.json`],
   ['PATCH debt', 'patch', (prefix, id) => `${prefix}/accounts/${id}.json`, { debt: { due_day: 5 } }],
@@ -52,8 +49,6 @@ const DEBT_ROUTES: AccountRoute[] = [
   ['POST unarchive', 'post', (prefix, id) => `${prefix}/accounts/${id}/unarchive.json`],
   ['GET transactions', 'get', (prefix, id) => `${prefix}/accounts/${id}/transactions.json`],
 ];
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 describe('debt accounts (e2e)', () => {
   let app: INestApplication;

@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import { type AccountRoute, describeCaching, describeUniform404 } from './support/account-type-e2e.js';
-import { ALICE, ALICE_ORG, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
 import type { ProviderExpenseResponse } from '../account-types/provider-expense-details.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './support/in-memory-ledger.query.js';
@@ -15,8 +16,6 @@ jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./suppor
 // Provider-expense accounts (docs/agents/modules/bank/provider-expense.md,
 // docs/agents/backend/routes/bank.md): the generic account routes with `type: provider_expense` and a nested
 // `provider_expense` object, in both owner contexts.
-
-type Body = Record<string, unknown>;
 
 const DEFAULT_PROVIDER_EXPENSE = { for_accountant: true, provider_tax_id: null };
 
@@ -36,8 +35,6 @@ const SCHEDULE_FIELDS: Array<[string, unknown]> = [
   ['paying_account_id', null],
 ];
 
-const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
-
 const PROVIDER_ROUTES: AccountRoute[] = [
   ['GET detail', 'get', (prefix, id) => `${prefix}/accounts/${id}.json`],
   ['PATCH provider_expense', 'patch', (prefix, id) => `${prefix}/accounts/${id}.json`, { provider_expense: { for_accountant: false } }],
@@ -51,8 +48,6 @@ const PROVIDER_ROUTES: AccountRoute[] = [
     description: 'Charge',
   }],
 ];
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 describe('provider-expense accounts (e2e)', () => {
   let app: INestApplication;

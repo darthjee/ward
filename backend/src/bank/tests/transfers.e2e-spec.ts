@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { OrgRole } from '../../core/org-role.js';
 import { todayUtc } from '../ledger-date.js';
 import { addDays } from '../occurrence-generator.js';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import {
   ALICE,
   ALICE_ORG,
@@ -33,12 +34,8 @@ jest.mock('../reconciliation.query.js', () => jest.requireActual('./support/in-m
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
-type Body = Record<string, unknown>;
 type Account = Body & { id: number };
 
-const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 const errorBody = (code: string, statusCode: number) => ({ error: { code, message: expect.any(String) }, statusCode });
 const transfersPath = (orgId: number | null, accountId: number | string): string => `${base(orgId)}/accounts/${accountId}/transfers.json`;
 const ledgerPath = (orgId: number | null, accountId: number): string => `${base(orgId)}/accounts/${accountId}/transactions.json`;

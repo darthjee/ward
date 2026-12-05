@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import { type AccountRoute, describeCaching, describeRequestLogging, describeUniform404 } from './support/account-type-e2e.js';
-import { ALICE, ALICE_ORG, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './support/in-memory-ledger.query.js';
 import { ownerKeysIn } from './support/owner-matrix.js';
@@ -13,8 +14,6 @@ jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./suppor
 // Investment accounts (docs/agents/modules/bank/investment.md, docs/agents/backend/routes/bank.md): the
 // generic account routes with `type: investment` and a nested `investment` object, in both owner
 // contexts.
-
-type Body = Record<string, unknown>;
 
 const NULL_INVESTMENT = {
   kind: null,
@@ -34,8 +33,6 @@ const FULL_INVESTMENT = {
 
 const KINDS = ['fixed_income', 'fund', 'stocks', 'savings', 'pension', 'crypto', 'other'];
 
-const CONTEXTS: Array<[string, number | null]> = [['Personal', null], ['organization', ALICE_ORG]];
-
 const INVESTMENT_ROUTES: AccountRoute[] = [
   ['GET detail', 'get', (prefix, id) => `${prefix}/accounts/${id}.json`],
   ['PATCH investment', 'patch', (prefix, id) => `${prefix}/accounts/${id}.json`, { investment: { liquidity_days: 5 } }],
@@ -49,8 +46,6 @@ const INVESTMENT_ROUTES: AccountRoute[] = [
     description: 'Application',
   }],
 ];
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 describe('investment accounts (e2e)', () => {
   let app: INestApplication;

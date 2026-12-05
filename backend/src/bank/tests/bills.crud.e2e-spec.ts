@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { CURRENCY_MISMATCH } from './support/bank-e2e.js';
 import { ACCOUNT_NOT_FOUND, billPath, CONTEXTS, createBill, post, provider, regular, setup, uniqueName, type Body } from './support/bills.fixtures.js';
 import { addPayment } from './support/bills.repo-queries.js';
 import { ALICE, ALICE_ORG, base, BOB, buildBankTestApp, createAccount, send, withoutTimestamp } from './support/build-bank-test-app.js';
@@ -10,8 +11,6 @@ jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
 
 // One-off bill CRUD (bills.md, *One-off bills* and *Validation*, and the decisions of #56): create and show, list, update, delete.
-
-const CURRENCY_MISMATCH = { error: { code: 'CURRENCY_MISMATCH', message: 'currency mismatch' }, statusCode: 422 };
 
 describe('one-off bills - crud (e2e)', () => {
   let app: INestApplication;
