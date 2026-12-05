@@ -6,8 +6,9 @@ describe('bill conflicts', () => {
     const error = billPaymentTransaction();
 
     expect(error.getStatus()).toBe(409);
+    expect(ErrorCodes.BILL_PAYMENT_TRANSACTION).toBe('BILL_PAYMENT_TRANSACTION');
     expect(error.getResponse()).toEqual({
-      code: ErrorCodes.BILL_PAYMENT_TRANSACTION,
+      code: 'BILL_PAYMENT_TRANSACTION',
       message: 'Undo the payment from the bill instead',
     });
   });
