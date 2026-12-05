@@ -31,9 +31,11 @@ Relies on #185 (transfer client, destination account list) and #186 (linked-row 
 
 ## Notes
 
-- Stop and report if #185/#186 are not merged; extend their files rather than duplicating them.
-- `AccountDetailHelper.jsx` is near the 300-line limit: the picker lives in its own component tree
-  under `common/transfers/`.
+- #185/#186 are merged: extend their files (`TransfersClient.js`, `transferErrors.js`,
+  `useTransferDestinations.js` / `transferDestinations.js`, `transferRow.js`) rather than duplicating them.
+- `AccountDetailHelper.jsx` is at 288 / 300 lines: the picker lives in its own component tree
+  under `common/transfers/`, and the unlink confirmation kind may need extracting (e.g. into a
+  `transfers/` helper) to stay under the limit.
 - Archived accounts: today `state.readOnly` hides every row action. Show **Unlink** on archived accounts
   (backend allows it, and hiding it would leave the user stuck); keep **Link** hidden there.
 - The client-side eligibility check is a convenience; always handle server errors (realistic case: a

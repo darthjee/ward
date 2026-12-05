@@ -12,8 +12,8 @@ no new GET route, nothing for Navi to warm.
 
 ## Dependencies (blocking)
 
-Exploration found that only #182 is merged. This plan **assumes #183, #184, #185 and #186 are merged
-before implementation starts**:
+All of #182, #183 (PR #193), #184 (PR #201), #185 (PR #190) and #186 (PR #191) are merged on `main`
+(validated 2026-12-05). Their pieces are reused, never re-implemented:
 
 - #183 — `TransferService`, transfers controller, destination resolver, `TRANSFER_SAME_ACCOUNT`,
   the `transfer` field on ledger/transaction responses, the `{ transfer: { id, source, destination } }`

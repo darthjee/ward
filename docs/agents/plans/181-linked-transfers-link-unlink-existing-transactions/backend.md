@@ -36,15 +36,22 @@ and #184 (bank_transfers `FOR UPDATE` lock and lock order) being merged.
 ## Notes
 
 - Stop and report if #183 or #184 is not merged; do not re-implement their pieces here.
-- Lock order must match #184's writer to avoid deadlocks. Recommended for link: path account
-  (pessimistic_write, via `lockAccount`) → counterpart account (pessimistic_read, resolver) →
-  both transaction rows `FOR UPDATE` ascending id → insert `bank_transfers`. For unlink: path account
-  (no archived check) → path transaction `FOR UPDATE` → `bank_transfers` row `FOR UPDATE` →
-  both transaction rows. Reconcile with #184's actual order before coding and document the final
-  order in the writer's docblock.
+- Lock order must match #184's `TransferPairWriter` (`transfer-pair.writer.ts` / `transfer-locks.ts`):
+  **both account rows in ascending account id → `bank_transfers` row → transaction rows in ascending
+  transaction id**. Never lock the path account (or the path transaction) first on its own.
+  - Link: read the counterpart transaction's `accountId` without a lock, then lock both accounts in
+    ascending id order (path account `FOR UPDATE` via `lockAccount`, counterpart account
+    share-locked `pessimistic_read`, or both via `lockPairAccounts`), re-validate under the locks,
+    then `lockPairRows` and re-check `transferId` / amounts; then insert `bank_transfers`.
+  - Unlink: read the path row's `transferId` and its counterpart without a lock (as
+    `#findTransferId` / `#findCounterpart` do), then `lockPairAccounts` (no archived check),
+    `lockTransfer` (gone → 404), `lockPairRows`, re-check.
+  Document the final order in the writer's docblock.
 - `payment_generated` is not a column: use `PaymentGeneratedQuery.isPaymentGenerated(owner, txId)`
-  per side. If #180 has landed and changed how bill payments are modelled, keep unlink of a
-  bill-payment group returning `TRANSACTION_NOT_LINKABLE` / `payment_generated`.
+  per side. #180 puts bill-payment pairs on the link model (`payment_generated` **and** `transfer_id`
+  set), so check `payment_generated` **before** `already_linked` (per side: self, then counterpart)
+  — the user then sees "bill payment", not "already linked". Unlink of a bill-payment row returns
+  `TRANSACTION_NOT_LINKABLE` / `payment_generated` before the `TRANSACTION_NOT_LINKED` check.
 - The path-account `provider_expense` → 404 check must be explicit (`PROVIDER_EXPENSE_TYPE`);
   `carriesLedger` is true for that type.
 - Never log request bodies. `transfer_id` stays rejected in transaction bodies.

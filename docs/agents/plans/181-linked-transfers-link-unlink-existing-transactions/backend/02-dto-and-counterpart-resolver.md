@@ -7,9 +7,10 @@
 modelled on `paying-account.resolver.ts` and sharing helpers with #183's destination resolver
 (owner filter via `accountOwnerWhere`, type, archived, currency):
 
-1. Load the counterpart transaction with its account inside the DB transaction; the account is read
-   with `lock: { mode: 'pessimistic_read' }` and filtered by owner, `archivedAt: IsNull()` and
-   type ≠ `provider_expense`. Any miss → 422 `TRANSACTION_NOT_FOUND` (uniform).
+1. Read the counterpart transaction's `accountId` (unlocked), then have the writer lock both accounts
+   in ascending id order (see [backend.md § Notes](../backend.md#notes)); the resolver applies the
+   rules to the **locked** counterpart account: filtered by owner, not archived and type ≠
+   `provider_expense`. Any miss → 422 `TRANSACTION_NOT_FOUND` (uniform).
 2. Counterpart account id equals path account id → 422 `TRANSFER_SAME_ACCOUNT`.
 3. Currencies differ → 422 `CURRENCY_MISMATCH`.
 
