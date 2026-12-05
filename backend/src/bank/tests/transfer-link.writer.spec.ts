@@ -407,6 +407,21 @@ describe('TransferLinkWriter.unlink', () => {
     expect(await responseOf(s.writer.unlink(s.owner, s.checking.id, s.out.id))).toMatchObject({ status: 409, code });
   });
 
+  it('re-checks payment-generated under the locks (fails closed, nothing written)', async () => {
+    const s = await linked();
+    const lock = s.query.lockTransactions.bind(s.query);
+    s.query.lockTransactions = async (tx, accountId, ids) => {
+      if (s.repos.billPayments.rows.length === 0) s.generate(s.checking.id, s.out.id);
+      return lock(tx, accountId, ids);
+    };
+    const before = s.snapshot();
+
+    expect(await responseOf(s.writer.unlink(s.owner, s.checking.id, s.out.id))).toMatchObject({
+      status: 409, code: ErrorCodes.TRANSACTION_NOT_LINKABLE, reason: 'payment_generated', side: 'self',
+    });
+    expect(s.snapshot()).toEqual(before);
+  });
+
   it('answers 404 when both rows were deleted meanwhile', async () => {
     const s = await linked();
     const lock = s.query.lockTransactions.bind(s.query);

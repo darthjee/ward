@@ -125,9 +125,7 @@ export class TransferLinkWriter {
     await this.#findPathAccount(owner, accountId);
     const row = await this.#findRow(ref);
 
-    if (await this.paymentGenerated.isPaymentGenerated(owner, row.id)) {
-      throw transactionNotLinkable('payment_generated', 'self');
-    }
+    await this.#assertNotPaymentGenerated(owner, row.id);
 
     if (row.transferId === null) {
       throw transactionNotLinked();
@@ -141,6 +139,8 @@ export class TransferLinkWriter {
       const transfer = await lockTransfer(manager, transferId);
       const rows = await lockPairRows(manager, this.query, [ref, counterpartRef]);
 
+      // Re-checked under the locks: the row may have become a bill payment since the pre-read.
+      await this.#assertNotPaymentGenerated(owner, ref.id);
       assertStillLinked(rows.get(ref.id), rows.get(counterpartRef.id), transferId, transfer !== null);
 
       await manager.getRepository(Transaction).update({ id: In([ref.id, counterpartRef.id]) }, { transferId: null });
@@ -181,11 +181,16 @@ export class TransferLinkWriter {
     return { id: counterpart.id, accountId: counterpart.accountId };
   }
 
-  // Bill payments first (the user then sees "bill payment", not "already linked"), self before counterpart.
-  async #assertLinkable(owner: OwnerContext, self: LockedTransaction, other: LockedTransaction): Promise<void> {
-    if (await this.paymentGenerated.isPaymentGenerated(owner, self.id)) {
+  // A bill payment's path row is never linked nor unlinked: 409 `payment_generated`, side `self`.
+  async #assertNotPaymentGenerated(owner: OwnerContext, transactionId: number): Promise<void> {
+    if (await this.paymentGenerated.isPaymentGenerated(owner, transactionId)) {
       throw transactionNotLinkable('payment_generated', 'self');
     }
+  }
+
+  // Bill payments first (the user then sees "bill payment", not "already linked"), self before counterpart.
+  async #assertLinkable(owner: OwnerContext, self: LockedTransaction, other: LockedTransaction): Promise<void> {
+    await this.#assertNotPaymentGenerated(owner, self.id);
 
     if (await this.paymentGenerated.isPaymentGenerated(owner, other.id)) {
       throw transactionNotLinkable('payment_generated', 'counterpart');
