@@ -238,6 +238,26 @@ describe('BankClient', () => {
         });
       });
 
+      it('links a transaction as a transfer', async () => {
+        stub({ transfer: { id: 1 } }, 201);
+        await BankClient.linkTransfer(context, 12, 3, 8);
+
+        expect(lastCall()).toEqual({
+          path: `${prefix}/bank/accounts/12/transactions/3/transfer.json`,
+          method: 'POST',
+          body: { counterpart_transaction_id: 8 },
+        });
+      });
+
+      it('unlinks a transaction from its transfer', async () => {
+        stub(undefined, 204);
+        await BankClient.unlinkTransfer(context, 12, 3);
+
+        expect(lastCall()).toEqual({
+          path: `${prefix}/bank/accounts/12/transactions/3/transfer.json`, method: 'DELETE', body: undefined,
+        });
+      });
+
       it('gets the settings', async () => {
         stub({ default_currency: 'BRL' });
 
