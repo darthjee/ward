@@ -37,20 +37,32 @@ interface HttpExceptionResponse {
   side?: unknown;
 }
 
+/** The only `reason` values a body may carry (`TRANSACTION_NOT_LINKABLE`). */
+const ALLOWED_REASONS: readonly string[] = ['already_linked', 'payment_generated'];
+
+/** The only `side` values a body may carry (`TRANSACTION_NOT_LINKABLE`). */
+const ALLOWED_SIDES: readonly string[] = ['self', 'counterpart'];
+
 /**
- * Picks the whitelisted extra string fields (`reason`, `side`) a throw site
- * may attach to its response object; every other key is dropped.
+ * Picks the allowlisted extra fields (`reason`, `side`) a throw site may attach to its response
+ * object: only for `TRANSACTION_NOT_LINKABLE`, and only known values; every other key or value
+ * is dropped.
+ * @param {string | undefined} code - The throw site's specific code.
  * @param {HttpExceptionResponse} raw - The exception's response object.
- * @returns {Pick<ErrorPayload, 'reason' | 'side'>} The present string fields only.
+ * @returns {Pick<ErrorPayload, 'reason' | 'side'>} The allowed fields only.
  */
-function extraFieldsOf(raw: HttpExceptionResponse): Pick<ErrorPayload, 'reason' | 'side'> {
+function extraFieldsOf(code: string | undefined, raw: HttpExceptionResponse): Pick<ErrorPayload, 'reason' | 'side'> {
   const extra: Pick<ErrorPayload, 'reason' | 'side'> = {};
 
-  if (typeof raw.reason === 'string') {
+  if (code !== ErrorCodes.TRANSACTION_NOT_LINKABLE) {
+    return extra;
+  }
+
+  if (typeof raw.reason === 'string' && ALLOWED_REASONS.includes(raw.reason)) {
     extra.reason = raw.reason;
   }
 
-  if (typeof raw.side === 'string') {
+  if (typeof raw.side === 'string' && ALLOWED_SIDES.includes(raw.side)) {
     extra.side = raw.side;
   }
 
@@ -185,7 +197,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     return {
       code: specificCode ?? categoryCodeFor(status),
       message: typeof message === 'string' ? message : exception.message,
-      ...extraFieldsOf(response),
+      ...extraFieldsOf(specificCode, response),
     };
   }
 

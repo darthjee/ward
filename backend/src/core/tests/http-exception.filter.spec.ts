@@ -79,24 +79,42 @@ describe('HttpExceptionFilter', () => {
   });
 
   describe('with an object response carrying reason and side', () => {
-    it('copies the string reason and side into the error payload', () => {
-      const body = catchAndGetBody(
-        new ConflictException({ code: 'X', message: 'm', reason: 'already_linked', side: 'self', other: 'dropped' }),
-      );
+    const NOT_LINKABLE = ErrorCodes.TRANSACTION_NOT_LINKABLE;
 
-      expect(body.error).toEqual({ code: 'X', message: 'm', reason: 'already_linked', side: 'self' });
+    it.each([
+      ['already_linked', 'self'],
+      ['payment_generated', 'counterpart'],
+    ])('copies the allowlisted reason %s and side %s for TRANSACTION_NOT_LINKABLE', (reason, side) => {
+      const body = catchAndGetBody(new ConflictException({ code: NOT_LINKABLE, message: 'm', reason, side, other: 'dropped' }));
+
+      expect(body.error).toEqual({ code: NOT_LINKABLE, message: 'm', reason, side });
     });
 
     it('copies only the field that is present', () => {
-      const body = catchAndGetBody(new ConflictException({ code: 'X', message: 'm', side: 'counterpart' }));
+      const body = catchAndGetBody(new ConflictException({ code: NOT_LINKABLE, message: 'm', side: 'counterpart' }));
 
-      expect(body.error).toEqual({ code: 'X', message: 'm', side: 'counterpart' });
+      expect(body.error).toEqual({ code: NOT_LINKABLE, message: 'm', side: 'counterpart' });
     });
 
     it('drops non-string reason and side', () => {
-      const body = catchAndGetBody(new ConflictException({ code: 'X', message: 'm', reason: 1, side: { a: 1 } }));
+      const body = catchAndGetBody(new ConflictException({ code: NOT_LINKABLE, message: 'm', reason: 1, side: { a: 1 } }));
 
-      expect(body.error).toEqual({ code: 'X', message: 'm' });
+      expect(body.error).toEqual({ code: NOT_LINKABLE, message: 'm' });
+    });
+
+    it('drops unknown reason and side values', () => {
+      const body = catchAndGetBody(new ConflictException({ code: NOT_LINKABLE, message: 'm', reason: 'secret 42', side: 'other' }));
+
+      expect(body.error).toEqual({ code: NOT_LINKABLE, message: 'm' });
+    });
+
+    it.each([
+      ['another specific code', 'X'],
+      ['no specific code', undefined],
+    ])('drops even allowlisted values under %s', (_label, code) => {
+      const body = catchAndGetBody(new ConflictException({ code, message: 'm', reason: 'already_linked', side: 'self' }));
+
+      expect(body.error).toEqual({ code: code ?? ErrorCodes.CONFLICT, message: 'm' });
     });
   });
 
