@@ -1,9 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
+import { CONTEXTS } from './support/bank-e2e.js';
 import { ALICE, buildBankTestApp, send } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { mysqlError } from './support/in-memory-where.js';
-import { CONTEXTS } from './support/bank-e2e.js';
 import { reconciliationClient, type ReconciliationClient } from './support/reconciliation-e2e.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));

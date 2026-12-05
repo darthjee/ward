@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
-import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import { type AccountRoute, describeCaching, describeUniform404 } from './support/account-type-e2e.js';
+import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
 import type { ProviderExpenseResponse } from '../account-types/provider-expense-details.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
