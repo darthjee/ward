@@ -72,6 +72,7 @@ const CONFIRM_ACTIONS = new Map([
   ['account', (deps) => deps.detailController.deleteAccount()],
   ['transaction', (deps) => deps.detailController.deleteTransaction(deps.confirmation.transaction)],
   ['sentEdit', saveSentEdit],
+  ['unlinkTransfer', (deps) => deps.detailController.unlinkTransfer(deps.confirmation.transaction)],
 ]);
 
 /**
@@ -111,6 +112,28 @@ function actionHandlers(deps) {
 }
 
 /**
+ * Build the transfer link / unlink handlers of the detail page.
+ *
+ * @param {object} deps - See {@link buildDetailHandlers}.
+ * @returns {object} The transfer handlers.
+ */
+function transferHandlers(deps) {
+  const {
+    accountName, setConfirmation, setLinkRow, reload,
+  } = deps;
+
+  return {
+    onLinkTransfer: (transaction) => setLinkRow(transaction),
+    onCloseLink: () => setLinkRow(null),
+    onLinked: () => {
+      setLinkRow(null);
+      reload();
+    },
+    onUnlinkTransfer: (transaction) => setConfirmation({ kind: 'unlinkTransfer', transaction, accountName }),
+  };
+}
+
+/**
  * Build every handler of the account detail page.
  *
  * @description Switching to another row's Edit, cancelling an edit, changing the ledger page
@@ -118,6 +141,8 @@ function actionHandlers(deps) {
  * changes asks for confirmation (`confirm`, default `window.confirm`) before discarding them.
  * Saving an edit of a charge already sent to the accountant (`sent_to_accountant_at`) first
  * opens the `sentEdit` confirmation; confirming it submits the form and closes the modal.
+ * **Link as transfer** opens the picker on its row (`onCloseLink` closes it, `onLinked` closes
+ * it and reloads); **Unlink transfer** opens the `unlinkTransfer` confirmation.
  * @param {object} deps - Handler dependencies.
  * @param {object} deps.form - The inline form state.
  * @param {object} deps.actions - The inline form actions (see `ledgerFormActions`).
@@ -129,6 +154,7 @@ function actionHandlers(deps) {
  * @param {object|null} deps.confirmation - The open confirmation
  *   (`{ kind, transaction, accountName }`).
  * @param {Function} deps.setConfirmation - Opens / closes the confirmation.
+ * @param {Function} deps.setLinkRow - Opens (with a row) / closes (`null`) the link picker.
  * @param {object|null} deps.error - The page alert's error (may carry `retry`).
  * @param {Function} deps.setError - Sets the page alert's error.
  * @param {Function} deps.reload - Reloads the account and the current page.
@@ -136,5 +162,5 @@ function actionHandlers(deps) {
  * @returns {object} The handlers passed to the detail helper.
  */
 export function buildDetailHandlers(deps) {
-  return { ...formHandlers(deps), ...actionHandlers(deps) };
+  return { ...formHandlers(deps), ...actionHandlers(deps), ...transferHandlers(deps) };
 }
