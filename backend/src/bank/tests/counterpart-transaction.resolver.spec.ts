@@ -1,10 +1,10 @@
 import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js';
+import type { OwnerContext } from '../../core/owner-context.js';
 import { currencyMismatch, transactionNotFoundInBody, transferSameAccount } from '../body-reference-errors.js';
 import { CounterpartTransactionResolver } from '../counterpart-transaction.resolver.js';
 import { Account } from '../entities/account.entity.js';
 import { matches } from './support/in-memory-where.js';
 import { ownerNotFound } from '../../core/parse-id.js';
-import type { OwnerContext } from '../../core/owner-context.js';
 
 const PATH = buildAccount({ id: 1 });
 

@@ -90,6 +90,12 @@ export function createInMemoryBankRepo<T extends Row>(
 
       return Object.assign(entityToSave, copy(candidate));
     },
+    // A column-only UPDATE: no unique-key check, only the given fields and `updatedAt` change.
+    update: async (where: Where, fields: Partial<T>): Promise<{ affected: number }> => {
+      const targets = rows.filter((row) => matches(row, where));
+      targets.forEach((row) => Object.assign(row, fields, { updatedAt: new Date() }));
+      return { affected: targets.length };
+    },
     delete: async (where: Where): Promise<{ affected: number }> => {
       const doomed = rows.filter((row) => matches(row, where));
       doomed.forEach((row) => rows.splice(rows.indexOf(row), 1));
