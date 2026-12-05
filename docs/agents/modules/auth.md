@@ -380,8 +380,12 @@ The user-approval and session-gate behavior is covered by `auth/tests/session.se
 with `auth/tests/support/in-memory-session-lookup.ts` (`InMemorySessionLookup`), backed by the
 in-memory repositories.
 
-- `auth/tests/auth.service.spec.ts` — unit specs, mocked repositories, port of the old
-  `Authenticator_spec.js`/`Registrar_spec.js` coverage plus the JWT/refresh/logout behavior.
+- `auth/tests/auth.service.login-register.spec.ts`, `auth.service.refresh-logout.spec.ts` and
+  `auth.service.recovery.spec.ts` — unit specs, mocked repositories, port of the old
+  `Authenticator_spec.js`/`Registrar_spec.js` coverage plus the JWT/refresh/logout behavior
+  (login/register/`assertAvailableForUpdate`, refresh/logout, and recover/resetPassword
+  respectively). They share `auth/tests/support/auth-service-setup.ts` (`setupAuthService`,
+  with a `requireApproval` option), which builds the service over fresh doubles.
 - `auth/tests/auth.controller.e2e-spec.ts` — e2e specs via `supertest` against a real
   `INestApplication` with in-memory fake repositories (see `architecture/backend.md`'s Testing
   section): login flow, refresh-token rotation (including replay/expiry rejection), logout, and
