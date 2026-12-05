@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { type Body, uniqueName } from './bank-e2e.js';
 import {
   ALICE,
   ALICE_ORG,
@@ -20,9 +21,6 @@ import { NOT_FOUND_CASES, type OwnerFixtures } from './owner-matrix.js';
 
 /** HTTP verbs used by the account-type route tables. */
 export type Method = 'get' | 'post' | 'patch' | 'delete';
-
-/** A JSON request body / extra account fields. */
-export type Body = Record<string, unknown>;
 
 /** One route of an account type's route table: `[title, method, path builder, body?]`. */
 export type AccountRoute = [string, Method, (prefix: string, id: number | string) => string, object?];
@@ -73,8 +71,6 @@ export interface RequestLoggingOptions {
   /** Values that must not appear in anything logged while exercising. */
   secrets: string[];
 }
-
-const uniqueName = (label: string): string => `${label} ${Math.random().toString(36).slice(2)}`;
 
 /**
  * Emits the `uniform 404` describe: every owner-context mismatch answers the same 404 on every
