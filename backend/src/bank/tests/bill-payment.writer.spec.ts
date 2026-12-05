@@ -8,6 +8,7 @@ import { BillPayment } from '../entities/bill-payment.entity.js';
 import { ProviderBill } from '../entities/provider-bill.entity.js';
 import { Reconciliation } from '../entities/reconciliation.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
+import { Transfer } from '../entities/transfer.entity.js';
 import { paymentCommand, type PaymentCommand } from '../payment-body.js';
 import { paymentDescription } from '../payment-description.js';
 import { PERSONAL } from './account.test-support.js';
@@ -72,7 +73,7 @@ function fakeDatabase(failOn?: number, error: Error = new Error('write failed'))
           writes += 1;
           if (writes === failOn) throw error;
           const saved = { ...row, id: nextId++ };
-          staged.push({ entity: entity === Transaction ? 'transaction' : 'payment', row: saved });
+          staged.push({ entity: entity === Transaction ? 'transaction' : entity === Transfer ? 'transfer' : 'payment', row: saved });
           return saved;
         },
         delete: async (where: Record<string, unknown>) => {
@@ -100,14 +101,46 @@ describe('BillPaymentWriter', () => {
     const row = await writer.record(PERSONAL, TARGET, PAID);
 
     expect(committed.map(({ entity, row: written }) => [entity, written.accountId ?? null, written.amount])).toEqual([
+      ['transfer', null, undefined],
       ['transaction', 3, 1000n],
       ['transaction', 9, -1000n],
       ['transaction', 3, -1000n],
       ['payment', null, 1000n],
     ]);
-    expect(committed.slice(0, 3).every(({ row: written }) =>
+    expect(committed.slice(1, 4).every(({ row: written }) =>
       written.date === '2026-01-12' && written.description === 'Loan — 2026-01-10' && written.sentToAccountantAt === null)).toBe(true);
     expect(row).toMatchObject({ status: 'paid', paymentTransactionId: 100, withdrawalTransactionId: 101, chargeTransactionId: 102 });
+  });
+
+  it('links the payment and the withdrawal to one transfer row and leaves the charge unlinked', async () => {
+    const { writer, committed } = fakeDatabase();
+
+    await writer.record(PERSONAL, TARGET, PAID);
+
+    const transfers = committed.filter(({ entity }) => entity === 'transfer');
+    const [payment, withdrawal, charge] = committed.filter(({ entity }) => entity === 'transaction').map(({ row }) => row);
+    expect(transfers).toHaveLength(1);
+    expect(payment.transferId).toBe(transfers[0].row.id);
+    expect(withdrawal.transferId).toBe(transfers[0].row.id);
+    expect(charge.transferId).toBeNull();
+  });
+
+  it('writes no charge row to link when record_charge is false', async () => {
+    const { writer, committed } = fakeDatabase();
+
+    await writer.record(PERSONAL, TARGET, { ...PAID, recordCharge: false });
+
+    const transactions = committed.filter(({ entity }) => entity === 'transaction').map(({ row }) => row);
+    expect(transactions).toHaveLength(2);
+    expect(transactions.every(({ transferId }) => transferId === committed[0].row.id)).toBe(true);
+  });
+
+  it('creates no transfer row for a skip', async () => {
+    const { writer, committed } = fakeDatabase();
+
+    await writer.record(PERSONAL, TARGET, { status: 'skipped' });
+
+    expect(committed.some(({ entity }) => entity === 'transfer')).toBe(false);
   });
 
   it('writes the target\'s provider bill id on the row', async () => {
@@ -121,7 +154,7 @@ describe('BillPaymentWriter', () => {
   it('records no charge without record_charge, and only the row for a skip', async () => {
     const paid = fakeDatabase();
     await paid.writer.record(PERSONAL, TARGET, { ...PAID, recordCharge: false });
-    expect(paid.committed.map(({ entity }) => entity)).toEqual(['transaction', 'transaction', 'payment']);
+    expect(paid.committed.map(({ entity }) => entity)).toEqual(['transfer', 'transaction', 'transaction', 'payment']);
 
     const skipped = fakeDatabase();
     const row = await skipped.writer.record(PERSONAL, TARGET, { status: 'skipped' });
@@ -129,7 +162,7 @@ describe('BillPaymentWriter', () => {
     expect(row).toMatchObject({ status: 'skipped', paidOn: null, amount: null, payingAccountId: null });
   });
 
-  it.each([1, 2, 3, 4])('rolls everything back when write #%i fails', async (failOn) => {
+  it.each([1, 2, 3, 4, 5])('rolls everything back when write #%i fails', async (failOn) => {
     const { writer, committed } = fakeDatabase(failOn);
 
     await expect(writer.record(PERSONAL, TARGET, PAID)).rejects.toThrow('write failed');

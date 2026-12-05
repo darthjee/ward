@@ -10,6 +10,7 @@ import { Account } from './entities/account.entity.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
 import { ProviderBill } from './entities/provider-bill.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
+import { Transfer } from './entities/transfer.entity.js';
 import { isMysqlError, MYSQL_DUPLICATE_ENTRY } from './mysql-errors.js';
 import { PayingAccountResolver } from './paying-account.resolver.js';
 import type { PaymentCommand } from './payment-body.js';
@@ -88,8 +89,8 @@ export class BillPaymentWriter {
 
   /**
    * Records a payment or a skip. `paid` writes a payment (+) on the source
-   * account, a withdrawal (−) on the paying account and, when asked, a charge
-   * (−) on the source, all dated `paid_on`; `skipped` writes only the row.
+   * account, a withdrawal (−) on the paying account (the two share one `bank_transfers` row) and, when asked,
+   * a charge (−) on the source outside the group, all dated `paid_on`; `skipped` writes only the row.
    * @param {OwnerContext} owner - The resolved owner (for the paying-account re-check).
    * @param {PaymentTarget} target - The occurrence.
    * @param {PaymentCommand} command - The validated request.
@@ -198,23 +199,29 @@ export class BillPaymentWriter {
 
     if (command.status === 'paid') {
       const entry = this.#entryWriter(manager, command.paidOn, paymentDescription(target.label, target.nominal));
+      // The payment (+) and the withdrawal (−) are one linked pair; the charge stays outside the group.
+      const { id: transferId } = await manager.getRepository(Transfer).save(new Transfer());
       Object.assign(row, {
         paidOn: command.paidOn,
         amount: command.amount,
         payingAccountId: command.payingAccountId,
-        paymentTransactionId: await entry(target.sourceAccountId, command.amount),
-        withdrawalTransactionId: await entry(command.payingAccountId, -command.amount),
-        chargeTransactionId: command.recordCharge ? await entry(target.sourceAccountId, -command.amount) : null,
+        paymentTransactionId: await entry(target.sourceAccountId, command.amount, transferId),
+        withdrawalTransactionId: await entry(command.payingAccountId, -command.amount, transferId),
+        chargeTransactionId: command.recordCharge ? await entry(target.sourceAccountId, -command.amount, null) : null,
       });
     }
 
     return payments.save(row);
   }
 
-  #entryWriter(manager: EntityManager, date: string, description: string): (accountId: number, amount: bigint) => Promise<number> {
+  #entryWriter(
+    manager: EntityManager,
+    date: string,
+    description: string,
+  ): (accountId: number, amount: bigint, transferId: number | null) => Promise<number> {
     const transactions = manager.getRepository(Transaction);
 
-    return async (accountId, amount) => {
+    return async (accountId, amount, transferId) => {
       const saved = await transactions.save(transactions.create({
         accountId,
         date,
@@ -222,6 +229,7 @@ export class BillPaymentWriter {
         description,
         notes: null,
         sentToAccountantAt: null,
+        transferId,
       }));
 
       return saved.id;
