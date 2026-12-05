@@ -11,6 +11,8 @@ export interface ErrorPayload {
   code: string;
   message: string;
   details?: string[];
+  reason?: string;
+  side?: string;
 }
 
 /**
@@ -31,6 +33,28 @@ export interface ErrorResponseBody {
 interface HttpExceptionResponse {
   code?: unknown;
   message?: unknown;
+  reason?: unknown;
+  side?: unknown;
+}
+
+/**
+ * Picks the whitelisted extra string fields (`reason`, `side`) a throw site
+ * may attach to its response object; every other key is dropped.
+ * @param {HttpExceptionResponse} raw - The exception's response object.
+ * @returns {Pick<ErrorPayload, 'reason' | 'side'>} The present string fields only.
+ */
+function extraFieldsOf(raw: HttpExceptionResponse): Pick<ErrorPayload, 'reason' | 'side'> {
+  const extra: Pick<ErrorPayload, 'reason' | 'side'> = {};
+
+  if (typeof raw.reason === 'string') {
+    extra.reason = raw.reason;
+  }
+
+  if (typeof raw.side === 'string') {
+    extra.side = raw.side;
+  }
+
+  return extra;
 }
 
 /**
@@ -149,7 +173,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
       return { code: categoryCodeFor(status), message: raw };
     }
 
-    const { code, message } = raw as HttpExceptionResponse;
+    const response = raw as HttpExceptionResponse;
+    const { code, message } = response;
     const specificCode = typeof code === 'string' ? code : undefined;
 
     if (Array.isArray(message)) {
@@ -160,6 +185,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     return {
       code: specificCode ?? categoryCodeFor(status),
       message: typeof message === 'string' ? message : exception.message,
+      ...extraFieldsOf(response),
     };
   }
 

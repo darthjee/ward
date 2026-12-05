@@ -78,6 +78,28 @@ describe('HttpExceptionFilter', () => {
     });
   });
 
+  describe('with an object response carrying reason and side', () => {
+    it('copies the string reason and side into the error payload', () => {
+      const body = catchAndGetBody(
+        new ConflictException({ code: 'X', message: 'm', reason: 'already_linked', side: 'self', other: 'dropped' }),
+      );
+
+      expect(body.error).toEqual({ code: 'X', message: 'm', reason: 'already_linked', side: 'self' });
+    });
+
+    it('copies only the field that is present', () => {
+      const body = catchAndGetBody(new ConflictException({ code: 'X', message: 'm', side: 'counterpart' }));
+
+      expect(body.error).toEqual({ code: 'X', message: 'm', side: 'counterpart' });
+    });
+
+    it('drops non-string reason and side', () => {
+      const body = catchAndGetBody(new ConflictException({ code: 'X', message: 'm', reason: 1, side: { a: 1 } }));
+
+      expect(body.error).toEqual({ code: 'X', message: 'm' });
+    });
+  });
+
   describe('with an object response without a string message', () => {
     it('falls back to the exception message', () => {
       const body = catchAndGetBody(new HttpException({ other: 'x' }, 400));
