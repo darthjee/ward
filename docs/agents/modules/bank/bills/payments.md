@@ -57,7 +57,15 @@ part fails, nothing is saved:
   unsent charge (−) on the provider that feeds the [accountant
   hand-off](../provider-expense.md#accountant-hand-off).
 
-They are ordinary transactions, dated `paidOn`, described
+The payment (+) and the withdrawal (−) are written as one **linked pair**: a `bank_transfers`
+row is created first and both rows carry its `transfer_id` (see [Transfers](../transfers.md)).
+The **charge** stays outside the group (`transfer_id` NULL, tied to the payment only through
+`chargeTransactionId`): the link is a two-account relation, and the charge has its own
+accountant hand-off life cycle. A provider source is allowed here even though manual transfers
+exclude it. A linked bill-payment row is `payment_generated = true` with a `transfer`; no
+back-reference column exists on `bank_transfers`.
+
+They are transactions, dated `paidOn`, described
 `"<bill description | account name> — <nominal date>"` (only the label is truncated, by code
 points, so the text stays within 255 and the date suffix is kept), and editable later. The paid
 amount may differ from the expected one. **No partial payments**: one payment closes the
@@ -68,7 +76,15 @@ neither open nor overdue.
 
 **Undo** — `204`; deletes the row and the transactions it created **that still exist** (a charge
 already sent to the accountant included), in one DB transaction, so the occurrence is open or
-overdue again.
+overdue again. The `bank_transfers` row goes too: the transactions first, then the transfer row
+(the FK is `ON DELETE RESTRICT`), then the payment row.
+
+- **Lock order** (shared with the pair-aware edit / delete and unlink): accounts `FOR UPDATE` in
+  ascending id, open statements, the `bank_transfers` row `FOR UPDATE`, transaction rows in
+  ascending id, the payment row last. A deadlock maps to `409 CONCURRENT_UPDATE`.
+- **Backfill** — a data migration linked existing `paid` payments whose payment and withdrawal
+  both still exist, were unlinked and mirror each other (`payment = −withdrawal`); anything else
+  stays unlinked and behaves as before (edge case 3 in [Bills](../bills.md#edge-cases)).
 
 - No payment → 404.
 - A `paid` payment whose source or paying account is archived → 409 `ACCOUNT_ARCHIVED` (unarchive
@@ -80,7 +96,7 @@ overdue again.
 **Check order** on pay / skip: see [Routes — Bank → Bills → Pay, skip and undo](../../../backend/routes/bank/bills.md#pay-skip-and-undo) ([provider bills](../../../backend/routes/bank/provider-bills.md) add the `:dueDate` 404).
 
 Paying a bill as one linked operation is part of the *Linked transfers* epic
-([#86](https://github.com/darthjee/ward/issues/86)).
+([#86](https://github.com/darthjee/ward/issues/86), bills: [#180](https://github.com/darthjee/ward/issues/180)).
 
 ## Validation
 
