@@ -27,7 +27,7 @@ import {
 import type { StatementResponse } from './reconciliation-response.js';
 import { ReconciliationViewer } from './reconciliation-viewer.js';
 import { ReconciliationQuery } from './reconciliation.query.js';
-import type { OwnerContext } from '../core/owner-context.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 
 /**
  * The lifecycle writes of a statement (lazy `BankModule`): start, edit, cancel, finish and undo.

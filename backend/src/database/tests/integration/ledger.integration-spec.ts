@@ -5,7 +5,7 @@ import { Account } from '../../../bank/entities/account.entity.js';
 import { BillPayment } from '../../../bank/entities/bill-payment.entity.js';
 import { Transaction } from '../../../bank/entities/transaction.entity.js';
 import { LedgerQuery } from '../../../bank/ledger.query.js';
-import type { OwnerScope } from '../../../core/owner-context.js';
+import type { OwnerScope } from '../../../core/owner/owner-context.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 const BOB: OwnerScope = { kind: 'user', userId: 2 };

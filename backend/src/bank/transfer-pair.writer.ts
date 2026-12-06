@@ -17,8 +17,8 @@ import { transferCounterpartCleared } from './transfer-conflicts.js';
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
 import { lockPairAccounts, lockPairRows, lockTransfer } from './transfer-locks.js';
 import { assertDeletable, assertNotBillPayment } from './transfer-pair-guards.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 /** Where a side of a transfer lives. */
 interface RowRef {

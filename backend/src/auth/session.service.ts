@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { SessionLookup, SessionUser } from '../core/session-lookup.js';
 import { RefreshToken } from './entities/refresh-token.entity.js';
 import { User, UserStatus } from './entities/user.entity.js';
+import type { SessionLookup, SessionUser } from '../core/auth/session-lookup.js';
 
 /**
  * The Auth module's implementation of Core's `SESSION_LOOKUP` port, used by

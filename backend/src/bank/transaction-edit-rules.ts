@@ -6,8 +6,8 @@ import { transactionCleared } from './reconciliation-conflicts.js';
 import { shouldAutoUntick } from './reconciliation-eligibility.js';
 import type { LockedTransaction } from './reconciliation.query.js';
 import { PROVIDER_EXPENSE_TYPE } from './transaction-response.js';
-import { hasMinRole, OrgRole, orgRoleForbidden } from '../core/org-role.js';
-import { ownerRole, type OwnerContext } from '../core/owner-context.js';
+import { hasMinRole, OrgRole, orgRoleForbidden } from '../core/owner/org-role.js';
+import { ownerRole, type OwnerContext } from '../core/owner/owner-context.js';
 
 // The per-row rules of a transaction PATCH, shared by `TransactionWriter` and `TransferPairWriter`
 // (see `docs/agents/modules/bank/reconciliation.md`, *Lock matrix*).

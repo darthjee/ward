@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { OwnerScope } from '../core/owner-context.js';
 import type { Account } from './entities/account.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { paymentGeneratedExistsSql } from './payment-generated.query.js';
 import { reconciliationStatus, type ReconciliationStatus } from './reconciliation-balance.js';
+import type { OwnerScope } from '../core/owner/owner-context.js';
 
 /** The statement a ledger row is ticked on (or cleared by). */
 export interface LedgerRowReconciliation {

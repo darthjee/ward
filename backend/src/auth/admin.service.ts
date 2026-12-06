@@ -9,7 +9,7 @@ import { User, UserStatus } from './entities/user.entity.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { TokenService } from './token.service.js';
 import { UserUpdateService } from './user-update.service.js';
-import { ErrorCodes } from '../core/error-codes.js';
+import { ErrorCodes } from '../core/http/error-codes.js';
 import { MailService } from '../mail/mail.service.js';
 
 // Message of the `422 USER_NOT_PENDING` answered when approving a user who is not `pending`.

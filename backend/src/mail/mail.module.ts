@@ -8,7 +8,7 @@ import { NativeEmailMethod, type EmailMethod, type MailTransporter } from './mai
 import { MailService } from './mail.service.js';
 import { MAIL_CONFIG, MAIL_METHODS, MAIL_TEMPLATES, MAIL_TRANSPORT } from './mail.tokens.js';
 import { buildTemplateRegistry, type TemplateRegistry } from './template-registry.js';
-import { LoggerService } from '../core/logger.service.js';
+import { LoggerService } from '../core/logging/logger.service.js';
 
 export { MAIL_CONFIG, MAIL_METHODS, MAIL_TEMPLATES, MAIL_TRANSPORT } from './mail.tokens.js';
 

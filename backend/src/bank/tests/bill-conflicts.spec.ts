@@ -1,4 +1,4 @@
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { billPaymentTransaction } from '../bill-conflicts.js';
 
 describe('bill conflicts', () => {

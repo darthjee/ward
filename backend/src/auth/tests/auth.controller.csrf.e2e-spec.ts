@@ -3,7 +3,7 @@ import request from 'supertest';
 import { loginCookie, useTestApp } from './auth.controller.e2e-test-support.js';
 import { buildAuthTestApp } from './support/build-auth-test-app.js';
 import { expectErrorBody } from './support/error-body.js';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 
 const EVIL_ORIGIN = 'https://evil.example';
 const TRUSTED_ORIGIN = 'https://app.example.com';

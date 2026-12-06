@@ -1,4 +1,4 @@
-import type { SessionLookup, SessionUser } from '../../../core/session-lookup.js';
+import type { SessionLookup, SessionUser } from '../../../core/auth/session-lookup.js';
 import type { RefreshToken } from '../../entities/refresh-token.entity.js';
 import { UserStatus, type User } from '../../entities/user.entity.js';
 

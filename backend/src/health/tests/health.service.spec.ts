@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { LoggerService } from '../../core/logger.service.js';
+import { LoggerService } from '../../core/logging/logger.service.js';
 import { HealthService } from '../health.service.js';
 
 describe('HealthService', () => {

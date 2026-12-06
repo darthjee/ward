@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js';
 import { ProviderBillResolver } from '../provider-bill.resolver.js';
 import { createInMemoryBankRepos, type InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { ownerNotFound } from '../../core/parse-id.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
 
 describe('ProviderBillResolver', () => {
   let counter = 0;

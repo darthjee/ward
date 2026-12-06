@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { HTTP_CODE_METADATA } from '@nestjs/common/constants.js';
-import { CacheClass } from '../../core/cache-class.js';
-import { CACHE_CLASS_KEY } from '../../core/cache-policy.decorator.js';
+import { CacheClass } from '../../core/cache/cache-class.js';
+import { CACHE_CLASS_KEY } from '../../core/cache/cache-policy.decorator.js';
 import { AccountantController } from '../accountant.controller.js';
 import { ORGANIZATION, PERSONAL } from './account.test-support.js';
 import { fakeLoader } from './bank-controllers.test-support.js';

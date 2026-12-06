@@ -3,8 +3,8 @@ import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { loginAs, useTestApp } from './auth.controller.e2e-test-support.js';
 import { expectErrorBody } from './support/error-body.js';
-import { ErrorCodes } from '../../core/error-codes.js';
-import { hashToken } from '../../core/token-hash.js';
+import { hashToken } from '../../core/auth/token-hash.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { UserStatus } from '../entities/user.entity.js';
 
 describe('AuthController (e2e)', () => {

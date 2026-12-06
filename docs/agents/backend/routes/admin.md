@@ -135,4 +135,4 @@ All six routes are `@CachePolicy(CacheClass.Never)` (controller level), so they 
 | `auth/dto/search-users.dto.ts` | `SearchUsersDto` validation (`q`, `status`) |
 | `auth/dto/admin-update-user.dto.ts` | `AdminUpdateUserDto` validation |
 | `auth/token.service.ts` | `revokeUserTokens` used by deny |
-| `core/error-codes.ts` | `USER_NOT_PENDING`, `CANNOT_DENY_SELF` |
+| `core/http/error-codes.ts` | `USER_NOT_PENDING`, `CANNOT_DENY_SELF` |

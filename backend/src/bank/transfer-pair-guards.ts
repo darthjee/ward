@@ -5,7 +5,7 @@ import { transactionCleared } from './reconciliation-conflicts.js';
 import type { LockedTransaction } from './reconciliation.query.js';
 import { cleared } from './transaction-edit-rules.js';
 import { transferCounterpartCleared } from './transfer-conflicts.js';
-import type { OwnerContext } from '../core/owner-context.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 
 /** A side of a transfer as re-read under the locks. */
 export interface GuardedSide {

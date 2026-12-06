@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsOptional, IsString } from 'class-validator';
 import { IsOptionalNonNull, PROVIDER_TAX_ID_MAX_LENGTH, trimToNull } from './field-validators.js';
-import { MaxCodePoints } from '../../core/string-validators.js';
+import { MaxCodePoints } from '../../core/validation/string-validators.js';
 
 /**
  * The nested `provider_expense` object of an account body (see

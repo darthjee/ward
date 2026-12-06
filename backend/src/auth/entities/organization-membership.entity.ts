@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { OrgRole } from '../../core/org-role.js';
+import { OrgRole } from '../../core/owner/org-role.js';
 
 /**
  * A member's role in an organization — an alias of `core`'s {@link OrgRole}.

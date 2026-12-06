@@ -32,7 +32,7 @@ engines:
       - 'backend/src/auth/events/user-registered.event.ts'
       # `@typescript-eslint/no-extraneous-class` flags LoggingModule's empty class body, but an
       # empty class is how a decorated NestJS `@Module` is declared. See issue #225.
-      - 'backend/src/core/logging.module.ts'
+      - 'backend/src/core/logging/logging.module.ts'
   eslint-8:
     exclude_paths:
       # Codacy's base `no-unused-vars` misreads TypeScript constructor parameter properties
@@ -49,7 +49,7 @@ engines:
       - 'backend/src/auth/events/user-registered.event.ts'
       # `@typescript-eslint/no-extraneous-class` flags LoggingModule's empty class body, but an
       # empty class is how a decorated NestJS `@Module` is declared. See issue #225.
-      - 'backend/src/core/logging.module.ts'
+      - 'backend/src/core/logging/logging.module.ts'
   eslint-9:
     exclude_paths:
       # Codacy's base `no-unused-vars` misreads TypeScript constructor parameter properties
@@ -66,7 +66,7 @@ engines:
       - 'backend/src/auth/events/user-registered.event.ts'
       # `@typescript-eslint/no-extraneous-class` flags LoggingModule's empty class body, but an
       # empty class is how a decorated NestJS `@Module` is declared. See issue #225.
-      - 'backend/src/core/logging.module.ts'
+      - 'backend/src/core/logging/logging.module.ts'
   lizard:
     exclude_paths:
       # Yarn lockfiles are generated, not hand-maintained, so Lizard's file-size check

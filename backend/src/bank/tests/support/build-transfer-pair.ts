@@ -2,8 +2,8 @@ import { buildReconciliationServices } from './build-reconciliation-services.js'
 import { buildTransactionWriters } from './build-transaction-writers.js';
 import { PaymentGeneratedQuery } from './in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from './in-memory-transfer-counterpart.query.js';
-import type { OwnerContext } from '../../../core/owner-context.js';
-import { ownerNotFound } from '../../../core/parse-id.js';
+import type { OwnerContext } from '../../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../../core/validation/parse-id.js';
 import { accountOwnerWhere } from '../../account-fields.js';
 import { AccountTypeRegistry } from '../../account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../../account-types/regular-account.handler.js';

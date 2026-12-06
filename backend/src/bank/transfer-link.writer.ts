@@ -17,8 +17,8 @@ import { transactionNotLinkable, transactionNotLinked } from './transfer-conflic
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
 import { lockPairAccounts, lockPairRows, lockTransfer } from './transfer-locks.js';
 import type { CreatedTransferResponse, TransferResponse, TransferSideResponse } from './transfer-response.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 /** One side of a link: its row and the account it lives on. */
 interface LinkSide {

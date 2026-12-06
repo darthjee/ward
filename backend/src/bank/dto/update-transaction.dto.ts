@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { DESCRIPTION_MAX_LENGTH, IsLedgerDate, IsOptionalNonNull, NOTES_MAX_LENGTH } from './field-validators.js';
-import { MaxCodePoints, trimString } from '../../core/string-validators.js';
+import { MaxCodePoints, trimString } from '../../core/validation/string-validators.js';
 
 /**
  * Request body for `PATCH <base>/accounts/:accountId/transactions/:transactionId.json`:

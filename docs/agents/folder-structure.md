@@ -28,7 +28,7 @@
 |---|---|
 | `src/main.ts` | Nest app bootstrap (cookie-parser, global `ValidationPipe`, `PORT`) |
 | `src/app.module.ts` | Root module — see `docs/agents/architecture/backend.md` |
-| `src/core/` | Core layer: JWT Guard, `@Public()` decorator, CacheToken service, `LazyModuleLoader` wrapper, the owner context (`OwnerContextGuard`, `@OwnerScopedController()`, `@CurrentOwner()`, `ownerWhere()` — see `docs/agents/modules/auth/organizations.md`), `@StrictBody()`, `tests/` |
+| `src/core/` | Core layer: JWT Guard, `@Public()` decorator, CacheToken service, `LazyModuleLoader` wrapper, the owner context (`OwnerContextGuard`, `@OwnerScopedController()`, `@CurrentOwner()`, `ownerWhere()` — see `docs/agents/modules/auth/organizations.md`), `@StrictBody()`, `tests/`. Organised in sub-folders by responsibility: `auth/`, `owner/`, `cache/`, `logging/`, `http/`, `validation/`, `config/` (only `lazy-module-loader.service.ts` stays at the root) — see `docs/agents/architecture/backend.md` |
 | `src/database/` | TypeORM `DataSource` config + `migrations/` (`<timestamp>-<module>-<action>.ts`) |
 | `src/health/` | `GET /health.json` controller |
 | `src/auth/` | Auth module, organizations included — see `docs/agents/modules/auth.md` |

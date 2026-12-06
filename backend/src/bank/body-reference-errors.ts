@@ -1,5 +1,5 @@
 import { UnprocessableEntityException } from '@nestjs/common';
-import { ErrorCodes } from '../core/error-codes.js';
+import { ErrorCodes } from '../core/http/error-codes.js';
 
 /**
  * The generic 422 of an account id sent in a request body

@@ -19,7 +19,7 @@ import { AuthorizationRequestCreatedEvent } from './events/authorization-request
 import { AuthorizationRequestDeniedEvent } from './events/authorization-request-denied.event.js';
 import { AuthorizationRequestLoggedEvent } from './events/authorization-request-logged.event.js';
 import { TokenService } from './token.service.js';
-import { hashToken } from '../core/token-hash.js';
+import { hashToken } from '../core/auth/token-hash.js';
 
 // Default authorization-request lifetime (1 hour, ms), used when `WARD_AUTHORIZATION_REQUEST_TTL_MS` is unset.
 const DEFAULT_AUTHORIZATION_REQUEST_TTL_MS = 3600000;

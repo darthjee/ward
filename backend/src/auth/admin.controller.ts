@@ -3,12 +3,12 @@ import { AdminService } from './admin.service.js';
 import { AdminUpdateUserDto } from './dto/admin-update-user.dto.js';
 import { SearchUsersDto } from './dto/search-users.dto.js';
 import { User } from './entities/user.entity.js';
-import type { AccessTokenPayload } from '../core/access-token-payload.js';
-import { AdminOnly } from '../core/admin-only.decorator.js';
-import { CacheClass } from '../core/cache-class.js';
-import { NoCacheInvalidation } from '../core/cache-invalidation.decorator.js';
-import { CachePolicy } from '../core/cache-policy.decorator.js';
-import { CurrentUser } from '../core/current-user.decorator.js';
+import type { AccessTokenPayload } from '../core/auth/access-token-payload.js';
+import { AdminOnly } from '../core/auth/admin-only.decorator.js';
+import { CurrentUser } from '../core/auth/current-user.decorator.js';
+import { CacheClass } from '../core/cache/cache-class.js';
+import { NoCacheInvalidation } from '../core/cache/cache-invalidation.decorator.js';
+import { CachePolicy } from '../core/cache/cache-policy.decorator.js';
 
 /**
  * Admin-only routes for #41's user-lookup/password-recovery tool — thin,

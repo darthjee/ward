@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { loginCookie, registerUser, useTestApp } from './auth.controller.e2e-test-support.js';
 import { expectErrorBody, expectValidationErrorBody } from './support/error-body.js';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { RevokedReason } from '../entities/refresh-token.entity.js';
 import { UserStatus } from '../entities/user.entity.js';
 import { TokenService } from '../token.service.js';

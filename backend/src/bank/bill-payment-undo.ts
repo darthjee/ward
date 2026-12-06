@@ -1,9 +1,9 @@
 import type { Repository } from 'typeorm';
 import { accountArchived } from './account-conflicts.js';
 import type { BillPaymentWriter } from './bill-payment.writer.js';
-import { ownerNotFound } from '../core/parse-id.js';
 import type { Account } from './entities/account.entity.js';
 import type { BillPayment } from './entities/bill-payment.entity.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 /**
  * The archived rules of an undo (checks 3-5 of `docs/agents/modules/bank/bills.md`). Run first

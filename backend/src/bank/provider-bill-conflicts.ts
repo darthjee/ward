@@ -1,6 +1,6 @@
 import { ConflictException } from '@nestjs/common';
 import { isMysqlError, MYSQL_DUPLICATE_ENTRY } from './mysql-errors.js';
-import { ErrorCodes } from '../core/error-codes.js';
+import { ErrorCodes } from '../core/http/error-codes.js';
 
 /** The most recurring bills one provider account can hold. */
 export const PROVIDER_BILL_RECURRING_LIMIT = 50;

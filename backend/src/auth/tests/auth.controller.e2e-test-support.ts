@@ -1,5 +1,5 @@
 import { Controller, Get, INestApplication } from '@nestjs/common';
-import { Public } from '../../core/public.decorator.js';
+import { Public } from '../../core/auth/public.decorator.js';
 import { PasswordResetToken } from '../entities/password-reset-token.entity.js';
 import { RefreshToken } from '../entities/refresh-token.entity.js';
 import { User } from '../entities/user.entity.js';

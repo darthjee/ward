@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { USER_DENIED_MESSAGE } from '../auth.service.js';
 import { User, UserStatus } from '../entities/user.entity.js';
 import { setupAuthService } from './support/auth-service-setup.js';

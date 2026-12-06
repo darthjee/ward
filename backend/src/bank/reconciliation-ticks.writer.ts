@@ -11,8 +11,8 @@ import type { StatementResponse } from './reconciliation-response.js';
 import { normalizeTicks } from './reconciliation-ticks.js';
 import { ReconciliationViewer } from './reconciliation-viewer.js';
 import { ReconciliationQuery, type LockedTransaction } from './reconciliation.query.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 /**
  * The bulk ticks write of an open statement (lazy `BankModule`). One DB transaction locks the

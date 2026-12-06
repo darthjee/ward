@@ -11,8 +11,8 @@ import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type
 import { serializeTransaction, type TransactionResponse } from './transaction-response.js';
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
 import { TransferPairWriter } from './transfer-pair.writer.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 export type { TransactionEdit } from './transaction-edit-rules.js';
 

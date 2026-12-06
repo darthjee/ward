@@ -105,7 +105,7 @@ Each organization is `{ id, name, role, created_at, updated_at }`, `role` being 
 ## CSRF protection
 
 Every mutating route above (`POST`/`PATCH`/`DELETE`), `@Public()` or not, is covered by the
-global `OriginGuard` (`core/origin.guard.ts`), which runs before `JwtGuard` and rejects
+global `OriginGuard` (`core/auth/origin.guard.ts`), which runs before `JwtGuard` and rejects
 cross-site requests with `403` based on `Sec-Fetch-Site`/`Origin`. Together with the
 `SameSite=Strict` `access_token` cookie, this also blocks login CSRF on the unauthenticated
 routes (`login.json`, `register.json`, `recover.json`, `reset-password.json`, `refresh.json`,
@@ -170,13 +170,13 @@ rather than an edit to the seed migration's `INSERT`, since the seed migration r
 
 - **Access token**: JWT (`@nestjs/jwt`), signed with `WARD_SECRET_KEY` (via `ConfigService`,
   never read directly). `JwtGuard` verifies against the current key first, then each retired
-  key in `WARD_PREVIOUS_SECRET_KEYS` (resolved by `core/secret-keys.ts`), so the key can be
+  key in `WARD_PREVIOUS_SECRET_KEYS` (resolved by `core/config/secret-keys.ts`), so the key can be
   rotated without logging users out — see the rotation runbook in
   `docs/agents/environment-variables.md`. Expiry is configurable via `WARD_ACCESS_TOKEN_TTL_MS` (milliseconds;
   defaults to `900000`, 15 minutes, when unset) — see `docs/agents/environment-variables.md`. Set
   as an `httpOnly` + `Secure` + `SameSite=Strict` cookie (`access_token`), whose `maxAge` is
   driven by the same env var — never returned in the response body. The payload
-  (`core/access-token-payload.ts`'s `AccessTokenPayload`) is `{ sub, sid, username, isAdmin }`:
+  (`core/auth/access-token-payload.ts`'s `AccessTokenPayload`) is `{ sub, sid, username, isAdmin }`:
   `sid` is the `sessionUuid` of the refresh-token row the token was minted with (set by
   `TokenService#issueTokens` on login, register, refresh and a winning device poll).
   `username`/`isAdmin` are informational for the frontend; the backend does not trust them (see
@@ -204,7 +204,7 @@ rather than an edit to the seed migration's `INSERT`, since the seed migration r
 
 ### Session-lookup gate
 
-`JwtGuard` (`core/jwt.guard.ts`) makes the user's **current DB state** decide every
+`JwtGuard` (`core/auth/jwt.guard.ts`) makes the user's **current DB state** decide every
 non-`@Public()` request:
 
 1. Missing `access_token` cookie → `401 Missing access token`.
@@ -212,7 +212,7 @@ non-`@Public()` request:
 3. Claims: `sid` must be a well-formed UUID string and `sub` an integer. An access token without
    `sid` is simply invalid; there is no transition path.
 4. `findActiveSessionUser(sid)` (through the Core-owned `SESSION_LOOKUP` port,
-   `core/session-lookup.ts`) must return a user with `id === sub`.
+   `core/auth/session-lookup.ts`) must return a user with `id === sub`.
 5. `request.user = { sub, sid, username, isAdmin }`, with `username`/`isAdmin` from the **DB
    row**, not from the JWT claims.
 
@@ -328,7 +328,7 @@ from `AuthModule`, an internal collaborator only. Exact defaults/env vars are ca
 ## Admin authorization
 
 Routes (or whole controllers) requiring an admin account are annotated `@AdminOnly()`
-(`core/admin-only.decorator.ts`), enforced by the global `AdminGuard` (`core/admin.guard.ts`),
+(`core/auth/admin-only.decorator.ts`), enforced by the global `AdminGuard` (`core/auth/admin.guard.ts`),
 registered as an `APP_GUARD` right after `JwtGuard`. `AdminGuard` never re-verifies the JWT — it
 just reads `isAdmin` off `request.user`, which `JwtGuard` builds from the session's **DB row**
 on every request, so a demoted admin gets `403` on their next request, not after the

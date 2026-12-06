@@ -11,7 +11,7 @@ Served by `OrganizationController`, delegating to `OrganizationService`
 - **Bodies** come only through `@StrictBody()` (`OrganizationNameDto`): `name` only, required;
   any other field (`role`, `organizationId`, …) → `400 VALIDATION_FAILED`. The name is trimmed,
   then must be non-empty, at most 255 code points and free of control characters.
-- **`:orgId`** is taken as a raw string and parsed by `parseOrgId()` (`core/parse-org-id.ts`).
+- **`:orgId`** is taken as a raw string and parsed by `parseOrgId()` (`core/validation/parse-org-id.ts`).
   An unknown, malformed or non-member id, a non-member global admin included, answers the
   uniform `404` (`{ error: { code: 'NOT_FOUND', message: 'Not Found' }, statusCode: 404,
   timestamp }`).

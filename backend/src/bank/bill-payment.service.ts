@@ -6,8 +6,6 @@ import { undoPayment } from './bill-payment-undo.js';
 import { BillPaymentWriter, type PaymentTarget } from './bill-payment.writer.js';
 import { BillSourceResolver } from './bill-source.resolver.js';
 import { BillService } from './bill.service.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
 import type { PayOccurrenceDto } from './dto/pay-occurrence.dto.js';
 import { Account } from './entities/account.entity.js';
 import type { BillPayment } from './entities/bill-payment.entity.js';
@@ -16,6 +14,8 @@ import { isNominalOccurrence, shiftWeekend } from './occurrence-generator.js';
 import { billInput, buildOccurrence, derivedInput, type OccurrenceInput, type OccurrenceResponse } from './occurrence-response.js';
 import { PayingAccountResolver } from './paying-account.resolver.js';
 import { paymentCommand } from './payment-body.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 /**
  * Pay, skip and undo of debt occurrences and one-off bills (lazy `BankModule`, see

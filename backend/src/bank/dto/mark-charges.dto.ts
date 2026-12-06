@@ -1,5 +1,5 @@
 import { ArrayMaxSize, ArrayNotEmpty, IsArray, IsInt, Max, Min } from 'class-validator';
-import { MAX_ID } from '../../core/parse-id.js';
+import { MAX_ID } from '../../core/validation/parse-id.js';
 
 /** Most transaction ids one mark request accepts. */
 export const MARK_MAX_IDS = 1000;

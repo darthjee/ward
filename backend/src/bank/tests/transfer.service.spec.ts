@@ -1,5 +1,5 @@
 import { buildAccount, PERSONAL } from './account.test-support.js';
-import { ownerNotFound } from '../../core/parse-id.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
 import type { CreateTransferDto } from '../dto/create-transfer.dto.js';
 import type { Account } from '../entities/account.entity.js';
 import { TransferDestinationResolver } from '../transfer-destination.resolver.js';

@@ -67,7 +67,7 @@ Ward follows this module classification (see `docs/agents/architecture/modular-p
 
 | Type | Loading | Examples |
 |---|---|---|
-| Core | Always resident, at boot | `src/core/` — JWT Guard, DB connection, CacheToken Service, LazyModuleLoader wrapper |
+| Core | Always resident, at boot | `src/core/` (sub-folders `auth/`, `owner/`, `cache/`, `logging/`, `http/`, `validation/`, `config/`) — JWT Guard, DB connection, CacheToken Service, LazyModuleLoader wrapper |
 | Always-on | Always resident, at boot | Auth and Mail modules (imported directly into `AppModule`) |
 | Lazy | On demand, first request | Domain modules: `bank`, `protocol`, `car-performance`, `links` (planned) |
 
@@ -140,7 +140,8 @@ description). Not required in `tests/` files.
 
 ### Tests (Jest)
 
-- Spec files live in `src/<module>/tests/` (or `src/core/tests/`, `src/health/tests/` for
+- Spec files live in `src/<module>/tests/` (or `src/core/tests/<group>/`, mirroring
+  the `src/core/<group>/` sub-folder of the file under test, or `src/health/tests/` for
   core/non-module code), never colocated directly next to the source file.
 - No live database in CI (`backend_tests` has no DB service container yet) — inject mocked/fake
   TypeORM repositories (`overrideProvider(getRepositoryToken(Entity)).useValue(...)` in e2e

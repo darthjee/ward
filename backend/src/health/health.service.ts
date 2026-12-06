@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { LoggerService } from '../core/logger.service.js';
+import { LoggerService } from '../core/logging/logger.service.js';
 
 /** State of one readiness dependency check. */
 export type CheckState = 'up' | 'down';

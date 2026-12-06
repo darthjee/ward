@@ -5,7 +5,7 @@ import { ADMIN, ALICE_ORG, BOB, buildBankTestApp, beforeNextTransaction, NOT_FOU
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { ORG_MEMBERS, seedOrgRoles, UNIFORM_403 } from './support/owner-matrix.js';
 import { reconciliationClient } from './support/reconciliation-e2e.js';
-import { OrgRole } from '../../core/org-role.js';
+import { OrgRole } from '../../core/owner/org-role.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));

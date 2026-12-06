@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { OrgRole } from '../../core/org-role.js';
+import { OrgRole } from '../../core/owner/org-role.js';
 import { todayUtc } from '../ledger-date.js';
 import { addDays } from '../occurrence-generator.js';
 import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';

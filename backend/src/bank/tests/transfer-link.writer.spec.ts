@@ -1,6 +1,6 @@
 import { HttpException, NotFoundException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/error-codes.js';
-import { ownerNotFound } from '../../core/parse-id.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
 import { transactionNotFoundInBody } from '../body-reference-errors.js';
 import { CounterpartTransactionResolver } from '../counterpart-transaction.resolver.js';
 import type { Account } from '../entities/account.entity.js';

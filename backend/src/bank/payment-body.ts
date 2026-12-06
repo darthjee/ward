@@ -1,8 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
 import { parseAmountInput } from './amount-input.js';
 import type { OccurrenceKind } from './bill-schedule.js';
-import { ErrorCodes } from '../core/error-codes.js';
 import type { PayOccurrenceDto } from './dto/pay-occurrence.dto.js';
+import { ErrorCodes } from '../core/http/error-codes.js';
 
 /** A validated pay / skip request. */
 export type PaymentCommand =

@@ -6,7 +6,7 @@ import { Reconciliation } from '../../../bank/entities/reconciliation.entity.js'
 import { Transaction } from '../../../bank/entities/transaction.entity.js';
 import { Transfer } from '../../../bank/entities/transfer.entity.js';
 import { TransferCounterpartQuery } from '../../../bank/transfer-counterpart.query.js';
-import type { OwnerScope } from '../../../core/owner-context.js';
+import type { OwnerScope } from '../../../core/owner/owner-context.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 const ALICE_ORG: OwnerScope = { kind: 'organization', organizationId: 1 };

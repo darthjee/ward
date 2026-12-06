@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { IsIn, IsOptional } from 'class-validator';
 import { IsLedgerDate } from './field-validators.js';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 
 /** Longest accepted hand-off range: `to − from`, in days. */
 export const HAND_OFF_MAX_RANGE_DAYS = 366;

@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { DESCRIPTION_MAX_LENGTH, IsLedgerDate, NOTES_MAX_LENGTH } from './field-validators.js';
-import { MaxCodePoints, trimString } from '../../core/string-validators.js';
+import { MaxCodePoints, trimString } from '../../core/validation/string-validators.js';
 
 /**
  * Request body for `POST <base>/accounts/:accountId/transactions.json`, taken

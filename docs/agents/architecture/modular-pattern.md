@@ -138,7 +138,7 @@ Event rules:
 `src/core/` never imports a feature module. When Core needs data a feature module owns, Core
 defines a token and an interface (and its own return shape), the feature module provides the
 implementation and exports the token, and Core injects the token. Example: `SESSION_LOOKUP`
-(`src/core/session-lookup.ts`), implemented by Auth's `SessionService` and injected by the
+(`src/core/auth/session-lookup.ts`), implemented by Auth's `SessionService` and injected by the
 global `JwtGuard`.
 
 ## Database strategy

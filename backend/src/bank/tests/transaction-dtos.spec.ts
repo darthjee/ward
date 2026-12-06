@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { StrictValidationPipe } from '../../core/strict-validation.pipe.js';
+import { StrictValidationPipe } from '../../core/validation/strict-validation.pipe.js';
 import { CreateTransactionDto } from '../dto/create-transaction.dto.js';
 import { UpdateTransactionDto } from '../dto/update-transaction.dto.js';
 

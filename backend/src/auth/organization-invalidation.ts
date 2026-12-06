@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import { parseOrgId } from '../core/parse-org-id.js';
+import { parseOrgId } from '../core/validation/parse-org-id.js';
 
 const ORGANIZATIONS_LIST_PATH = '/orgs.json';
 

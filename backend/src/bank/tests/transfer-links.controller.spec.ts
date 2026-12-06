@@ -1,9 +1,9 @@
 import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
-import { CacheClass } from '../../core/cache-class.js';
-import { CACHE_CLASS_KEY } from '../../core/cache-policy.decorator.js';
-import { MIN_ORG_ROLE_KEY } from '../../core/min-org-role.decorator.js';
-import { OrgRole } from '../../core/org-role.js';
+import { CacheClass } from '../../core/cache/cache-class.js';
+import { CACHE_CLASS_KEY } from '../../core/cache/cache-policy.decorator.js';
+import { MIN_ORG_ROLE_KEY } from '../../core/owner/min-org-role.decorator.js';
+import { OrgRole } from '../../core/owner/org-role.js';
 import type { LinkTransferDto } from '../dto/link-transfer.dto.js';
 import { TransferLinksController } from '../transfer-links.controller.js';
 import { ORGANIZATION, PERSONAL } from './account.test-support.js';

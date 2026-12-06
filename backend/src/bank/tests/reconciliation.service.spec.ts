@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, NotFoundException } from '@nest
 import { QueryFailedError } from 'typeorm';
 import { buildReconciliationServices, type ReconciliationServices } from './support/build-reconciliation-services.js';
 import { ReconciliationQuery } from './support/in-memory-reconciliation.query.js';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { ReconciliationTicksDto } from '../dto/reconciliation.dto.js';
 
 const ticks = (tick: number[], untick: number[] = []): ReconciliationTicksDto =>

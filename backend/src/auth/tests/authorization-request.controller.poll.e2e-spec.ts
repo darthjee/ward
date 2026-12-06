@@ -1,8 +1,8 @@
 import request from 'supertest';
 import { createAuthorizationRequest, useTestApp } from './authorization-request.controller.e2e-test-support.js';
 import { expectErrorBody } from './support/error-body.js';
-import { ErrorCodes } from '../../core/error-codes.js';
-import { hashToken } from '../../core/token-hash.js';
+import { hashToken } from '../../core/auth/token-hash.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { UserStatus } from '../entities/user.entity.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

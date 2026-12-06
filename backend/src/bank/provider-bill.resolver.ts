@@ -4,10 +4,10 @@ import { IsNull, type EntityManager, type Repository } from 'typeorm';
 import { accountArchived } from './account-conflicts.js';
 import { accountOwnerWhere } from './account-fields.js';
 import { PROVIDER_TYPE } from './bill-schedule.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
 import { Account } from './entities/account.entity.js';
 import { ProviderBill } from './entities/provider-bill.entity.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 /** A provider bill and its owned provider-expense account (active for writes; archived allowed for reads). */
 export interface ResolvedProviderBill {
