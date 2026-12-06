@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
-import { ownerSqlWhere, type OwnerScope } from '../core/owner/owner-context.js';
 import { Transaction } from './entities/transaction.entity.js';
 import type { TransferResponse } from './transfer-response.js';
+import { ownerSqlWhere, type OwnerScope } from '../core/owner/owner-context.js';
 
 /** A transaction whose counterpart is wanted. */
 export interface TransferRowRef {

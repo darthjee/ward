@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { parseAmountInput } from './amount-input.js';
-import { ErrorCodes } from '../core/http/error-codes.js';
 import type { CreateTransferDto } from './dto/create-transfer.dto.js';
+import { ErrorCodes } from '../core/http/error-codes.js';
 
 /** A validated transfer request, with the amount as a positive magnitude. */
 export interface TransferInput {

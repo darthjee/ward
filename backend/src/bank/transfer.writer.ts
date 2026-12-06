@@ -3,8 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
 import { accountArchived } from './account-conflicts.js';
 import { accountNotFoundInBody, currencyMismatch } from './body-reference-errors.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
 import type { Account } from './entities/account.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
@@ -14,6 +12,8 @@ import type { TransferInput } from './transfer-body.js';
 import { transferDescriptions } from './transfer-description.js';
 import { lockTransferAccounts } from './transfer-locks.js';
 import type { CreatedTransferResponse, TransferSideResponse } from './transfer-response.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 /** The two accounts of a transfer, as re-checked under their locks. */
 interface TransferAccounts {

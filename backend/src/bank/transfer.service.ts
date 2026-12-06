@@ -2,8 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { accountArchived } from './account-conflicts.js';
 import { AccountService } from './account.service.js';
 import { transferSameAccount } from './body-reference-errors.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
 import type { CreateTransferDto } from './dto/create-transfer.dto.js';
 import type { LinkTransferDto } from './dto/link-transfer.dto.js';
 import type { Account } from './entities/account.entity.js';
@@ -12,6 +10,8 @@ import { TRANSFER_ACCOUNT_TYPES, TransferDestinationResolver } from './transfer-
 import { TransferLinkWriter } from './transfer-link.writer.js';
 import type { CreatedTransferResponse } from './transfer-response.js';
 import { TransferWriter } from './transfer.writer.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 /**
  * Transfers between two accounts of the same owner (lazy `BankModule`), checked

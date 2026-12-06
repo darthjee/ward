@@ -4,19 +4,19 @@ import type { Response } from 'express';
 import { AccountService } from './account.service.js';
 import { respondWithSession } from './auth-response.js';
 import { AuthService } from './auth.service.js';
-import { SessionStatusService } from './session-status.service.js';
-import type { AccessTokenPayload } from '../core/auth/access-token-payload.js';
-import { CacheClass } from '../core/cache/cache-class.js';
-import { NoCacheInvalidation } from '../core/cache/cache-invalidation.decorator.js';
-import { CachePolicy } from '../core/cache/cache-policy.decorator.js';
-import { CurrentUser } from '../core/auth/current-user.decorator.js';
-import { Public } from '../core/auth/public.decorator.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RecoverDto } from './dto/recover.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { UpdateAccountDto } from './dto/update-account.dto.js';
+import { SessionStatusService } from './session-status.service.js';
+import type { AccessTokenPayload } from '../core/auth/access-token-payload.js';
+import { CurrentUser } from '../core/auth/current-user.decorator.js';
+import { Public } from '../core/auth/public.decorator.js';
+import { CacheClass } from '../core/cache/cache-class.js';
+import { NoCacheInvalidation } from '../core/cache/cache-invalidation.decorator.js';
+import { CachePolicy } from '../core/cache/cache-policy.decorator.js';
 
 const ACCESS_TOKEN_COOKIE = 'access_token';
 

@@ -3,9 +3,9 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, IsNull, Repository } from 'typeorm';
-import { hashToken } from '../core/auth/token-hash.js';
 import { RefreshToken, RevokedReason } from './entities/refresh-token.entity.js';
 import { User } from './entities/user.entity.js';
+import { hashToken } from '../core/auth/token-hash.js';
 
 const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 

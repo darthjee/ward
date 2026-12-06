@@ -12,8 +12,8 @@ import type { Request } from 'express';
 import type { AccessTokenPayload } from './access-token-payload.js';
 import { readBooleanMetadata } from './boolean-metadata.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
-import { buildSecretKeys } from '../config/secret-keys.js';
 import { SESSION_LOOKUP, type SessionLookup } from './session-lookup.js';
+import { buildSecretKeys } from '../config/secret-keys.js';
 
 const INVALID_TOKEN_MESSAGE = 'Invalid or expired access token';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

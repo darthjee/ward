@@ -27,8 +27,8 @@ import { SessionService } from './session.service.js';
 import { TokenService } from './token.service.js';
 import { UserApprovalConfig } from './user-approval.config.js';
 import { UserUpdateService } from './user-update.service.js';
-import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../core/owner/organization-membership-lookup.js';
 import { SESSION_LOOKUP } from '../core/auth/session-lookup.js';
+import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../core/owner/organization-membership-lookup.js';
 
 /**
  * The Auth module — always-on (imported directly into `AppModule`, not

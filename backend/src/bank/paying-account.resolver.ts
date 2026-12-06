@@ -3,8 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, type EntityManager, type Repository } from 'typeorm';
 import { accountOwnerWhere } from './account-fields.js';
 import { accountNotFoundInBody, currencyMismatch } from './body-reference-errors.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
 import { Account } from './entities/account.entity.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 
 /** The only account type a bill can be paid from. */
 export const PAYING_ACCOUNT_TYPE = 'regular';

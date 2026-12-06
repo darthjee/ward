@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { ErrorCodes } from '../core/http/error-codes.js';
 import type { ReconciliationTicksDto } from './dto/reconciliation.dto.js';
+import { ErrorCodes } from '../core/http/error-codes.js';
 
 /** The de-duplicated ids of a ticks request. */
 export interface NormalizedTicks {

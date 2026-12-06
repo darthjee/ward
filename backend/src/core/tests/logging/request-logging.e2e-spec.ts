@@ -13,13 +13,13 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { AdminGuard } from '../../auth/admin.guard.js';
-import { HttpExceptionFilter } from '../../http/http-exception.filter.js';
 import { JwtGuard } from '../../auth/jwt.guard.js';
+import { Public } from '../../auth/public.decorator.js';
+import { SESSION_LOOKUP } from '../../auth/session-lookup.js';
+import { HttpExceptionFilter } from '../../http/http-exception.filter.js';
 import { LoggerService } from '../../logging/logger.service.js';
 import { LoggingModule } from '../../logging/logging.module.js';
-import { Public } from '../../auth/public.decorator.js';
 import { RequestContextMiddleware } from '../../logging/request-context.middleware.js';
-import { SESSION_LOOKUP } from '../../auth/session-lookup.js';
 import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from '../support/console-spies.test-support.js';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

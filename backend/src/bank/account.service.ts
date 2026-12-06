@@ -7,12 +7,10 @@ import { accountOwnerWhere, copyEditableFields, nestedObject, ownerColumns, pres
 import { applyCurrencyChange, assertAnchorUnlocked, hasLockingStatement } from './account-reconciliation-guard.js';
 import type { AccountResponse } from './account-response.js';
 import { AccountScheduleValidator, type ScheduleCheck } from './account-schedule.validator.js';
-import { AccountPresenter } from './account.presenter.js';
-import { parseAmountInput } from './amount-input.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
 import type { AccountTypeHandler } from './account-types/account-type-handler.js';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
+import { AccountPresenter } from './account.presenter.js';
+import { parseAmountInput } from './amount-input.js';
 import { BANK_CONFIG, type BankConfig } from './bank.config.js';
 import type { CreateAccountDto } from './dto/create-account.dto.js';
 import type { UpdateAccountDto } from './dto/update-account.dto.js';
@@ -22,6 +20,8 @@ import { isMysqlError, MYSQL_ROW_IS_REFERENCED } from './mysql-errors.js';
 import { mapDeadlock } from './reconciliation-conflicts.js';
 import { lockAccount } from './reconciliation-guards.js';
 import { ReconciliationQuery } from './reconciliation.query.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 // The account type used when a request names none.
 const DEFAULT_ACCOUNT_TYPE = 'regular';

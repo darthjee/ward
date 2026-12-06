@@ -3,11 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
 import { accountOwnerWhere } from './account-fields.js';
 import { currencyMismatch, transactionNotFoundInBody, transferSameAccount } from './body-reference-errors.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
 import { Account } from './entities/account.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { lockAccount } from './reconciliation-guards.js';
 import { TRANSFER_ACCOUNT_TYPES } from './transfer-destination.resolver.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 
 /** Where a transaction lives: its id and its account id. */
 export interface TransactionRef {

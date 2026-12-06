@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
-import { ownerSqlWhere, type OwnerScope, type OwnerSqlWhere } from '../core/owner/owner-context.js';
 import { Transaction } from './entities/transaction.entity.js';
+import { ownerSqlWhere, type OwnerScope, type OwnerSqlWhere } from '../core/owner/owner-context.js';
 
 /** Most charges one preview returns; one more row is read to detect an overflow. */
 export const PREVIEW_MAX_ROWS = 1000;

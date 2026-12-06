@@ -4,10 +4,10 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, NestFactory } from '@nestjs/cor
 import type { Request } from 'express';
 import request from 'supertest';
 import { CachePolicyInterceptor } from '../../cache/cache-policy.interceptor.js';
-import { CurrentOwner } from '../../owner/current-owner.decorator.js';
 import { HttpExceptionFilter } from '../../http/http-exception.filter.js';
 import { LazyModuleLoaderService } from '../../lazy-module-loader.service.js';
 import { LoggingModule } from '../../logging/logging.module.js';
+import { CurrentOwner } from '../../owner/current-owner.decorator.js';
 import type { OrgRole } from '../../owner/org-role.js';
 import { ORGANIZATION_MEMBERSHIP_LOOKUP, type OrganizationMembershipLookup } from '../../owner/organization-membership-lookup.js';
 import { OwnerContextGuard } from '../../owner/owner-context.guard.js';

@@ -1,5 +1,7 @@
 import { HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import { BankModuleLoader } from './bank-module.loader.js';
+import { CreateTransferDto } from './dto/create-transfer.dto.js';
+import type { CreatedTransferResponse } from './transfer-response.js';
 import { CacheClass } from '../core/cache/cache-class.js';
 import { CachePolicy } from '../core/cache/cache-policy.decorator.js';
 import { CurrentOwner } from '../core/owner/current-owner.decorator.js';
@@ -9,8 +11,6 @@ import type { OwnerContext } from '../core/owner/owner-context.js';
 import { OwnerScopedController } from '../core/owner/owner-scoped.decorator.js';
 import { parseId } from '../core/validation/parse-id.js';
 import { StrictBody } from '../core/validation/strict-validation.pipe.js';
-import { CreateTransferDto } from './dto/create-transfer.dto.js';
-import type { CreatedTransferResponse } from './transfer-response.js';
 
 /**
  * The transfer route, mounted under `bank/…` and `orgs/:orgId/bank/…`. Thin:

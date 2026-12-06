@@ -1,9 +1,9 @@
 import { Controller, Get, HttpCode, HttpStatus, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { HealthService, type ReadinessResult } from './health.service.js';
+import { Public } from '../core/auth/public.decorator.js';
 import { CacheClass } from '../core/cache/cache-class.js';
 import { CachePolicy } from '../core/cache/cache-policy.decorator.js';
-import { Public } from '../core/auth/public.decorator.js';
 
 /**
  * Liveness and readiness probes. `GET /health.json` is the liveness probe:

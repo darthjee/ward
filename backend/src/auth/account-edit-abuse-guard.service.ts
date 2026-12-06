@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
+import { AccountEditLockout } from './entities/account-edit-lockout.entity.js';
 import { computeLockoutState } from '../core/auth/lockout-state.js';
 import { getNumberConfig } from '../core/config/numeric-config.js';
-import { AccountEditLockout } from './entities/account-edit-lockout.entity.js';
 
 // Default consecutive-failed-attempt threshold, per user, that trips the `PATCH
 // /auth/account.json` cool-off, used when `WARD_ACCOUNT_EDIT_MAX_ATTEMPTS` is unset.

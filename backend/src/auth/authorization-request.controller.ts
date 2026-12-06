@@ -7,12 +7,12 @@ import { AuthorizeAuthorizationRequestDto } from './dto/authorize-authorization-
 import { CreateAuthorizationRequestDto } from './dto/create-authorization-request.dto.js';
 import { PollAuthorizationRequestDto } from './dto/poll-authorization-request.dto.js';
 import type { AccessTokenPayload } from '../core/auth/access-token-payload.js';
+import { CurrentUser } from '../core/auth/current-user.decorator.js';
+import { Public } from '../core/auth/public.decorator.js';
 import { CacheClass } from '../core/cache/cache-class.js';
 import { NoCacheInvalidation } from '../core/cache/cache-invalidation.decorator.js';
 import { CachePolicy } from '../core/cache/cache-policy.decorator.js';
 import { DEFAULT_TRUSTED_PROXY_HOPS, extractClientRequestInfo } from '../core/http/client-request.js';
-import { CurrentUser } from '../core/auth/current-user.decorator.js';
-import { Public } from '../core/auth/public.decorator.js';
 
 /**
  * Both halves of the login-by-authorization flow — thin, delegating all
