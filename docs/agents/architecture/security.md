@@ -12,9 +12,9 @@ Organization roles (`owner` / `admin` / `user`, `@MinOrgRole`, 404 before a unif
 ## CSRF
 
 Ward authenticates browsers with a cookie (`access_token`, read only by `JwtGuard` in
-`backend/src/core/jwt.guard.ts`), and browsers attach cookies automatically. That makes
+`backend/src/core/auth/jwt.guard.ts`), and browsers attach cookies automatically. That makes
 Cross-Site Request Forgery a real threat, so Ward protects against it on purpose, in layers.
-The proxy's HMAC cache tokens (`core/cache-token.service.ts`) are a per-user cache key. They are
+The proxy's HMAC cache tokens (`core/cache/cache-token.service.ts`) are a per-user cache key. They are
 **not** an anti-CSRF mechanism.
 
 ### Layers
@@ -24,10 +24,10 @@ The proxy's HMAC cache tokens (`core/cache-token.service.ts`) are a per-user cac
    on a cross-site request, so a forged request from another site arrives unauthenticated.
 2. **Credentialed CORS allowlist**: CORS is off (same-origin only) unless
    `WARD_ALLOWED_ORIGINS` or, as a fallback, `FRONTEND_BASE_URL` is set
-   (`backend/src/core/cors-config.ts`). This stops other sites from *reading* responses. It does
+   (`backend/src/core/config/cors-config.ts`). This stops other sites from *reading* responses. It does
    not stop a request from being *sent*: a plain HTML form `POST` needs no preflight, and Nest's
    default body parsers accept `application/x-www-form-urlencoded`.
-3. **`OriginGuard`**: `backend/src/core/origin.guard.ts` is the first global `APP_GUARD`, ahead
+3. **`OriginGuard`**: `backend/src/core/auth/origin.guard.ts` is the first global `APP_GUARD`, ahead
    of `JwtGuard`. It rejects every cross-site `POST`/`PUT`/`PATCH`/`DELETE` with `403`, whether
    the route is authenticated or not. It trusts exactly the origins CORS trusts: the list
    resolved by `buildCorsOptions`, so there is one source of truth. Under the dev-only `*`
@@ -124,7 +124,7 @@ INVALID_LOCALE` before any password check.
 
 ## Session-lookup gate
 
-`JwtGuard` (`backend/src/core/jwt.guard.ts`) does not trust the access token's claims alone: on
+`JwtGuard` (`backend/src/core/auth/jwt.guard.ts`) does not trust the access token's claims alone: on
 every non-`@Public()` request it resolves the token's `sid` claim to an active session of an
 `approved` user through the `SESSION_LOOKUP` port, and builds `request.user` (including
 `isAdmin`) from the DB row. Logout, password reset, replay detection, admin deny and admin

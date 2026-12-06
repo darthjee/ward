@@ -25,8 +25,8 @@ excluded.
 ## Cache classes
 
 Every API route belongs to exactly one cache class, declared on the backend with
-`@CachePolicy(CacheClass.X)` (`backend/src/core/cache-policy.decorator.ts`). The enum lives in
-`backend/src/core/cache-class.ts`. The decorator can be applied at controller level or at route
+`@CachePolicy(CacheClass.X)` (`backend/src/core/cache/cache-policy.decorator.ts`). The enum lives in
+`backend/src/core/cache/cache-class.ts`. The decorator can be applied at controller level or at route
 level; a route-level class overrides the controller's.
 
 | Class | Enum | Use it for | Examples |
@@ -47,7 +47,7 @@ How to pick one:
 - When in doubt, choose `never`.
 
 **Enforcement:** a backend spec walks every registered controller route and fails when a route
-declares no class (`backend/src/core/tests/cache-policy.coverage.spec.ts`).
+declares no class (`backend/src/core/tests/cache/cache-policy.coverage.spec.ts`).
 A route with no class is never cached (no `X-Cache-Allow`), but the spec still fails. The
 `cache` agent also reviews, read-only, that every endpoint declares a class, that
 `public`/`user-scoped` GETs send `X-Cache-Allow`, and that `never` endpoints and writes send
@@ -91,7 +91,7 @@ it ahead of the cache until Tent's refresher honours `require_cache_header` and
 `skip_cache_header` (see [Background refresh](#background-refresh)), and re-run a security
 review first.
 
-The backend's `PUBLIC_MAX_AGE_SECONDS` (`backend/src/core/cache-class.ts`) mirrors this value
+The backend's `PUBLIC_MAX_AGE_SECONDS` (`backend/src/core/cache/cache-class.ts`) mirrors this value
 for the `public` `Cache-Control: max-age`. Change both together.
 
 `maxAgeSeconds` does **not** bound how long a per-caller entry can be served. A cache hit never
@@ -111,7 +111,7 @@ transfer write must list both accounts' paths**; see
 [Bank — Transfers → Caching](../modules/bank/transfers.md#caching).
 
 **Backend: declaration.** Every write route (any method other than GET/HEAD) declares which
-cached GET paths it changes. The decorators live in `backend/src/core/cache-invalidation.decorator.ts`:
+cached GET paths it changes. The decorators live in `backend/src/core/cache/cache-invalidation.decorator.ts`:
 
 | Decorator | Emits | Used by |
 |---|---|---|
@@ -119,7 +119,7 @@ cached GET paths it changes. The decorators live in `backend/src/core/cache-inva
 | `InvalidatesPaths(build)` | The paths returned by `build(request)` | Organization writes: `POST /orgs.json` gives `/orgs.json`; `PATCH /orgs/:orgId.json` gives `/orgs.json, /orgs/<orgId>.json` (`backend/src/auth/organization-invalidation.ts`) |
 | `NoCacheInvalidation()` | Nothing | Auth, authorization-request and admin controllers |
 
-The global `CacheInvalidationInterceptor` (`backend/src/core/cache-invalidation.interceptor.ts`)
+The global `CacheInvalidationInterceptor` (`backend/src/core/cache/cache-invalidation.interceptor.ts`)
 sets the header in an rxjs `tap` **after** the handler returns, so a thrown exception (4xx/5xx)
 never carries it. It drops any unsafe path (see below). A write never emits the other owner's
 prefix, and the backend must **never** emit `/orgs` or `/`: the clear is recursive, so that

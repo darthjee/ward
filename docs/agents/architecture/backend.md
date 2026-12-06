@@ -26,18 +26,19 @@ backend/src/
 │                               #   EventEmitterModule, AuthModule, core providers, global
 │                               #   OriginGuard + JwtGuard + AdminGuard, HttpExceptionFilter
 ├── core/                      # Core layer — always resident, independent of any feature module
-│   ├── origin.guard.ts        #   global CanActivate rejecting cross-site mutating requests (CSRF)
-│   ├── jwt.guard.ts           #   global CanActivate verifying the access-token cookie
-│   ├── public.decorator.ts    #   @Public() escape hatch from the JWT guard
-│   ├── admin.guard.ts         #   global CanActivate enforcing @AdminOnly() routes
-│   ├── admin-only.decorator.ts #  @AdminOnly() marker read by AdminGuard
-│   ├── access-token-payload.ts #  shape signed by AuthService / verified by JwtGuard
-│   ├── http-exception.filter.ts #  global APP_FILTER writing the standard error body
-│   ├── error-codes.ts         #   category/specific error codes + status → code mapping
-│   ├── locked.exception.ts    #   423 Locked HttpException
-│   ├── cache-token.service.ts #   HMAC cache-token generation for Tent cache keying
-│   ├── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader
-│   └── tests/
+│   ├── auth/                  #   guards + decorators + session/token ports: origin.guard.ts (CSRF),
+│   │                          #   jwt.guard.ts, admin.guard.ts, public/admin-only/current-user decorators,
+│   │                          #   access-token-payload.ts, session-lookup.ts, lockout-state.ts, token-hash.ts
+│   ├── owner/                 #   owner context: owner-context(.guard).ts, @OwnerScopedController(),
+│   │                          #   @CurrentOwner(), @MinOrgRole(), org-role.ts, organization-membership-lookup.ts
+│   ├── cache/                 #   cache-class.ts, @CachePolicy / @CacheInvalidation decorators + interceptors,
+│   │                          #   cache-token.service.ts (HMAC cache tokens for Tent keying)
+│   ├── logging/               #   logger.service.ts, logging.module.ts, request-context middleware/service
+│   ├── http/                  #   http-exception.filter.ts, error-codes.ts, locked.exception.ts, client-request.ts
+│   ├── validation/            #   strict-validation.pipe.ts, string-validators.ts, parse-id.ts, parse-org-id.ts
+│   ├── config/                #   cors-config.ts, numeric-config.ts, secret-keys.ts
+│   ├── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader (stays at the root)
+│   └── tests/                 #   specs mirror the groups: tests/<group>/<name>.spec.ts, tests/support/
 ├── database/
 │   ├── data-source.ts         # TypeORM DataSource config, read once from env vars (CLI + AppModule)
 │   └── migrations/            # <timestamp>-<module>-<action>.ts
@@ -124,11 +125,11 @@ TypeORM CLI (`yarn migration:run`/`migration:revert`), outside Nest's DI contain
 
 ## Origin Guard (CSRF)
 
-`core/origin.guard.ts` is the **first** global `APP_GUARD` in `AppModule`, registered ahead of
+`core/auth/origin.guard.ts` is the **first** global `APP_GUARD` in `AppModule`, registered ahead of
 `JwtGuard`, so a forged cross-site request to an authenticated route gets `403` rather than
 `401`. It checks only `POST`/`PUT`/`PATCH`/`DELETE`, deciding from the `Sec-Fetch-Site` and
 `Origin` headers, and trusts exactly the origins resolved by `buildCorsOptions`
-(`core/cors-config.ts`). Requests with neither header (non-browser clients, supertest e2e
+(`core/config/cors-config.ts`). Requests with neither header (non-browser clients, supertest e2e
 specs) pass. See [`security.md`](./security.md#csrf) for the decision table and rationale.
 
 ## Health probes
@@ -149,7 +150,7 @@ reshape it into the standard error body.
 
 ## JWT Guard
 
-`core/jwt.guard.ts` is registered as a global `APP_GUARD` in `AppModule`, so every route requires
+`core/auth/jwt.guard.ts` is registered as a global `APP_GUARD` in `AppModule`, so every route requires
 a valid access token by default. Routes that must stay reachable without one (`/health.json`,
 `/ready.json`, and the Auth module's own `login.json`/`register.json`/`refresh.json`/`logoff.json`) opt out with
 `@Public()`. `JwtModule` itself is registered with `{ global: true }` in `AppModule` — without
@@ -158,10 +159,10 @@ that, only modules that import `JwtModule` directly (not just `AuthModule`) can 
 
 ## Admin Guard
 
-`core/admin.guard.ts` is another global `APP_GUARD`, registered in `AppModule` right after
+`core/auth/admin.guard.ts` is another global `APP_GUARD`, registered in `AppModule` right after
 `JwtGuard` (`APP_GUARD`s run in registration order, and `AdminGuard` depends on `request.user`
 already being populated by `JwtGuard`). It is a no-op unless the route (or controller) is
-annotated `@AdminOnly()` (`core/admin-only.decorator.ts`), in which case it requires
+annotated `@AdminOnly()` (`core/auth/admin-only.decorator.ts`), in which case it requires
 `request.user.isAdmin === true`, throwing `403 Forbidden` otherwise — it never re-verifies the
 JWT itself. See `docs/agents/modules/auth.md`'s "Admin authorization" section for the
 `isAdmin` claim/provisioning details.
@@ -174,7 +175,7 @@ See [Organizations → Owner-context mechanism](../modules/auth/organizations.md
 ## Error responses
 
 Every non-2xx JSON response has the same body, written by the global catch-all filter
-`core/http-exception.filter.ts` (`HttpExceptionFilter`). It is registered in `AppModule` as an
+`core/http/http-exception.filter.ts` (`HttpExceptionFilter`). It is registered in `AppModule` as an
 `APP_FILTER` provider (not `app.useGlobalFilters` in `main.ts`) so it receives `LoggerService`
 through DI and e2e test apps register it the same way (`build-auth-test-app.ts`). It covers
 `ValidationPipe` failures, guard rejections, service exceptions and unexpected errors alike.
@@ -199,7 +200,7 @@ through DI and e2e test apps register it the same way (`build-auth-test-app.ts`)
 | `statusCode` | Same as the HTTP status. |
 | `timestamp` | ISO-8601 (`new Date().toISOString()`). |
 
-**Category codes** (`categoryCodeFor` in `core/error-codes.ts`), used when the throw site gives
+**Category codes** (`categoryCodeFor` in `core/http/error-codes.ts`), used when the throw site gives
 no specific code:
 
 | Status | Code |
@@ -210,13 +211,13 @@ no specific code:
 | 403 | `FORBIDDEN` |
 | 404 | `NOT_FOUND` |
 | 409 | `CONFLICT` |
-| 423 | `LOCKED` (`core/locked.exception.ts`'s `LockedException`) |
+| 423 | `LOCKED` (`core/http/locked.exception.ts`'s `LockedException`) |
 | 429 | `TOO_MANY_REQUESTS` |
 | 500 / non-HTTP errors | `INTERNAL_ERROR` |
 | any other status | `HTTP_<status>` |
 
 **Specific codes** are attached at the throw site by passing an object response, with the
-constant taken from `ErrorCodes` in `core/error-codes.ts` (never a repeated string literal):
+constant taken from `ErrorCodes` in `core/http/error-codes.ts` (never a repeated string literal):
 
 ```ts
 throw new ConflictException({ code: ErrorCodes.USERNAME_TAKEN, message: 'username is not available' });
