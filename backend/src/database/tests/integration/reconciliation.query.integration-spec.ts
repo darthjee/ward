@@ -1,11 +1,11 @@
 import type { DataSource, Repository } from 'typeorm';
+import { useMigratedDataSource } from './support/migrated-data-source.js';
+import { insertAccount, insertReconciliation, insertTransaction, reconciliationRepos } from './support/reconciliation-seed.js';
 import type { Account } from '../../../bank/entities/account.entity.js';
 import type { Reconciliation } from '../../../bank/entities/reconciliation.entity.js';
 import type { Transaction } from '../../../bank/entities/transaction.entity.js';
 import { isMysqlError } from '../../../bank/mysql-errors.js';
 import { ReconciliationQuery } from '../../../bank/reconciliation.query.js';
-import { useMigratedDataSource } from './support/migrated-data-source.js';
-import { insertAccount, insertReconciliation, insertTransaction, reconciliationRepos } from './support/reconciliation-seed.js';
 
 describe('reconciliation SQL (MySQL)', () => {
   const dataSource = useMigratedDataSource();

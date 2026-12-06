@@ -1,4 +1,6 @@
 import type { DataSource, Repository } from 'typeorm';
+import { ALICE, insertAccount, PAID, settle, useBillPaymentsSetup } from './support/bill-payments-setup.js';
+import { useMigratedDataSource } from './support/migrated-data-source.js';
 import type { BillPaymentWriter } from '../../../bank/bill-payment.writer.js';
 import { BillService } from '../../../bank/bill.service.js';
 import type { Account } from '../../../bank/entities/account.entity.js';
@@ -8,8 +10,6 @@ import type { Transaction } from '../../../bank/entities/transaction.entity.js';
 import { PayingAccountResolver } from '../../../bank/paying-account.resolver.js';
 import { ProviderBillResolver } from '../../../bank/provider-bill.resolver.js';
 import { ProviderBillService } from '../../../bank/provider-bill.service.js';
-import { ALICE, insertAccount, PAID, settle, useBillPaymentsSetup } from './support/bill-payments-setup.js';
-import { useMigratedDataSource } from './support/migrated-data-source.js';
 
 describe('bill payment writes (MySQL)', () => {
   const dataSource = useMigratedDataSource();

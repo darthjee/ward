@@ -1,11 +1,4 @@
 import type { Repository } from 'typeorm';
-import { AccountBalancesQuery } from '../../../bank/account-balances.query.js';
-import type { Account } from '../../../bank/entities/account.entity.js';
-import type { Reconciliation } from '../../../bank/entities/reconciliation.entity.js';
-import type { Transaction } from '../../../bank/entities/transaction.entity.js';
-import { LedgerQuery } from '../../../bank/ledger.query.js';
-import { reconciliationDifference } from '../../../bank/reconciliation-balance.js';
-import type { OwnerScope } from '../../../core/owner/owner-context.js';
 import { useMigratedDataSource } from './support/migrated-data-source.js';
 import {
   finish,
@@ -15,6 +8,13 @@ import {
   reconciliationRepos,
   undo,
 } from './support/reconciliation-seed.js';
+import { AccountBalancesQuery } from '../../../bank/account-balances.query.js';
+import type { Account } from '../../../bank/entities/account.entity.js';
+import type { Reconciliation } from '../../../bank/entities/reconciliation.entity.js';
+import type { Transaction } from '../../../bank/entities/transaction.entity.js';
+import { LedgerQuery } from '../../../bank/ledger.query.js';
+import { reconciliationDifference } from '../../../bank/reconciliation-balance.js';
+import type { OwnerScope } from '../../../core/owner/owner-context.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 
