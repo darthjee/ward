@@ -16,11 +16,13 @@ entity/event-focused `docs/agents/modules/` pages.
   tools
 - [Bank](routes/bank.md) — `/bank/*.json` and `/orgs/:orgId/bank/*.json`: accounts
   (regular, debt, investment and provider-expense), transactions and the paginated ledger,
+  linked transfers,
   the accountant hand-off, bills and the calendar (one-off bills, pay / skip / undo, bill
   history), settings. The index holds the cross-cutting rules (base paths, shared rules,
   minimum role, settings); each part holds one controller (or a tightly coupled pair):
   - [Accounts](routes/bank/accounts.md)
   - [Transactions](routes/bank/transactions.md)
+  - [Transfers](routes/bank/transfers.md)
   - [Accountant hand-off](routes/bank/accountant.md)
   - [Calendar](routes/bank/calendar.md)
   - [Bills](routes/bank/bills.md)

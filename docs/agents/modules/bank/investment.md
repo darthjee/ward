@@ -31,8 +31,8 @@ shortcuts only pre-fill the inline form (see [ui.md](ui.md#investments)):
   transaction for `currentValue − balance` (positive or negative). A difference of 0 posts
   nothing and shows "Value unchanged". No new route.
 
-Moving money from a regular account into an investment (or back) is two manual transactions;
-linking them is the *Linked transfers* epic ([#86](https://github.com/darthjee/ward/issues/86)).
+Moving money from a regular account into an investment (or back) is a linked [transfer](transfers.md) (or two manual
+transactions, which can be linked afterwards).
 
 ## Fields
 
@@ -76,5 +76,5 @@ Investment fields, all optional and **informational only** (never used in a comp
 ## Deferred
 
 - Investment valuation history: [#92](https://github.com/darthjee/ward/issues/92)
-- Linked transfers: [#86](https://github.com/darthjee/ward/issues/86)
+- Linked transfers: [transfers.md](transfers.md)
 - Currency conversion: [#88](https://github.com/darthjee/ward/issues/88)

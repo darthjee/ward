@@ -20,7 +20,7 @@ A provider holds N provider bills, each recurring or one-off.
 |---|---|
 | [bank/accounts.md](bank/accounts.md) | Common account fields, name uniqueness, archive vs delete, regular accounts, data sensitivity |
 | [bank/transactions.md](bank/transactions.md) | Ledger, opening anchor, computed balances, `Transaction`, currency, categories, settings |
-| [bank/transfers.md](bank/transfers.md) | Linked transfers: linking / unlinking existing transactions, validation, locks, reconciliation neutrality |
+| [bank/transfers.md](bank/transfers.md) | Linked transfers: scope, link model, creating a transfer, mirrored edit and delete-both, the pair rule over the lock matrix, link / unlink, roles and the `transfer` field, caching, alternatives |
 | [bank/debt.md](bank/debt.md) | Debt accounts: fields, sign rules, payments and interest, instalments as bills |
 | [bank/investment.md](bank/investment.md) | Investment accounts: ledger as current value, movements, informational fields |
 | [bank/provider-expense.md](bank/provider-expense.md) | Provider-expense accounts: payable ledger, provider fields, the accountant hand-off |
@@ -44,6 +44,7 @@ The per-endpoint reference is [Routes — Bank](../backend/routes/bank.md).
 | `ProviderExpenseDetails` | `bank_provider_expense_details` | 1:1 with a `provider_expense` account, same pattern |
 | `ProviderBill` | `bank_provider_bills` | Recurring and one-off bills of a provider-expense account (`kind`) |
 | `BillPayment` | `bank_bill_payments` | One row per paid or skipped occurrence |
+| `Transfer` | `bank_transfers` | The group id of linked transactions (a transfer or a bill-payment pair); no owner columns; `bank_transactions.transfer_id` is a nullable indexed FK `ON DELETE RESTRICT` |
 | `Reconciliation` | `bank_reconciliations` | A statement checkpoint of an account (`open` or `finished`); `bank_transactions.reconciliation_id` links ticked / cleared rows |
 
 Every FK between these tables is real (same module). Column detail lives in each concern page.
@@ -127,6 +128,9 @@ Every bank route is `user-scoped` or `never`:
 Personal routes carry no owner in the URL, so a shared cache would leak data between users:
 no bank route may ever be `public`. None goes into Navi's warm-up.
 
+Bank writes invalidate the whole owner prefix; transfer writes rely on that, see
+[Transfers → Caching](bank/transfers.md#caching).
+
 ## Module shape
 
 - **Resident part** — the controllers, the entity classes and the boot-validated
@@ -137,6 +141,7 @@ no bank route may ever be `public`. None goes into Navi's warm-up.
 - **Dependencies** — only `auth`, through `OwnerContextGuard` and its DI port. `bank` never
   imports `auth` nor queries membership tables.
 - **No events** emitted or consumed. Paying a bill is an in-module service call in one DB
-  transaction.
+  transaction. Linked transfers (create, mirrored edit, delete-both, link / unlink) are in-module
+  service calls too.
 - **Memory** — no idle cost (lazy) and no heavy dependency: currency data comes from the
   built-in `Intl`, the accountant CSV is built in the browser.

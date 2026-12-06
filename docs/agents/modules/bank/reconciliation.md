@@ -41,7 +41,7 @@ Balances stay computed from the ledger and the opening anchor, as in
 record, the reconcile workflow with a live difference, the lock rules, undo, history, and the UI
 on the shared `bank/common` detail page, for all four account types.
 
-**Out of scope:** statement import, cross-account / linked-transfer reconciliation, currency
+**Out of scope:** statement import, cross-account reconciliation (linked transfers add only the [pair rule](#pair-rule-linked-transfers); each side reconciles against its own statement), currency
 conversion, auto-creating missing transactions from the statement, and drilling from the history
 to a filtered ledger. See [Deferred](#deferred).
 
@@ -163,6 +163,16 @@ always takes and returns the signed value.
   [Routes — Bank](../../backend/routes/bank/reconciliations.md#reconciliation-locks-on-existing-routes).
 - The accountant hand-off mark and the cleared marker are independent (see
   [Provider expense](provider-expense.md)).
+
+### Pair rule (linked transfers)
+
+The matrix above is per row. A row that is one side of a linked
+[transfer](transfers.md#pair-rule) adds the **pair rule**: an operation that touches both sides
+checks both. A mirrored `amount` edit or a delete-both answers `409 TRANSFER_COUNTERPART_CLEARED`
+when the **other** side is cleared (`TRANSACTION_CLEARED` when the edited row itself is), and
+`date` / `description` / `notes` edits check only the edited side. Ticking, unticking, finishing
+and undoing a statement are unaffected: each side reconciles against its own account's statement.
+No role bypasses it.
 
 ## Migration
 
@@ -315,5 +325,6 @@ Follow-up epics:
 - Statement-to-ledger drill-down (open the ledger filtered to one statement's rows): [#176](https://github.com/darthjee/ward/issues/176)
 - Statement audit log (who started, ticked, finished, undid and cancelled a statement; overlaps
   [#95](https://github.com/darthjee/ward/issues/95)): [#177](https://github.com/darthjee/ward/issues/177)
-- Cross-account / linked transfers: [#86](https://github.com/darthjee/ward/issues/86)
+- Cross-account reconciliation of linked transfers (each side clears against its own statement;
+  the counterpart only shows as a marker, see [Transfers](transfers.md#pair-rule))
 - Currency conversion: [#88](https://github.com/darthjee/ward/issues/88)
