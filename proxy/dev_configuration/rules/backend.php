@@ -42,7 +42,7 @@
  * store the header; additional_excluded_headers is a second layer.
  *
  * CacheStalenessMiddleware's maxAgeSeconds must stay in sync with the
- * backend's PUBLIC_MAX_AGE_SECONDS (backend/src/core/cache-class.ts);
+ * backend's PUBLIC_MAX_AGE_SECONDS (backend/src/core/cache/cache-class.ts);
  * change both together.
  *
  * Full strategy: docs/agents/architecture/caching.md
