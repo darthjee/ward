@@ -4,7 +4,7 @@ import type { EmailMethod } from './mail.method.js';
 import { MAIL_CONFIG, MAIL_METHODS, MAIL_TEMPLATES } from './mail.tokens.js';
 import { renderTemplate } from './render-template.js';
 import type { TemplateRegistry } from './template-registry.js';
-import { LoggerService } from '../core/logger.service.js';
+import { LoggerService } from '../core/logging/logger.service.js';
 
 /**
  * Arguments accepted by {@link MailService.sendEmail}. `method`, when

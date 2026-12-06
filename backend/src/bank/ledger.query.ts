@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { OwnerScope } from '../core/owner-context.js';
+import type { OwnerScope } from '../core/owner/owner-context.js';
 import type { Account } from './entities/account.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { paymentGeneratedExistsSql } from './payment-generated.query.js';

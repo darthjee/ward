@@ -2,7 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { IsNull, QueryFailedError } from 'typeorm';
 import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js';
 import { codeOf, createDto, setupAccountService, updateDto } from './support/account-service-setup.js';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 
 function mysqlError(code: string): QueryFailedError {
   return new QueryFailedError('q', [], Object.assign(new Error(code), { code }));

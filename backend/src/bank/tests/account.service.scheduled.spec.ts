@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { buildAccount, PERSONAL } from './account.test-support.js';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { defaultDebtState } from '../account-types/debt-details.js';
 import { defaultProviderExpenseState } from '../account-types/provider-expense-details.js';
 import { AccountService } from '../account.service.js';

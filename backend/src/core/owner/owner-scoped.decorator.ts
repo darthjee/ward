@@ -1,7 +1,7 @@
 import { applyDecorators, Controller, SetMetadata } from '@nestjs/common';
-import { CacheClass } from './cache-class.js';
-import { InvalidatesOwner } from './cache-invalidation.decorator.js';
-import { CachePolicy } from './cache-policy.decorator.js';
+import { CacheClass } from '../cache/cache-class.js';
+import { InvalidatesOwner } from '../cache/cache-invalidation.decorator.js';
+import { CachePolicy } from '../cache/cache-policy.decorator.js';
 
 export const IS_OWNER_SCOPED_KEY = 'isOwnerScoped';
 

@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
 import { DESCRIPTION_MAX_LENGTH, IsCalendarDate, MAX_INT_COLUMN, NOTES_MAX_LENGTH } from './field-validators.js';
-import { MaxCodePoints, trimString } from '../../core/string-validators.js';
+import { MaxCodePoints, trimString } from '../../core/validation/string-validators.js';
 
 /**
  * Request body for `POST <base>/bills.json` (see

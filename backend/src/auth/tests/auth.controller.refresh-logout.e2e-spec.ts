@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { loginAs, useTestApp } from './auth.controller.e2e-test-support.js';
-import { hashToken } from '../../core/token-hash.js';
+import { hashToken } from '../../core/auth/token-hash.js';
 import { RefreshToken } from '../entities/refresh-token.entity.js';
 import { UserStatus } from '../entities/user.entity.js';
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { ScheduleFieldsInput, ScheduleState } from './account-types/schedule-fields.js';
 import { PayingAccountResolver } from './paying-account.resolver.js';
-import type { OwnerContext } from '../core/owner-context.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 
 /** What {@link AccountScheduleValidator.validate} checks. */
 export interface ScheduleCheck {

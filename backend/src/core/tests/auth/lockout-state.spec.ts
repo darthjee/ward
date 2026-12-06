@@ -1,4 +1,4 @@
-import { computeLockoutState } from '../lockout-state.js';
+import { computeLockoutState } from '../../auth/lockout-state.js';
 
 describe('computeLockoutState', () => {
   it('increments attempts and does not lock when below maxAttempts', () => {

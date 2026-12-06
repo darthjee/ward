@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { StrictValidationPipe } from '../../core/strict-validation.pipe.js';
+import { StrictValidationPipe } from '../../core/validation/strict-validation.pipe.js';
 import { CreateProviderBillDto } from '../dto/create-provider-bill.dto.js';
 import { ListProviderBillsQueryDto } from '../dto/list-provider-bills-query.dto.js';
 import { UpdateProviderBillDto } from '../dto/update-provider-bill.dto.js';

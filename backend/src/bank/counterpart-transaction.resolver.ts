@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
 import { accountOwnerWhere } from './account-fields.js';
 import { currencyMismatch, transactionNotFoundInBody, transferSameAccount } from './body-reference-errors.js';
-import type { OwnerContext } from '../core/owner-context.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 import { Account } from './entities/account.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { lockAccount } from './reconciliation-guards.js';

@@ -1,5 +1,5 @@
 import { IsNull } from 'typeorm';
-import { ownerRole, ownerSqlWhere, ownerWhere, type OwnerContext, type OwnerScope } from '../owner-context.js';
+import { ownerRole, ownerSqlWhere, ownerWhere, type OwnerContext, type OwnerScope } from '../../owner/owner-context.js';
 
 const PERSONAL: OwnerScope = { kind: 'user', userId: 7 };
 const ORGANIZATION: OwnerScope = { kind: 'organization', organizationId: 3 };

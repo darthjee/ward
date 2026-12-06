@@ -4,8 +4,8 @@ import type { Repository } from 'typeorm';
 import { accountOwnerWhere } from './account-fields.js';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
 import { billSourceOf, DEBT_TYPE, type BillSource } from './bill-schedule.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 import { Account } from './entities/account.entity.js';
 
 /**

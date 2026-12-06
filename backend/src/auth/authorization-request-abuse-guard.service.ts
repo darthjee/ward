@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThan, Repository } from 'typeorm';
-import { computeLockoutState } from '../core/lockout-state.js';
-import { getNumberConfig } from '../core/numeric-config.js';
+import { computeLockoutState } from '../core/auth/lockout-state.js';
+import { getNumberConfig } from '../core/config/numeric-config.js';
 import { AuthorizationRequest } from './entities/authorization-request.entity.js';
 
 // Default per-IP/per-username `create` rate limit (request count) used when

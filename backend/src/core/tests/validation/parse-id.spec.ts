@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import { MAX_ID, ownerNotFound, parseId } from '../parse-id.js';
+import { MAX_ID, ownerNotFound, parseId } from '../../validation/parse-id.js';
 
 describe('parseId', () => {
   it.each([

@@ -8,8 +8,8 @@ import {
   type ResolvedMarkRow,
 } from './accountant-charges.query.js';
 import { formatAmount } from './currency.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 import {
   assertHandOffRange,
   handOffValidationFailed,

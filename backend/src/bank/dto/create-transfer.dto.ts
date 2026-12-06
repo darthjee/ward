@@ -6,7 +6,7 @@ import {
   MAX_INT_COLUMN,
   NOTES_MAX_LENGTH,
 } from './field-validators.js';
-import { MaxCodePoints, trimString } from '../../core/string-validators.js';
+import { MaxCodePoints, trimString } from '../../core/validation/string-validators.js';
 
 /**
  * Request body for `POST <base>/accounts/:accountId/transfers.json` (the path

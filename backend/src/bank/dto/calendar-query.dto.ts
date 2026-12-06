@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { IsCalendarDate } from './field-validators.js';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 
 /** Longest accepted calendar range: `to − from`, in days. */
 export const CALENDAR_MAX_RANGE_DAYS = 366;

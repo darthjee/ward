@@ -3,7 +3,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, IsNull, Repository } from 'typeorm';
-import { hashToken } from '../core/token-hash.js';
+import { hashToken } from '../core/auth/token-hash.js';
 import { RefreshToken, RevokedReason } from './entities/refresh-token.entity.js';
 import { User } from './entities/user.entity.js';
 

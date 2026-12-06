@@ -1,8 +1,8 @@
 import { jest } from '@jest/globals';
 import type { ArgumentsHost, HttpException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/error-codes.js';
-import { HttpExceptionFilter } from '../../core/http-exception.filter.js';
-import type { LoggerService } from '../../core/logger.service.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
+import { HttpExceptionFilter } from '../../core/http/http-exception.filter.js';
+import type { LoggerService } from '../../core/logging/logger.service.js';
 import { transactionNotFoundInBody, transferAmountMismatch } from '../body-reference-errors.js';
 import {
   transactionNotLinkable,

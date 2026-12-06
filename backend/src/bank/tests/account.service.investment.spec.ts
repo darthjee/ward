@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { buildAccount, PERSONAL } from './account.test-support.js';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { defaultInvestmentState } from '../account-types/investment-details.js';
 import { codeOf, createDto, setupAccountService, updateDto } from './support/account-service-setup.js';
 import type { CreateAccountDto } from '../dto/create-account.dto.js';

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo, InMemoryProviderExpenseDetailsRepo } from './in-memory-bank-repos.js';
-import type { OwnerContext } from '../../../core/owner-context.js';
+import type { OwnerContext } from '../../../core/owner/owner-context.js';
 import type { AccountantChargeRow, ResolvedMarkRow } from '../../accountant-charges.query.js';
 import { Account } from '../../entities/account.entity.js';
 import { ProviderExpenseDetails } from '../../entities/provider-expense-details.entity.js';

@@ -2,7 +2,7 @@ import { Body, Controller, INestApplication, Post, ValidationPipe } from '@nestj
 import { Test } from '@nestjs/testing';
 import { IsString, MaxLength } from 'class-validator';
 import request from 'supertest';
-import { StrictBody, StrictValidationPipe } from '../strict-validation.pipe.js';
+import { StrictBody, StrictValidationPipe } from '../../validation/strict-validation.pipe.js';
 
 class NameDto {
   @IsString()

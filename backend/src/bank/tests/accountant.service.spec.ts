@@ -1,5 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import type { AccountantChargeRow, ResolvedMarkRow } from '../accountant-charges.query.js';
 import { AccountantService } from '../accountant.service.js';
 import { ORGANIZATION, PERSONAL } from './account.test-support.js';

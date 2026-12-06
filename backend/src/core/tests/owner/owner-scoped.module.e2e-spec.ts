@@ -3,16 +3,16 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, NestFactory } from '@nestjs/core';
 import type { Request } from 'express';
 import request from 'supertest';
-import { CachePolicyInterceptor } from '../cache-policy.interceptor.js';
-import { CurrentOwner } from '../current-owner.decorator.js';
-import { HttpExceptionFilter } from '../http-exception.filter.js';
-import { LazyModuleLoaderService } from '../lazy-module-loader.service.js';
-import { LoggingModule } from '../logging.module.js';
-import type { OrgRole } from '../org-role.js';
-import { ORGANIZATION_MEMBERSHIP_LOOKUP, type OrganizationMembershipLookup } from '../organization-membership-lookup.js';
-import { OwnerContextGuard } from '../owner-context.guard.js';
-import type { OwnerContext } from '../owner-context.js';
-import { OwnerScopedController } from '../owner-scoped.decorator.js';
+import { CachePolicyInterceptor } from '../../cache/cache-policy.interceptor.js';
+import { CurrentOwner } from '../../owner/current-owner.decorator.js';
+import { HttpExceptionFilter } from '../../http/http-exception.filter.js';
+import { LazyModuleLoaderService } from '../../lazy-module-loader.service.js';
+import { LoggingModule } from '../../logging/logging.module.js';
+import type { OrgRole } from '../../owner/org-role.js';
+import { ORGANIZATION_MEMBERSHIP_LOOKUP, type OrganizationMembershipLookup } from '../../owner/organization-membership-lookup.js';
+import { OwnerContextGuard } from '../../owner/owner-context.guard.js';
+import type { OwnerContext } from '../../owner/owner-context.js';
+import { OwnerScopedController } from '../../owner/owner-scoped.decorator.js';
 
 // Proves the owner-context mechanism depends only on `core/` and the `ORGANIZATION_MEMBERSHIP_LOOKUP`
 // port: nothing here imports `src/auth/`. The membership check is a fake, and `request.user` is set by

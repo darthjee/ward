@@ -1,6 +1,6 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
-import { ErrorCodes } from '../../core/error-codes.js';
-import { StrictValidationPipe } from '../../core/strict-validation.pipe.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
+import { StrictValidationPipe } from '../../core/validation/strict-validation.pipe.js';
 import {
   AccountantChargesQueryDto,
   assertHandOffRange,

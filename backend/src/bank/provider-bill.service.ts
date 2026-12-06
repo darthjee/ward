@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
 import { applyPayingAccount, assertMoveTarget, paidPaymentExists } from './bill-shared.js';
-import type { OwnerContext } from '../core/owner-context.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 import type { CreateProviderBillDto } from './dto/create-provider-bill.dto.js';
 import type { UpdateProviderBillDto } from './dto/update-provider-bill.dto.js';
 import { Account } from './entities/account.entity.js';

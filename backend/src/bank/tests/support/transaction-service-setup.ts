@@ -1,5 +1,5 @@
 import type { ConflictException } from '@nestjs/common';
-import { ownerNotFound } from '../../../core/parse-id.js';
+import { ownerNotFound } from '../../../core/validation/parse-id.js';
 import { AccountTypeRegistry } from '../../account-types/account-type.registry.js';
 import { ProviderExpenseAccountHandler } from '../../account-types/provider-expense-account.handler.js';
 import { RegularAccountHandler } from '../../account-types/regular-account.handler.js';

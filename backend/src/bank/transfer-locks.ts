@@ -1,6 +1,6 @@
 import type { EntityManager } from 'typeorm';
 import { accountOwnerWhere } from './account-fields.js';
-import type { OwnerContext } from '../core/owner-context.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 import { Account } from './entities/account.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
 import { lockAccount } from './reconciliation-guards.js';

@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
-import { RequestContextMiddleware } from '../request-context.middleware.js';
-import { RequestContextService } from '../request-context.service.js';
+import { RequestContextMiddleware } from '../../logging/request-context.middleware.js';
+import { RequestContextService } from '../../logging/request-context.service.js';
 
 /**
  * Builds a `LoggerService` double exposing `info` as a spy.

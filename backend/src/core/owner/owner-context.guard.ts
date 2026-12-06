@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { readBooleanMetadata } from './boolean-metadata.js';
+import { readBooleanMetadata } from '../auth/boolean-metadata.js';
 import { MIN_ORG_ROLE_KEY } from './min-org-role.decorator.js';
 import { hasMinRole, orgRoleForbidden, type OrgRole } from './org-role.js';
 import {
@@ -10,7 +10,7 @@ import {
 } from './organization-membership-lookup.js';
 import { ownerRole, type OwnerContext } from './owner-context.js';
 import { IS_OWNER_SCOPED_KEY } from './owner-scoped.decorator.js';
-import { ownerNotFound, parseOrgId } from './parse-org-id.js';
+import { ownerNotFound, parseOrgId } from '../validation/parse-org-id.js';
 
 /**
  * Global guard resolving the `OwnerContext` of every `@OwnerScoped()` route,

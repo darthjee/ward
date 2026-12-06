@@ -1,6 +1,6 @@
 import { Get, Inject } from '@nestjs/common';
 import { BANK_CONFIG, type BankConfig } from './bank.config.js';
-import { OwnerScopedController } from '../core/owner-scoped.decorator.js';
+import { OwnerScopedController } from '../core/owner/owner-scoped.decorator.js';
 
 /** Body of `GET <base>/settings.json`. */
 export interface BankSettingsResponse {

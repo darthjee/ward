@@ -9,8 +9,8 @@ import { UpdateAccountDto } from './dto/update-account.dto.js';
 import { User } from './entities/user.entity.js';
 import { isUserLocale, UserLocale } from './user-locale.js';
 import { AccountChanges, AccountSummary, UserUpdateService } from './user-update.service.js';
-import { ErrorCodes } from '../core/error-codes.js';
-import { LockedException } from '../core/locked.exception.js';
+import { ErrorCodes } from '../core/http/error-codes.js';
+import { LockedException } from '../core/http/locked.exception.js';
 
 /** Message of the `422 INVALID_LOCALE` answer. */
 export const INVALID_LOCALE_MESSAGE = 'Unsupported display locale';

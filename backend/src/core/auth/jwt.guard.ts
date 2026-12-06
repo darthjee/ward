@@ -12,7 +12,7 @@ import type { Request } from 'express';
 import type { AccessTokenPayload } from './access-token-payload.js';
 import { readBooleanMetadata } from './boolean-metadata.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
-import { buildSecretKeys } from './secret-keys.js';
+import { buildSecretKeys } from '../config/secret-keys.js';
 import { SESSION_LOOKUP, type SessionLookup } from './session-lookup.js';
 
 const INVALID_TOKEN_MESSAGE = 'Invalid or expired access token';

@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { ADMIN, ALICE, ALICE_ORG, base, type BankTestApp, BOB, BOB_ORG, createAccount, send } from './build-bank-test-app.js';
-import { OrgRole } from '../../../core/org-role.js';
+import { OrgRole } from '../../../core/owner/org-role.js';
 
 // Fixtures and cases for the owner-context 404 matrix (regular.md / transactions.md *Required
 // tests*, and the record-level tests of auth/organizations.md moved from #46).

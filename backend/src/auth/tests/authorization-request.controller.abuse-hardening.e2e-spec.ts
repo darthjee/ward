@@ -9,7 +9,7 @@ import {
   login,
   useTestApp,
 } from './authorization-request.controller.e2e-test-support.js';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { AuthorizationRequest } from '../entities/authorization-request.entity.js';
 
 describe('AuthorizationRequestController (e2e)', () => {

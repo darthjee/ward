@@ -1,10 +1,10 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import type { Request } from 'express';
-import { CacheClass } from '../cache-class.js';
-import { type CacheInvalidation, NoCacheInvalidation } from '../cache-invalidation.decorator.js';
-import { CachePolicy } from '../cache-policy.decorator.js';
-import { OwnerScopedController } from '../owner-scoped.decorator.js';
-import { StrictBody } from '../strict-validation.pipe.js';
+import { CacheClass } from '../../cache/cache-class.js';
+import { type CacheInvalidation, NoCacheInvalidation } from '../../cache/cache-invalidation.decorator.js';
+import { CachePolicy } from '../../cache/cache-policy.decorator.js';
+import { OwnerScopedController } from '../../owner/owner-scoped.decorator.js';
+import { StrictBody } from '../../validation/strict-validation.pipe.js';
 import {
   discoverControllers,
   KNOWN_CONTROLLERS,
@@ -12,7 +12,7 @@ import {
   routesOf,
   type ClassConstructor,
   type RouteEntry,
-} from './support/route-discovery.js';
+} from '../support/route-discovery.js';
 
 // Enforces `docs/agents/architecture/caching.md`: every route must declare a cache class via
 // `@CachePolicy()`, because under Tent's opt-in rule (`require_cache_header`) an undeclared

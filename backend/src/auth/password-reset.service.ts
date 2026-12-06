@@ -10,8 +10,8 @@ import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { PasswordResetToken } from './entities/password-reset-token.entity.js';
 import { User, UserStatus } from './entities/user.entity.js';
 import { PasswordRecoveryRequestedEvent } from './events/password-recovery-requested.event.js';
-import { LoggerService } from '../core/logger.service.js';
-import { hashToken } from '../core/token-hash.js';
+import { LoggerService } from '../core/logging/logger.service.js';
+import { hashToken } from '../core/auth/token-hash.js';
 
 // Default password-reset-token lifetime (30 minutes, in milliseconds) used
 // when `WARD_PASSWORD_RESET_TOKEN_TTL_MS` is unset.

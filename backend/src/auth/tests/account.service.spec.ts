@@ -6,8 +6,8 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
-import { ErrorCodes } from '../../core/error-codes.js';
-import { LockedException } from '../../core/locked.exception.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
+import { LockedException } from '../../core/http/locked.exception.js';
 import { AccountEditAbuseGuardService } from '../account-edit-abuse-guard.service.js';
 import { AccountService } from '../account.service.js';
 import { AuthService } from '../auth.service.js';

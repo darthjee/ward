@@ -5,7 +5,7 @@ import { accountOwnerWhere } from './account-fields.js';
 import { accountRefsById, type AccountRef } from './account-refs.js';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
 import { BILL_SOURCE_TYPES, billSourceOf, billSourceOfProviderBill, DEBT_TYPE, PROVIDER_TYPE, type BillSource } from './bill-schedule.js';
-import type { OwnerContext } from '../core/owner-context.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 import { Account } from './entities/account.entity.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
 import { ProviderBill } from './entities/provider-bill.entity.js';

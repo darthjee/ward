@@ -1,5 +1,5 @@
 import { ConflictException } from '@nestjs/common';
-import { ErrorCodes } from '../core/error-codes.js';
+import { ErrorCodes } from '../core/http/error-codes.js';
 
 /**
  * @returns {ConflictException} 409: the occurrence already has a payment or skip (undo it first).

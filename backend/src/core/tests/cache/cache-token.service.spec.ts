@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { CacheTokenService } from '../cache-token.service.js';
+import { CacheTokenService } from '../../cache/cache-token.service.js';
 
 describe('CacheTokenService', () => {
   const configService = { get: jest.fn().mockReturnValue('test-secret') };

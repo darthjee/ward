@@ -6,8 +6,8 @@ import { parseAmountInput } from './amount-input.js';
 import { Account } from './entities/account.entity.js';
 import { Reconciliation } from './entities/reconciliation.entity.js';
 import { reconciliationFinished, reconciliationOutOfOrder } from './reconciliation-conflicts.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 // The locks and the account-dependent checks shared by every reconciliation write, in the fixed
 // order account row -> statement row -> transaction rows (see

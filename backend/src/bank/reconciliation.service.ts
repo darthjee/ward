@@ -14,8 +14,8 @@ import { presentHistoryRow, type HistoryResponse, type StatementResponse } from 
 import { ReconciliationTicksWriter } from './reconciliation-ticks.writer.js';
 import { ReconciliationViewer } from './reconciliation-viewer.js';
 import { ReconciliationQuery } from './reconciliation.query.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 
 /**
  * Reconciliation statements of an account (lazy `BankModule`): a facade over the read paths and

@@ -1,7 +1,7 @@
 import type { EntityManager } from 'typeorm';
 import { accountArchived } from './account-conflicts.js';
 import { currencyMismatch } from './body-reference-errors.js';
-import type { OwnerContext } from '../core/owner-context.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
 import type { Account } from './entities/account.entity.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
 import type { ProviderBill, ProviderBillKind } from './entities/provider-bill.entity.js';

@@ -12,7 +12,7 @@ import {
 } from './field-validators.js';
 import { InvestmentDetailsDto } from './investment-details.dto.js';
 import { ProviderExpenseDetailsDto } from './provider-expense-details.dto.js';
-import { MaxCodePoints, trimString } from '../../core/string-validators.js';
+import { MaxCodePoints, trimString } from '../../core/validation/string-validators.js';
 
 /**
  * Request body for `PATCH <base>/accounts/:accountId.json`, taken through

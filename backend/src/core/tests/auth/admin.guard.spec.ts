@@ -1,6 +1,6 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AdminGuard } from '../admin.guard.js';
+import { AdminGuard } from '../../auth/admin.guard.js';
 
 function contextFor(user: unknown): ExecutionContext {
   return {

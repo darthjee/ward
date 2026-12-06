@@ -1,4 +1,4 @@
-import { buildSecretKeys } from '../secret-keys.js';
+import { buildSecretKeys } from '../../config/secret-keys.js';
 
 /**
  * Runs `buildSecretKeys` against a fake env.

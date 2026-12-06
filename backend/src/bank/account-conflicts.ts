@@ -1,6 +1,6 @@
 import { ConflictException } from '@nestjs/common';
 import { isMysqlError, MYSQL_DUPLICATE_ENTRY } from './mysql-errors.js';
-import { ErrorCodes } from '../core/error-codes.js';
+import { ErrorCodes } from '../core/http/error-codes.js';
 
 /**
  * @returns {ConflictException} 409: an active account of the same owner already has this name.

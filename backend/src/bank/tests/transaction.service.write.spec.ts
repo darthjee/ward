@@ -1,7 +1,7 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js';
-import { ErrorCodes } from '../../core/error-codes.js';
-import type { OwnerContext } from '../../core/owner-context.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
 import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../account-types/regular-account.handler.js';
 import type { CreateTransactionDto } from '../dto/create-transaction.dto.js';

@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { buildSecretKeys } from './secret-keys.js';
+import { buildSecretKeys } from '../config/secret-keys.js';
 
 /**
  * Generates an HMAC-based cache token used to key Tent's proxy cache

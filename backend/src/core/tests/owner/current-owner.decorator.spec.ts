@@ -1,6 +1,6 @@
 import { ExecutionContext, InternalServerErrorException } from '@nestjs/common';
-import { getCurrentOwner } from '../current-owner.decorator.js';
-import type { OwnerContext } from '../owner-context.js';
+import { getCurrentOwner } from '../../owner/current-owner.decorator.js';
+import type { OwnerContext } from '../../owner/owner-context.js';
 
 function contextFor(request: Record<string, unknown>): ExecutionContext {
   return {

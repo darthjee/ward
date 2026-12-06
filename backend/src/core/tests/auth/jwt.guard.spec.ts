@@ -3,8 +3,8 @@ import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { JwtGuard } from '../jwt.guard.js';
-import type { SessionLookup, SessionUser } from '../session-lookup.js';
+import { JwtGuard } from '../../auth/jwt.guard.js';
+import type { SessionLookup, SessionUser } from '../../auth/session-lookup.js';
 
 const CURRENT_KEY = 'current-key';
 const SID = '3f2b8c1e-9d4a-4e6b-8a1f-2c5d7e9f0a1b';

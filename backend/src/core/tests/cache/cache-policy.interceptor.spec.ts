@@ -3,9 +3,9 @@ import { APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { of } from 'rxjs';
 import request from 'supertest';
-import { CACHE_ALLOW_HEADER, CacheClass, PUBLIC_MAX_AGE_SECONDS, SKIP_CACHE_HEADER } from '../cache-class.js';
-import { CachePolicy } from '../cache-policy.decorator.js';
-import { CachePolicyInterceptor } from '../cache-policy.interceptor.js';
+import { CACHE_ALLOW_HEADER, CacheClass, PUBLIC_MAX_AGE_SECONDS, SKIP_CACHE_HEADER } from '../../cache/cache-class.js';
+import { CachePolicy } from '../../cache/cache-policy.decorator.js';
+import { CachePolicyInterceptor } from '../../cache/cache-policy.interceptor.js';
 
 function contextFor(set: jest.Mock, method: string): ExecutionContext {
   return {

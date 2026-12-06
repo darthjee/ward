@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import { ownerSqlWhere, type OwnerScope, type OwnerSqlWhere } from '../core/owner-context.js';
+import { ownerSqlWhere, type OwnerScope, type OwnerSqlWhere } from '../core/owner/owner-context.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
 
 /**

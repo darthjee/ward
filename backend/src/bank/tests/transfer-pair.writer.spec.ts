@@ -1,5 +1,5 @@
 import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
 import { BillPayment } from '../entities/bill-payment.entity.js';
 import type { Transaction } from '../entities/transaction.entity.js';
 import type { TransactionEdit } from '../transaction.writer.js';

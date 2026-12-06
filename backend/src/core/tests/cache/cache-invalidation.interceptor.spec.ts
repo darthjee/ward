@@ -3,9 +3,9 @@ import { CallHandler, ExecutionContext } from '@nestjs/common';
 import { PATH_METADATA } from '@nestjs/common/constants.js';
 import { Reflector } from '@nestjs/core';
 import { lastValueFrom, of, throwError } from 'rxjs';
-import type { CacheInvalidation } from '../cache-invalidation.decorator.js';
-import { CACHE_INVALIDATE_HEADER, CacheInvalidationInterceptor } from '../cache-invalidation.interceptor.js';
-import type { OwnerContext } from '../owner-context.js';
+import type { CacheInvalidation } from '../../cache/cache-invalidation.decorator.js';
+import { CACHE_INVALIDATE_HEADER, CacheInvalidationInterceptor } from '../../cache/cache-invalidation.interceptor.js';
+import type { OwnerContext } from '../../owner/owner-context.js';
 
 class BankController {}
 Reflect.defineMetadata(PATH_METADATA, ['bank', 'orgs/:orgId/bank'], BankController);

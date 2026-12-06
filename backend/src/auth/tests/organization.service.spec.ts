@@ -1,5 +1,5 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
-import { ownerNotFound } from '../../core/parse-org-id.js';
+import { ownerNotFound } from '../../core/validation/parse-org-id.js';
 import { MembershipRole, type OrganizationMembership } from '../entities/organization-membership.entity.js';
 import { OrganizationService } from '../organization.service.js';
 import { createInMemoryOrganizationRepos } from './support/in-memory-organization-repos.js';

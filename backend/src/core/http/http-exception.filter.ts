@@ -2,7 +2,7 @@ import { STATUS_CODES } from 'node:http';
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import type { Response } from 'express';
 import { categoryCodeFor, ErrorCodes, INTERNAL_ERROR_MESSAGE } from './error-codes.js';
-import { LoggerService } from './logger.service.js';
+import { LoggerService } from '../logging/logger.service.js';
 
 /**
  * The `error` member of every error response body.

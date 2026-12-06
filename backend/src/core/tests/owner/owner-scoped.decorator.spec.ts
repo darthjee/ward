@@ -1,10 +1,10 @@
 import 'reflect-metadata';
 import { Get } from '@nestjs/common';
 import { PATH_METADATA } from '@nestjs/common/constants.js';
-import { CacheClass } from '../cache-class.js';
-import { INVALIDATION_KEY } from '../cache-invalidation.decorator.js';
-import { CACHE_CLASS_KEY } from '../cache-policy.decorator.js';
-import { IS_OWNER_SCOPED_KEY, OwnerScoped, OwnerScopedController } from '../owner-scoped.decorator.js';
+import { CacheClass } from '../../cache/cache-class.js';
+import { INVALIDATION_KEY } from '../../cache/cache-invalidation.decorator.js';
+import { CACHE_CLASS_KEY } from '../../cache/cache-policy.decorator.js';
+import { IS_OWNER_SCOPED_KEY, OwnerScoped, OwnerScopedController } from '../../owner/owner-scoped.decorator.js';
 
 @OwnerScopedController('things')
 class ThingsController {

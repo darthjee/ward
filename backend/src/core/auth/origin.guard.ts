@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
-import { buildCorsOptions } from './cors-config.js';
+import { buildCorsOptions } from '../config/cors-config.js';
 
 // The only HTTP methods that can change state, hence the only ones checked.
 const STATE_CHANGING_METHODS: readonly string[] = ['POST', 'PUT', 'PATCH', 'DELETE'];

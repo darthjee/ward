@@ -8,7 +8,7 @@ import { LedgerQuery } from '../../../bank/ledger.query.js';
 import { isMysqlError } from '../../../bank/mysql-errors.js';
 import { reconciliationDifference } from '../../../bank/reconciliation-balance.js';
 import { ReconciliationQuery } from '../../../bank/reconciliation.query.js';
-import type { OwnerScope } from '../../../core/owner-context.js';
+import type { OwnerScope } from '../../../core/owner/owner-context.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 

@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import { DEFAULT_TRUSTED_PROXY_HOPS, extractClientRequestInfo } from '../client-request.js';
+import { DEFAULT_TRUSTED_PROXY_HOPS, extractClientRequestInfo } from '../../http/client-request.js';
 
 /**
  * Builds a minimal fake Express `Request`, only populating the pieces

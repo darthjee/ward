@@ -1,9 +1,9 @@
 import { Get, Query, ValidationPipe } from '@nestjs/common';
 import { BankModuleLoader } from './bank-module.loader.js';
 import type { CalendarResponse, OverdueResponse } from './calendar.service.js';
-import { CurrentOwner } from '../core/current-owner.decorator.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { OwnerScopedController } from '../core/owner-scoped.decorator.js';
+import { CurrentOwner } from '../core/owner/current-owner.decorator.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { OwnerScopedController } from '../core/owner/owner-scoped.decorator.js';
 import { CalendarQueryDto } from './dto/calendar-query.dto.js';
 
 const QUERY_PIPE = new ValidationPipe({ whitelist: true, transform: true });

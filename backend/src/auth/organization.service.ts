@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { hasMinRole, OrgRole, orgRoleForbidden } from '../core/org-role.js';
-import type { OrganizationMembershipLookup } from '../core/organization-membership-lookup.js';
-import { ownerNotFound } from '../core/parse-org-id.js';
+import { hasMinRole, OrgRole, orgRoleForbidden } from '../core/owner/org-role.js';
+import type { OrganizationMembershipLookup } from '../core/owner/organization-membership-lookup.js';
+import { ownerNotFound } from '../core/validation/parse-org-id.js';
 import { MembershipRole, OrganizationMembership } from './entities/organization-membership.entity.js';
 import { Organization } from './entities/organization.entity.js';
 

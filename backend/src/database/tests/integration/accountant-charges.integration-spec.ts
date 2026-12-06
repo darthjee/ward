@@ -4,7 +4,7 @@ import { ownerColumns } from '../../../bank/account-fields.js';
 import { AccountantChargesQuery, PREVIEW_MAX_ROWS } from '../../../bank/accountant-charges.query.js';
 import { Account } from '../../../bank/entities/account.entity.js';
 import { Transaction } from '../../../bank/entities/transaction.entity.js';
-import type { OwnerScope } from '../../../core/owner-context.js';
+import type { OwnerScope } from '../../../core/owner/owner-context.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 const BOB: OwnerScope = { kind: 'user', userId: 2 };

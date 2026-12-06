@@ -1,5 +1,5 @@
 import { ForbiddenException } from '@nestjs/common';
-import { hasMinRole, OrgRole, orgRoleForbidden } from '../org-role.js';
+import { hasMinRole, OrgRole, orgRoleForbidden } from '../../owner/org-role.js';
 
 describe('hasMinRole', () => {
   it.each([

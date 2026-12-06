@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo } from './in-memory-bank-repos.js';
-import type { OwnerScope } from '../../../core/owner-context.js';
+import type { OwnerScope } from '../../../core/owner/owner-context.js';
 import { Account } from '../../entities/account.entity.js';
 import { Reconciliation } from '../../entities/reconciliation.entity.js';
 import { Transaction } from '../../entities/transaction.entity.js';

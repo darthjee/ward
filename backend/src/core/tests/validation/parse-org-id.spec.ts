@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import { MAX_ORG_ID, ownerNotFound, parseOrgId } from '../parse-org-id.js';
+import { MAX_ORG_ID, ownerNotFound, parseOrgId } from '../../validation/parse-org-id.js';
 
 describe('parseOrgId', () => {
   describe('with a valid id', () => {

@@ -1,8 +1,8 @@
 import { createInMemoryBankRepos } from './in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './in-memory-ledger.query.js';
 import { ReconciliationQuery } from './in-memory-reconciliation.query.js';
-import type { OwnerContext } from '../../../core/owner-context.js';
-import { ownerNotFound } from '../../../core/parse-id.js';
+import type { OwnerContext } from '../../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../../core/validation/parse-id.js';
 import { Account } from '../../entities/account.entity.js';
 import { BillPayment } from '../../entities/bill-payment.entity.js';
 import { Reconciliation } from '../../entities/reconciliation.entity.js';
