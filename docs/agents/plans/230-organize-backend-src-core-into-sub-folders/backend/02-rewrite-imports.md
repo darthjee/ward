@@ -1,0 +1,7 @@
+# Rewrite relative imports
+Update every import and `jest.mock`/dynamic `import()` specifier that points at a moved file, using a script that, for each `.ts` file under `backend/src/`, resolves each relative specifier against the file's OLD location to find the target's OLD path, maps it to the target's NEW path via the step 01 map, and re-emits a relative specifier from the file's NEW location (keeping the `.js` extension). This handles all cases at once: intra-core imports between groups, `auth/` and `bank/` importing `../core/x.js` (~130 lines), `app.module.ts`, `main.ts`, other modules' specs, moved specs importing `../x.js` (now `../../<group>/x.js`), and `route-discovery.ts` (`../../cache-invalidation.decorator.js` etc.). Also grep for `jest.mock('...core/...')`, `require(`, and string paths mentioning moved files. Keep `lazy-module-loader.service.ts` imports pointing at the root.
+
+## Files to Change
+- ~178 files under `backend/src/` referencing `core/` (feature modules `auth/`, `bank/`, `mail/`, `health/`, etc.; `app.module.ts`; `main.ts`; all moved Core files and specs) — import specifiers only
+- `backend/src/core/tests/support/route-discovery.ts` — update the four decorator-file imports; leave `SRC_ROOT` untouched
+- `backend/src/core/tests/logger.service.spec.ts`, `backend/src/core/tests/logging/request-logging.e2e-spec.ts` (after move) — `console-spies.test-support.js` path now under `tests/support/`
