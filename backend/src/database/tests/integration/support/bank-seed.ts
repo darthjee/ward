@@ -6,6 +6,21 @@ export const PROVIDER_EXPENSE_DETAILS = 'bank_provider_expense_details';
 export const BILLS = 'bank_provider_bills';
 export const OLD_BILLS = 'bank_bills';
 export const BILL_PAYMENTS = 'bank_bill_payments';
+export const TRANSACTIONS = 'bank_transactions';
+export const INVESTMENT_DETAILS = 'bank_investment_details';
+export const RECONCILIATIONS = 'bank_reconciliations';
+export const TRANSFERS = 'bank_transfers';
+
+/** The provider-level schedule columns moved off `bank_provider_expense_details` onto the provider bills. */
+export const PROVIDER_SCHEDULE_COLUMNS = [
+  'expected_amount',
+  'charge_frequency',
+  'due_day',
+  'due_month',
+  'bills_from',
+  'show_in_calendar',
+  'paying_account_id',
+];
 
 /** The owner of an account: exactly one of the two ids is expected to be set. */
 export interface Owner {
@@ -61,5 +76,86 @@ export async function insertPayment(ds: DataSource, fields: Record<string, unkno
     `INSERT INTO ${BILL_PAYMENTS} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
     Object.values(row),
   );
+  return result.insertId;
+}
+
+/**
+ * Inserts a transaction of -12.50 on 2026-01-02.
+ *
+ * @param ds - an initialized test data source.
+ * @param accountId - the account the transaction belongs to.
+ * @returns the raw insert result.
+ */
+export function insertTransaction(ds: DataSource, accountId: number): Promise<unknown> {
+  return ds.query(
+    `INSERT INTO ${TRANSACTIONS} (account_id, date, amount, description) VALUES (?, '2026-01-02', -1250, 'Coffee')`,
+    [accountId],
+  );
+}
+
+/**
+ * Inserts the debt details of an account.
+ *
+ * @param ds - an initialized test data source.
+ * @param accountId - the account the details belong to.
+ * @returns the raw insert result.
+ */
+export function insertDebtDetails(ds: DataSource, accountId: number): Promise<unknown> {
+  return ds.query(`INSERT INTO ${DEBT_DETAILS} (account_id, interest_rate, instalment_amount) VALUES (?, 1.99, 50000)`, [
+    accountId,
+  ]);
+}
+
+/**
+ * Inserts the investment details of an account.
+ *
+ * @param ds - an initialized test data source.
+ * @param accountId - the account the details belong to.
+ * @returns the raw insert result.
+ */
+export function insertInvestmentDetails(ds: DataSource, accountId: number): Promise<unknown> {
+  return ds.query(`INSERT INTO ${INVESTMENT_DETAILS} (account_id, kind, yield_rate, yield_period) VALUES (?, 'fund', 12.5, 'yearly')`, [
+    accountId,
+  ]);
+}
+
+/**
+ * Inserts the provider expense details of an account.
+ *
+ * @param ds - an initialized test data source.
+ * @param accountId - the account the details belong to.
+ * @returns the raw insert result.
+ */
+export function insertProviderExpenseDetails(ds: DataSource, accountId: number): Promise<unknown> {
+  return ds.query(`INSERT INTO ${PROVIDER_EXPENSE_DETAILS} (account_id, provider_tax_id) VALUES (?, '12.345.678/0001-90')`, [
+    accountId,
+  ]);
+}
+
+/**
+ * Inserts a reconciliation statement dated 2026-10-31 with a balance of 10.00.
+ *
+ * @param ds - an initialized test data source.
+ * @param accountId - the account the statement belongs to.
+ * @param reconciled - whether the statement is already finished (defaults to false, i.e. open).
+ * @returns the inserted statement's id.
+ */
+export async function insertReconciliation(ds: DataSource, accountId: number, reconciled = false): Promise<number> {
+  const result: { insertId: number } = await ds.query(
+    `INSERT INTO ${RECONCILIATIONS} (account_id, statement_date, statement_balance, reconciled_at)
+     VALUES (?, '2026-10-31', 1000, ?)`,
+    [accountId, reconciled ? new Date() : null],
+  );
+  return result.insertId;
+}
+
+/**
+ * Inserts an empty transfer.
+ *
+ * @param ds - an initialized test data source.
+ * @returns the inserted transfer's id.
+ */
+export async function insertTransfer(ds: DataSource): Promise<number> {
+  const result: { insertId: number } = await ds.query(`INSERT INTO ${TRANSFERS} () VALUES ()`);
   return result.insertId;
 }
