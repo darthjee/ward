@@ -6,21 +6,24 @@
 |---|---|---|---|---|---|
 | GET | `<base>/accounts/:accountId/transactions.json?page=N` | — | `200` ledger envelope | `400` invalid `page`; `404` | `user-scoped` |
 | POST | `<base>/accounts/:accountId/transactions.json` | `CreateTransactionDto` | `201` transaction | `400`; `404`; `409 ACCOUNT_ARCHIVED` | `never` |
-| PATCH | `<base>/accounts/:accountId/transactions/:transactionId.json` | `UpdateTransactionDto` | `200` transaction | `400`; `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED` | `never` |
-| DELETE | `<base>/accounts/:accountId/transactions/:transactionId.json` | — | `204` (hard delete) | `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `BILL_PAYMENT_TRANSACTION` | `never` |
+| PATCH | `<base>/accounts/:accountId/transactions/:transactionId.json` | `UpdateTransactionDto` | `200` transaction | `400` (`TRANSFER_DIRECTION_FIXED` on a linked row); `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE` (see [Pair-aware errors](#pair-aware-errors)) | `never` |
+| DELETE | `<base>/accounts/:accountId/transactions/:transactionId.json` | — | `204` (hard delete) | `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE`, `BILL_PAYMENT_TRANSACTION` | `never` |
 
 `CreateTransactionDto`: `date` (required), `amount` (required signed decimal string, non-zero,
 validated against the **account's** currency), `description` (required, trimmed, non-blank, at
 most 255 characters), `notes` (optional, at most 2000 characters). `UpdateTransactionDto`: the
 same fields, all optional. A transaction never moves between accounts.
 
-Transaction response: `{ id, date, amount, description, notes, payment_generated, reconciliation, created_at, updated_at }`.
+Transaction response: `{ id, date, amount, description, notes, payment_generated, reconciliation, transfer, created_at, updated_at }`.
 
 - **`payment_generated`** — boolean, never `null`: `true` when a bill payment of the same owner
   (joined through its source account, filtered by the owner) references the transaction as its
   payment, withdrawal or charge transaction. Always `false` on create. A PATCH runs the lookup
   once and returns its value (for every role; a `user` editing a `true` one gets the `403`).
 
+- **`transfer`** — `null` for an unlinked row, otherwise `{ id, counterpart: {...} }`; see
+  [Transfers → The `transfer` field](transfers.md#the-transfer-field). Always `null` on a plain
+  create.
 - **`sent_to_accountant_at`** — present **only** on a charge (negative amount) of a
   `provider_expense` account: the ISO timestamp of the accountant hand-off mark, or `null` when
   unsent. On payments of provider-expense accounts and on every transaction of other account
@@ -39,7 +42,7 @@ The project's first paginated route; the `pagination` block is the convention fo
 {
   "transactions": [ { "id": 7, "date": "2026-11-01", "amount": "-12.50",
                       "description": "…", "notes": null, "payment_generated": false,
-                      "reconciliation": null, "balance": "987.50" } ],
+                      "reconciliation": null, "transfer": null, "balance": "987.50" } ],
   "opening": { "date": "2026-10-01", "amount": "1000.00", "balance": "1000.00" },
   "last_reconciled_date": null,
   "pagination": { "page": 1, "per_page": 50, "total_pages": 3, "total_count": 120 }
@@ -53,6 +56,8 @@ The project's first paginated route; the `pagination` block is the convention fo
 - `payment_generated` (boolean, never `null`) is computed per row inside the ledger query with
   a correlated, owner-scoped `EXISTS` over `bank_bill_payments` (no query per row), with the same
   rule as the transaction response.
+- `transfer` is `null` or `{ id, counterpart }` (see [Transfers](transfers.md#the-transfer-field)),
+  filled by one batched query per page, not per row.
 - `reconciliation` is `null` (uncleared) or `{ id, status: 'open' | 'finished', statement_date }`;
   `last_reconciled_date` is the latest finished `statement_date` or `null`. See
   [Reconciliation locks on existing routes](reconciliations.md#reconciliation-locks-on-existing-routes).
@@ -64,3 +69,25 @@ The project's first paginated route; the `pagination` block is the convention fo
 - `page` defaults to `1`; a non-numeric or `< 1` page → `400`. A page past the last answers
   `transactions: []` and `opening: null` with the same metadata. `total_pages` is at least 1, so
   an empty ledger has one page holding the opening row.
+
+## Pair-aware errors
+
+A row with a `transfer` (a linked transfer or a bill-payment pair) is edited and deleted through
+the routes above, and the rules apply to the **pair**; rows without a `transfer` are unchanged.
+Rules and lock order: [Bank — Transfers](../../../modules/bank/transfers.md#edit-and-delete).
+
+| Route | Case | Response |
+|---|---|---|
+| PATCH | `amount` flips the sign of a linked row | `400 TRANSFER_DIRECTION_FIXED` |
+| PATCH | `amount` is zero on a linked row | `400 VALIDATION_FAILED` |
+| PATCH | the edited row is cleared and `amount` / `date` changes | `409 TRANSACTION_CLEARED` (the edited side wins) |
+| PATCH | mirrored `amount` change while the **counterpart** is cleared | `409 TRANSFER_COUNTERPART_CLEARED` |
+| PATCH | mirrored `amount` change while either account is archived | `409 ACCOUNT_ARCHIVED` |
+| DELETE | either side cleared | `409 TRANSACTION_CLEARED` (edited side) or `TRANSFER_COUNTERPART_CLEARED` (counterpart) |
+| DELETE | either account archived | `409 ACCOUNT_ARCHIVED` |
+| DELETE | a bill-payment pair | `409 BILL_PAYMENT_TRANSACTION` (undo the payment from the bill) |
+| both | deadlock / lock timeout, or the pair changed under the locks | `409 CONCURRENT_UPDATE` |
+
+- `amount` is **mirrored**: the counterpart gets `-amount`. `date`, `description` and `notes`
+  are independent per side. An unchanged `amount` is not a pair edit.
+- `DELETE` removes **both** transactions and the `bank_transfers` row; it still needs `admin`.

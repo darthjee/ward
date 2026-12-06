@@ -95,8 +95,9 @@ overdue again. The `bank_transfers` row goes too: the transactions first, then t
 
 **Check order** on pay / skip: see [Routes — Bank → Bills → Pay, skip and undo](../../../backend/routes/bank/bills.md#pay-skip-and-undo) ([provider bills](../../../backend/routes/bank/provider-bills.md) add the `:dueDate` 404).
 
-Paying a bill as one linked operation is part of the *Linked transfers* epic
-([#86](https://github.com/darthjee/ward/issues/86), bills: [#180](https://github.com/darthjee/ward/issues/180)).
+Paying a bill as one linked operation is delivered by
+[#180](https://github.com/darthjee/ward/issues/180) on the link model of
+[Transfers](../transfers.md) (the *Linked transfers* epic, [#86](https://github.com/darthjee/ward/issues/86)).
 
 ## Validation
 

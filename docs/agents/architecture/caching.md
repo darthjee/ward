@@ -104,6 +104,12 @@ are not enforced on hits. The bound is the access token's `exp` claim: see
 Invalidation is **declared by the backend and carried out by the proxy**, through the
 `X-Cache-Invalidate` response header.
 
+**Bank constraint.** Bank writes invalidate the **whole owner prefix**, so a transfer write
+(create, mirrored `PATCH`, delete-both, link, unlink) clears both ledgers, both account details
+and the account lists in one go. If bank ever moves to per-account invalidation, **every
+transfer write must list both accounts' paths**; see
+[Bank — Transfers → Caching](../modules/bank/transfers.md#caching).
+
 **Backend: declaration.** Every write route (any method other than GET/HEAD) declares which
 cached GET paths it changes. The decorators live in `backend/src/core/cache-invalidation.decorator.ts`:
 

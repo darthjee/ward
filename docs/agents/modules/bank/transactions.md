@@ -113,9 +113,11 @@ future-dated transactions later needs no data migration.
 - **Index** `bank_transactions (account_id, date, id)` serves the ledger order, the running
   balance, the derived opening and the balance.
 
-Deferred: *Linked transfers* ([#86](https://github.com/darthjee/ward/issues/86)) — a transfer
-between two accounts of the same owner as one linked pair; until then a transfer is two
-independent manual transactions. *Counterparty / payee*
+A row can be one side of a **linked transfer** (`transfer_id`, exposed as the `transfer` field of
+responses and ledger rows): its amount is then mirrored, deleting it deletes both sides, and the
+pair rule extends the lock matrix. See [Transfers](transfers.md).
+
+Deferred: *Counterparty / payee*
 ([#87](https://github.com/darthjee/ward/issues/87)). Receipts on transactions are the
 *Receipts / attachments* epic ([#96](https://github.com/darthjee/ward/issues/96)).
 
@@ -167,7 +169,7 @@ contract with no exception. It reads the resident config and does not load the l
 ## Deferred
 
 - Statement import (reconciliation): [#175](https://github.com/darthjee/ward/issues/175)
-- Linked transfers: [#86](https://github.com/darthjee/ward/issues/86)
+- Recurring / scheduled transfers: [#228](https://github.com/darthjee/ward/issues/228)
 - Counterparty / payee: [#87](https://github.com/darthjee/ward/issues/87)
 - Currency conversion: [#88](https://github.com/darthjee/ward/issues/88)
 - Transaction categories: [#89](https://github.com/darthjee/ward/issues/89)

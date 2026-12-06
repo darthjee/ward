@@ -62,6 +62,7 @@ passes every check. Every `GET` is open to every member, and nothing needs `owne
 | POST | `accounts/:accountId/transactions.json` | `user` |
 | PATCH | `accounts/:accountId/transactions/:transactionId.json` | `user` (`admin` if payment-generated) |
 | DELETE | `accounts/:accountId/transactions/:transactionId.json` | `admin` |
+| POST | `accounts/:accountId/transfers.json` (create a transfer) | `user` |
 | POST / DELETE | `accounts/:accountId/transactions/:transactionId/transfer.json` (link / unlink) | `user` |
 | POST / PATCH | `bills.json`, `bills/:id.json` | `user` |
 | DELETE | `bills/:id.json` | `admin` |
@@ -100,7 +101,7 @@ Each part holds the endpoints of one controller (or a tightly coupled pair) and 
 
 - [Accounts](bank/accounts.md) — `AccountsController`
 - [Transactions](bank/transactions.md) — `TransactionsController`
-- [Transfers](bank/transfers.md) — `TransferLinksController` (link / unlink existing transactions)
+- [Transfers](bank/transfers.md) — `TransfersController` (create) and `TransferLinksController` (link / unlink existing transactions)
 - [Accountant hand-off](bank/accountant.md) — `AccountantController`
 - [Calendar](bank/calendar.md) — `CalendarController`
 - [Bills](bank/bills.md) — `BillsController` and `BillPaymentsController`

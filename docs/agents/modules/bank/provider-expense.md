@@ -182,5 +182,6 @@ prefills its amount from the provider's single recurring bill (empty with zero o
 - Receipts / attachments: [#96](https://github.com/darthjee/ward/issues/96)
 - PDF accountant export: [#97](https://github.com/darthjee/ward/issues/97)
 - Refunds via categories: [#89](https://github.com/darthjee/ward/issues/89)
-- Linked transfers: [#86](https://github.com/darthjee/ward/issues/86)
+- Linked transfers: [transfers.md](transfers.md) (manual transfers exclude provider-expense
+  accounts; bill payments are the way money reaches a provider)
 - Per-transaction bill link: [#140](https://github.com/darthjee/ward/issues/140)

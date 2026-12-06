@@ -64,8 +64,8 @@ Debts use the generic transaction routes; there is no debt-specific transaction 
 pre-fill the inline form (see [ui.md](ui.md#debts)).
 
 Paying a debt from a regular account is two independent manual transactions, or a bill payment
-(see below). Linking them is the *Linked transfers* epic
-([#86](https://github.com/darthjee/ward/issues/86)).
+(see below), or a linked [transfer](transfers.md) (a plain transfer into a debt does not pay or
+close any scheduled occurrence; that stays the Pay flow).
 
 ## Instalments and bills
 
@@ -86,6 +86,6 @@ bills.
 ## Deferred
 
 - Credit card accounts: [#91](https://github.com/darthjee/ward/issues/91)
-- Linked transfers: [#86](https://github.com/darthjee/ward/issues/86)
+- Linked transfers: [transfers.md](transfers.md)
 - Transaction categories (payment / interest / fee): [#89](https://github.com/darthjee/ward/issues/89)
 - Currency conversion: [#88](https://github.com/darthjee/ward/issues/88)

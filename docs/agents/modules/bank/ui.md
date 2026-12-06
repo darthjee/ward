@@ -90,6 +90,49 @@ detail ledger (rules: [Bank — Transfers](transfers.md)).
 - **Role gating** — both actions need `ACTIONS.WRITE` via `useCan`; readers see neither. The
   server stays the enforcement.
 
+## Linked transfers: create and linked rows
+
+[#185](https://github.com/darthjee/ward/issues/185) and
+[#186](https://github.com/darthjee/ward/issues/186) — on the shared `bank/common` account detail
+page, so all four account types get them (rules: [Bank — Transfers](transfers.md)).
+
+- **Transfer button** — rendered by `transfers/TransferForm.jsx` in the detail page (not in the
+  per-type shortcut slots), after the shortcuts and before the ledger form. It shows only when
+  `canTransfer(account, { canWrite })`: `ACTIONS.WRITE` via `useCan`, an active account, and not
+  `provider_expense`. Clicking it toggles an inline form and loads the destinations (one
+  `accounts.json` call per type: regular, debt, investment, active only).
+- **Form** — **Destination** select (`Choose an account`, grouped as Accounts / Debts /
+  Investments, sorted by name; only the same currency, active, not this account, not
+  `provider_expense`), **Amount (`<currency>`)** (positive), **Date** (defaults to today, not in
+  the future), optional **Description** (placeholder `Transfer to <destination> / Transfer from
+  <source>`) and optional **Notes**. Choosing a debt shows "A transfer does not pay a scheduled
+  occurrence — use Pay for that."; no eligible account shows "No other active account in
+  `<currency>`." and disables Submit. On success the form closes and the account and ledger
+  reload.
+- **Errors** — `TRANSFER_SAME_ACCOUNT` ("Choose a different account"), `ACCOUNT_NOT_FOUND`
+  ("Account not available", also clears the choice and reloads the list) and `CURRENCY_MISMATCH`
+  appear under the destination; `ACCOUNT_ARCHIVED` ("This account is archived") and any other
+  failure appear in the form alert.
+- **Marker** — `transfers/TransferMarker.jsx` shows `⇄ <counterpart name>` on a linked row,
+  linking to the counterpart account's detail page, with " (archived)" when the counterpart
+  account is archived.
+- **Editing a linked row** — the **In / Out** toggle is read-only (the direction is fixed).
+  The amount shows "Also updates `<counterpart>`." or, when locked, "Locked — the other side, in
+  `<counterpart>`, is cleared." (or archived). The amount is read-only when either side is
+  cleared or the counterpart's account is archived; `date`, `description` and `notes` stay
+  independent.
+- **Delete** — hidden when the row or its counterpart is cleared (or the counterpart's account is
+  archived); on a bill-payment pair it is replaced by "Undo the payment from the bill". The
+  confirmation of a linked row reads "This deletes both sides of the transfer (`<this>` and
+  `<counterpart>`)."
+- **Pair errors** (`transfers/controllers/transferErrors.js`, `transferErrorFor`) —
+  `TRANSFER_COUNTERPART_CLEARED` ("The other side, in `<counterpart>`, is cleared — undo its
+  statement first."), `ACCOUNT_ARCHIVED` ("The other side, in `<counterpart>`, is archived."),
+  `BILL_PAYMENT_TRANSACTION` and the sign flip (`TRANSFER_DIRECTION_FIXED`: "A transfer's
+  direction cannot be changed.").
+- **Role gating** — Transfer and Edit need `ACTIONS.WRITE`, Delete needs `ACTIONS.DELETE`, via
+  `useCan`. The frontend treats a missing `transfer` as unlinked.
+
 ## Reconciliation
 
 Statement reconciliation lives on the shared `bank/common` account detail page, so all four
