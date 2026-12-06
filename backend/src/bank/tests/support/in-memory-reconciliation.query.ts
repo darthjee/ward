@@ -11,7 +11,7 @@ import type { HistoryPage, LockedTransaction } from '../../reconciliation.query.
 // repositories cannot run. The bank e2e specs swap it in with `jest.mock('../reconciliation.query.js', ...)`
 // (same class name and constructor injection), so the lazy `BankModule` is still wired unmodified.
 // The `manager` argument is ignored: the in-memory repos are shared. The real SQL is covered by
-// `reconciliation.integration-spec.ts`.
+// `reconciliation.query.integration-spec.ts`.
 
 type Manager = unknown;
 
