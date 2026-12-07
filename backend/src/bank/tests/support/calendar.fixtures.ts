@@ -3,7 +3,7 @@ import { BillPayment } from '../../entities/bill-payment.entity.js';
 import { ProviderBill } from '../../entities/provider-bill.entity.js';
 import { buildAccount } from '../account.test-support.js';
 
-// Fixtures shared by the calendar unit specs (`calendar-occurrences`, `calendar.query`,
+// Fixtures shared by the calendar unit specs (`calendar.occurrences`, `calendar.query`,
 // `calendar.service`): a debt and a provider account, the debt's bill source, and builders for
 // payment and provider-bill rows.
 
