@@ -5,7 +5,7 @@ import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
 import { BillPayment } from '../../entities/bill-payment.entity.js';
 import { ProviderBill } from '../../entities/provider-bill.entity.js';
 
-// Helpers shared by the `calendar` e2e specs (`calendar`, `calendar.overdue`, `calendar.owner-contexts`)
+// Helpers shared by the `calendar` e2e specs (`calendar.range`, `calendar.overdue`, `calendar.owner-contexts`)
 // — bills.md, *Routes and permissions*, and the decisions of #56. January 2026: the 5th is a
 // Monday, the 10th a Saturday (effective 12th).
 
