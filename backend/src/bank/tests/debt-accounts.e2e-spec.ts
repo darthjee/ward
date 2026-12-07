@@ -1,7 +1,16 @@
 import type { INestApplication } from '@nestjs/common';
-import { type AccountRoute, describeCaching, describeRequestLogging, describeUniform404 } from './support/account-type-e2e.js';
-import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
+import { describeCaching, describeUniform404 } from './support/account-type-e2e.js';
+import {
+  describeArchivedAccount,
+  describeDelete,
+  describeList,
+  describeNameUniquenessAcrossTypes,
+  itLocksTheCurrencyAfterTransactions,
+  itRejectsATypeChange,
+} from './support/account-type-scenarios.js';
+import { CONTEXTS } from './support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
+import { DEBT_ROUTES, debtSpec, DEFAULT_DEBT, FULL_DEBT, FULL_DEBT_RESPONSE } from './support/debt-accounts.fixtures.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './support/in-memory-ledger.query.js';
 import { ownerKeysIn } from './support/owner-matrix.js';
@@ -12,53 +21,15 @@ jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./supp
 jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 // Debt accounts (docs/agents/modules/bank/debt.md, docs/agents/backend/routes/bank.md): the generic
-// account routes with `type: debt` and a nested `debt` object, in both owner contexts.
-
-const DEFAULT_DEBT = {
-  interest_rate: null,
-  interest_period: null,
-  instalment_amount: null,
-  instalment_frequency: 'monthly',
-  due_day: null,
-  due_month: null,
-  instalment_count: null,
-  bills_from: null,
-  show_in_calendar: true,
-  paying_account: null,
-};
-
-const FULL_DEBT = {
-  interest_rate: '1.99',
-  interest_period: 'monthly',
-  instalment_amount: '500.00',
-  instalment_frequency: 'yearly',
-  due_day: 10,
-  due_month: 3,
-  instalment_count: 48,
-  bills_from: '2026-01-01',
-  show_in_calendar: true,
-};
-
-const FULL_DEBT_RESPONSE = { ...FULL_DEBT, paying_account: null };
-
-const DEBT_ROUTES: AccountRoute[] = [
-  ['GET detail', 'get', (prefix, id) => `${prefix}/accounts/${id}.json`],
-  ['PATCH debt', 'patch', (prefix, id) => `${prefix}/accounts/${id}.json`, { debt: { due_day: 5 } }],
-  ['DELETE', 'delete', (prefix, id) => `${prefix}/accounts/${id}.json`],
-  ['POST archive', 'post', (prefix, id) => `${prefix}/accounts/${id}/archive.json`],
-  ['POST unarchive', 'post', (prefix, id) => `${prefix}/accounts/${id}/unarchive.json`],
-  ['GET transactions', 'get', (prefix, id) => `${prefix}/accounts/${id}/transactions.json`],
-];
+// account routes with `type: debt` and a nested `debt` object, in both owner contexts. The
+// nested-object validation and the logging guard live in `debt-accounts.validation.e2e-spec.ts`.
 
 describe('debt accounts (e2e)', () => {
   let app: INestApplication;
   let repos: InMemoryBankRepos;
 
-  const createDebt = (orgId: number | null, fields: Body = {}, user = ALICE) =>
-    createAccount(app, user, orgId, { type: 'debt', name: uniqueName('Loan'), ...fields });
-  const accountPath = (orgId: number | null, id: number) => `${base(orgId)}/accounts/${id}.json`;
-  const patch = (orgId: number | null, id: number, body: Body) => send(app, 'patch', accountPath(orgId, id), ALICE, body);
-  const detailsOf = (id: number) => repos.debtDetails.rows.find((row) => row.accountId === id);
+  const spec = debtSpec(() => app, () => repos);
+  const { create: createDebt, accountPath, patch, detailsOf } = spec;
 
   beforeAll(async () => {
     ({ app, repos } = await buildBankTestApp());
@@ -140,77 +111,6 @@ describe('debt accounts (e2e)', () => {
       });
     });
 
-    describe('validation', () => {
-      it.each([
-        ['interest_rate without interest_period', { interest_rate: '1.5' }],
-        ['interest_period without interest_rate', { interest_period: 'monthly' }],
-        ['yearly without due_month', { instalment_frequency: 'yearly' }],
-        ['due_month with monthly', { due_month: 3 }],
-        ['due_day 0', { due_day: 0 }],
-        ['due_day 32', { due_day: 32 }],
-        ['due_month 0', { instalment_frequency: 'yearly', due_month: 0 }],
-        ['due_month 13', { instalment_frequency: 'yearly', due_month: 13 }],
-        ['instalment_count 0', { instalment_count: 0 }],
-        ['instalment_count over the int column bound', { instalment_count: 2147483648 }],
-        ['instalment_amount 0', { instalment_amount: '0' }],
-        ['a negative instalment_amount', { instalment_amount: '-5.00' }],
-        ['an instalment_amount over the bound', { instalment_amount: '100000000000.01' }],
-        ['an instalment_amount with too many decimals', { instalment_amount: '5.001' }],
-        ['a negative interest_rate', { interest_rate: '-1', interest_period: 'monthly' }],
-        ['an interest_rate over 100', { interest_rate: '100.01', interest_period: 'monthly' }],
-        ['an interest_rate with 5 decimals', { interest_rate: '1.00001', interest_period: 'monthly' }],
-        ['an unknown field inside debt', { color: 'red' }],
-        ['a null instalment_frequency', { instalment_frequency: null }],
-      ])('rejects %s with a 400 on create and PATCH', async (_label, debt) => {
-        const before = repos.accounts.rows.length;
-        await send(app, 'post', `${prefix}/accounts.json`, ALICE, { type: 'debt', name: uniqueName('Bad'), debt }).expect(400);
-        expect(repos.accounts.rows.length).toBe(before);
-
-        const created = await createDebt(orgId);
-        await patch(orgId, created.id, { debt }).expect(400);
-        expect(detailsOf(created.id)).toMatchObject({ dueDay: null, instalmentAmount: null, interestRate: null });
-      });
-
-      it('answers an instalment_count over the int column bound with VALIDATION_FAILED, on create and PATCH', async () => {
-        const debt = { instalment_count: 2147483648 };
-        const createRes = await send(app, 'post', `${prefix}/accounts.json`, ALICE, { type: 'debt', name: uniqueName('Big'), debt })
-          .expect(400);
-        expect(createRes.body.error.code).toBe('VALIDATION_FAILED');
-
-        const created = await createDebt(orgId);
-        const patchRes = await patch(orgId, created.id, { debt }).expect(400);
-        expect(patchRes.body.error.code).toBe('VALIDATION_FAILED');
-      });
-
-      it('rejects a debt object on a regular account, on create and PATCH', async () => {
-        await send(app, 'post', `${prefix}/accounts.json`, ALICE, { name: uniqueName('Reg'), debt: {} }).expect(400);
-        await send(app, 'post', `${prefix}/accounts.json`, ALICE, {
-          type: 'regular',
-          name: uniqueName('Reg'),
-          debt: { due_day: 1 },
-        }).expect(400);
-
-        const regular = await createAccount(app, ALICE, orgId);
-        await patch(orgId, regular.id, { debt: { due_day: 1 } }).expect(400);
-      });
-
-      it.each([
-        ['due_day 1 and instalment_count 1', { due_day: 1, instalment_count: 1 }, { due_day: 1, instalment_count: 1 }],
-        ['due_day 31', { due_day: 31 }, { due_day: 31 }],
-        ['due_month 1', { instalment_frequency: 'yearly', due_month: 1 }, { due_month: 1 }],
-        ['due_month 12', { instalment_frequency: 'yearly', due_month: 12 }, { due_month: 12 }],
-        ['interest_rate 0', { interest_rate: '0', interest_period: 'monthly' }, { interest_rate: '0' }],
-        ['interest_rate 100', { interest_rate: '100', interest_period: 'yearly' }, { interest_rate: '100' }],
-        ['interest_rate with 4 decimals', { interest_rate: '12.3456', interest_period: 'yearly' }, { interest_rate: '12.3456' }],
-        ['the amount bound', { instalment_amount: '100000000000.00' }, { instalment_amount: '100000000000.00' }],
-        ['instalment_count at the int column bound', { instalment_count: 2147483647 }, { instalment_count: 2147483647 }],
-      ])('accepts %s', async (_label, debt, expected) => {
-        const created = await createDebt(orgId, { debt });
-
-        expect(created.debt).toMatchObject(expected);
-      });
-    });
-
     describe('PATCH', () => {
       it('merges the debt object partially and clears fields sent as null', async () => {
         const created = await createDebt(orgId, { debt: FULL_DEBT });
@@ -246,12 +146,7 @@ describe('debt accounts (e2e)', () => {
         expect(yearly.body.debt).toMatchObject({ instalment_frequency: 'yearly', due_month: 7 });
       });
 
-      it('rejects a type change', async () => {
-        const created = await createDebt(orgId);
-
-        await patch(orgId, created.id, { type: 'regular' }).expect(400);
-        await patch(orgId, created.id, { type: 'debt' }).expect(400);
-      });
+      itRejectsATypeChange(spec, orgId);
 
       it('rescales the instalment amount on a currency change before any transaction', async () => {
         const created = await createDebt(orgId, { debt: { instalment_amount: '500.00' } });
@@ -271,16 +166,9 @@ describe('debt accounts (e2e)', () => {
         expect(detail.body).toMatchObject({ currency: 'BRL', debt: { instalment_amount: '12.50' } });
       });
 
-      it('locks the currency once the debt has transactions', async () => {
-        const created = await createDebt(orgId, { opening_date: '2026-01-01', debt: { instalment_amount: '500.00' } });
-        await send(app, 'post', `${prefix}/accounts/${created.id}/transactions.json`, ALICE, {
-          date: '2026-01-02',
-          amount: '500.00',
-          description: 'Payment',
-        }).expect(201);
-
-        const locked = await patch(orgId, created.id, { currency: 'JPY' }).expect(409);
-        expect(locked.body.error.code).toBe('CURRENCY_LOCKED');
+      itLocksTheCurrencyAfterTransactions(spec, orgId, {
+        noun: 'the debt',
+        fields: { opening_date: '2026-01-01', debt: { instalment_amount: '500.00' } },
       });
     });
 
@@ -298,114 +186,23 @@ describe('debt accounts (e2e)', () => {
       });
     });
 
-    describe('archived debt', () => {
-      it('accepts only a rename; any debt field answers 409, even an invalid one', async () => {
-        const created = await createDebt(orgId, { opening_date: '2026-01-01', debt: FULL_DEBT });
-        await send(app, 'post', `${prefix}/accounts/${created.id}/archive.json`, ALICE).expect(200);
-
-        const renamed = await patch(orgId, created.id, { name: uniqueName('Old loan') }).expect(200);
-        expect(renamed.body.debt).toEqual(FULL_DEBT_RESPONSE);
-
-        // `interest_period: null` alone breaks the merged rate/period rule: still 409, not 400.
-        for (const debt of [{ due_day: 5 }, { interest_period: null }, { instalment_frequency: 'yearly' }]) {
-          const response = await patch(orgId, created.id, { debt }).expect(409);
-          expect(response.body.error.code).toBe('ACCOUNT_ARCHIVED');
-        }
-
-        // A malformed body is rejected by the validation pipe before reaching the service.
-        await patch(orgId, created.id, { debt: { due_day: 99 } }).expect(400);
-
-        const write = await send(app, 'post', `${prefix}/accounts/${created.id}/transactions.json`, ALICE, {
-          date: '2026-01-02',
-          amount: '10.00',
-          description: 'Payment',
-        }).expect(409);
-        expect(write.body.error.code).toBe('ACCOUNT_ARCHIVED');
-        expect(detailsOf(created.id)?.dueDay).toBe(10);
-      });
+    describeArchivedAccount(spec, orgId, {
+      title: 'archived debt',
+      itTitle: 'accepts only a rename; any debt field answers 409, even an invalid one',
+      fullFields: { debt: FULL_DEBT },
+      expected: FULL_DEBT_RESPONSE,
+      // `interest_period: null` alone breaks the merged rate/period rule: still 409, not 400.
+      lockedBodies: [{ debt: { due_day: 5 } }, { debt: { interest_period: null } }, { debt: { instalment_frequency: 'yearly' } }],
+      // A malformed body is rejected by the validation pipe before reaching the service.
+      malformedBodies: [{ debt: { due_day: 99 } }],
+      assertKept: (id) => expect(detailsOf(id)?.dueDay).toBe(10),
     });
 
-    describe('delete', () => {
-      it('deletes a debt without transactions together with its details row', async () => {
-        const created = await createDebt(orgId, { debt: FULL_DEBT });
+    describeDelete(spec, orgId, { noun: 'a debt', fullFields: { debt: FULL_DEBT } });
 
-        await send(app, 'delete', accountPath(orgId, created.id), ALICE).expect(204);
+    describeNameUniquenessAcrossTypes(spec, orgId, { seed: 'Nubank', others: [['regular', {}]], unarchive: true });
 
-        expect(detailsOf(created.id)).toBeUndefined();
-        await send(app, 'get', accountPath(orgId, created.id), ALICE).expect(404);
-      });
-
-      it('answers 409 for a debt with transactions and keeps its details', async () => {
-        const created = await createDebt(orgId, { opening_date: '2026-01-01' });
-        await send(app, 'post', `${prefix}/accounts/${created.id}/transactions.json`, ALICE, {
-          date: '2026-01-02',
-          amount: '10.00',
-          description: 'Payment',
-        }).expect(201);
-
-        const response = await send(app, 'delete', accountPath(orgId, created.id), ALICE).expect(409);
-
-        expect(response.body.error.code).toBe('ACCOUNT_HAS_TRANSACTIONS');
-        expect(detailsOf(created.id)).toBeDefined();
-      });
-    });
-
-    describe('name uniqueness across types', () => {
-      it('clashes with an active regular account (case-insensitive) on create, rename and unarchive', async () => {
-        const name = uniqueName('Nubank');
-        await createAccount(app, ALICE, orgId, { name });
-
-        const create = await send(app, 'post', `${prefix}/accounts.json`, ALICE, { type: 'debt', name: name.toUpperCase() });
-        expect(create.status).toBe(409);
-        expect(create.body.error.code).toBe('ACCOUNT_NAME_TAKEN');
-
-        const debt = await createDebt(orgId);
-        const rename = await patch(orgId, debt.id, { name: name.toLowerCase() }).expect(409);
-        expect(rename.body.error.code).toBe('ACCOUNT_NAME_TAKEN');
-
-        const archivedName = uniqueName('Itaú');
-        const archived = await createDebt(orgId, { name: archivedName });
-        await send(app, 'post', `${prefix}/accounts/${archived.id}/archive.json`, ALICE).expect(200);
-        await createAccount(app, ALICE, orgId, { name: archivedName.toUpperCase() });
-        const unarchive = await send(app, 'post', `${prefix}/accounts/${archived.id}/unarchive.json`, ALICE).expect(409);
-        expect(unarchive.body.error.code).toBe('ACCOUNT_NAME_TAKEN');
-      });
-    });
-
-    describe('list', () => {
-      it('lists only debts, sorted by name, hiding archived ones unless asked', async () => {
-        const tag = uniqueName('List');
-        const zed = await createDebt(orgId, { name: `${tag} zed` });
-        const alpha = await createDebt(orgId, { name: `${tag} Alpha` });
-        const archived = await createDebt(orgId, { name: `${tag} middle` });
-        const regular = await createAccount(app, ALICE, orgId, { name: `${tag} regular` });
-        await send(app, 'post', `${prefix}/accounts/${archived.id}/archive.json`, ALICE).expect(200);
-
-        const ids = async (query: string): Promise<number[]> => {
-          const response = await send(app, 'get', `${prefix}/accounts.json${query}`, ALICE).expect(200);
-          return response.body
-            .filter((row: { name: string }) => row.name.startsWith(tag))
-            .map((row: { id: number; type: string }) => row.id);
-        };
-
-        expect(await ids('?type=debt')).toEqual([alpha.id, zed.id]);
-        expect(await ids('?type=debt&archived=true')).toEqual([alpha.id, archived.id, zed.id]);
-        expect(await ids('')).toEqual([regular.id]);
-      });
-
-      it('loads balances and details with one batch each (no N+1)', async () => {
-        await createDebt(orgId);
-        await createDebt(orgId);
-        const balancesBefore = AccountBalancesQuery.groupedCalls;
-        const detailsBefore = repos.debtDetails.findCalls;
-
-        const response = await send(app, 'get', `${prefix}/accounts.json?type=debt&archived=true`, ALICE).expect(200);
-
-        expect(response.body.length).toBeGreaterThan(2);
-        expect(AccountBalancesQuery.groupedCalls - balancesBefore).toBe(1);
-        expect(repos.debtDetails.findCalls - detailsBefore).toBe(1);
-      });
-    });
+    describeList(spec, orgId, { plural: 'debts', queryTypes: [], balanceCalls: () => AccountBalancesQuery.groupedCalls });
   });
 
   describeUniform404({
@@ -419,20 +216,4 @@ describe('debt accounts (e2e)', () => {
   });
 
   describeCaching({ type: 'debt', getApp: () => app, create: createDebt, patchBody: { debt: { due_day: 3 } } });
-});
-
-describeRequestLogging({
-  title: 'debt accounts request / response logging (e2e)',
-  exercise: async (app) => {
-    const created = await createAccount(app, ALICE, null, {
-      type: 'debt',
-      name: 'Secret creditor loan',
-      notes: 'secret-note-marker',
-      debt: { instalment_amount: '4321.98', interest_rate: '7.6543', interest_period: 'yearly' },
-    });
-    await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { debt: { instalment_count: 77 } }).expect(200);
-    await send(app, 'get', `/bank/accounts/${created.id}.json`, ALICE).expect(200);
-    await send(app, 'patch', `/bank/accounts/${created.id}.json`, ALICE, { debt: { due_day: 99 } }).expect(400);
-  },
-  secrets: ['Secret creditor loan', 'secret-note-marker', '4321.98', '7.6543'],
 });
