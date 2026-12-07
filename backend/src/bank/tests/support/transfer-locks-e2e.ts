@@ -84,8 +84,10 @@ export function transferLockE2e(getApp: () => INestApplication, getRepos: () => 
     rowOf,
     transferOf,
     transfer,
-    patch: (leg: Leg, body: object, user = ALICE) => requests().patch(leg.accountId, leg.id, body, user),
-    remove: (leg: Leg, user = ALICE) => requests().remove(leg.accountId, leg.id, user),
+    /** `PATCH`es the leg as Alice. */
+    patch: (leg: Leg, body: object) => requests().patch(leg.accountId, leg.id, body),
+    /** `DELETE`s the leg as Alice. */
+    remove: (leg: Leg) => requests().remove(leg.accountId, leg.id),
     ledger: async (accountId: number) =>
       (await send(getApp(), 'get', `${accountPath(accountId)}/transactions.json`, ALICE).expect(200)).body,
     balanceOf: async (accountId: number): Promise<string> =>
