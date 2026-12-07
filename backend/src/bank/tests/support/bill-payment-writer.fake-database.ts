@@ -11,7 +11,7 @@ import type { PaymentCommand } from '../../payment-body.js';
 /** A debt occurrence of source account 3. */
 export const TARGET: PaymentTarget = { sourceAccountId: 3, billId: null, providerBillId: null, nominal: '2026-01-10', label: 'Loan', currency: 'BRL' };
 /** A paid command, from paying account 9, recording the charge. */
-export const PAID: PaymentCommand = { status: 'paid', paidOn: '2026-01-12', amount: 1000n, payingAccountId: 9, recordCharge: true };
+export const PAID: Extract<PaymentCommand, { status: 'paid' }> = { status: 'paid', paidOn: '2026-01-12', amount: 1000n, payingAccountId: 9, recordCharge: true };
 
 // A fake transactional manager: writes are staged and only "committed" into `committed` when the
 // work resolves; a write numbered `failOn` throws, as MySQL would, and nothing is committed.
