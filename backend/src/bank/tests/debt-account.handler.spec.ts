@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { buildAccount } from './account.test-support.js';
 import { DebtAccountHandler } from '../account-types/debt-account.handler.js';
 import { defaultDebtState } from '../account-types/debt-details.js';
+import type { DebtDetailsDto } from '../dto/debt-details.dto.js';
 import { DebtDetails } from '../entities/debt-details.entity.js';
 import { todayUtc } from '../ledger-date.js';
 import { BRL, debt, stored } from './support/debt-account-handler.fixtures.js';
