@@ -21,7 +21,7 @@ export interface Leg {
 export type Pair = Record<SideName, Leg> & { transferId: number };
 
 /** Each side's statement balance once its leg is ticked. */
-export const BALANCES: Record<SideName, string> = { source: '850.00', destination: '1150.00' };
+const BALANCES: Record<SideName, string> = { source: '850.00', destination: '1150.00' };
 /** The leg's amount with its sign flipped. */
 export const FLIPPED: Record<SideName, string> = { source: '150.00', destination: '-150.00' };
 /** A changed amount keeping the leg's sign. */
@@ -34,10 +34,10 @@ export const SIDES: SideName[] = ['source', 'destination'];
 /**
  * @param {string} code - The error code.
  * @param {number} statusCode - The HTTP status.
- * @param {unknown} message - The expected message (any string by default).
+ * @param {unknown} message - The expected message (a string or an asymmetric matcher).
  * @returns {object} The expected error response body.
  */
-export const errorBody = (code: string, statusCode: number, message: unknown = expect.any(String)) => ({
+export const errorBody = (code: string, statusCode: number, message: unknown) => ({
   error: { code, message }, statusCode, timestamp: expect.any(String),
 });
 
