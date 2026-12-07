@@ -1,60 +1,21 @@
 import type { INestApplication } from '@nestjs/common';
-import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
-import {
-  ALICE,
-  ALICE_ORG,
-  base,
-  BOB,
-  BOB_ORG,
-  buildBankTestApp,
-  createAccount,
-  NOT_FOUND_BODY,
-  send,
-  withoutTimestamp,
-} from './support/build-bank-test-app.js';
+import { type Body, CONTEXTS } from './support/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, send } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { NOT_FOUND_CASES, ownerKeysIn, type OwnerFixtures } from './support/owner-matrix.js';
-import { BillPayment } from '../entities/bill-payment.entity.js';
+import { ownerKeysIn } from './support/owner-matrix.js';
+import { billPath, code, listPath, oneOff, providerBillsClient, recurring } from './support/provider-bills-e2e.js';
 
 jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
 
-// `provider-bills` CRUD (docs/agents/specs/split-provider/api/provider-bills.md).
-
-const code = (response: { body: { error: { code: string } } }): string => response.body.error.code;
+// `provider-bills` CRUD (docs/agents/specs/split-provider/api/provider-bills.md): create, show,
+// list and delete. Updates live in `provider-bills.update`, the uniform 404 in `provider-bills.not-found`.
 
 describe('provider-bills (e2e)', () => {
   let app: INestApplication;
   let repos: InMemoryBankRepos;
-
-  const provider = (orgId: number | null, fields: Body = {}, user = ALICE) =>
-    createAccount(app, user, orgId, { type: 'provider_expense', name: uniqueName('Provider'), ...fields });
-  const regular = (orgId: number | null, fields: Body = {}) => createAccount(app, ALICE, orgId, { name: uniqueName('Checking'), ...fields });
-  const listPath = (orgId: number | null, accountId: number | string, query = '') =>
-    `${base(orgId)}/accounts/${accountId}/provider-bills.json${query}`;
-  const billPath = (orgId: number | null, id: number | string) => `${base(orgId)}/provider-bills/${id}.json`;
-  const post = (orgId: number | null, accountId: number | string, body: Body, user = ALICE) =>
-    send(app, 'post', listPath(orgId, accountId), user, body);
-  const recurring = (description: string, fields: Body = {}): Body => ({ kind: 'recurring', description, due_day: 5, ...fields });
-  const oneOff = (description: string, fields: Body = {}): Body =>
-    ({ kind: 'one_off', description, due_date: '2026-03-10', expected_amount: '10.00', ...fields });
-  const addPayment = (sourceAccountId: number, ids: { billId?: number; providerBillId?: number }, status: 'paid' | 'skipped', dueDate = '2026-03-10') =>
-    repos.billPayments.save(Object.assign(new BillPayment(), {
-      sourceAccountId,
-      billId: null,
-      providerBillId: null,
-      ...ids,
-      dueDate,
-      status,
-      paidOn: status === 'paid' ? dueDate : null,
-      amount: status === 'paid' ? 1000n : null,
-      payingAccountId: null,
-      paymentTransactionId: null,
-      withdrawalTransactionId: null,
-      chargeTransactionId: null,
-    }));
-  const archive = (orgId: number | null, id: number) => send(app, 'post', `${base(orgId)}/accounts/${id}/archive.json`, ALICE).expect(200);
+  const { provider, regular, post, addPayment, archive } = providerBillsClient(() => ({ app, repos }));
 
   beforeAll(async () => {
     ({ app, repos } = await buildBankTestApp());
@@ -202,186 +163,6 @@ describe('provider-bills (e2e)', () => {
       });
     });
 
-    describe('update', () => {
-      it('edits a recurring bill, including the schedule with paid payments', async () => {
-        const fee = await provider(orgId);
-        const bill = (await post(orgId, fee.id, recurring('Rent')).expect(201)).body;
-        await addPayment(fee.id, { providerBillId: bill.id }, 'paid');
-
-        const patched = await send(app, 'patch', billPath(orgId, bill.id), ALICE, {
-          description: ' Rent 2 ', due_day: 9, expected_amount: '5', notes: 'x', charge_frequency: 'yearly', due_month: 4, show_in_calendar: false,
-        }).expect(200);
-
-        expect(patched.body).toMatchObject({
-          description: 'Rent 2', due_day: 9, expected_amount: '5.00', notes: 'x', charge_frequency: 'yearly', due_month: 4, show_in_calendar: false,
-        });
-        expect(patched.headers['x-skip-cache']).toBe('true');
-        expect(patched.headers['x-cache-invalidate']).toBe(base(orgId));
-        const cleared = await send(app, 'patch', billPath(orgId, bill.id), ALICE, { expected_amount: null, notes: null }).expect(200);
-        expect(cleared.body).toMatchObject({ expected_amount: null, notes: null });
-      });
-
-      it('locks the provider row before the bill row on every recurring update, and only the bill for a one-off', async () => {
-        const fee = await provider(orgId);
-        const rec = (await post(orgId, fee.id, recurring('Rent')).expect(201)).body;
-        const single = (await post(orgId, fee.id, oneOff('Fine')).expect(201)).body;
-        const log: string[] = [];
-        const accountFind = repos.accounts.findOne;
-        const billFind = repos.bills.findOne;
-
-        repos.accounts.findOne = (async (options: Parameters<typeof accountFind>[0]) => {
-          if (options.lock) log.push('provider');
-          return accountFind(options);
-        }) as typeof accountFind;
-        repos.bills.findOne = (async (options: Parameters<typeof billFind>[0]) => {
-          if (options.lock) log.push('bill');
-          return billFind(options);
-        }) as typeof billFind;
-
-        await send(app, 'patch', billPath(orgId, rec.id), ALICE, { notes: 'x' }).expect(200);
-        expect(log).toEqual(['provider', 'bill']);
-
-        log.length = 0;
-        await send(app, 'patch', billPath(orgId, single.id), ALICE, { notes: 'x' }).expect(200);
-        expect(log).toEqual(['bill']);
-      });
-
-      it('validates the merged state with 400', async () => {
-        const fee = await provider(orgId);
-        const rec = (await post(orgId, fee.id, recurring('Rent')).expect(201)).body;
-        const single = (await post(orgId, fee.id, oneOff('Fine')).expect(201)).body;
-
-        for (const [id, body] of [
-          [rec.id, { charge_frequency: 'yearly' }],
-          [rec.id, { due_date: '2026-01-01' }],
-          [rec.id, { due_day: null }],
-          [single.id, { due_day: 4 }],
-          [single.id, { expected_amount: null }],
-          [single.id, { expected_amount: '0' }],
-          [single.id, { due_date: null }],
-          [single.id, { id: 3 }],
-        ] as Array<[number, Body]>) {
-          await send(app, 'patch', billPath(orgId, id), ALICE, body).expect(400);
-        }
-      });
-
-      it('answers 409 KIND_LOCKED for a different kind, and accepts the same one', async () => {
-        const fee = await provider(orgId);
-        const rec = (await post(orgId, fee.id, recurring('Rent')).expect(201)).body;
-
-        expect(code(await send(app, 'patch', billPath(orgId, rec.id), ALICE, { kind: 'one_off' }).expect(409))).toBe('PROVIDER_BILL_KIND_LOCKED');
-        await send(app, 'patch', billPath(orgId, rec.id), ALICE, { kind: 'recurring' }).expect(200);
-      });
-
-      it('answers 409 PROVIDER_LOCKED before resolving the target', async () => {
-        const fee = await provider(orgId);
-        const other = await provider(orgId);
-        const bobs = await provider(null, {}, BOB);
-        const rec = (await post(orgId, fee.id, recurring('Rent')).expect(201)).body;
-
-        for (const target of [other.id, bobs.id, 999999]) {
-          const response = await send(app, 'patch', billPath(orgId, rec.id), ALICE, { provider_account_id: target }).expect(409);
-          expect(code(response)).toBe('PROVIDER_BILL_PROVIDER_LOCKED');
-        }
-        await send(app, 'patch', billPath(orgId, rec.id), ALICE, { provider_account_id: fee.id }).expect(200);
-      });
-
-      it('moves a one-off to another provider and its payment row follows', async () => {
-        const fee = await provider(orgId);
-        const target = await provider(orgId);
-        const single = (await post(orgId, fee.id, oneOff('Fine')).expect(201)).body;
-        const payment = await addPayment(fee.id, { billId: single.id }, 'skipped');
-
-        const moved = await send(app, 'patch', billPath(orgId, single.id), ALICE, { provider_account_id: target.id, due_date: '2026-04-01' }).expect(200);
-
-        expect(moved.body).toMatchObject({ provider_account_id: target.id, due_date: '2026-04-01' });
-        expect(repos.billPayments.rows.find((row) => row.id === payment.id)).toMatchObject({ sourceAccountId: target.id, dueDate: '2026-04-01' });
-      });
-
-      it('applies the move rules to the target', async () => {
-        const fee = await provider(orgId);
-        const usd = await provider(orgId, { currency: 'USD' });
-        const archived = await provider(orgId);
-        const bobs = await provider(null, {}, BOB);
-        const debt = await createAccount(app, ALICE, orgId, { type: 'debt', name: uniqueName('Loan') });
-        const single = (await post(orgId, fee.id, oneOff('Fine')).expect(201)).body;
-        await archive(orgId, archived.id);
-        const move = (target: number) => send(app, 'patch', billPath(orgId, single.id), ALICE, { provider_account_id: target });
-
-        expect(code(await move(usd.id).expect(422))).toBe('CURRENCY_MISMATCH');
-        expect(code(await move(archived.id).expect(409))).toBe('ACCOUNT_ARCHIVED');
-        for (const target of [999999, bobs.id, debt.id]) {
-          expect(withoutTimestamp(await move(target).expect(404))).toEqual(withoutTimestamp({ body: NOT_FOUND_BODY } as never));
-        }
-      });
-
-      it('refuses to move a paid one-off, but still edits it in place', async () => {
-        const fee = await provider(orgId);
-        const target = await provider(orgId);
-        const single = (await post(orgId, fee.id, oneOff('Fine')).expect(201)).body;
-        await addPayment(fee.id, { billId: single.id }, 'paid');
-
-        const moved = await send(app, 'patch', billPath(orgId, single.id), ALICE, { provider_account_id: target.id }).expect(409);
-
-        expect(code(moved)).toBe('PROVIDER_BILL_PAID');
-        await send(app, 'patch', billPath(orgId, single.id), ALICE, { notes: 'ok' }).expect(200);
-      });
-
-      it('re-checks the paying account against the target when moving', async () => {
-        const fee = await provider(orgId);
-        const target = await provider(orgId);
-        const paying = await regular(orgId);
-        const single = (await post(orgId, fee.id, oneOff('Fine', { paying_account_id: paying.id })).expect(201)).body;
-
-        await send(app, 'patch', billPath(orgId, single.id), ALICE, { provider_account_id: target.id }).expect(200);
-        expect(code(await send(app, 'patch', billPath(orgId, single.id), ALICE, { paying_account_id: 999999 }).expect(422))).toBe('ACCOUNT_NOT_FOUND');
-        await archive(orgId, paying.id);
-        expect(code(await send(app, 'patch', billPath(orgId, single.id), ALICE, { provider_account_id: fee.id }).expect(422))).toBe('ACCOUNT_NOT_FOUND');
-      });
-    });
-
-    describe('name and limit conflicts', () => {
-      it('answers 409 NAME_TAKEN case- and accent-insensitively, on create and on rename', async () => {
-        const fee = await provider(orgId);
-        const other = await provider(orgId);
-        await post(orgId, fee.id, recurring('Água')).expect(201);
-        const second = (await post(orgId, fee.id, recurring('Luz')).expect(201)).body;
-
-        expect(code(await post(orgId, fee.id, recurring(' agua ')).expect(409))).toBe('PROVIDER_BILL_NAME_TAKEN');
-        expect(code(await send(app, 'patch', billPath(orgId, second.id), ALICE, { description: 'ÁGUA' }).expect(409))).toBe('PROVIDER_BILL_NAME_TAKEN');
-        await send(app, 'patch', billPath(orgId, second.id), ALICE, { description: 'LUZ' }).expect(200);
-        await post(orgId, other.id, recurring('agua')).expect(201);
-      });
-
-      it('lets one-offs repeat a description and share one with a recurring bill', async () => {
-        const fee = await provider(orgId);
-        await post(orgId, fee.id, recurring('Rent')).expect(201);
-        await post(orgId, fee.id, oneOff('Rent')).expect(201);
-        await post(orgId, fee.id, oneOff('Rent')).expect(201);
-      });
-
-      it('answers 409 PROVIDER_BILL_LIMIT on the 51st recurring bill, but still takes one-offs', async () => {
-        const fee = await provider(orgId);
-        for (let i = 0; i < 50; i += 1) {
-          await post(orgId, fee.id, recurring(`bill ${i}`)).expect(201);
-        }
-
-        expect(code(await post(orgId, fee.id, recurring('one more')).expect(409))).toBe('PROVIDER_BILL_LIMIT');
-        await post(orgId, fee.id, oneOff('fine')).expect(201);
-      });
-
-      it('maps a unique-key violation raised by the write to NAME_TAKEN', async () => {
-        const fee = await provider(orgId);
-        await post(orgId, fee.id, recurring('Rent')).expect(201);
-        const original = repos.bills.rows.slice();
-        const spy = jest.spyOn(repos.bills, 'find').mockResolvedValueOnce([]);
-
-        expect(code(await post(orgId, fee.id, recurring('rent')).expect(409))).toBe('PROVIDER_BILL_NAME_TAKEN');
-        spy.mockRestore();
-        expect(repos.bills.rows).toHaveLength(original.length);
-      });
-    });
-
     describe('delete', () => {
       it('deletes a bill, cascading skipped payments, and answers 204', async () => {
         const fee = await provider(orgId);
@@ -411,67 +192,6 @@ describe('provider-bills (e2e)', () => {
         expect(code(await send(app, 'delete', billPath(orgId, single.id), ALICE).expect(409))).toBe('PROVIDER_BILL_PAID');
         await send(app, 'get', billPath(orgId, rec.id), ALICE).expect(200);
       });
-    });
-  });
-
-  describe('uniform 404', () => {
-    let fixtures: OwnerFixtures;
-    let bills: Record<keyof Omit<OwnerFixtures, 'transactions'>, number>;
-    let providers: Record<keyof Omit<OwnerFixtures, 'transactions'>, number>;
-
-    beforeAll(async () => {
-      const make = async (user: string, orgId: number | null) => {
-        const fee = await provider(orgId, {}, user);
-        const created = await post(orgId, fee.id, oneOff('Fine'), user).expect(201);
-
-        return { fee: fee.id, bill: created.body.id as number };
-      };
-      const [alicePersonal, aliceOrg, bobPersonal, bobOrg] = [
-        await make(ALICE, null), await make(ALICE, ALICE_ORG), await make(BOB, null), await make(BOB, BOB_ORG),
-      ];
-      bills = { alicePersonal: alicePersonal.bill, aliceOrg: aliceOrg.bill, bobPersonal: bobPersonal.bill, bobOrg: bobOrg.bill };
-      providers = { alicePersonal: alicePersonal.fee, aliceOrg: aliceOrg.fee, bobPersonal: bobPersonal.fee, bobOrg: bobOrg.fee };
-      fixtures = { ...bills, transactions: {} } as unknown as OwnerFixtures;
-    });
-
-    it.each(NOT_FOUND_CASES)('answers the same 404 on every verb for $label', async ({ user, admin, orgId, accountId }) => {
-      const id = accountId(fixtures);
-      const providerId = accountId({ ...fixtures, ...providers } as OwnerFixtures);
-      const responses = [
-        await send(app, 'get', billPath(orgId, id), user, undefined, admin),
-        await send(app, 'patch', billPath(orgId, id), user, { notes: 'x' }, admin),
-        await send(app, 'delete', billPath(orgId, id), user, undefined, admin),
-        await send(app, 'get', listPath(orgId, providerId), user, undefined, admin),
-        await send(app, 'post', listPath(orgId, providerId), user, recurring('x'), admin),
-      ];
-
-      for (const response of responses) {
-        expect(response.status).toBe(404);
-        expect(withoutTimestamp(response)).toEqual({ error: NOT_FOUND_BODY.error, statusCode: 404 });
-      }
-    });
-
-    it('answers 404 for a debt and a regular account', async () => {
-      const debt = await createAccount(app, ALICE, null, { type: 'debt', name: uniqueName('Loan') });
-      const checking = await regular(null);
-
-      await send(app, 'get', listPath(null, debt.id), ALICE).expect(404);
-      await send(app, 'post', listPath(null, checking.id), ALICE, recurring('x')).expect(404);
-    });
-
-    it('reads an archived-provider bill but rejects writes on it', async () => {
-      const fee = await provider(null);
-      const bill = (await post(null, fee.id, oneOff('Fine')).expect(201)).body;
-      await archive(null, fee.id);
-
-      const read = await send(app, 'get', billPath(null, bill.id), ALICE).expect(200);
-
-      expect(read.body).toEqual(bill);
-      await send(app, 'get', billPath(null, bill.id), BOB).expect(404);
-      await send(app, 'get', billPath(BOB_ORG, bill.id), BOB).expect(404);
-      await send(app, 'get', billPath(ALICE_ORG, bill.id), ALICE).expect(404);
-      await send(app, 'patch', billPath(null, bill.id), ALICE, { notes: 'x' }).expect(404);
-      await send(app, 'delete', billPath(null, bill.id), ALICE).expect(404);
     });
   });
 });
