@@ -1,49 +1,6 @@
-import type { MailConfig } from '../mail.config.js';
-import { MailService } from '../mail.service.js';
-import type { SendEmailResult } from '../mail.service.js';
-
-const enabledConfig: MailConfig = Object.freeze({
-  enabled: true,
-  from: 'no-reply@ward.local',
-  transport: Object.freeze({
-    host: 'smtp.example.com',
-    port: 587,
-    secure: false,
-    requireTLS: true,
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 10000,
-  }),
-  method: 'native',
-});
-
-const disabledConfig: MailConfig = Object.freeze({
-  enabled: false,
-  from: '',
-  transport: null,
-  method: 'native',
-});
-
-const validParams = {
-  to: 'user@example.com',
-  subject: 'Subject line',
-  body: 'PLAIN_BODY_SECRET',
-  html: '<p>HTML_BODY_SECRET</p>',
-};
-
-const templates = Object.freeze({
-  welcome: Object.freeze({
-    subject: 'Hi {{name}}',
-    text: 'Body {{name}} PLAIN_BODY_SECRET',
-    html: '<p>{{name}} HTML_BODY_SECRET</p>',
-  }),
-});
-
-const templateParams = {
-  to: 'user@example.com',
-  template: 'welcome',
-  variables: { name: 'Sam' },
-};
+import type { MailService, SendEmailResult } from '../mail.service.js';
+import { setupMailService } from './support/mail-service-setup.js';
+import { disabledConfig, enabledConfig, templateParams, validParams } from './support/mail.fixtures.js';
 
 type EntryPoint = {
   name: string;
@@ -69,20 +26,11 @@ const entryPoints: EntryPoint[] = [
 
 describe('MailService', () => {
   let deliver: jest.Mock;
-  let methods: { native: { deliver: jest.Mock } };
-  let logger: { debug: jest.Mock; info: jest.Mock; warn: jest.Mock; error: jest.Mock };
-
-  const makeService = (
-    config: MailConfig,
-    methodsArg: unknown = methods,
-    templatesArg: unknown = templates,
-  ): MailService =>
-    new MailService(config, methodsArg as never, templatesArg as never, logger as never);
+  let logger: ReturnType<typeof setupMailService>['logger'];
+  let makeService: ReturnType<typeof setupMailService>['makeService'];
 
   beforeEach(() => {
-    deliver = jest.fn();
-    methods = { native: { deliver } };
-    logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() };
+    ({ deliver, logger, makeService } = setupMailService());
   });
 
   afterEach(() => {
