@@ -1,49 +1,6 @@
-import type { MailConfig } from '../mail.config.js';
-import { MailService } from '../mail.service.js';
-import type { SendEmailResult } from '../mail.service.js';
-
-const enabledConfig: MailConfig = Object.freeze({
-  enabled: true,
-  from: 'no-reply@ward.local',
-  transport: Object.freeze({
-    host: 'smtp.example.com',
-    port: 587,
-    secure: false,
-    requireTLS: true,
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 10000,
-  }),
-  method: 'native',
-});
-
-const disabledConfig: MailConfig = Object.freeze({
-  enabled: false,
-  from: '',
-  transport: null,
-  method: 'native',
-});
-
-const validParams = {
-  to: 'user@example.com',
-  subject: 'Subject line',
-  body: 'PLAIN_BODY_SECRET',
-  html: '<p>HTML_BODY_SECRET</p>',
-};
-
-const templates = Object.freeze({
-  welcome: Object.freeze({
-    subject: 'Hi {{name}}',
-    text: 'Body {{name}} PLAIN_BODY_SECRET',
-    html: '<p>{{name}} HTML_BODY_SECRET</p>',
-  }),
-});
-
-const templateParams = {
-  to: 'user@example.com',
-  template: 'welcome',
-  variables: { name: 'Sam' },
-};
+import type { MailService, SendEmailResult } from '../mail.service.js';
+import { setupMailService } from './support/mail-service-setup.js';
+import { disabledConfig, enabledConfig, templateParams, validParams } from './support/mail.fixtures.js';
 
 type EntryPoint = {
   name: string;
@@ -69,20 +26,11 @@ const entryPoints: EntryPoint[] = [
 
 describe('MailService', () => {
   let deliver: jest.Mock;
-  let methods: { native: { deliver: jest.Mock } };
-  let logger: { debug: jest.Mock; info: jest.Mock; warn: jest.Mock; error: jest.Mock };
-
-  const makeService = (
-    config: MailConfig,
-    methodsArg: unknown = methods,
-    templatesArg: unknown = templates,
-  ): MailService =>
-    new MailService(config, methodsArg as never, templatesArg as never, logger as never);
+  let logger: ReturnType<typeof setupMailService>['logger'];
+  let makeService: ReturnType<typeof setupMailService>['makeService'];
 
   beforeEach(() => {
-    deliver = jest.fn();
-    methods = { native: { deliver } };
-    logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() };
+    ({ deliver, logger, makeService } = setupMailService());
   });
 
   afterEach(() => {
@@ -196,150 +144,6 @@ describe('MailService', () => {
 
         const [, attrs] = logger.error.mock.calls[0] as [string, Record<string, unknown>];
         expect(attrs.reason).toBe('plain string failure');
-      });
-    });
-  });
-
-  describe('sendEmail', () => {
-    describe('when enabled and the delivery succeeds', () => {
-      beforeEach(() => {
-        deliver.mockResolvedValue({ messageId: 'abc' });
-      });
-
-      it('calls the resolved method once with the message fields and returns a sent result', async () => {
-        const service = makeService(enabledConfig);
-
-        const result = await service.sendEmail({ ...validParams });
-
-        expect(deliver).toHaveBeenCalledTimes(1);
-        expect(deliver).toHaveBeenCalledWith({
-          from: 'no-reply@ward.local',
-          to: 'user@example.com',
-          subject: 'Subject line',
-          text: 'PLAIN_BODY_SECRET',
-          html: '<p>HTML_BODY_SECRET</p>',
-        });
-        expect(result).toEqual({ status: 'sent', method: 'native', messageId: 'abc' });
-      });
-
-      it('falls back to the configured from address when params omit it', async () => {
-        const service = makeService(enabledConfig);
-
-        await service.sendEmail({ ...validParams });
-
-        expect(deliver).toHaveBeenCalledWith(expect.objectContaining({ from: 'no-reply@ward.local' }));
-      });
-    });
-
-    describe('when delivery rejects', () => {
-      it('rejects with the same error and logs the method without leaking the bodies', async () => {
-        const error = new Error('transport exploded');
-        deliver.mockRejectedValue(error);
-        const service = makeService(enabledConfig);
-
-        await expect(service.sendEmail({ ...validParams })).rejects.toBe(error);
-
-        expect(logger.error).toHaveBeenCalledTimes(1);
-        const [, attrs] = logger.error.mock.calls[0] as [string, Record<string, unknown>];
-        expect(attrs.reason).toBe('transport exploded');
-        expect(attrs.method).toBe('native');
-        expect(JSON.stringify(attrs)).not.toContain('PLAIN_BODY_SECRET');
-        expect(JSON.stringify(attrs)).not.toContain('HTML_BODY_SECRET');
-        expect(attrs.reason).not.toContain('Error:');
-      });
-    });
-
-    describe('when the recipient is rejected', () => {
-      it('propagates the rejection naming the rejected recipient', async () => {
-        deliver.mockRejectedValue(new Error('mail: recipient rejected: user@example.com'));
-        const service = makeService(enabledConfig);
-
-        await expect(service.sendEmail({ ...validParams })).rejects.toThrow('user@example.com');
-      });
-    });
-
-    describe('when the to field is blank', () => {
-      it.each([['empty', ''], ['whitespace', '   ']])('rejects without calling deliver (%s)', async (_label, to) => {
-        const service = makeService(enabledConfig);
-
-        await expect(service.sendEmail({ ...validParams, to })).rejects.toThrow("mail: 'to' is required");
-        expect(deliver).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('when a header field contains a newline', () => {
-      it('rejects via the header-injection guard without calling deliver', async () => {
-        const service = makeService(enabledConfig);
-
-        await expect(
-          service.sendEmail({ ...validParams, subject: 'Hi\nBcc: evil@example.com' }),
-        ).rejects.toThrow('mail: header field contains a newline');
-        expect(deliver).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('sendEmailTemplate', () => {
-    describe('when enabled', () => {
-      beforeEach(() => {
-        deliver.mockResolvedValue({ messageId: 'abc' });
-      });
-
-      it('renders the template and delegates to the resolved method', async () => {
-        const service = makeService(enabledConfig);
-
-        const result = await service.sendEmailTemplate({ ...templateParams });
-
-        expect(deliver).toHaveBeenCalledTimes(1);
-        expect(deliver).toHaveBeenCalledWith({
-          from: 'no-reply@ward.local',
-          to: 'user@example.com',
-          subject: 'Hi Sam',
-          text: 'Body Sam PLAIN_BODY_SECRET',
-          html: '<p>Sam HTML_BODY_SECRET</p>',
-        });
-        expect(result).toEqual({ status: 'sent', method: 'native', messageId: 'abc' });
-      });
-
-      it('rejects for an unknown template without calling deliver', async () => {
-        const service = makeService(enabledConfig);
-
-        await expect(
-          service.sendEmailTemplate({ ...templateParams, template: 'nope' }),
-        ).rejects.toThrow('mail: unknown template: nope');
-        expect(deliver).not.toHaveBeenCalled();
-      });
-
-      it('rejects when a referenced variable is missing without calling deliver', async () => {
-        const service = makeService(enabledConfig);
-
-        await expect(
-          service.sendEmailTemplate({ ...templateParams, variables: {} }),
-        ).rejects.toThrow("mail: template 'welcome' is missing variable 'name'");
-        expect(deliver).not.toHaveBeenCalled();
-      });
-
-      it('applies the header-injection guard to the rendered subject', async () => {
-        const service = makeService(enabledConfig);
-
-        await expect(
-          service.sendEmailTemplate({
-            ...templateParams,
-            variables: { name: 'x\nBcc: e@e' },
-          }),
-        ).rejects.toThrow('mail: header field contains a newline');
-        expect(deliver).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('when email is disabled', () => {
-      it('skips before rendering, never rejecting on a would-be missing variable', async () => {
-        const service = makeService(disabledConfig);
-
-        const result = await service.sendEmailTemplate({ ...templateParams, variables: {} });
-
-        expect(result).toEqual({ status: 'skipped', method: 'native' });
-        expect(deliver).not.toHaveBeenCalled();
       });
     });
   });
