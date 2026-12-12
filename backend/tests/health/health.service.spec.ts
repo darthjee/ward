@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
-import { LoggerService } from '../../core/logging/logger.service.js';
-import { HealthService } from '../health.service.js';
+import { LoggerService } from '../../src/core/logging/logger.service.js';
+import { HealthService } from '../../src/health/health.service.js';
 
 describe('HealthService', () => {
   let query: jest.Mock;
