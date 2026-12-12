@@ -26,6 +26,16 @@ full file before loading it. For a bare link-only table of contents instead, see
   - **[Auth](modules/auth.md)** — Ward's always-on login module: `/auth/*.json` routes, the
     `auth_` tables, the JWT/refresh-token flow and session-lookup gate, the admin tool routes, and
     the `user.registered` and `password-recovery.requested` events.
+  - **[Auth routes](modules/auth/routes.md)** — The Auth module's route tables (auth, admin tool
+    and organization routes) and their cache classes.
+  - **[Auth entities](modules/auth/entities.md)** — The `auth_` tables, refresh-token revoke
+    reasons and the dev demo user.
+  - **[JWT/refresh-token flow](modules/auth/jwt-refresh.md)** — Access-token cookie, refresh-token
+    rotation, logout and the session-lookup gate.
+  - **[Device-authorization flow](modules/auth/device-authorization.md)** — Entity, routes, status
+    machine, poll-token contract, enumeration safety and hardening limits.
+  - **[Admin authorization and events](modules/auth/admin-and-events.md)** — `@AdminOnly()`, first
+    admin promotion, `user.registered` and `password-recovery.requested`.
   - **[User approval](modules/auth/user-approval.md)** — Account statuses (`pending` /
     `approved` / `denied`), the optional `WARD_USER_APPROVAL_REQUIRED` flag, admin
     approve/deny, per-endpoint behavior by status and lifecycle edge cases.

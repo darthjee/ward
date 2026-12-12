@@ -12,8 +12,9 @@ status gate and the admin review tools still exist.
 
 Related pages, not duplicated here:
 
-- [Auth module](../auth.md) — entities (`auth_users.status`, refresh-token sessions,
-  `revoked_reason`), the JWT/refresh-token flow and the session-lookup gate.
+- [Entities](entities.md) — `auth_users.status`, refresh-token sessions, `revoked_reason`.
+- [JWT/refresh-token flow](jwt-refresh.md#session-lookup-gate) — token rotation and the
+  session-lookup gate.
 - [Auth routes](../../backend/routes/auth.md) — per-endpoint behavior and error codes.
 - [Admin routes](../../backend/routes/admin.md) — search filter, approve, deny.
 - [Security](../../architecture/security.md#session-lookup-gate) — non-disclosure, races,

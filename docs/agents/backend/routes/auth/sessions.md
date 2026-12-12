@@ -58,7 +58,7 @@ A username or email already taken (including by a denied account, whose row is k
 | HTTP status | `200` (default) |
 
 Rotates the refresh token within its session, atomically and single-winner (see
-`docs/agents/modules/auth.md`'s "JWT/refresh-token flow"). Check order:
+`docs/agents/modules/auth/jwt-refresh.md`). Check order:
 
 1. Unknown or expired token → `401 Invalid or expired refresh token`.
 2. Revoked `rotated` → replay detection (every active token of the user revoked with

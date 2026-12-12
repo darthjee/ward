@@ -16,8 +16,8 @@ Served by `AuthorizationRequestController` (`auth/authorization-request.controll
 | HTTP status | `200` (default) |
 
 Creates a device-authorization request. Responds identically whether or not `username` matches a
-real account (enumeration safety) — see `docs/agents/modules/auth.md`'s "Device-authorization
-flow" for the full enumeration-safety and rate-limit contract. `pollToken` is returned once here
+real account (enumeration safety) — see `docs/agents/modules/auth/device-authorization.md`
+for the full enumeration-safety and rate-limit contract. `pollToken` is returned once here
 and never stored (only its SHA-256 hash is persisted).
 
 ## `POST /auth/authorization-requests/:uuid/poll.json`

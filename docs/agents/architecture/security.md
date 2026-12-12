@@ -129,7 +129,7 @@ every non-`@Public()` request it resolves the token's `sid` claim to an active s
 `approved` user through the `SESSION_LOOKUP` port, and builds `request.user` (including
 `isAdmin`) from the DB row. Logout, password reset, replay detection, admin deny and admin
 demotion therefore take effect on the **next request**, not after the access-token TTL. See
-[Auth → Session-lookup gate](../modules/auth.md#session-lookup-gate) for the mechanics and
+[Auth → Session-lookup gate](../modules/auth/jwt-refresh.md#session-lookup-gate) for the mechanics and
 [User approval](../modules/auth/user-approval.md) for the status rules.
 
 ### Non-disclosure
