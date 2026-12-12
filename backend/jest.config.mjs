@@ -8,7 +8,8 @@
 // source files.
 /** @type {import('jest').Config} */
 const config = {
-  rootDir: 'src',
+  rootDir: '.',
+  roots: ['src', 'tests'],
   testEnvironment: 'node',
   moduleFileExtensions: ['js', 'json', 'ts'],
   testRegex: '.*\\.(spec|e2e-spec)\\.ts$',
@@ -29,23 +30,23 @@ const config = {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
   collectCoverageFrom: [
-    '**/*.(t|j)s',
-    '!**/*.spec.ts',
-    '!**/*.e2e-spec.ts',
+    'src/**/*.(t|j)s',
+    '!src/**/*.spec.ts',
+    '!src/**/*.e2e-spec.ts',
     // MySQL-backed specs run only under `yarn test:integration` (no coverage).
-    '!**/*.integration-spec.ts',
+    '!src/**/*.integration-spec.ts',
     // Bootstrap/wiring and TypeORM migrations are exercised by booting the
     // app, by `yarn migration:run`/`migration:revert` against a real
     // database and by the MySQL-backed `yarn test:integration` suite (see
     // docs/agents/architecture/backend.md), not by unit
     // tests — excluded here the same way `nest new`'s default Jest config
-    // excludes `main.ts`.
-    '!main.ts',
-    '!app.module.ts',
-    '!mail/mail.module.ts',
-    '!database/**',
+    // excludes `src/main.ts`.
+    '!src/main.ts',
+    '!src/app.module.ts',
+    '!src/mail/mail.module.ts',
+    '!src/database/**',
   ],
-  coverageDirectory: '../coverage',
+  coverageDirectory: 'coverage',
 };
 
 export default config;
