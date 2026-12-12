@@ -70,8 +70,8 @@ backend/src/
 
 Each module owns its tables under a distinct prefix (see [Modular Pattern](./modular-pattern.md)
 for the rule) — Auth and Bank own tables today (Mail has no HTTP surface and no entities, see
-`docs/agents/modules/mail.md`). Column-level detail lives in `docs/agents/modules/auth.md`'s
-"Entities" section (organizations in `docs/agents/modules/auth/organizations.md`) and, for
+`docs/agents/modules/mail.md`). Column-level detail lives in `docs/agents/modules/auth/entities.md`
+(organizations in `docs/agents/modules/auth/organizations.md`) and, for
 `bank`, in `docs/agents/modules/bank.md` and its `modules/bank/` pages, not repeated here.
 
 | Table | Module | Notes |
@@ -164,7 +164,7 @@ that, only modules that import `JwtModule` directly (not just `AuthModule`) can 
 already being populated by `JwtGuard`). It is a no-op unless the route (or controller) is
 annotated `@AdminOnly()` (`core/auth/admin-only.decorator.ts`), in which case it requires
 `request.user.isAdmin === true`, throwing `403 Forbidden` otherwise — it never re-verifies the
-JWT itself. See `docs/agents/modules/auth.md`'s "Admin authorization" section for the
+JWT itself. See `docs/agents/modules/auth/admin-and-events.md` ("Admin authorization") for the
 `isAdmin` claim/provisioning details.
 
 Organization roles are a separate mechanism: `OwnerContextGuard` reads the route's

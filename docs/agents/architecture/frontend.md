@@ -98,14 +98,14 @@ component-extraction conventions to apply as it grows.
 - `createAuthorizationRequest(username)`, `pollAuthorizationRequest(uuid, pollToken)`,
   `listAuthorizationRequests()`, `authorizeAuthorizationRequest(uuid, password)`,
   `denyAuthorizationRequest(uuid)` — the device-authorization flow's five endpoints (see
-  `docs/agents/modules/auth.md`'s "Device-authorization flow" section)
+  `docs/agents/modules/auth/device-authorization.md`)
 
 `register`/`login`/`refresh` and a winning `pollAuthorizationRequest` all persist the response's
 `refreshToken` via `client/AuthSession.js` before resolving; `logout` clears it unconditionally,
 even when the request itself fails, so the client-side session always ends. `AuthSession` is a
 thin `localStorage` wrapper (`get`/`set`/`clear`/`isLoggedIn`) around a single key — the access
 token itself is never touched by the frontend at all, since the backend sets it as an `httpOnly`
-cookie (see `docs/agents/modules/auth.md`'s JWT/refresh-token flow).
+cookie (see `docs/agents/modules/auth/jwt-refresh.md`).
 
 `client/ApiClient.js` recovers from a `401` before surfacing it to callers: it
 reads the stored refresh token, calls `POST /auth/refresh.json` directly (a plain internal
