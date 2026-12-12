@@ -15,7 +15,8 @@ You own everything inside `backend/`:
 
 - `backend/src/` — NestJS application source (modules, controllers, services, entities, DTOs,
   events, core layer, database config/migrations)
-- `backend/src/*/tests/` — Jest unit and e2e specs
+- `backend/src/*/tests/` and `backend/tests/<module>/` — Jest unit and e2e specs (two locations
+  while the specs move to `backend/tests/`, Epic #253; see "Tests (Jest)")
 - `backend/package.json`, `backend/tsconfig.json`, `backend/tsconfig.build.json`,
   `backend/nest-cli.json`, `backend/jest.config.mjs`, `backend/eslint.config.mjs`
 
@@ -60,6 +61,8 @@ docker-compose run --rm ward_tests /bin/bash
 > together — TypeScript's incremental cache can otherwise believe stale output is still current
 > and skip re-emitting entirely (this broke `nest start --watch` once; see the `tsconfig.json`
 > history around issue #24 for the fix, which was to drop `incremental: true`).
+> `tsconfig.build.json` also pins `rootDir: ./src` and `include: ["src/**/*.ts"]` (while
+> `tsconfig.json` covers `src/` and `tests/`), so `backend/tests/` is never compiled into `dist/`.
 
 ## Module classification
 
@@ -140,9 +143,13 @@ description). Not required in `tests/` files.
 
 ### Tests (Jest)
 
-- Spec files live in `src/<module>/tests/` (or `src/core/tests/<group>/`, mirroring
-  the `src/core/<group>/` sub-folder of the file under test, or `src/health/tests/` for
-  core/non-module code), never colocated directly next to the source file.
+- Spec location is transitional while specs move to `backend/tests/` (Epic #253). Specs for
+  modules already moved (so far only `health`) live in `backend/tests/<module>/`, mirroring the
+  old `tests/` subtree and importing from `src/` with plain relative `.js` imports (e.g.
+  `../../src/health/health.service.js`). Specs for every other module stay in
+  `src/<module>/tests/` (or `src/core/tests/<group>/`, mirroring the `src/core/<group>/`
+  sub-folder of the file under test) until that module's sub-issue moves them. Specs are never
+  colocated directly next to the source file.
 - No live database in CI (`backend_tests` has no DB service container yet) — inject mocked/fake
   TypeORM repositories (`overrideProvider(getRepositoryToken(Entity)).useValue(...)` in e2e
   specs, or plain `jest.fn()`-based doubles in unit specs) rather than hitting MySQL. Add a
