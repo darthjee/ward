@@ -17,8 +17,8 @@
     "test": "jest",
     "coverage": "jest --coverage",
     "test:integration": "jest --config jest.integration.config.mjs --runInBand",
-    "lint": "eslint src",
-    "lint_fix": "eslint src --fix"
+    "lint": "eslint src tests",
+    "lint_fix": "eslint src tests --fix"
   },
   "author": "darthjee",
   "license": "UNLICENSED",
