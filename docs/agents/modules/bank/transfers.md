@@ -10,7 +10,7 @@ transactions can be linked or unlinked after the fact
 ([#181](https://github.com/darthjee/ward/issues/181)).
 
 Per-endpoint reference: [Routes — Bank → Transfers](../../backend/routes/bank/transfers.md).
-Screens: [UI — Linked transfers](ui.md#linked-transfers-create-and-linked-rows).
+Screens: [UI — Linked transfers](ui/linked-transfers.md#linked-transfers-create-and-linked-rows).
 
 ## Scope
 

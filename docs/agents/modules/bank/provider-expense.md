@@ -21,7 +21,7 @@ and [Accountant hand-off](../../backend/routes/bank/accountant.md).
   allowed.
 - A balance at or above zero is nothing special (a provider is an ongoing relationship).
 - No `kind` column, no charge ↔ payment link. The **Add charge** / **Add payment** shortcuts
-  only pre-fill the inline form (see [ui.md](ui.md#providers)).
+  only pre-fill the inline form (see [ui.md](ui/providers-and-bills.md#providers)).
 - Paying a provider from a regular account is two manual transactions, or a bill payment (see
   [Charges and bills](#charges-and-bills)).
 
