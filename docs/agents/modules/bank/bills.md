@@ -4,7 +4,7 @@ A **bill** is something to pay on a due date. Ward uses a **hybrid model**: a de
 derived from the debt account's own schedule, and a provider-expense account holds N stored
 [provider bills](bills/provider-bills.md#provider-bills), each `recurring` (a schedule) or `one_off` (one due date). The
 Calendar merges both. Part of the [Bank module](../bank.md); the
-pages are in [ui.md](ui.md).
+pages are in [ui/providers-and-bills.md](ui/providers-and-bills.md).
 
 Endpoints: [Routes — Bank → Bills and calendar](../../backend/routes/bank/bills.md) ([calendar](../../backend/routes/bank/calendar.md))
 and [Provider bills](../../backend/routes/bank/provider-bills.md).
