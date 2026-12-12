@@ -9,4 +9,4 @@ A checklist of concerns to consider when splitting a broad issue into sub-issues
 - **Responsible agents** — which specialist agent(s) each sub-issue is likely to fall to.
 - **Backend/frontend split** — typically one sub-issue for the backend module (entities, migrations, routes) and one for the frontend client and pages, backend first.
 - **Module boundaries** — keep each sub-issue inside a single module where possible; cross-module work goes through exported services or events.
-- **Specs** — does any part of this work need a design agreed in `docs/agents/specs/` first (worth its own "write the spec" sub-issue), and do existing specs listed in `docs/agents/specs.md` constrain how the sub-issues are shaped?
+- **Specs** — does any part of this work need a design agreed in `docs/agents/specs/` first, and do existing specs listed in `docs/agents/specs.md` constrain how the sub-issues are shaped? The split always asks which spec flow to use (specs first, specs inline, or none); use this item for guidance on when each fits. To skip the question, set `arcanum-split-issue.ask_spec_flow` to `false` (with `arcanum-split-issue.spec_flow` as the flow to apply).
