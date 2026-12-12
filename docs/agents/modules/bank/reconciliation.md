@@ -4,7 +4,7 @@ Statement checkpoints, cleared transactions and their lock, for every account ty
 [bank module](../bank.md).
 
 The routes are in [Routes — Bank](../../backend/routes/bank/reconciliations.md) and the UI is in
-[Bank — UI](ui.md#reconciliation). This page holds the model and the rules behind them.
+[Bank — UI](ui/reconciliation.md). This page holds the model and the rules behind them.
 
 ## Overview
 

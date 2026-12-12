@@ -29,7 +29,11 @@ A provider holds N provider bills, each recurring or one-off.
 | [bank/bills/payments.md](bank/bills/payments.md) | Paying, skipping and undoing, payment keys, validation, bill history |
 | [bank/bills/calendar.md](bank/bills/calendar.md) | Recurrence rules and the occurrence shape |
 | [bank/reconciliation.md](bank/reconciliation.md) | Statement checkpoints, cleared transactions and their lock, the lock matrix, concurrency |
-| [bank/ui.md](bank/ui.md) | The Bank menu, per-type submenus, provider bills, Add / edit bill, Bill history, Calendar |
+| [bank/ui.md](bank/ui.md) | Index of the bank pages: context and links, Bank menu, shared pages, Accounts, Debts, Investments |
+| [bank/ui/linked-transfers.md](bank/ui/linked-transfers.md) | Link / unlink, the Transfer button and form, linked rows |
+| [bank/ui/reconciliation.md](bank/ui/reconciliation.md) | The reconciliation UI: statement form, reconcile mode, history, markers and locks |
+| [bank/ui/providers-and-bills.md](bank/ui/providers-and-bills.md) | Providers, accountant hand-off, schedule fields and Bill history, Add / edit bill |
+| [bank/ui/calendar.md](bank/ui/calendar.md) | The Calendar page: list and month views, entries, Pay / Skip / Undo |
 
 The per-endpoint reference is [Routes — Bank](../backend/routes/bank.md).
 
