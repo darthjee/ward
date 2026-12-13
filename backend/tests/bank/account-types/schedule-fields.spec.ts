@@ -1,6 +1,6 @@
-import { debtStateOf, defaultDebtState, mergeDebtState } from '../../src/bank/account-types/debt-details.js';
-import { applyBillsFromLifecycle, defaultScheduleState, scheduleStateOf } from '../../src/bank/account-types/schedule-fields.js';
-import type { DebtDetailsDto } from '../../src/bank/dto/debt-details.dto.js';
+import { debtStateOf, defaultDebtState, mergeDebtState } from '../../../src/bank/account-types/debt-details.js';
+import { applyBillsFromLifecycle, defaultScheduleState, scheduleStateOf } from '../../../src/bank/account-types/schedule-fields.js';
+import type { DebtDetailsDto } from '../../../src/bank/dto/debt-details.dto.js';
 
 const TODAY = '2026-11-10';
 

@@ -1,10 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
-import { buildAccount } from './account.test-support.js';
-import type { AccountTypeHandler } from '../../src/bank/account-types/account-type-handler.js';
-import { InvestmentAccountHandler } from '../../src/bank/account-types/investment-account.handler.js';
-import { defaultInvestmentState, type InvestmentState } from '../../src/bank/account-types/investment-details.js';
-import type { InvestmentDetailsDto } from '../../src/bank/dto/investment-details.dto.js';
-import { InvestmentDetails } from '../../src/bank/entities/investment-details.entity.js';
+import type { AccountTypeHandler } from '../../../src/bank/account-types/account-type-handler.js';
+import { InvestmentAccountHandler } from '../../../src/bank/account-types/investment-account.handler.js';
+import { defaultInvestmentState, type InvestmentState } from '../../../src/bank/account-types/investment-details.js';
+import type { InvestmentDetailsDto } from '../../../src/bank/dto/investment-details.dto.js';
+import { InvestmentDetails } from '../../../src/bank/entities/investment-details.entity.js';
+import { buildAccount } from '../account.test-support.js';
 
 function stored(overrides: Partial<InvestmentState> = {}): InvestmentDetails {
   return Object.assign(new InvestmentDetails(), {
