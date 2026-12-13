@@ -1,4 +1,3 @@
-import { buildAccount, NO_BILLS_SUMMARY } from '../account.test-support.js';
 import { maskAccountNumber, serializeAccount } from '../../../src/bank/account-response.js';
 import { DebtAccountHandler } from '../../../src/bank/account-types/debt-account.handler.js';
 import { InvestmentAccountHandler } from '../../../src/bank/account-types/investment-account.handler.js';
@@ -7,6 +6,7 @@ import { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
 import { InvestmentDetails } from '../../../src/bank/entities/investment-details.entity.js';
 import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expense-details.entity.js';
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
+import { buildAccount, NO_BILLS_SUMMARY } from '../account.test-support.js';
 
 describe('maskAccountNumber', () => {
   it.each([
