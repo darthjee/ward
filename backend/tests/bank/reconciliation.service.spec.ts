@@ -3,7 +3,7 @@ import { QueryFailedError } from 'typeorm';
 import type { ReconciliationServices } from './support/build-reconciliation-services.js';
 import { ReconciliationQuery } from './support/in-memory-reconciliation.query.js';
 import { expectConflict, failureOf, setupReconciliationService } from './support/reconciliation-service.helpers.js';
-import { ErrorCodes } from '../../core/http/error-codes.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 // `ReconciliationService`: start, edit, cancel, list and get. Ticks live in
 // `reconciliation.service.tick.spec.ts`, finish and undo in `reconciliation.service.finish.spec.ts`.

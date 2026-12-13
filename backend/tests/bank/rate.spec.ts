@@ -1,4 +1,4 @@
-import { normaliseRate } from '../account-types/rate.js';
+import { normaliseRate } from '../../src/bank/account-types/rate.js';
 
 describe('normaliseRate', () => {
   it.each([

@@ -1,5 +1,5 @@
-import { ErrorCodes } from '../../core/http/error-codes.js';
-import { billPaymentTransaction } from '../bill-conflicts.js';
+import { billPaymentTransaction } from '../../src/bank/bill-conflicts.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 describe('bill conflicts', () => {
   it('builds the BILL_PAYMENT_TRANSACTION 409', () => {

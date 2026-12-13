@@ -1,13 +1,13 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { buildAccount, PERSONAL } from './account.test-support.js';
-import { ErrorCodes } from '../../core/http/error-codes.js';
-import { accountArchived } from '../account-conflicts.js';
-import { accountNotFoundInBody, currencyMismatch } from '../body-reference-errors.js';
 import { mysqlError } from './support/in-memory-where.js';
-import { Account } from '../entities/account.entity.js';
-import { Transaction } from '../entities/transaction.entity.js';
-import type { TransferInput } from '../transfer-body.js';
-import { TransferWriter } from '../transfer.writer.js';
+import { accountArchived } from '../../src/bank/account-conflicts.js';
+import { accountNotFoundInBody, currencyMismatch } from '../../src/bank/body-reference-errors.js';
+import { Account } from '../../src/bank/entities/account.entity.js';
+import { Transaction } from '../../src/bank/entities/transaction.entity.js';
+import type { TransferInput } from '../../src/bank/transfer-body.js';
+import { TransferWriter } from '../../src/bank/transfer.writer.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 const CHECKING = buildAccount({ id: 9, name: 'Checking' });
 const SAVINGS = buildAccount({ id: 3, name: 'Savings', type: 'investment' });

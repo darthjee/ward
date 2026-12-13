@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo } from './in-memory-bank-repos.js';
-import type { OwnerScope } from '../../../core/owner/owner-context.js';
-import { Account } from '../../entities/account.entity.js';
-import { Reconciliation } from '../../entities/reconciliation.entity.js';
-import { Transaction } from '../../entities/transaction.entity.js';
-import type { pairCounterparts, transferIdsOf, TransferLegRow, TransferRowRef } from '../../transfer-counterpart.query.js';
-import type { TransferResponse } from '../../transfer-response.js';
+import { Account } from '../../../src/bank/entities/account.entity.js';
+import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import type { pairCounterparts, transferIdsOf, TransferLegRow, TransferRowRef } from '../../../src/bank/transfer-counterpart.query.js';
+import type { TransferResponse } from '../../../src/bank/transfer-response.js';
+import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
 
 // TypeScript stand-in for the owner-scoped join of `TransferCounterpartQuery` (raw SQL the
 // in-memory repositories cannot run). Specs swap it in with `jest.mock(...)` (same class name and
@@ -17,7 +17,7 @@ import type { TransferResponse } from '../../transfer-response.js';
 // so the pure helpers are taken with `jest.requireActual`.
 
 const actual = (): { pairCounterparts: typeof pairCounterparts; transferIdsOf: typeof transferIdsOf } =>
-  jest.requireActual('../../transfer-counterpart.query.js');
+  jest.requireActual('../../../src/bank/transfer-counterpart.query.js');
 
 @Injectable()
 export class TransferCounterpartQuery {

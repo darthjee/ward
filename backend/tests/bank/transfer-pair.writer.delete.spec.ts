@@ -1,10 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/http/error-codes.js';
-import { BillPayment } from '../entities/bill-payment.entity.js';
-import type { Transaction } from '../entities/transaction.entity.js';
 import { buildTransferPair, type TransferPair } from './support/build-transfer-pair.js';
 import { mysqlError } from './support/in-memory-where.js';
 import { archive, codeOf, generate, reconcile, type SideName } from './support/transfer-pair.helpers.js';
+import { BillPayment } from '../../src/bank/entities/bill-payment.entity.js';
+import type { Transaction } from '../../src/bank/entities/transaction.entity.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 // `TransferPairWriter.delete`. `update` lives in `transfer-pair.writer.spec.ts` and
 // `transfer-pair.writer.update-concurrency.spec.ts`.

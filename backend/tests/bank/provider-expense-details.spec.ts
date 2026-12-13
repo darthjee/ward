@@ -4,9 +4,9 @@ import {
   providerExpenseStateOf,
   serializeProviderExpense,
   type ProviderExpenseState,
-} from '../account-types/provider-expense-details.js';
-import type { ProviderExpenseDetailsDto } from '../dto/provider-expense-details.dto.js';
-import { ProviderExpenseDetails } from '../entities/provider-expense-details.entity.js';
+} from '../../src/bank/account-types/provider-expense-details.js';
+import type { ProviderExpenseDetailsDto } from '../../src/bank/dto/provider-expense-details.dto.js';
+import { ProviderExpenseDetails } from '../../src/bank/entities/provider-expense-details.entity.js';
 
 const STORED: ProviderExpenseState = { forAccountant: false, providerTaxId: '12.345.678/0001-90' };
 

@@ -1,4 +1,4 @@
-import { SettingsController } from '../settings.controller.js';
+import { SettingsController } from '../../src/bank/settings.controller.js';
 
 describe('SettingsController', () => {
   it('returns the configured default currency', () => {

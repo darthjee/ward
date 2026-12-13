@@ -1,16 +1,16 @@
 import { BadRequestException } from '@nestjs/common';
-import { StrictValidationPipe } from '../../core/validation/strict-validation.pipe.js';
-import { CreateProviderBillDto } from '../dto/create-provider-bill.dto.js';
-import { ListProviderBillsQueryDto } from '../dto/list-provider-bills-query.dto.js';
-import { UpdateProviderBillDto } from '../dto/update-provider-bill.dto.js';
-import type { ProviderBill } from '../entities/provider-bill.entity.js';
-import { sameDescription } from '../provider-bill-conflicts.js';
+import { CreateProviderBillDto } from '../../src/bank/dto/create-provider-bill.dto.js';
+import { ListProviderBillsQueryDto } from '../../src/bank/dto/list-provider-bills-query.dto.js';
+import { UpdateProviderBillDto } from '../../src/bank/dto/update-provider-bill.dto.js';
+import type { ProviderBill } from '../../src/bank/entities/provider-bill.entity.js';
+import { sameDescription } from '../../src/bank/provider-bill-conflicts.js';
 import {
   defaultProviderBillFields,
   mergeProviderBillFields,
   providerBillFieldsOf,
   type ProviderBillInput,
-} from '../provider-bill-fields.js';
+} from '../../src/bank/provider-bill-fields.js';
+import { StrictValidationPipe } from '../../src/core/validation/strict-validation.pipe.js';
 
 const pipe = new StrictValidationPipe();
 

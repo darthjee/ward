@@ -1,9 +1,9 @@
-import { buildPagination } from '../pagination.js';
-import { handOffMark, serializeLedger, serializeTransaction } from '../transaction-response.js';
-import { pairCounterparts, type TransferLegRow } from '../transfer-counterpart.query.js';
 import { buildAccount } from './account.test-support.js';
-import { Reconciliation } from '../entities/reconciliation.entity.js';
-import { Transaction } from '../entities/transaction.entity.js';
+import { Reconciliation } from '../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../src/bank/entities/transaction.entity.js';
+import { buildPagination } from '../../src/bank/pagination.js';
+import { handOffMark, serializeLedger, serializeTransaction } from '../../src/bank/transaction-response.js';
+import { pairCounterparts, type TransferLegRow } from '../../src/bank/transfer-counterpart.query.js';
 
 const SENT_AT = new Date('2026-11-09T12:00:00Z');
 const provider = buildAccount({ type: 'provider_expense', currency: 'BRL', openingDate: '2026-10-01' });

@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo, InMemoryProviderExpenseDetailsRepo } from './in-memory-bank-repos.js';
-import type { OwnerContext } from '../../../core/owner/owner-context.js';
-import type { AccountantChargeRow, ResolvedMarkRow } from '../../accountant-charges.query.js';
-import { Account } from '../../entities/account.entity.js';
-import { ProviderExpenseDetails } from '../../entities/provider-expense-details.entity.js';
-import { Transaction } from '../../entities/transaction.entity.js';
+import type { AccountantChargeRow, ResolvedMarkRow } from '../../../src/bank/accountant-charges.query.js';
+import { Account } from '../../../src/bank/entities/account.entity.js';
+import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expense-details.entity.js';
+import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
 
 // TypeScript stand-in for the raw SQL of `AccountantChargesQuery`, which the in-memory
 // repositories cannot run. The bank e2e specs swap it in with `jest.mock(...)` (same class name

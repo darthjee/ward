@@ -1,14 +1,14 @@
 import { BadRequestException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/http/error-codes.js';
-import { StrictValidationPipe } from '../../core/validation/strict-validation.pipe.js';
 import {
   CreateReconciliationDto,
   EmptyReconciliationBodyDto,
   RECONCILIATION_TICK_MAX_IDS,
   ReconciliationTicksDto,
   UpdateReconciliationDto,
-} from '../dto/reconciliation.dto.js';
-import { normalizeTicks } from '../reconciliation-ticks.js';
+} from '../../src/bank/dto/reconciliation.dto.js';
+import { normalizeTicks } from '../../src/bank/reconciliation-ticks.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
+import { StrictValidationPipe } from '../../src/core/validation/strict-validation.pipe.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const isoDay = (offsetDays: number): string => new Date(Date.now() + offsetDays * DAY_MS).toISOString().slice(0, 10);

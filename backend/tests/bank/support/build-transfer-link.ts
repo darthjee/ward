@@ -2,11 +2,11 @@ import { HttpException } from '@nestjs/common';
 import { buildReconciliationServices } from './build-reconciliation-services.js';
 import { PaymentGeneratedQuery } from './in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from './in-memory-transfer-counterpart.query.js';
-import { CounterpartTransactionResolver } from '../../counterpart-transaction.resolver.js';
-import type { Account } from '../../entities/account.entity.js';
-import { BillPayment } from '../../entities/bill-payment.entity.js';
-import { Transaction } from '../../entities/transaction.entity.js';
-import { TransferLinkWriter } from '../../transfer-link.writer.js';
+import { CounterpartTransactionResolver } from '../../../src/bank/counterpart-transaction.resolver.js';
+import type { Account } from '../../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import { TransferLinkWriter } from '../../../src/bank/transfer-link.writer.js';
 
 // The `TransferLinkWriter` graph shared by its specs (`transfer-link.writer`,
 // `transfer-link.writer.unlink`). Its lock-recording manager logs every locked read with its mode,

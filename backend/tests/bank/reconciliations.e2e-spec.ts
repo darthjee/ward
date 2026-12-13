@@ -6,10 +6,10 @@ import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { seedOrgRoles } from './support/owner-matrix.js';
 import { reconciliationClient } from './support/reconciliation-e2e.js';
 
-jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
+jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
 
 // Routes, error codes and check order of `api/reconciliations.md`, under both base paths: start,
 // edit, finish, cancel and undo. History, lookup, archived accounts, access and roles live in

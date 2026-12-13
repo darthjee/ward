@@ -1,15 +1,15 @@
 import { ConflictException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
-import { ErrorCodes } from '../../core/http/error-codes.js';
 import {
   accountArchived,
   accountHasTransactions,
   accountNameTaken,
   currencyLocked,
   mapNameClash,
-} from '../account-conflicts.js';
-import { trimToNull } from '../dto/field-validators.js';
-import { bigintTransformer } from '../entities/bigint.transformer.js';
+} from '../../src/bank/account-conflicts.js';
+import { trimToNull } from '../../src/bank/dto/field-validators.js';
+import { bigintTransformer } from '../../src/bank/entities/bigint.transformer.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 describe('bigintTransformer', () => {
   it('writes bigints as decimal strings and keeps null/undefined', () => {

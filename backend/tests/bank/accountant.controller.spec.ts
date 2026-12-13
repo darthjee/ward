@@ -1,11 +1,11 @@
 import { HttpStatus } from '@nestjs/common';
 import { HTTP_CODE_METADATA } from '@nestjs/common/constants.js';
-import { CacheClass } from '../../core/cache/cache-class.js';
-import { CACHE_CLASS_KEY } from '../../core/cache/cache-policy.decorator.js';
-import { AccountantController } from '../accountant.controller.js';
 import { ORGANIZATION, PERSONAL } from './account.test-support.js';
 import { fakeLoader } from './bank-controllers.test-support.js';
-import type { AccountantChargesQueryDto } from '../dto/accountant-charges-query.dto.js';
+import { AccountantController } from '../../src/bank/accountant.controller.js';
+import type { AccountantChargesQueryDto } from '../../src/bank/dto/accountant-charges-query.dto.js';
+import { CacheClass } from '../../src/core/cache/cache-class.js';
+import { CACHE_CLASS_KEY } from '../../src/core/cache/cache-policy.decorator.js';
 
 describe('AccountantController', () => {
   it('delegates the preview with the owner and the validated query', async () => {

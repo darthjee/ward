@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { AccountRoute } from './account-type-e2e.js';
 import { accountTypeSpec, type AccountTypeSpec } from './account-type-spec.js';
 import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
-import type { DebtDetails } from '../../entities/debt-details.entity.js';
+import type { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
 
 // Static data and request helpers shared by the debt account e2e specs (main, `validation`).
 

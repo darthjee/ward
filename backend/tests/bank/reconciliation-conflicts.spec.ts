@@ -1,6 +1,5 @@
 import { ConflictException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
-import { ErrorCodes } from '../../core/http/error-codes.js';
 import {
   accountReconciled,
   concurrentUpdate,
@@ -14,7 +13,8 @@ import {
   reconciliationUnbalanced,
   transactionCleared,
   transactionNotEligible,
-} from '../reconciliation-conflicts.js';
+} from '../../src/bank/reconciliation-conflicts.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 describe('reconciliation conflicts', () => {
   it.each([

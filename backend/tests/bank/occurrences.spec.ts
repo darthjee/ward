@@ -6,7 +6,7 @@ import {
   pastOccurrences,
   shiftWeekend,
   type BillSchedule,
-} from '../occurrence-generator.js';
+} from '../../src/bank/occurrence-generator.js';
 
 const monthly = (overrides: Partial<BillSchedule> = {}): BillSchedule => ({
   frequency: 'monthly',

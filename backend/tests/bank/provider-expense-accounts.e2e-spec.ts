@@ -10,7 +10,6 @@ import {
 } from './support/account-type-scenarios.js';
 import { CONTEXTS } from './support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
-import type { ProviderExpenseResponse } from '../account-types/provider-expense-details.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './support/in-memory-ledger.query.js';
 import { ownerKeysIn } from './support/owner-matrix.js';
@@ -21,11 +20,12 @@ import {
   PROVIDER_ROUTES,
   providerExpenseSpec,
 } from './support/provider-expense-accounts.fixtures.js';
+import type { ProviderExpenseResponse } from '../../src/bank/account-types/provider-expense-details.js';
 
-jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 // Provider-expense accounts (docs/agents/modules/bank/provider-expense.md,
 // docs/agents/backend/routes/bank.md): the generic account routes with `type: provider_expense` and a nested

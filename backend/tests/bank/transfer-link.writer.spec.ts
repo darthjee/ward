@@ -1,9 +1,9 @@
-import { ErrorCodes } from '../../core/http/error-codes.js';
-import { ownerNotFound } from '../../core/validation/parse-id.js';
-import { transactionNotFoundInBody } from '../body-reference-errors.js';
-import type { Transaction } from '../entities/transaction.entity.js';
 import { buildTransferLink, responseOf, type TransferLinkSetup } from './support/build-transfer-link.js';
 import { mysqlError } from './support/in-memory-where.js';
+import { transactionNotFoundInBody } from '../../src/bank/body-reference-errors.js';
+import type { Transaction } from '../../src/bank/entities/transaction.entity.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
+import { ownerNotFound } from '../../src/core/validation/parse-id.js';
 
 // `TransferLinkWriter.link`: the happy path and the rejections. `unlink` lives in
 // `transfer-link.writer.unlink.spec.ts`.

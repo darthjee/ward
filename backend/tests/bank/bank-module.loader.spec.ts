@@ -1,14 +1,14 @@
-import { AccountService } from '../account.service.js';
-import { AccountantService } from '../accountant.service.js';
-import { BankModuleLoader } from '../bank-module.loader.js';
-import { BankModule } from '../bank.module.js';
-import { BillHistoryService } from '../bill-history.service.js';
-import { BillPaymentService } from '../bill-payment.service.js';
-import { BillService } from '../bill.service.js';
-import { CalendarService } from '../calendar.service.js';
-import { ReconciliationService } from '../reconciliation.service.js';
-import { TransactionService } from '../transaction.service.js';
-import { TransferService } from '../transfer.service.js';
+import { AccountService } from '../../src/bank/account.service.js';
+import { AccountantService } from '../../src/bank/accountant.service.js';
+import { BankModuleLoader } from '../../src/bank/bank-module.loader.js';
+import { BankModule } from '../../src/bank/bank.module.js';
+import { BillHistoryService } from '../../src/bank/bill-history.service.js';
+import { BillPaymentService } from '../../src/bank/bill-payment.service.js';
+import { BillService } from '../../src/bank/bill.service.js';
+import { CalendarService } from '../../src/bank/calendar.service.js';
+import { ReconciliationService } from '../../src/bank/reconciliation.service.js';
+import { TransactionService } from '../../src/bank/transaction.service.js';
+import { TransferService } from '../../src/bank/transfer.service.js';
 
 describe('BankModuleLoader', () => {
   it('loads BankModule through the lazy loader and resolves its services', async () => {

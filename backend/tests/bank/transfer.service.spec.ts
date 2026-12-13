@@ -1,10 +1,10 @@
 import { buildAccount, PERSONAL } from './account.test-support.js';
-import { ownerNotFound } from '../../core/validation/parse-id.js';
-import type { CreateTransferDto } from '../dto/create-transfer.dto.js';
-import type { Account } from '../entities/account.entity.js';
-import { TransferDestinationResolver } from '../transfer-destination.resolver.js';
-import { TransferService } from '../transfer.service.js';
 import { matches } from './support/in-memory-where.js';
+import type { CreateTransferDto } from '../../src/bank/dto/create-transfer.dto.js';
+import type { Account } from '../../src/bank/entities/account.entity.js';
+import { TransferDestinationResolver } from '../../src/bank/transfer-destination.resolver.js';
+import { TransferService } from '../../src/bank/transfer.service.js';
+import { ownerNotFound } from '../../src/core/validation/parse-id.js';
 
 const dto = (fields: Partial<CreateTransferDto> = {}): CreateTransferDto =>
   ({ destination_account_id: 2, amount: '10.00', date: '2026-01-10', ...fields });

@@ -1,10 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import { buildAccount, NO_BILLS_SUMMARY } from './account.test-support.js';
-import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
-import { DebtAccountHandler } from '../account-types/debt-account.handler.js';
-import { InvestmentAccountHandler } from '../account-types/investment-account.handler.js';
-import { ProviderExpenseAccountHandler } from '../account-types/provider-expense-account.handler.js';
-import { RegularAccountHandler } from '../account-types/regular-account.handler.js';
+import { AccountTypeRegistry } from '../../src/bank/account-types/account-type.registry.js';
+import { DebtAccountHandler } from '../../src/bank/account-types/debt-account.handler.js';
+import { InvestmentAccountHandler } from '../../src/bank/account-types/investment-account.handler.js';
+import { ProviderExpenseAccountHandler } from '../../src/bank/account-types/provider-expense-account.handler.js';
+import { RegularAccountHandler } from '../../src/bank/account-types/regular-account.handler.js';
 
 const allHandlers = (): AccountTypeRegistry => new AccountTypeRegistry([
   new RegularAccountHandler(),

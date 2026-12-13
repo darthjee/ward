@@ -1,7 +1,7 @@
-import { AccountBalancesQuery } from '../account-balances.query.js';
 import { buildAccount } from './account.test-support.js';
-import { Account } from '../entities/account.entity.js';
-import { Reconciliation } from '../entities/reconciliation.entity.js';
+import { AccountBalancesQuery } from '../../src/bank/account-balances.query.js';
+import { Account } from '../../src/bank/entities/account.entity.js';
+import { Reconciliation } from '../../src/bank/entities/reconciliation.entity.js';
 
 function fakeRepository(rows: unknown[], row?: unknown) {
   const builder = {

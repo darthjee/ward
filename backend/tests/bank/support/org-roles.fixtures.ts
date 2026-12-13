@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { type Body, uniqueName } from './bank-e2e.js';
 import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
-import { OrgRole } from '../../../core/owner/org-role.js';
+import { OrgRole } from '../../../src/core/owner/org-role.js';
 
 // The route / role table of the per-role matrix of #143 (`org-roles.e2e-spec.ts`): every
 // owner-scoped bank write route, with the minimum `@MinOrgRole` it needs and a `setup` that creates

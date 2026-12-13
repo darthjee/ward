@@ -1,9 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/http/error-codes.js';
-import type { AccountantChargeRow, ResolvedMarkRow } from '../accountant-charges.query.js';
-import { AccountantService } from '../accountant.service.js';
 import { ORGANIZATION, PERSONAL } from './account.test-support.js';
-import type { AccountantChargesQueryDto } from '../dto/accountant-charges-query.dto.js';
+import type { AccountantChargeRow, ResolvedMarkRow } from '../../src/bank/accountant-charges.query.js';
+import { AccountantService } from '../../src/bank/accountant.service.js';
+import type { AccountantChargesQueryDto } from '../../src/bank/dto/accountant-charges-query.dto.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 const SENT_AT = new Date('2026-10-01T08:00:00Z');
 const NOW = new Date('2026-11-09T12:00:00.789Z');

@@ -1,5 +1,5 @@
-import type { OwnerContext } from '../../core/owner/owner-context.js';
-import { Account } from '../entities/account.entity.js';
+import { Account } from '../../src/bank/entities/account.entity.js';
+import type { OwnerContext } from '../../src/core/owner/owner-context.js';
 
 export const PERSONAL: OwnerContext = { kind: 'user', userId: 7 };
 export const ORGANIZATION: Extract<OwnerContext, { kind: 'organization' }> = { kind: 'organization', organizationId: 3, role: 'owner' };

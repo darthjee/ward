@@ -1,6 +1,6 @@
-import { billSourceOf } from '../../bill-schedule.js';
-import { BillPayment } from '../../entities/bill-payment.entity.js';
-import { ProviderBill } from '../../entities/provider-bill.entity.js';
+import { billSourceOf } from '../../../src/bank/bill-schedule.js';
+import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
 import { buildAccount } from '../account.test-support.js';
 
 // Fixtures shared by the calendar unit specs (`calendar.occurrences`, `calendar.query`,

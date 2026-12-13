@@ -1,9 +1,9 @@
 import { ForbiddenException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/http/error-codes.js';
-import type { TransactionEdit } from '../transaction.writer.js';
 import { ORGANIZATION } from './account.test-support.js';
 import { buildTransferPair } from './support/build-transfer-pair.js';
 import { archive, codeOf, edit, generate, OTHER, reconcile, type SideName, snapshot } from './support/transfer-pair.helpers.js';
+import type { TransactionEdit } from '../../src/bank/transaction.writer.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 // `TransferPairWriter.update`: the mirrored amount, single-side fields, the lock matrix and the
 // check order. Missing or changed parts and the lock order live in

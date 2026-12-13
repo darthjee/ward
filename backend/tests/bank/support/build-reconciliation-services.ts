@@ -1,17 +1,17 @@
 import { createInMemoryBankRepos } from './in-memory-bank-repos.js';
 import { AccountBalancesQuery } from './in-memory-ledger.query.js';
 import { ReconciliationQuery } from './in-memory-reconciliation.query.js';
-import type { OwnerContext } from '../../../core/owner/owner-context.js';
-import { ownerNotFound } from '../../../core/validation/parse-id.js';
-import { Account } from '../../entities/account.entity.js';
-import { BillPayment } from '../../entities/bill-payment.entity.js';
-import { Reconciliation } from '../../entities/reconciliation.entity.js';
-import { Transaction } from '../../entities/transaction.entity.js';
-import { Transfer } from '../../entities/transfer.entity.js';
-import { ReconciliationLifecycleWriter } from '../../reconciliation-lifecycle.writer.js';
-import { ReconciliationTicksWriter } from '../../reconciliation-ticks.writer.js';
-import { ReconciliationViewer } from '../../reconciliation-viewer.js';
-import { ReconciliationService } from '../../reconciliation.service.js';
+import { Account } from '../../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
+import { ReconciliationLifecycleWriter } from '../../../src/bank/reconciliation-lifecycle.writer.js';
+import { ReconciliationTicksWriter } from '../../../src/bank/reconciliation-ticks.writer.js';
+import { ReconciliationViewer } from '../../../src/bank/reconciliation-viewer.js';
+import { ReconciliationService } from '../../../src/bank/reconciliation.service.js';
+import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
+import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
 import { buildAccount, PERSONAL } from '../account.test-support.js';
 
 const ENTITY_NAMES = new Map<unknown, string>([

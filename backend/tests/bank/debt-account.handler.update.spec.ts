@@ -1,8 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
-import { DebtAccountHandler } from '../account-types/debt-account.handler.js';
-import { defaultDebtState } from '../account-types/debt-details.js';
-import { todayUtc } from '../ledger-date.js';
 import { BRL, debt, stored } from './support/debt-account-handler.fixtures.js';
+import { DebtAccountHandler } from '../../src/bank/account-types/debt-account.handler.js';
+import { defaultDebtState } from '../../src/bank/account-types/debt-details.js';
+import { todayUtc } from '../../src/bank/ledger-date.js';
 
 describe('DebtAccountHandler', () => {
   const handler = new DebtAccountHandler();

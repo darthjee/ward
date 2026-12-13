@@ -6,7 +6,7 @@ import {
   isSupportedCurrency,
   MAX_ABS_MINOR_UNITS,
   parseAmount,
-} from '../currency.js';
+} from '../../src/bank/currency.js';
 
 describe('currency helpers', () => {
   describe('isSupportedCurrency', () => {

@@ -1,4 +1,4 @@
-import { isAllowedLedgerDate, isIsoDate, todayUtc } from '../ledger-date.js';
+import { isAllowedLedgerDate, isIsoDate, todayUtc } from '../../src/bank/ledger-date.js';
 
 describe('ledger dates', () => {
   const now = new Date('2026-11-08T23:30:00Z');

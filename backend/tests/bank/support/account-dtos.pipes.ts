@@ -1,6 +1,6 @@
-import { StrictValidationPipe } from '../../../core/validation/strict-validation.pipe.js';
-import { CreateAccountDto } from '../../dto/create-account.dto.js';
-import { UpdateAccountDto } from '../../dto/update-account.dto.js';
+import { CreateAccountDto } from '../../../src/bank/dto/create-account.dto.js';
+import { UpdateAccountDto } from '../../../src/bank/dto/update-account.dto.js';
+import { StrictValidationPipe } from '../../../src/core/validation/strict-validation.pipe.js';
 
 // Validation helpers shared by the account DTO unit specs (`account-dtos.spec.ts` and
 // `account-dtos.nested.spec.ts`): run a body through the strict pipe as a create or update DTO,

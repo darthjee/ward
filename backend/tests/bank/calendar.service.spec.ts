@@ -1,7 +1,7 @@
 import { PERSONAL } from './account.test-support.js';
-import { billSourceOfProviderBill } from '../bill-schedule.js';
-import { CalendarService } from '../calendar.service.js';
 import { bill, debtSource, payment, providerAccount } from './support/calendar.fixtures.js';
+import { billSourceOfProviderBill } from '../../src/bank/bill-schedule.js';
+import { CalendarService } from '../../src/bank/calendar.service.js';
 
 describe('CalendarService', () => {
   const provSource = (id: number) => billSourceOfProviderBill(

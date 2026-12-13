@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common';
-import { todayUtc } from '../ledger-date.js';
-import { addDays } from '../occurrence-generator.js';
 import { ACCOUNT_NOT_FOUND, type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
 import {
   archive,
@@ -27,13 +25,15 @@ import {
 } from './support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
 import { ownerKeysIn } from './support/owner-matrix.js';
+import { todayUtc } from '../../src/bank/ledger-date.js';
+import { addDays } from '../../src/bank/occurrence-generator.js';
 
-jest.mock('../ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../accountant-charges.query.js', () => jest.requireActual('./support/in-memory-accountant-charges.query.js'));
-jest.mock('../reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../src/bank/accountant-charges.query.js', () => jest.requireActual('./support/in-memory-accountant-charges.query.js'));
+jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
+jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 describe('bill payments - pay (e2e)', () => {
   let app: INestApplication;

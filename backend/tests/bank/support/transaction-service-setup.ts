@@ -1,19 +1,19 @@
 import type { ConflictException } from '@nestjs/common';
-import { ownerNotFound } from '../../../core/validation/parse-id.js';
-import { AccountTypeRegistry } from '../../account-types/account-type.registry.js';
-import { ProviderExpenseAccountHandler } from '../../account-types/provider-expense-account.handler.js';
-import { RegularAccountHandler } from '../../account-types/regular-account.handler.js';
-import { Account } from '../../entities/account.entity.js';
-import { BillPayment } from '../../entities/bill-payment.entity.js';
-import { Reconciliation } from '../../entities/reconciliation.entity.js';
-import { Transaction } from '../../entities/transaction.entity.js';
-import type { LedgerRow } from '../../ledger.query.js';
-import { TransactionService } from '../../transaction.service.js';
+import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
+import { ProviderExpenseAccountHandler } from '../../../src/bank/account-types/provider-expense-account.handler.js';
+import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
+import { Account } from '../../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import type { LedgerRow } from '../../../src/bank/ledger.query.js';
+import { TransactionService } from '../../../src/bank/transaction.service.js';
 import { buildAccount, NO_BILLS_SUMMARY } from '../account.test-support.js';
 import { buildTransactionWriters } from './build-transaction-writers.js';
 import { createInMemoryBankRepo } from './in-memory-bank-repos.js';
 import { PaymentGeneratedQuery } from './in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from './in-memory-transfer-counterpart.query.js';
+import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
 
 /**
  * Builds a stored transaction of the default account (id 5, "Coffee", -12.50).

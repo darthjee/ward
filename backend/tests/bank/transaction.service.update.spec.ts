@@ -1,11 +1,11 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js';
-import { ErrorCodes } from '../../core/http/error-codes.js';
-import type { OwnerContext } from '../../core/owner/owner-context.js';
-import type { Account } from '../entities/account.entity.js';
-import { BillPayment } from '../entities/bill-payment.entity.js';
-import type { Transaction } from '../entities/transaction.entity.js';
 import { buildTransaction, conflictCode, setupTransactionService } from './support/transaction-service-setup.js';
+import type { Account } from '../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../src/bank/entities/bill-payment.entity.js';
+import type { Transaction } from '../../src/bank/entities/transaction.entity.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
+import type { OwnerContext } from '../../src/core/owner/owner-context.js';
 
 // `update`: the edited fields, the accountant mark and the payment-generated rule. The
 // reconciliation locks live in `transaction.service.update-locks.spec.ts`.

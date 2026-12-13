@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { buildPagination, LEDGER_PER_PAGE, parsePage } from '../pagination.js';
+import { buildPagination, LEDGER_PER_PAGE, parsePage } from '../../src/bank/pagination.js';
 
 describe('pagination', () => {
   describe('parsePage', () => {

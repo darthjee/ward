@@ -1,16 +1,16 @@
 import { jest } from '@jest/globals';
 import type { ArgumentsHost, HttpException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/http/error-codes.js';
-import { HttpExceptionFilter } from '../../core/http/http-exception.filter.js';
-import type { LoggerService } from '../../core/logging/logger.service.js';
-import { transactionNotFoundInBody, transferAmountMismatch } from '../body-reference-errors.js';
+import { transactionNotFoundInBody, transferAmountMismatch } from '../../src/bank/body-reference-errors.js';
 import {
   transactionNotLinkable,
   transactionNotLinked,
   transferCounterpartCleared,
   transferDirectionFixed,
   transferZeroAmount,
-} from '../transfer-conflicts.js';
+} from '../../src/bank/transfer-conflicts.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
+import { HttpExceptionFilter } from '../../src/core/http/http-exception.filter.js';
+import type { LoggerService } from '../../src/core/logging/logger.service.js';
 
 const filteredBody = (exception: HttpException): unknown => {
   const json = jest.fn();

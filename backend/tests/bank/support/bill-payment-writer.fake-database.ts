@@ -1,10 +1,10 @@
-import { BillPaymentWriter, type PaymentTarget } from '../../bill-payment.writer.js';
-import { Account } from '../../entities/account.entity.js';
-import { ProviderBill } from '../../entities/provider-bill.entity.js';
-import { Reconciliation } from '../../entities/reconciliation.entity.js';
-import { Transaction } from '../../entities/transaction.entity.js';
-import { Transfer } from '../../entities/transfer.entity.js';
-import type { PaymentCommand } from '../../payment-body.js';
+import { BillPaymentWriter, type PaymentTarget } from '../../../src/bank/bill-payment.writer.js';
+import { Account } from '../../../src/bank/entities/account.entity.js';
+import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
+import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
+import type { PaymentCommand } from '../../../src/bank/payment-body.js';
 
 // Shared by the `BillPaymentWriter` unit specs (`bill-payment.writer`, `bill-payment.writer.undo-locks`).
 

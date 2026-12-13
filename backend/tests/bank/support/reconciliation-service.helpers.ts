@@ -1,7 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import { buildReconciliationServices, type ReconciliationServices } from './build-reconciliation-services.js';
 import { ReconciliationQuery } from './in-memory-reconciliation.query.js';
-import { ReconciliationTicksDto } from '../../dto/reconciliation.dto.js';
+import { ReconciliationTicksDto } from '../../../src/bank/dto/reconciliation.dto.js';
 
 // Shared by the `ReconciliationService` unit specs (`reconciliation.service`,
 // `reconciliation.service.tick`, `reconciliation.service.finish`).

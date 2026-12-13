@@ -1,5 +1,5 @@
-import { TransactionWriter } from '../../transaction.writer.js';
-import { TransferPairWriter } from '../../transfer-pair.writer.js';
+import { TransactionWriter } from '../../../src/bank/transaction.writer.js';
+import { TransferPairWriter } from '../../../src/bank/transfer-pair.writer.js';
 
 /** The collaborators shared by `TransferPairWriter` and `TransactionWriter`. */
 export interface WriterCollaborators {

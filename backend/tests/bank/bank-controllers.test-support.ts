@@ -1,4 +1,4 @@
-import type { BankModuleLoader } from '../bank-module.loader.js';
+import type { BankModuleLoader } from '../../src/bank/bank-module.loader.js';
 
 export function fakeLoader() {
   const accounts = {

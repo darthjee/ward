@@ -4,7 +4,7 @@ import {
   reconciliationDifference,
   reconciliationStatus,
   sumToBigInt,
-} from '../reconciliation-balance.js';
+} from '../../src/bank/reconciliation-balance.js';
 
 describe('sumToBigInt', () => {
   it('converts a SQL SUM string to bigint', () => {

@@ -1,4 +1,4 @@
-import { buildBankConfig } from '../bank.config.js';
+import { buildBankConfig } from '../../src/bank/bank.config.js';
 
 function fakeConfigService(values: Record<string, string | undefined>) {
   return { get: jest.fn((key: string) => values[key]) } as never;
