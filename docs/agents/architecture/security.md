@@ -7,7 +7,7 @@ frontend. Per-module details (JWT, refresh tokens, admin authorization) live in
 Organization roles (`owner` / `admin` / `user`, `@MinOrgRole`, 404 before a uniform 403, no
 `is_admin` bypass) are described in
 [Organizations → Roles](../modules/auth/organizations.md#roles) and
-[Security rules](../modules/auth/organizations.md#security-rules).
+[Security rules](../modules/auth/organizations/security.md#security-rules).
 
 ## CSRF
 

@@ -85,7 +85,7 @@ Every FK between these tables is real (same module). Column detail lives in each
 
   The proxy adds the external `/api` prefix (`/api/bank/accounts.json`). Both prefixes serve the
   same logic; the owner comes from the route through `OwnerContextGuard` (see
-  [Organizations → Owner-context mechanism](auth/organizations.md#owner-context-mechanism)).
+  [Organizations → Owner-context mechanism](auth/organizations/owner-context.md#owner-context-mechanism)).
 - **Account-name uniqueness is per owner**: the same name in Personal and in an organization (or
   in two organizations) is allowed.
 - **Same owner only** — money moving between a personal and an organization account takes two
