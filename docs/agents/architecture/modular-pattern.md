@@ -57,7 +57,7 @@ export class WidgetsController {
 module lists it in its own `providers` (it is stateless; Nest's `LazyModuleLoader` caches the
 loaded module). Testing: a lazily loaded module ignores `Test.createTestingModule` overrides, so
 e2e specs use `NestFactory.create` with a `@Global()` fake `DataSource` (see
-`src/bank/tests/support/build-bank-test-app.ts`).
+`tests/bank/support/build-bank-test-app.ts`).
 
 Nest instantiates (and thereafter caches) that module's DI graph on first hit, not at
 application boot — this is what actually reduces startup footprint for modules nobody has
