@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
+import { todayUtc } from '../../../src/bank/ledger-date.js';
 import { ACCOUNT_NOT_FOUND, type Body, CONTEXTS, CURRENCY_MISMATCH, uniqueName } from '../support/bank-e2e.js';
 import { ALICE, ALICE_ORG, base, BOB, buildBankTestApp, createAccount, send, withoutTimestamp } from '../support/build-bank-test-app.js';
 import { ownerKeysIn } from '../support/owner-matrix.js';
-import { todayUtc } from '../../../src/bank/ledger-date.js';
 
 jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));

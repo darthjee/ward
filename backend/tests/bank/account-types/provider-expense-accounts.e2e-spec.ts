@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import type { ProviderExpenseResponse } from '../../../src/bank/account-types/provider-expense-details.js';
 import { describeCaching, describeUniform404 } from '../support/account-type-e2e.js';
 import {
   describeArchivedAccount,
@@ -20,7 +21,6 @@ import {
   PROVIDER_ROUTES,
   providerExpenseSpec,
 } from '../support/provider-expense-accounts.fixtures.js';
-import type { ProviderExpenseResponse } from '../../../src/bank/account-types/provider-expense-details.js';
 
 jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
