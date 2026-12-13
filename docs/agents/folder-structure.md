@@ -82,7 +82,7 @@
 
 | Subdirectory / File | Description |
 |---|---|
-| `architecture/` | Per-area architecture pages (`proxy.md`, `frontend.md`, `backend.md`, `modular-pattern.md`, `infra.md`) |
+| `architecture/` | Per-area architecture pages (`proxy.md`, `frontend.md` with `frontend/auth-flow.md`, `frontend/user-approval.md`, `frontend/owner-context.md`, `frontend/api-errors.md`, `backend.md`, `modular-pattern.md`, `infra.md`, `caching.md`, `security.md`) |
 | `modules/` | One page per backend module (tier, entities, events, config, rules), plus `<module>/<topic>.md` sub-pages — `auth.md` (+ `auth/routes.md`, `auth/entities.md`, `auth/jwt-refresh.md`, `auth/device-authorization.md`, `auth/admin-and-events.md`, `auth/user-approval.md`, `auth/organizations.md`), `mail.md` and `bank.md` (+ `bank/accounts.md`, `transactions.md`, `debt.md`, `investment.md`, `provider-expense.md`, `bills.md` with `bills/provider-bills.md`, `bills/payments.md`, `bills/calendar.md`, `ui.md` with `ui/linked-transfers.md`, `ui/reconciliation.md`, `ui/providers-and-bills.md`, `ui/calendar.md`) today; each domain module adds its own |
 | `specs/` | Temporary per-feature spec folders (`specs/<feature>/`), listed in and governed by `specs.md`; each is deleted once its feature is folded into the permanent docs |
 | `plans/` | Implementation plans, one directory per issue |

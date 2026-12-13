@@ -7,7 +7,7 @@ not in `bank`. Part of the [Auth module](../auth.md).
 Related pages, not duplicated here:
 
 - [Auth routes](../../backend/routes/auth/organizations.md) — per-endpoint behavior.
-- [Frontend](../../architecture/frontend.md#owner-context-organizations) — context switcher,
+- [Frontend](../../architecture/frontend/owner-context.md) — context switcher,
   remembered context, router.
 - [Bank module](../bank.md) — the first user-or-organization-owned module and its
   [ownership contract](../bank.md#bank-ownership-contract).
@@ -119,7 +119,7 @@ and **enforced on every request**. The roles are ranked `user` < `admin` < `owne
   organization**. With zero organizations it shows only Personal and Create organization.
 - When no context is in the URL (for example right after login), the UI uses the last used
   context remembered in the browser, otherwise Personal. The frontend mechanics are in
-  [Frontend → Owner context](../../architecture/frontend.md#owner-context-organizations).
+  [Frontend → Owner context](../../architecture/frontend/owner-context.md).
 
 ## Data ownership
 
@@ -281,11 +281,11 @@ User-owned modules keep the usual per-user checks.
 - **Many organizations** — no cap per user. Rate-limiting `POST /orgs.json` is the
   *Organization-creation rate limit* epic ([#84](https://github.com/darthjee/ward/issues/84)).
 - **Stale remembered context** — an organization the user no longer belongs to is dropped by
-  the frontend (see [Frontend](../../architecture/frontend.md#owner-context-organizations)) and
+  the frontend (see [Frontend](../../architecture/frontend/owner-context.md)) and
   the UI falls back to Personal.
 - **Role changed mid-session** — the backend re-reads the role on every request, so a change
   applies at once. The frontend refreshes its copy of the role on any 403 (see
-  [Frontend](../../architecture/frontend.md#owner-context-organizations)).
+  [Frontend](../../architecture/frontend/owner-context.md)).
 - **A `user` cannot undo their own mistakes** — deleting a record and undoing a payment need
   `admin`, even for a record the `user` created. Authorship is deferred to the *Authorship /
   audit trail* epic ([#95](https://github.com/darthjee/ward/issues/95)).

@@ -9,7 +9,7 @@ A second way to log in, alongside the [JWT/refresh-token flow](jwt-refresh.md): 
 username, then polls until that device approves or denies it. The frontend's login modal
 (`LoginModal`) is the single entry point for this — standalone login/register pages no longer
 exist; the requester picks the "authorize with a logged-in device" mode instead of typing a
-password — see `docs/agents/architecture/frontend.md`'s "Auth flow" section for the frontend side.
+password — see `docs/agents/architecture/frontend/auth-flow.md` for the frontend side.
 
 ### Entity
 
