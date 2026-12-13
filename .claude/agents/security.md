@@ -38,7 +38,8 @@ You will be given a list of changed files and/or a diff. Review them.
 1. **Authentication/authorization gaps** — does any new route that should require a logged-in
    user actually check for one? Is any newly-added `AllowAny`-equivalent justified by the
    endpoint's genuinely public nature? For **organization roles** (see
-   `docs/agents/modules/auth/organizations.md` → *Roles* / *Security rules*):
+   `docs/agents/modules/auth/organizations.md` → *Roles* /
+   `docs/agents/modules/auth/organizations/security.md` → *Security rules*):
    - every owner-scoped write route declares a minimum role with `@MinOrgRole` (enforced by
      `OwnerContextGuard`); organization routes outside that mechanism check it in the service
      (as `OrganizationService.rename`), and record-dependent rules (payment-generated

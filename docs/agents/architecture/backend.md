@@ -170,7 +170,7 @@ JWT itself. See `docs/agents/modules/auth/admin-and-events.md` ("Admin authoriza
 Organization roles are a separate mechanism: `OwnerContextGuard` reads the route's
 `@MinOrgRole(role)` after resolving the owner context (404 first) and throws the uniform
 `403 FORBIDDEN` when the member's role is too low. Ward's global `isAdmin` never bypasses it.
-See [Organizations → Owner-context mechanism](../modules/auth/organizations.md#owner-context-mechanism).
+See [Organizations → Owner-context mechanism](../modules/auth/organizations/owner-context.md#owner-context-mechanism).
 
 ## Error responses
 
