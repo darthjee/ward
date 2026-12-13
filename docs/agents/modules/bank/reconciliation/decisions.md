@@ -48,5 +48,5 @@ Follow-up epics:
 - Statement audit log (who started, ticked, finished, undid and cancelled a statement; overlaps
   [#95](https://github.com/darthjee/ward/issues/95)): [#177](https://github.com/darthjee/ward/issues/177)
 - Cross-account reconciliation of linked transfers (each side clears against its own statement;
-  the counterpart only shows as a marker, see [Transfers](../transfers.md#pair-rule))
+  the counterpart only shows as a marker, see [Transfers](../transfers/model.md#pair-rule))
 - Currency conversion: [#88](https://github.com/darthjee/ward/issues/88)

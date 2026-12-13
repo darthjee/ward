@@ -46,7 +46,7 @@ Part of [Reconciliation](../reconciliation.md). The statement lifecycle, the loc
 ### Pair rule (linked transfers)
 
 The matrix above is per row. A row that is one side of a linked
-[transfer](../transfers.md#pair-rule) adds the **pair rule**: an operation that touches both sides
+[transfer](../transfers/model.md#pair-rule) adds the **pair rule**: an operation that touches both sides
 checks both. A mirrored `amount` edit or a delete-both answers `409 TRANSFER_COUNTERPART_CLEARED`
 when the **other** side is cleared (`TRANSACTION_CLEARED` when the edited row itself is), and
 `date` / `description` / `notes` edits check only the edited side. Ticking, unticking, finishing
