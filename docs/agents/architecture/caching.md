@@ -47,7 +47,7 @@ How to pick one:
 - When in doubt, choose `never`.
 
 **Enforcement:** a backend spec walks every registered controller route and fails when a route
-declares no class (`backend/src/core/tests/cache/cache-policy.coverage.spec.ts`).
+declares no class (`backend/tests/core/cache/cache-policy.coverage.spec.ts`).
 A route with no class is never cached (no `X-Cache-Allow`), but the spec still fails. The
 `cache` agent also reviews, read-only, that every endpoint declares a class, that
 `public`/`user-scoped` GETs send `X-Cache-Allow`, and that `never` endpoints and writes send

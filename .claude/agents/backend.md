@@ -144,12 +144,12 @@ description). Not required in `tests/` files.
 ### Tests (Jest)
 
 - Spec location is transitional while specs move to `backend/tests/` (Epic #253). Specs for
-  modules already moved (so far only `health`) live in `backend/tests/<module>/`, mirroring the
-  old `tests/` subtree and importing from `src/` with plain relative `.js` imports (e.g.
-  `../../src/health/health.service.js`). Specs for every other module stay in
-  `src/<module>/tests/` (or `src/core/tests/<group>/`, mirroring the `src/core/<group>/`
-  sub-folder of the file under test) until that module's sub-issue moves them. Specs are never
-  colocated directly next to the source file.
+  modules already moved (so far `health` and `core`) live in `backend/tests/<module>/`, mirroring
+  the old `tests/` subtree (for `core`, `tests/core/<group>/` follows the `src/core/<group>/`
+  sub-folder of the file under test) and importing from `src/` with plain relative `.js` imports
+  (e.g. `../../src/health/health.service.js`). Specs for every other module stay in
+  `src/<module>/tests/` until that module's sub-issue moves them. Specs are never colocated
+  directly next to the source file.
 - No live database in CI (`backend_tests` has no DB service container yet) — inject mocked/fake
   TypeORM repositories (`overrideProvider(getRepositoryToken(Entity)).useValue(...)` in e2e
   specs, or plain `jest.fn()`-based doubles in unit specs) rather than hitting MySQL. Add a
