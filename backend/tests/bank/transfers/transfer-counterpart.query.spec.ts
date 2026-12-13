@@ -1,5 +1,5 @@
-import { PERSONAL, ORGANIZATION } from '../account.test-support.js';
 import { pairCounterparts, TransferCounterpartQuery, type TransferLegRow } from '../../../src/bank/transfer-counterpart.query.js';
+import { PERSONAL, ORGANIZATION } from '../account.test-support.js';
 
 const leg = (fields: Partial<TransferLegRow>): TransferLegRow => ({
   id: 1, transferId: 10, accountId: 3, accountName: 'Savings', accountType: 'investment', accountArchived: false, cleared: false, ...fields,

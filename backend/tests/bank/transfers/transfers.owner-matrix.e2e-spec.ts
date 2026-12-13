@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { OrgRole } from '../../../src/core/owner/org-role.js';
 import { ALICE_ORG, base, buildBankTestApp, send, withoutTimestamp } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import {
@@ -10,7 +11,6 @@ import {
   type OwnerFixtures,
 } from '../support/owner-matrix.js';
 import { errorBody, transferE2e } from '../support/transfers-e2e.js';
-import { OrgRole } from '../../../src/core/owner/org-role.js';
 
 jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
