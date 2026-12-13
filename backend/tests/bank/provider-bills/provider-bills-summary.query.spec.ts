@@ -1,4 +1,4 @@
-import { ProviderBillsSummaryQuery } from '../../src/bank/provider-bills-summary.query.js';
+import { ProviderBillsSummaryQuery } from '../../../src/bank/provider-bills-summary.query.js';
 
 function fakeRepository(rows: unknown[]) {
   const builder = {

@@ -1,8 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
-import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js';
-import { createInMemoryBankRepos, type InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { ProviderBillResolver } from '../../src/bank/provider-bill.resolver.js';
-import { ownerNotFound } from '../../src/core/validation/parse-id.js';
+import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';
+import { createInMemoryBankRepos, type InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { ProviderBillResolver } from '../../../src/bank/provider-bill.resolver.js';
+import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
 
 describe('ProviderBillResolver', () => {
   let counter = 0;
