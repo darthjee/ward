@@ -1,15 +1,15 @@
 import type { INestApplication } from '@nestjs/common';
-import { ALICE, base, buildBankTestApp, send, withoutTimestamp } from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { createOwnerFixtures, NOT_FOUND_CASES, type OwnerFixtures } from './support/owner-matrix.js';
-import { transactionPath } from './support/transactions-e2e.js';
+import { ALICE, base, buildBankTestApp, send, withoutTimestamp } from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { createOwnerFixtures, NOT_FOUND_CASES, type OwnerFixtures } from '../support/owner-matrix.js';
+import { transactionPath } from '../support/transactions-e2e.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 type Method = 'get' | 'post' | 'patch' | 'delete';
 type TransactionKey = keyof OwnerFixtures['transactions'];

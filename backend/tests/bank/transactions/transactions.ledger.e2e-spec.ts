@@ -1,17 +1,17 @@
 import type { INestApplication } from '@nestjs/common';
-import { ALICE, ALICE_ORG, buildBankTestApp, send } from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { ownerKeysIn } from './support/owner-matrix.js';
-import { reconciliationClient } from './support/reconciliation-e2e.js';
-import { DAY_MS, newTransactionAccount, transactionPath } from './support/transactions-e2e.js';
-import { Transaction } from '../../src/bank/entities/transaction.entity.js';
+import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import { ALICE, ALICE_ORG, buildBankTestApp, send } from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { ownerKeysIn } from '../support/owner-matrix.js';
+import { reconciliationClient } from '../support/reconciliation-e2e.js';
+import { DAY_MS, newTransactionAccount, transactionPath } from '../support/transactions-e2e.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 describe('bank transaction routes (e2e)', () => {
   let app: INestApplication;
