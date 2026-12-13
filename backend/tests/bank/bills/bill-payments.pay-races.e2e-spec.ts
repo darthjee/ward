@@ -1,16 +1,16 @@
 import type { INestApplication } from '@nestjs/common';
-import { ACCOUNT_NOT_FOUND, CONTEXTS } from './support/bank-e2e.js';
-import { billPaymentPath, createBill, debt, paid, pay, provider, regular } from './support/bill-payments.fixtures.js';
-import { ledgerOf } from './support/bill-payments.repo-queries.js';
-import { ALICE, beforeNextTransaction, buildBankTestApp, NOT_FOUND_BODY, send, withoutTimestamp } from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
+import { ACCOUNT_NOT_FOUND, CONTEXTS } from '../support/bank-e2e.js';
+import { billPaymentPath, createBill, debt, paid, pay, provider, regular } from '../support/bill-payments.fixtures.js';
+import { ledgerOf } from '../support/bill-payments.repo-queries.js';
+import { ALICE, beforeNextTransaction, buildBankTestApp, NOT_FOUND_BODY, send, withoutTimestamp } from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/accountant-charges.query.js', () => jest.requireActual('./support/in-memory-accountant-charges.query.js'));
-jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/accountant-charges.query.js', () => jest.requireActual('../support/in-memory-accountant-charges.query.js'));
+jest.mock('../../../src/bank/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // Pay races: the archive and delete checks are repeated under row locks inside the write.
 
