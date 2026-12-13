@@ -1,9 +1,9 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
-import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js';
-import { mysqlError } from './support/in-memory-where.js';
-import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from './support/transaction-service-setup.js';
-import { BillPayment } from '../../src/bank/entities/bill-payment.entity.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
+import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { ErrorCodes } from '../../../src/core/http/error-codes.js';
+import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';
+import { mysqlError } from '../support/in-memory-where.js';
+import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from '../support/transaction-service-setup.js';
 
 // `update` under the reconciliation locks: lock order, error precedence and the cleared / ticked
 // rows. The rest of `update` lives in `transaction.service.update.spec.ts`.

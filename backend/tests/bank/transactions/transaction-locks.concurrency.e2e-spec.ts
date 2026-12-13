@@ -1,25 +1,25 @@
 import type { INestApplication } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
-import { CONTEXTS } from './support/bank-e2e.js';
+import { CONTEXTS } from '../support/bank-e2e.js';
 import {
   ALICE,
   beforeNextTransaction,
   buildBankTestApp,
   send,
   type BankTestApp,
-} from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { mysqlError } from './support/in-memory-where.js';
-import { STATEMENT_DATE } from './support/lock-states-e2e.js';
-import { seedOrgRoles } from './support/owner-matrix.js';
-import { STATEMENT_BALANCE, transactionLockE2e } from './support/transaction-locks-e2e.js';
+} from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { mysqlError } from '../support/in-memory-where.js';
+import { STATEMENT_DATE } from '../support/lock-states-e2e.js';
+import { seedOrgRoles } from '../support/owner-matrix.js';
+import { STATEMENT_BALANCE, transactionLockE2e } from '../support/transaction-locks-e2e.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // The reconciliation of created and edited rows, mass assignment, and the concurrency and lock-taking
 // cases of `PATCH` and `DELETE .../transactions/:id.json` (the lock matrix itself lives in

@@ -1,11 +1,11 @@
-import { PERSONAL } from './account.test-support.js';
-import { buildReconciliationServices } from './support/build-reconciliation-services.js';
-import { buildTransactionWriters } from './support/build-transaction-writers.js';
-import { PaymentGeneratedQuery } from './support/in-memory-payment-generated.query.js';
-import { TransferCounterpartQuery } from './support/in-memory-transfer-counterpart.query.js';
-import { AccountTypeRegistry } from '../../src/bank/account-types/account-type.registry.js';
-import { RegularAccountHandler } from '../../src/bank/account-types/regular-account.handler.js';
-import type { Transaction } from '../../src/bank/entities/transaction.entity.js';
+import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
+import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
+import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import { PERSONAL } from '../account.test-support.js';
+import { buildReconciliationServices } from '../support/build-reconciliation-services.js';
+import { buildTransactionWriters } from '../support/build-transaction-writers.js';
+import { PaymentGeneratedQuery } from '../support/in-memory-payment-generated.query.js';
+import { TransferCounterpartQuery } from '../support/in-memory-transfer-counterpart.query.js';
 
 async function setup() {
   const context = buildReconciliationServices();

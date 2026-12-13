@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
-import { buildAccount, PERSONAL } from './account.test-support.js';
-import { buildTransaction, row, setupTransactionService } from './support/transaction-service-setup.js';
+import { buildAccount, PERSONAL } from '../account.test-support.js';
+import { buildTransaction, row, setupTransactionService } from '../support/transaction-service-setup.js';
 
 describe('TransactionService', () => {
   describe('ledger', () => {
