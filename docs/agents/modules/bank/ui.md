@@ -4,7 +4,7 @@ Index of the bank pages: the Bank menu, one submenu per account type, the provid
 Add / edit bill, Bill history, the accountant hand-off and the Calendar. Part of the
 [Bank module](../bank.md). The cross-cutting
 frontend mechanics (context in the URL, router tables, section registry, remembered context)
-are in [Frontend → Owner context](../../architecture/frontend.md#owner-context-organizations).
+are in [Frontend → Owner context](../../architecture/frontend/owner-context.md).
 Code: `frontend/assets/js/components/resources/bank/` and
 `components/common/header/bankMenu/`.
 
@@ -38,7 +38,7 @@ Code: `frontend/assets/js/components/resources/bank/` and
   (account New / Edit / Archive / Unarchive / Delete, transaction and bill Delete, payment
   Undo, organization Rename), and admin-only pages opened by URL show a permission message
   instead. The list and the mechanics are in
-  [Frontend → Owner context](../../architecture/frontend.md#owner-context-organizations); the
+  [Frontend → Owner context](../../architecture/frontend/owner-context.md); the
   rules are in [Organizations → Roles](../auth/organizations.md#roles).
 
 ## Display locale

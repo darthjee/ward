@@ -19,7 +19,7 @@ Related pages, not duplicated here:
 - [Admin routes](../../backend/routes/admin.md) — search filter, approve, deny.
 - [Security](../../architecture/security.md#session-lookup-gate) — non-disclosure, races,
   accepted risks.
-- [Frontend](../../architecture/frontend.md#user-approval) — pending state, awaiting-approval
+- [Frontend](../../architecture/frontend/user-approval.md) — pending state, awaiting-approval
   view, admin review UI.
 
 ## Statuses
