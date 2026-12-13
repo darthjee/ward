@@ -139,8 +139,8 @@ description). Not required in `tests/` files.
 
 ### Tests (Jest)
 
-- Spec files live in `src/<module>/tests/` (or `src/core/tests/`, `src/health/tests/` for
-  core/non-module code), never colocated directly next to the source file.
+- Spec files live in `src/<module>/tests/` (or `tests/core/`, `tests/health/` for the code
+  already moved, Epic #253), never colocated directly next to the source file.
 - No live database in CI (`backend_tests` has no DB service container yet) — inject mocked/fake
   TypeORM repositories (`overrideProvider(getRepositoryToken(Entity)).useValue(...)` in e2e
   specs, or plain `jest.fn()`-based doubles in unit specs) rather than hitting MySQL. Add a
