@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
-import { buildTransferLink, responseOf, type TransferLinkSetup } from './support/build-transfer-link.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
+import { ErrorCodes } from '../../../src/core/http/error-codes.js';
+import { buildTransferLink, responseOf, type TransferLinkSetup } from '../support/build-transfer-link.js';
 
 // `TransferLinkWriter.unlink`. `link` lives in `transfer-link.writer.spec.ts`.
 
