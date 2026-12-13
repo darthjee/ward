@@ -20,7 +20,7 @@ A provider holds N provider bills, each recurring or one-off.
 |---|---|
 | [bank/accounts.md](bank/accounts.md) | Common account fields, name uniqueness, archive vs delete, regular accounts, data sensitivity |
 | [bank/transactions.md](bank/transactions.md) | Ledger, opening anchor, computed balances, `Transaction`, currency, categories, settings |
-| [bank/transfers.md](bank/transfers.md) | Linked transfers: scope, link model, creating a transfer, mirrored edit and delete-both, the pair rule over the lock matrix, link / unlink, roles and the `transfer` field, caching, alternatives |
+| [bank/transfers.md](bank/transfers.md) | Linked transfers: scope, link model and pair rule, operations, concurrency, roles, caching, alternatives (index plus `transfers/` sub-docs: model, operations, cross-cutting) |
 | [bank/debt.md](bank/debt.md) | Debt accounts: fields, sign rules, payments and interest, instalments as bills |
 | [bank/investment.md](bank/investment.md) | Investment accounts: ledger as current value, movements, informational fields |
 | [bank/provider-expense.md](bank/provider-expense.md) | Provider-expense accounts: payable ledger, provider fields, the accountant hand-off |
@@ -133,7 +133,7 @@ Personal routes carry no owner in the URL, so a shared cache would leak data bet
 no bank route may ever be `public`. None goes into Navi's warm-up.
 
 Bank writes invalidate the whole owner prefix; transfer writes rely on that, see
-[Transfers → Caching](bank/transfers.md#caching).
+[Transfers → Caching](bank/transfers/cross-cutting.md#caching).
 
 ## Module shape
 

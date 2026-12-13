@@ -31,7 +31,7 @@ these routes: [Bank — Transfers](../../../modules/bank/transfers.md).
 - Source of type `provider_expense` → `404`; a destination that is missing, of another owner,
   `provider_expense` or **archived** → one uniform `422 ACCOUNT_NOT_FOUND`; an archived source →
   `409 ACCOUNT_ARCHIVED`, checked after the destination. Full check order and the lock sequence:
-  [Bank — Transfers](../../../modules/bank/transfers.md#creating-a-transfer).
+  [Bank — Transfers](../../../modules/bank/transfers/operations.md#creating-a-transfer).
 - Min role `user` (see [Minimum role](../bank.md#minimum-role)), `never` cached (`X-Skip-Cache`),
   invalidates the owner's prefix (class-level, from `@OwnerScopedController`). No new GET route;
   nothing for Navi.

@@ -74,7 +74,7 @@ The project's first paginated route; the `pagination` block is the convention fo
 
 A row with a `transfer` (a linked transfer or a bill-payment pair) is edited and deleted through
 the routes above, and the rules apply to the **pair**; rows without a `transfer` are unchanged.
-Rules and lock order: [Bank — Transfers](../../../modules/bank/transfers.md#edit-and-delete).
+Rules and lock order: [Bank — Transfers](../../../modules/bank/transfers/operations.md#edit-and-delete).
 
 | Route | Case | Response |
 |---|---|---|

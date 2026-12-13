@@ -108,7 +108,7 @@ Invalidation is **declared by the backend and carried out by the proxy**, throug
 (create, mirrored `PATCH`, delete-both, link, unlink) clears both ledgers, both account details
 and the account lists in one go. If bank ever moves to per-account invalidation, **every
 transfer write must list both accounts' paths**; see
-[Bank — Transfers → Caching](../modules/bank/transfers.md#caching).
+[Bank — Transfers → Caching](../modules/bank/transfers/cross-cutting.md#caching).
 
 **Backend: declaration.** Every write route (any method other than GET/HEAD) declares which
 cached GET paths it changes. The decorators live in `backend/src/core/cache/cache-invalidation.decorator.ts`:
