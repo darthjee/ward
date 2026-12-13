@@ -1,15 +1,15 @@
 import type { INestApplication } from '@nestjs/common';
-import { describeRequestLogging } from './support/account-type-e2e.js';
-import { itAcceptsNestedBodies, itRejectsNestedBodies } from './support/account-type-validation.js';
-import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
-import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { investmentSpec, KINDS } from './support/investment-accounts.fixtures.js';
+import { describeRequestLogging } from '../support/account-type-e2e.js';
+import { itAcceptsNestedBodies, itRejectsNestedBodies } from '../support/account-type-validation.js';
+import { type Body, CONTEXTS, uniqueName } from '../support/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { investmentSpec, KINDS } from '../support/investment-accounts.fixtures.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // Investment accounts: the validation of the nested `investment` object (and of the debt object next
 // to it), on create and PATCH, in both owner contexts; and the request / response logging guard.

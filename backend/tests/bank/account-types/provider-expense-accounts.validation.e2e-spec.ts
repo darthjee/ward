@@ -1,14 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
-import { itRejectsNestedBodies } from './support/account-type-validation.js';
-import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
-import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { providerExpenseSpec, SCHEDULE_FIELDS } from './support/provider-expense-accounts.fixtures.js';
+import { itRejectsNestedBodies } from '../support/account-type-validation.js';
+import { type Body, CONTEXTS, uniqueName } from '../support/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { providerExpenseSpec, SCHEDULE_FIELDS } from '../support/provider-expense-accounts.fixtures.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // Provider-expense accounts: the validation of the nested `provider_expense` object (and of the
 // nested objects of the other types next to it), on create and PATCH, in both owner contexts.

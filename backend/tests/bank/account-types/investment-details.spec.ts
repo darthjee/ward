@@ -6,9 +6,9 @@ import {
   mergeInvestmentState,
   serializeInvestmentState,
   type InvestmentState,
-} from '../../src/bank/account-types/investment-details.js';
-import type { InvestmentDetailsDto } from '../../src/bank/dto/investment-details.dto.js';
-import { InvestmentDetails } from '../../src/bank/entities/investment-details.entity.js';
+} from '../../../src/bank/account-types/investment-details.js';
+import type { InvestmentDetailsDto } from '../../../src/bank/dto/investment-details.dto.js';
+import { InvestmentDetails } from '../../../src/bank/entities/investment-details.entity.js';
 
 const FULL: InvestmentState = {
   kind: 'fixed_income',
