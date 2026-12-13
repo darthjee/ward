@@ -28,7 +28,7 @@ A provider holds N provider bills, each recurring or one-off.
 | [bank/bills/provider-bills.md](bank/bills/provider-bills.md) | The `ProviderBill` entity and kinds, schedule fields, one-off bills (`bills.json` projection) |
 | [bank/bills/payments.md](bank/bills/payments.md) | Paying, skipping and undoing, payment keys, validation, bill history |
 | [bank/bills/calendar.md](bank/bills/calendar.md) | Recurrence rules and the occurrence shape |
-| [bank/reconciliation.md](bank/reconciliation.md) | Statement checkpoints, cleared transactions and their lock, the lock matrix, concurrency |
+| [bank/reconciliation.md](bank/reconciliation.md) | Statement checkpoints, cleared transactions and their lock, the lock matrix, concurrency (index plus `reconciliation/` sub-docs: model, lifecycle and locks, operations, decisions) |
 | [bank/ui.md](bank/ui.md) | Index of the bank pages: context and links, Bank menu, shared pages, Accounts, Debts, Investments |
 | [bank/ui/linked-transfers.md](bank/ui/linked-transfers.md) | Link / unlink, the Transfer button and form, linked rows |
 | [bank/ui/reconciliation.md](bank/ui/reconciliation.md) | The reconciliation UI: statement form, reconcile mode, history, markers and locks |

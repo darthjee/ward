@@ -72,7 +72,7 @@ and the balance on 1 Nov is still 10,000.
 before the anchor, instead of surfacing as a mismatch against the bank statement. Matching the
 ledger against a bank statement is [reconciliation](reconciliation.md): once any statement exists
 for the account, `openingDate` and `openingBalance` are locked (409 `ACCOUNT_RECONCILED`; see
-[Lock matrix](reconciliation.md#lock-matrix)).
+[Lock matrix](reconciliation/lifecycle-and-locks.md#lock-matrix)).
 
 ### Future-dated transactions
 
@@ -93,7 +93,7 @@ future-dated transactions later needs no data migration.
 | `amount` | yes | yes | Signed: positive = money in, negative = money out; zero rejected |
 | `description` | yes | yes | Trimmed, non-blank, at most 255 characters |
 | `notes` | no | yes | At most 2000 characters |
-| `reconciliationId` | no | no | Nullable FK to `bank_reconciliations`: `NULL` is uncleared, an open statement means ticked, a finished one means cleared. Set only by the [reconciliation](reconciliation.md#reconciliation-entity) routes, never by a transaction body |
+| `reconciliationId` | no | no | Nullable FK to `bank_reconciliations`: `NULL` is uncleared, an open statement means ticked, a finished one means cleared. Set only by the [reconciliation](reconciliation/model.md#reconciliation-entity) routes, never by a transaction body |
 | `sentToAccountantAt` | no | no | Nullable `DATETIME`, provider-expense charges only, set and cleared by the [accountant hand-off](provider-expense.md#accountant-hand-off); the `sent_to_accountant_at` key is absent, not `null`, on every other transaction and ledger row |
 | `createdAt` / `updatedAt` | — | — | |
 
@@ -102,7 +102,7 @@ future-dated transactions later needs no data migration.
   deleting it, answers 409 `TRANSACTION_CLEARED` (no role bypasses it; undo the statement
   first). Other rows are editable and hard-deletable. Deleting a ticked row drops its tick, and a
   date moved outside the open statement's range unticks it. See the
-  [Lock matrix](reconciliation.md#lock-matrix). Responses and ledger rows carry `reconciliation`
+  [Lock matrix](reconciliation/lifecycle-and-locks.md#lock-matrix). Responses and ledger rows carry `reconciliation`
   (`null` or `{ id, status, statement_date }`).
 - An **archived account's** transactions are read-only: create, edit and delete answer 409
   `ACCOUNT_ARCHIVED`.
