@@ -1,13 +1,13 @@
 import type { INestApplication } from '@nestjs/common';
-import { type Body, CONTEXTS, CURRENCY_MISMATCH } from './support/bank-e2e.js';
-import { billPath, createBill, post, provider, regular, setup } from './support/bills.fixtures.js';
-import { addPayment } from './support/bills.repo-queries.js';
-import { ALICE, base, BOB, buildBankTestApp, send, withoutTimestamp } from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
+import { type Body, CONTEXTS, CURRENCY_MISMATCH } from '../support/bank-e2e.js';
+import { billPath, createBill, post, provider, regular, setup } from '../support/bills.fixtures.js';
+import { addPayment } from '../support/bills.repo-queries.js';
+import { ALICE, base, BOB, buildBankTestApp, send, withoutTimestamp } from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 
 // One-off bill updates (bills.md, *One-off bills* and *Validation*, and the decisions of #56).
 

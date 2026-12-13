@@ -1,11 +1,11 @@
 import { BadRequestException, ConflictException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
-import { PERSONAL } from './account.test-support.js';
-import { fakeDatabase, PAID, TARGET } from './support/bill-payment-writer.fake-database.js';
-import type { PayOccurrenceDto } from '../../src/bank/dto/pay-occurrence.dto.js';
-import { BillPayment } from '../../src/bank/entities/bill-payment.entity.js';
-import { paymentCommand } from '../../src/bank/payment-body.js';
-import { paymentDescription } from '../../src/bank/payment-description.js';
+import { PERSONAL } from '../account.test-support.js';
+import { fakeDatabase, PAID, TARGET } from '../support/bill-payment-writer.fake-database.js';
+import type { PayOccurrenceDto } from '../../../src/bank/dto/pay-occurrence.dto.js';
+import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { paymentCommand } from '../../../src/bank/payment-body.js';
+import { paymentDescription } from '../../../src/bank/payment-description.js';
 
 // The record and lookup paths of `BillPaymentWriter`, on the fake manager of
 // `support/bill-payment-writer.fake-database.ts`. The undo under the reconciliation locks lives in

@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { ACCOUNT_NOT_FOUND, type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
+import { ACCOUNT_NOT_FOUND, type Body, CONTEXTS, uniqueName } from '../support/bank-e2e.js';
 import {
   archive,
   billPaymentPath,
@@ -11,8 +11,8 @@ import {
   payBill,
   provider,
   regular,
-} from './support/bill-payments.fixtures.js';
-import { billOf, ledgerOf } from './support/bill-payments.repo-queries.js';
+} from '../support/bill-payments.fixtures.js';
+import { billOf, ledgerOf } from '../support/bill-payments.repo-queries.js';
 import {
   ALICE,
   ALICE_ORG,
@@ -22,18 +22,18 @@ import {
   NOT_FOUND_BODY,
   send,
   withoutTimestamp,
-} from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { ownerKeysIn } from './support/owner-matrix.js';
-import { todayUtc } from '../../src/bank/ledger-date.js';
-import { addDays } from '../../src/bank/occurrence-generator.js';
+} from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { ownerKeysIn } from '../support/owner-matrix.js';
+import { todayUtc } from '../../../src/bank/ledger-date.js';
+import { addDays } from '../../../src/bank/occurrence-generator.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/accountant-charges.query.js', () => jest.requireActual('./support/in-memory-accountant-charges.query.js'));
-jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/accountant-charges.query.js', () => jest.requireActual('../support/in-memory-accountant-charges.query.js'));
+jest.mock('../../../src/bank/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 describe('bill payments - pay (e2e)', () => {
   let app: INestApplication;
