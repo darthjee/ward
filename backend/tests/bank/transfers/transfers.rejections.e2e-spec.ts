@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { CONTEXTS } from './support/bank-e2e.js';
+import { CONTEXTS } from '../support/bank-e2e.js';
 import {
   ALICE_ORG,
   beforeNextTransaction,
@@ -7,19 +7,19 @@ import {
   BOB_ORG,
   buildBankTestApp,
   withoutTimestamp,
-} from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { seedOrgRoles, UNIFORM_404 } from './support/owner-matrix.js';
-import { errorBody, transferE2e } from './support/transfers-e2e.js';
-import { todayUtc } from '../../src/bank/ledger-date.js';
-import { addDays } from '../../src/bank/occurrence-generator.js';
+} from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { seedOrgRoles, UNIFORM_404 } from '../support/owner-matrix.js';
+import { errorBody, transferE2e } from '../support/transfers-e2e.js';
+import { todayUtc } from '../../../src/bank/ledger-date.js';
+import { addDays } from '../../../src/bank/occurrence-generator.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // `POST .../accounts/:id/transfers.json`: the rejections, each writing nothing. The happy path
 // lives in `transfers.e2e-spec.ts`.

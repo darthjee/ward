@@ -1,13 +1,13 @@
 import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
-import { ORGANIZATION, PERSONAL } from './account.test-support.js';
-import { fakeLoader } from './bank-controllers.test-support.js';
-import type { CreateTransferDto } from '../../src/bank/dto/create-transfer.dto.js';
-import { TransfersController } from '../../src/bank/transfers.controller.js';
-import { CacheClass } from '../../src/core/cache/cache-class.js';
-import { CACHE_CLASS_KEY } from '../../src/core/cache/cache-policy.decorator.js';
-import { MIN_ORG_ROLE_KEY } from '../../src/core/owner/min-org-role.decorator.js';
-import { OrgRole } from '../../src/core/owner/org-role.js';
+import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
+import { fakeLoader } from '../bank-controllers.test-support.js';
+import type { CreateTransferDto } from '../../../src/bank/dto/create-transfer.dto.js';
+import { TransfersController } from '../../../src/bank/transfers.controller.js';
+import { CacheClass } from '../../../src/core/cache/cache-class.js';
+import { CACHE_CLASS_KEY } from '../../../src/core/cache/cache-policy.decorator.js';
+import { MIN_ORG_ROLE_KEY } from '../../../src/core/owner/min-org-role.decorator.js';
+import { OrgRole } from '../../../src/core/owner/org-role.js';
 
 describe('TransfersController', () => {
   it('delegates with the owner, the parsed source id and the body', async () => {
