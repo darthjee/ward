@@ -48,6 +48,11 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
 - [Arcanum Split Issue](arcanum-split-issue.md)
 - [Environment Variables](environment-variables.md)
 - [Deployment](deployment.md)
+  - [Pipeline](deployment/pipeline.md)
+  - [Render](deployment/render.md)
+  - [SSH host](deployment/ssh-host.md)
+  - [Security](deployment/security.md)
+  - [Releasing](deployment/releasing.md)
 
 ## External tooling
 
