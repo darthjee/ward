@@ -9,11 +9,11 @@ import { CACHE_CLASS_KEY } from '../../../src/core/cache/cache-policy.decorator.
 import { MIN_ORG_ROLE_KEY } from '../../../src/core/owner/min-org-role.decorator.js';
 import { IS_OWNER_SCOPED_KEY } from '../../../src/core/owner/owner-scoped.decorator.js';
 
-// Static route discovery shared by the coverage specs in `core/tests/`: walks every
+// Static route discovery shared by the coverage specs in `tests/core/`: walks every
 // `*.controller.ts` under `src/` (skipping `tests/` folders), imports it and reads each route's
 // decorator metadata. No app bootstrap, no DB.
 
-const SRC_ROOT = resolve(__dirname, '..', '..', '..');
+const SRC_ROOT = resolve(__dirname, '..', '..', '..', 'src');
 
 export const KNOWN_CONTROLLERS = [
   'AccountantController',
