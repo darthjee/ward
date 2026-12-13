@@ -62,7 +62,7 @@ You will be given a list of changed files. Review them.
 
 ## User-or-organization-owned modules
 
-Reference: `docs/agents/modules/auth/organizations.md`, section *`data-access` checks for
+Reference: `docs/agents/modules/auth/organizations/security.md`, section *`data-access` checks for
 user-or-organization-owned modules*, plus the data-ownership rule in `docs/agents/product.md`
 and the bank ownership contract in `docs/agents/modules/bank.md`. For these modules — and for the organization routes themselves
 (`/orgs.json`, `/orgs/:orgId.json`) — also check that:
@@ -85,7 +85,8 @@ and the bank ownership contract in `docs/agents/modules/bank.md`. For these modu
    no exemptions). Organization routes outside the owner-scoped mechanism check the role in the
    service (as `OrganizationService.rename` does), and record-dependent rules (such as editing a
    payment-generated transaction) check it in the service and fail closed. Reference:
-   `docs/agents/modules/auth/organizations.md` → *Roles* and *Security rules*, and the matrix in
+   `docs/agents/modules/auth/organizations.md` → *Roles*,
+   `docs/agents/modules/auth/organizations/security.md` → *Security rules*, and the matrix in
    `docs/agents/backend/routes/bank.md` → *Minimum role*.
 7. **Role never from input** — the role comes only from the DB membership (`findRole` on the
    `ORGANIZATION_MEMBERSHIP_LOOKUP` port), re-read on every request; never from the URL, query,
