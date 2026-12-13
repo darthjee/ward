@@ -125,7 +125,7 @@ provider bills (see [bills.md § Provider bills](bills/provider-bills.md#provide
   mark, and a PATCH that turns the charge positive clears it (a payment is never marked).
   The hand-off mark and the [cleared marker](reconciliation.md) are independent: a sent charge
   stays editable unless it is cleared by a finished statement, and then the
-  [lock matrix](reconciliation.md#lock-matrix) applies.
+  [lock matrix](reconciliation/lifecycle-and-locks.md#lock-matrix) applies.
 - Turning `forAccountant` off keeps existing marks; the account just leaves future previews.
 
 ### Caps

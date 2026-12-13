@@ -3,7 +3,7 @@
 A transfer is two transactions, on two accounts of the **same owner**, linked through one
 `bank_transfers` row (`transfer_id` on both rows). The negative row is the **source**, the
 positive one the **destination**. Linked rows move together: a mirrored amount, delete-both and a
-pair lock over [reconciliation](reconciliation.md#lock-matrix). It was delivered by the *Linked
+pair lock over [reconciliation](reconciliation/lifecycle-and-locks.md#lock-matrix). It was delivered by the *Linked
 transfers* epic ([#86](https://github.com/darthjee/ward/issues/86)); bill payments are written on
 the same link model ([#180](https://github.com/darthjee/ward/issues/180)), and existing
 transactions can be linked or unlinked after the fact
@@ -108,7 +108,7 @@ thing. Rows **without** a `transfer_id` behave exactly as before.
 
 ## Pair rule
 
-The per-row [lock matrix](reconciliation.md#lock-matrix) still applies to each side; linking only
+The per-row [lock matrix](reconciliation/lifecycle-and-locks.md#lock-matrix) still applies to each side; linking only
 adds the **pair rule**: an operation that touches both sides checks both.
 
 | Operation | Checks | Result |

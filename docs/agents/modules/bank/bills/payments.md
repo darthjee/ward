@@ -23,7 +23,7 @@ One `bank_bill_payments` row per occurrence:
 - No owner columns: the row inherits the owner from its source account.
 - **Undo vs. cleared rows** — all three undos (debt occurrence, one-off, provider-bill
   occurrence) answer 409 `TRANSACTION_CLEARED` when any linked payment, withdrawal or charge
-  transaction is cleared by a finished [reconciliation](../reconciliation.md#lock-matrix) statement.
+  transaction is cleared by a finished [reconciliation](../reconciliation/lifecycle-and-locks.md#lock-matrix) statement.
   If a linked transaction is only ticked, the undo deletes it and the tick goes with it. Bill and
   provider-bill DELETE are unchanged: a paid bill is already 409.
 
