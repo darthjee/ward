@@ -1,9 +1,9 @@
 import { UnprocessableEntityException } from '@nestjs/common';
-import { buildAccount, ORGANIZATION, PERSONAL } from './account.test-support.js';
-import { AccountScheduleValidator } from '../../src/bank/account-schedule.validator.js';
-import { accountNotFoundInBody, currencyMismatch } from '../../src/bank/body-reference-errors.js';
-import { Account } from '../../src/bank/entities/account.entity.js';
-import { PayingAccountResolver } from '../../src/bank/paying-account.resolver.js';
+import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';
+import { AccountScheduleValidator } from '../../../src/bank/account-schedule.validator.js';
+import { accountNotFoundInBody, currencyMismatch } from '../../../src/bank/body-reference-errors.js';
+import { Account } from '../../../src/bank/entities/account.entity.js';
+import { PayingAccountResolver } from '../../../src/bank/paying-account.resolver.js';
 
 describe('body reference errors', () => {
   it('answers 422 with one generic body per error', () => {
