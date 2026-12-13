@@ -1,6 +1,6 @@
-import { CreateTransferDto } from '../../src/bank/dto/create-transfer.dto.js';
-import { transferInput, type TransferInput } from '../../src/bank/transfer-body.js';
-import { StrictValidationPipe } from '../../src/core/validation/strict-validation.pipe.js';
+import { CreateTransferDto } from '../../../src/bank/dto/create-transfer.dto.js';
+import { transferInput, type TransferInput } from '../../../src/bank/transfer-body.js';
+import { StrictValidationPipe } from '../../../src/core/validation/strict-validation.pipe.js';
 
 const pipe = new StrictValidationPipe();
 const valid = { destination_account_id: 2, amount: '150', date: '2026-01-10' };

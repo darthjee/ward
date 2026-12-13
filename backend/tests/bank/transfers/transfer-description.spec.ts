@@ -1,4 +1,4 @@
-import { transferDescriptions } from '../../src/bank/transfer-description.js';
+import { transferDescriptions } from '../../../src/bank/transfer-description.js';
 
 describe('transferDescriptions', () => {
   it('names the other account on each side', () => {

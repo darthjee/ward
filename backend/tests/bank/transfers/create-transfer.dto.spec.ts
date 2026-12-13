@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
-import { CreateTransferDto } from '../../src/bank/dto/create-transfer.dto.js';
-import { transferInput } from '../../src/bank/transfer-body.js';
-import { StrictValidationPipe } from '../../src/core/validation/strict-validation.pipe.js';
+import { CreateTransferDto } from '../../../src/bank/dto/create-transfer.dto.js';
+import { transferInput } from '../../../src/bank/transfer-body.js';
+import { StrictValidationPipe } from '../../../src/core/validation/strict-validation.pipe.js';
 
 const pipe = new StrictValidationPipe();
 const DAY_MS = 24 * 60 * 60 * 1000;

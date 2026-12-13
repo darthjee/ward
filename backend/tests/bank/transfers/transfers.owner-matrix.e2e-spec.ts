@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
-import { ALICE_ORG, base, buildBankTestApp, send, withoutTimestamp } from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
+import { OrgRole } from '../../../src/core/owner/org-role.js';
+import { ALICE_ORG, base, buildBankTestApp, send, withoutTimestamp } from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import {
   createOwnerFixtures,
   NOT_FOUND_CASES,
@@ -8,16 +9,15 @@ import {
   seedOrgRoles,
   UNIFORM_404,
   type OwnerFixtures,
-} from './support/owner-matrix.js';
-import { errorBody, transferE2e } from './support/transfers-e2e.js';
-import { OrgRole } from '../../src/core/owner/org-role.js';
+} from '../support/owner-matrix.js';
+import { errorBody, transferE2e } from '../support/transfers-e2e.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // `POST .../accounts/:id/transfers.json`: the owner matrix. The happy path lives in
 // `transfers.e2e-spec.ts`.
