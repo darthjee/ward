@@ -151,7 +151,7 @@ step strips the leading `-` from `suffix` before calling `bin/image.sh push <ima
 All four base images are pushed to Docker Hub as `<version>[-arm64]` and `latest[-arm64]`
 (subject to the `skip_if_not_tag`/`skip_if_unchanged` guards). What is never published is the
 backend **app** image (`dockerfiles/production_ward/Dockerfile`): Render builds it itself from
-the tag, on top of `production_ward-base`. See [Deployment](../deployment.md#images).
+the tag, on top of `production_ward-base`. See [Deployment](../deployment/pipeline.md#images).
 
 ### Shared base Dockerfile
 
@@ -235,7 +235,7 @@ docker-compose run --rm circleci config process .circleci/config.yml   # expande
 | `scripts/bump_version.sh` | Bump the version string across the repo |
 | `scripts/wake_navi.sh` / `scripts/warm_navi_cache.sh` | Navi cache-warmer scripts — not yet wired into CircleCI, see `docs/agents/cache-warmer.md` |
 | `bin/image.sh` | Builds/pushes a `release-image` instance; `skip_if_not_tag`/`skip_if_unchanged` guards, `qemu`/`push` subcommands |
-| `deploy_frontend.sh` (image-provided) | SSH-based build/upload/release/cleanup helpers from `darthjee/scripts:0.12.0`, on `PATH` in `vite_ward-base` (`/usr/local/sbin/`) and `darthjee/tent:1.1.0` (`/usr/sbin/`); no repo copy. Used by `upload_proxy_files`, `upload_fe_files`, `upload_extension`, `copy_proxy_configuration`, `release`. Every SSH job starts with the `setup_ssh` command, which fails when `SSH_KNOWN_HOSTS` is empty and then runs `deploy_frontend.sh generate_key_file` (host-key pinning, `StrictHostKeyChecking=yes`). See [Deployment](../deployment.md) |
+| `deploy_frontend.sh` (image-provided) | SSH-based build/upload/release/cleanup helpers from `darthjee/scripts:0.12.0`, on `PATH` in `vite_ward-base` (`/usr/local/sbin/`) and `darthjee/tent:1.1.0` (`/usr/sbin/`); no repo copy. Used by `upload_proxy_files`, `upload_fe_files`, `upload_extension`, `copy_proxy_configuration`, `release`. Every SSH job starts with the `setup_ssh` command, which fails when `SSH_KNOWN_HOSTS` is empty and then runs `deploy_frontend.sh generate_key_file` (host-key pinning, `StrictHostKeyChecking=yes`). See [Deployment](../deployment/ssh-host.md) |
 
 ## Migrations on production boot
 

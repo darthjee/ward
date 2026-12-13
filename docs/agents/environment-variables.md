@@ -120,12 +120,13 @@ jobs. `.circleci/config.yml`'s release chain (`build-and-release`, `upload_proxy
 `upload_extension`, `copy_proxy_configuration`, `upload_fe_files`, `release`), gated to semver tag
 pushes, needs every variable below except the Navi, `WARD_NAMESPACE` and `CODACY_PROJECT_TOKEN`
 rows. Filling them in is part of the one-time manual setup — see the
-[provisioning checklist](deployment.md#provisioning-checklist) in `deployment.md`, which also
+[provisioning checklist](deployment/releasing.md#provisioning-checklist) in
+`deployment/releasing.md`, which also
 says how to get each value.
 
 | Variable | Purpose | Used by |
 |---|---|---|
-| `DOCKER_ID_USER` | Docker Hub namespace the four base images (`ward-base`, `circleci_ward-base`, `production_ward-base`, `vite_ward-base`) are pushed to. The backend app image is never published — Render builds it (see `docs/agents/deployment.md`). | `bin/image.sh` (`release-image`) |
+| `DOCKER_ID_USER` | Docker Hub namespace the four base images (`ward-base`, `circleci_ward-base`, `production_ward-base`, `vite_ward-base`) are pushed to. The backend app image is never published — Render builds it (see `docs/agents/deployment/render.md`). | `bin/image.sh` (`release-image`) |
 | `DOCKER_HUB_USERNAME` / `DOCKER_HUB_PASSWORD` | Docker Hub login for pushing the base images. | `bin/image.sh` (`release-image`) |
 | `RENDER_API_KEY` | Authenticates Render API calls (repoint the deploy branch, trigger and watch the deploy). | `scripts/render.sh` (`build-and-release`) |
 | `RENDER_SERVICE_NAME` | Which Render service to deploy (defaults to `ward`); no service with that name fails the job. | `scripts/render.sh`, `scripts/deploy.sh` (`build-and-release`) |
@@ -142,7 +143,7 @@ says how to get each value.
 `CIRCLE_WORKFLOW_WORKSPACE_ID` is set by CircleCI itself and suffixes the staging directory. The
 per-call `deploy_frontend.sh` variables (`SOURCE`, `DEPLOY_PATH`, `TARGET`, `EXCLUDE_FROM`,
 `KEEP_OLD`, `CLEANUP_MAX_AGE_MINUTES`) are set inline in `.circleci/config.yml`, not in the
-project settings — see `docs/agents/deployment.md`. The Render service itself needs the backend
+project settings — see `docs/agents/deployment/releasing.md`. The Render service itself needs the backend
 runtime variables of §1; the SSH host needs no environment variables (§2).
 
 ## Keeping this doc honest

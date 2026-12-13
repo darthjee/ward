@@ -55,7 +55,7 @@ endpoint is added, follow these rules:
 ## CI (CircleCI)
 
 No CircleCI job warms the cache yet. Navi warm-up is out of scope for the release pipeline
-(see [deployment.md](deployment.md)): `.circleci/config.yml` has no `warm-up-cache` or
+(see [deployment/pipeline.md](deployment/pipeline.md)): `.circleci/config.yml` has no `warm-up-cache` or
 `wake-navi` job, and nothing runs after `release`. The scripts such a job would use already
 exist and are owned by `infra`:
 

@@ -10,7 +10,7 @@
 | `dockerfiles/` | `base/` (one shared Dockerfile for all four `*-base` images) plus one directory per leaf image |
 | `docker_volumes/` | Bind-mount targets for local dev (gitignored contents) |
 | `docs/agents/` | Agent-facing documentation, hub + per-topic pages (this directory) |
-| `bin/` | Language-agnostic CI shell scripts (`image.sh`). `deploy_frontend.sh` is not in the repo — it ships in the `vite_ward-base` and `darthjee/tent` images (see `docs/agents/deployment.md`) |
+| `bin/` | Language-agnostic CI shell scripts (`image.sh`). `deploy_frontend.sh` is not in the repo — it ships in the `vite_ward-base` and `darthjee/tent` images (see `docs/agents/deployment/pipeline.md`) |
 | `scripts/` | Release shell scripts (`bump_version.sh`, `deploy.sh`, `render.sh`, `wake_navi.sh`, `warm_navi_cache.sh`) |
 | `.circleci/` | CI pipeline config (validate with `docker-compose run --rm circleci config validate`) |
 | `.claude/agents/` | Specialist AI agent definitions |
