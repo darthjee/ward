@@ -1,10 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
-import { create, isoDay, update } from './support/account-dtos.pipes.js';
-import { CreateAccountDto } from '../../src/bank/dto/create-account.dto.js';
-import { DebtDetailsDto } from '../../src/bank/dto/debt-details.dto.js';
-import { INVESTMENT_KINDS, InvestmentDetailsDto } from '../../src/bank/dto/investment-details.dto.js';
-import { ProviderExpenseDetailsDto } from '../../src/bank/dto/provider-expense-details.dto.js';
-import { UpdateAccountDto } from '../../src/bank/dto/update-account.dto.js';
+import { CreateAccountDto } from '../../../src/bank/dto/create-account.dto.js';
+import { DebtDetailsDto } from '../../../src/bank/dto/debt-details.dto.js';
+import { INVESTMENT_KINDS, InvestmentDetailsDto } from '../../../src/bank/dto/investment-details.dto.js';
+import { ProviderExpenseDetailsDto } from '../../../src/bank/dto/provider-expense-details.dto.js';
+import { UpdateAccountDto } from '../../../src/bank/dto/update-account.dto.js';
+import { create, isoDay, update } from '../support/account-dtos.pipes.js';
 
 describe('nested debt object', () => {
   const FULL_DEBT = {

@@ -1,13 +1,13 @@
 import { BadRequestException } from '@nestjs/common';
-import { buildAccount } from './account.test-support.js';
 import {
   applyCurrencyChange,
   assertAnchorUnlocked,
   hasLockingStatement,
   touchesStatementLockedFields,
-} from '../../src/bank/account-reconciliation-guard.js';
-import type { UpdateAccountDto } from '../../src/bank/dto/update-account.dto.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
+} from '../../../src/bank/account-reconciliation-guard.js';
+import type { UpdateAccountDto } from '../../../src/bank/dto/update-account.dto.js';
+import { ErrorCodes } from '../../../src/core/http/error-codes.js';
+import { buildAccount } from '../account.test-support.js';
 
 const dto = (fields: Partial<UpdateAccountDto>): UpdateAccountDto => fields as UpdateAccountDto;
 const codeOf = (action: () => unknown): unknown => {
