@@ -1,17 +1,17 @@
 import type { INestApplication } from '@nestjs/common';
-import { accountantE2e, OCTOBER, resetBankRows } from './support/accountant.fixtures.js';
-import { CONTEXTS } from './support/bank-e2e.js';
-import { ALICE, ALICE_ORG, base, BOB, BOB_ORG, buildBankTestApp, createAccount, NOT_FOUND_BODY, send } from './support/build-bank-test-app.js';
-import { AccountantChargesQuery } from './support/in-memory-accountant-charges.query.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
+import { accountantE2e, OCTOBER, resetBankRows } from '../support/accountant.fixtures.js';
+import { CONTEXTS } from '../support/bank-e2e.js';
+import { ALICE, ALICE_ORG, base, BOB, BOB_ORG, buildBankTestApp, createAccount, NOT_FOUND_BODY, send } from '../support/build-bank-test-app.js';
+import { AccountantChargesQuery } from '../support/in-memory-accountant-charges.query.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/accountant-charges.query.js', () => jest.requireActual('./support/in-memory-accountant-charges.query.js'));
-jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/accountant-charges.query.js', () => jest.requireActual('../support/in-memory-accountant-charges.query.js'));
+jest.mock('../../../src/bank/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // The accountant hand-off marks (`POST accountant/mark-sent.json` / `mark-unsent.json`,
 // docs/agents/modules/bank/provider-expense.md and docs/agents/backend/routes/bank.md, plus the
