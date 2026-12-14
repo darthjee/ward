@@ -1,5 +1,4 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
 import type { BankModuleLoader } from '../../../src/bank/bank-module.loader.js';
 import type {
   CreateReconciliationDto,
@@ -8,6 +7,7 @@ import type {
   UpdateReconciliationDto,
 } from '../../../src/bank/dto/reconciliation.dto.js';
 import { ReconciliationsController } from '../../../src/bank/reconciliations.controller.js';
+import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
 
 function fakeLoader() {
   const reconciliations = {
