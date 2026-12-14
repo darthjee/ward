@@ -1,15 +1,15 @@
 import type { INestApplication } from '@nestjs/common';
 import type request from 'supertest';
-import { CONTEXTS } from './support/bank-e2e.js';
-import { ALICE, buildBankTestApp, send } from './support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { reconciliationClient } from './support/reconciliation-e2e.js';
+import { CONTEXTS } from '../support/bank-e2e.js';
+import { ALICE, buildBankTestApp, send } from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { reconciliationClient } from '../support/reconciliation-e2e.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 
 // The whole reconciliation lifecycle (api/reconciliations.md, *Required tests*), end to end, under
 // both base paths. The per-route, per-error-code and check-order coverage is in
