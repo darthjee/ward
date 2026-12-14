@@ -3,8 +3,8 @@ import {
   AccountantChargesQueryDto,
   assertHandOffRange,
   handOffValidationFailed,
-} from '../../../src/bank/dto/accountant-charges-query.dto.js';
-import { MarkChargesDto } from '../../../src/bank/dto/mark-charges.dto.js';
+} from '../../../src/bank/accountant/dto/accountant-charges-query.dto.js';
+import { MarkChargesDto } from '../../../src/bank/accountant/dto/mark-charges.dto.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { StrictValidationPipe } from '../../../src/core/validation/strict-validation.pipe.js';
 

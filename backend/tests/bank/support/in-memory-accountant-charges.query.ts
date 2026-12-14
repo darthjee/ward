@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo, InMemoryProviderExpenseDetailsRepo } from './in-memory-bank-repos.js';
-import type { AccountantChargeRow, ResolvedMarkRow } from '../../../src/bank/accountant-charges.query.js';
+import type { AccountantChargeRow, ResolvedMarkRow } from '../../../src/bank/accountant/accountant-charges.query.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expense-details.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
@@ -10,7 +10,7 @@ import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
 // TypeScript stand-in for the raw SQL of `AccountantChargesQuery`, which the in-memory
 // repositories cannot run. The bank e2e specs swap it in with `jest.mock(...)` (same class name
 // and exports), so the lazy `BankModule` is still wired unmodified. The real SQL (owner filter,
-// joins, `FOR UPDATE OF t`) is covered by `accountant.integration-spec.ts`.
+// joins, `FOR UPDATE OF t`) is covered by `accountant-charges.integration-spec.ts`.
 
 export const PREVIEW_MAX_ROWS = 1000;
 

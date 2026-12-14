@@ -1,7 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import type { AccountantChargeRow, ResolvedMarkRow } from '../../../src/bank/accountant-charges.query.js';
-import { AccountantService } from '../../../src/bank/accountant.service.js';
-import type { AccountantChargesQueryDto } from '../../../src/bank/dto/accountant-charges-query.dto.js';
+import type { AccountantChargeRow, ResolvedMarkRow } from '../../../src/bank/accountant/accountant-charges.query.js';
+import { AccountantService } from '../../../src/bank/accountant/accountant.service.js';
+import type { AccountantChargesQueryDto } from '../../../src/bank/accountant/dto/accountant-charges-query.dto.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
 
