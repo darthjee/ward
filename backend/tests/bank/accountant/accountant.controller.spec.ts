@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { HTTP_CODE_METADATA } from '@nestjs/common/constants.js';
-import { AccountantController } from '../../../src/bank/accountant.controller.js';
-import type { AccountantChargesQueryDto } from '../../../src/bank/dto/accountant-charges-query.dto.js';
+import { AccountantController } from '../../../src/bank/accountant/accountant.controller.js';
+import type { AccountantChargesQueryDto } from '../../../src/bank/accountant/dto/accountant-charges-query.dto.js';
 import { CacheClass } from '../../../src/core/cache/cache-class.js';
 import { CACHE_CLASS_KEY } from '../../../src/core/cache/cache-policy.decorator.js';
 import { ORGANIZATION, PERSONAL } from '../account.test-support.js';

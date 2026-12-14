@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AccountantController } from './accountant.controller.js';
+import { AccountantController } from './accountant/accountant.controller.js';
 import { AccountsController } from './accounts.controller.js';
 import { BankConfigModule } from './bank-config.module.js';
 import { BankModuleLoader } from './bank-module.loader.js';

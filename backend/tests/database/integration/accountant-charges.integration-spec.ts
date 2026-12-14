@@ -1,7 +1,7 @@
 import type { DataSource, EntityManager, Repository } from 'typeorm';
 import { createTestDataSource, resetDatabase } from './test-data-source.js';
 import { ownerColumns } from '../../../src/bank/account-fields.js';
-import { AccountantChargesQuery, PREVIEW_MAX_ROWS } from '../../../src/bank/accountant-charges.query.js';
+import { AccountantChargesQuery, PREVIEW_MAX_ROWS } from '../../../src/bank/accountant/accountant-charges.query.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
