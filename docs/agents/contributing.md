@@ -99,16 +99,37 @@ Test files are exempt and may run setup code freely.
   (`<name>.service.ts`), never the controller (`<name>.controller.ts`).
 - **One module per concern:** new backend features are their own module under `src/<name>/`,
   following the standard module structure (`<name>.module.ts`, `.controller.ts`, `.service.ts`,
-  `dto/`, `entities/`, `events/`, `tests/`) — see
+  `dto/`, `entities/`, `events/`) — see
   [Architecture — Modular Pattern](architecture/modular-pattern.md). When adding a module,
   follow that page's "Adding a new module" checklist, and keep the module's page under
   `docs/agents/modules/` (for example [Bank](modules/bank.md)) in sync with what is built.
 - **Method order:** within a class, public methods should be declared before private
   (`#`-prefixed) methods (enforced by `eslint-plugin-sort-class-members`).
 - **File naming:** `kebab-case.ts` matching the exported class's purpose (e.g.
-  `auth.service.ts`, `refresh-token.entity.ts`); specs are `<name>.spec.ts`/`<name>.e2e-spec.ts`
-  under the module's `tests/` folder, never colocated next to the source file — see
+  `auth.service.ts`, `refresh-token.entity.ts`) — see
   [Architecture — Backend](architecture/backend.md) for the full stack/layout.
+- **Tests mirror the source:** specs (`<name>.spec.ts`/`<name>.e2e-spec.ts`) live in
+  `backend/tests/<module>/`, never colocated in `src/`.
+  - **Concern sub-folders:** a module with several concerns organizes its source into
+    `src/<module>/<concern>/`, and its tests mirror that layout in
+    `backend/tests/<module>/<concern>/` (as `core` does: `src/core/auth/` and
+    `tests/core/auth/`). A small module (such as `health`) may stay flat. There is no numeric
+    threshold: split the tests when the source gains concern sub-folders.
+  - **Placement rule:** `src/<module>/<concern>/<file>.ts` is tested in
+    `tests/<module>/<concern>/<file>.spec.ts`; an e2e spec goes to the concern of the controller
+    or route it drives. While a module's source is still flat, the concern is the one the
+    module's doc assigns to the source file; the file-name prefix is a hint, not the rule.
+  - **Root and `support/`:** module-level and cross-concern specs and shared
+    `*.test-support.ts` fixtures stay at the module's test root. `support/` holds the shared
+    e2e harness and doubles and is not split.
+  - **Transitional state:** this is the target for every module. The legacy layouts are
+    tolerated until they are changed: `src/auth/tests/`
+    ([#298](https://github.com/darthjee/ward/issues/298)), a `tests/database/` that does not yet
+    mirror the source concern folders ([#299](https://github.com/darthjee/ward/issues/299)), and
+    a flat `src/bank/` ([#297](https://github.com/darthjee/ward/issues/297)). New specs follow
+    the target layout.
+  - Each module's doc lists its own folders, such as
+    [Bank → Tests](modules/bank.md#tests).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend
   (`proxy/dev_configuration/rules/backend.php`) — verify a new route through a live
   `ward_proxy` container, not just by hitting the backend directly, before considering it

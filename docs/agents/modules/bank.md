@@ -34,6 +34,7 @@ A provider holds N provider bills, each recurring or one-off.
 | [bank/ui/reconciliation.md](bank/ui/reconciliation.md) | The reconciliation UI: statement form, reconcile mode, history, markers and locks |
 | [bank/ui/providers-and-bills.md](bank/ui/providers-and-bills.md) | Providers, accountant hand-off, schedule fields and Bill history, Add / edit bill |
 | [bank/ui/calendar.md](bank/ui/calendar.md) | The Calendar page: list and month views, entries, Pay / Skip / Undo |
+| [Tests](#tests) | Layout of `backend/tests/bank/`: concern folders, placement rule, root, `support/` |
 
 The per-endpoint reference is [Routes — Bank](../backend/routes/bank.md).
 
@@ -149,3 +150,28 @@ Bank writes invalidate the whole owner prefix; transfer writes rely on that, see
   service calls too.
 - **Memory** — no idle cost (lazy) and no heavy dependency: currency data comes from the
   built-in `Intl`, the accountant CSV is built in the browser.
+
+## Tests
+
+Bank specs live in `backend/tests/bank/`, grouped one level deep by concern:
+
+`accounts/`, `account-types/`, `bills/`, `provider-bills/`, `transactions/`, `transfers/`,
+`transfer-links/`, `reconciliations/`, `accountant/`, `calendar/`
+
+- **Placement rule:** a spec goes to the folder of the unit under test, meaning the source file
+  it is named after or, for an e2e spec, the controller or route it drives. The file-name prefix
+  is a hint, not the rule: `accountant*` goes to `accountant/`, not `accounts/`. An e2e spec that
+  drives routes from several concerns goes to the concern of the controller it primarily drives,
+  or to the root if none dominates.
+- **Root:** module-level and cross-concern specs stay at `backend/tests/bank/`: config, loader,
+  lazy loading, settings, helpers, currency, ledger date, pagination, occurrences and org roles.
+  So do the shared fixtures `account.test-support.ts` and `bank-controllers.test-support.ts`.
+- **`support/`:** the shared e2e harness, fixtures and in-memory doubles. It is not split by
+  concern.
+- **New folders:** create one only when the concern has no folder yet and the spec cannot stay
+  at the root.
+
+`backend/src/bank/` is not yet split by concern, so this page defines the folders. Once it is
+split ([#297](https://github.com/darthjee/ward/issues/297)), they mirror `src/bank/<concern>/`
+and the placement rule becomes "mirror the source path", as in the
+[general convention](../contributing.md#backend-backend).
