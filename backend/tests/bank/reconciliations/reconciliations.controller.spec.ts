@@ -1,13 +1,13 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { ORGANIZATION, PERSONAL } from './account.test-support.js';
-import type { BankModuleLoader } from '../../src/bank/bank-module.loader.js';
+import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
+import type { BankModuleLoader } from '../../../src/bank/bank-module.loader.js';
 import type {
   CreateReconciliationDto,
   EmptyReconciliationBodyDto,
   ReconciliationTicksDto,
   UpdateReconciliationDto,
-} from '../../src/bank/dto/reconciliation.dto.js';
-import { ReconciliationsController } from '../../src/bank/reconciliations.controller.js';
+} from '../../../src/bank/dto/reconciliation.dto.js';
+import { ReconciliationsController } from '../../../src/bank/reconciliations.controller.js';
 
 function fakeLoader() {
   const reconciliations = {
