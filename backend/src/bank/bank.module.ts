@@ -9,8 +9,8 @@ import { InvestmentAccountHandler } from './account-types/investment-account.han
 import { ProviderExpenseAccountHandler } from './account-types/provider-expense-account.handler.js';
 import { RegularAccountHandler } from './account-types/regular-account.handler.js';
 import { AccountService } from './account.service.js';
-import { AccountantChargesQuery } from './accountant-charges.query.js';
-import { AccountantService } from './accountant.service.js';
+import { AccountantChargesQuery } from './accountant/accountant-charges.query.js';
+import { AccountantService } from './accountant/accountant.service.js';
 import { BankConfigModule } from './bank-config.module.js';
 import { BillHistoryService } from './bill-history.service.js';
 import { BillPaymentService } from './bill-payment.service.js';
@@ -53,7 +53,7 @@ import { TransferWriter } from './transfer.writer.js';
 // Re-exported so the resident `BankModuleLoader` reaches the service classes
 // only through its dynamic `import()` of this file.
 export { AccountService } from './account.service.js';
-export { AccountantService } from './accountant.service.js';
+export { AccountantService } from './accountant/accountant.service.js';
 export { BillHistoryService } from './bill-history.service.js';
 export { BillPaymentService } from './bill-payment.service.js';
 export { BillService } from './bill.service.js';
