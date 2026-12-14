@@ -1,4 +1,4 @@
-import { NativeEmailMethod } from '../mail.method.js';
+import { NativeEmailMethod } from '../../src/mail/mail.method.js';
 
 const validMessage = {
   from: 'no-reply@ward.local',

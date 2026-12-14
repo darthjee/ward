@@ -1,4 +1,4 @@
-import type { MailConfig } from '../../mail.config.js';
+import type { MailConfig } from '../../../src/mail/mail.config.js';
 
 // Shared by the MailService unit specs (mail.service, mail.service.send-email, mail.service.send-email-template).
 
