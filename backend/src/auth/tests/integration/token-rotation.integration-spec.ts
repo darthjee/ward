@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { DataSource, Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from '../../../database/tests/integration/test-data-source.js';
+import { createTestDataSource, resetDatabase } from '../../../../tests/database/integration/test-data-source.js';
 import { RefreshToken, RevokedReason } from '../../entities/refresh-token.entity.js';
 import { User, UserStatus } from '../../entities/user.entity.js';
 import { TokenService } from '../../token.service.js';

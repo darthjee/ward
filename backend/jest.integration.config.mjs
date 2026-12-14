@@ -4,7 +4,7 @@ import baseConfig from './jest.config.mjs';
 // config's `rootDir`/`transform`/`moduleNameMapper` and only swaps which files
 // run: `*.integration-spec.ts`, against the throwaway database described by
 // `WARD_TEST_MYSQL_*` (see
-// `src/database/tests/integration/test-data-source.ts`). No coverage is
+// `tests/database/integration/test-data-source.ts`). No coverage is
 // collected — `yarn coverage` stays the database-free source of coverage.
 //
 // There is deliberately no `globalSetup`: Jest loads it with plain Node
