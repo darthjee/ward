@@ -37,23 +37,20 @@ backend/src/
 │   ├── http/                  #   http-exception.filter.ts, error-codes.ts, locked.exception.ts, client-request.ts
 │   ├── validation/            #   strict-validation.pipe.ts, string-validators.ts, parse-id.ts, parse-org-id.ts
 │   ├── config/                #   cors-config.ts, numeric-config.ts, secret-keys.ts
-│   ├── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader (stays at the root)
-│   └── tests/                 #   specs mirror the groups: tests/<group>/<name>.spec.ts, tests/support/
+│   └── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader (stays at the root)
 ├── database/
 │   ├── data-source.ts         # TypeORM DataSource config, read once from env vars (CLI + AppModule)
 │   └── migrations/            # <timestamp>-<module>-<action>.ts
 ├── health/
 │   ├── health.controller.ts   # GET /health.json (liveness) + GET /ready.json (readiness) — @Public()
-│   ├── health.service.ts      # readiness checks (database only)
-│   └── tests/
+│   └── health.service.ts      # readiness checks (database only)
 ├── auth/                      # first feature module — see docs/agents/modules/auth.md
 │   ├── auth.module.ts
 │   ├── auth.controller.ts
 │   ├── auth.service.ts
 │   ├── dto/
 │   ├── entities/
-│   ├── events/
-│   └── tests/
+│   └── events/
 └── mail/                      # Mail module — always-on, general-purpose transactional email sender, no HTTP surface
     ├── mail.module.ts
     ├── mail.config.ts
@@ -62,9 +59,13 @@ backend/src/
     ├── mail.tokens.ts
     ├── render-template.ts
     ├── template-registry.ts
-    ├── templates/            # Filesystem email templates — subject.txt / body.txt / body.html per <name>/
-    └── tests/
+    └── templates/            # Filesystem email templates — subject.txt / body.txt / body.html per <name>/
 ```
+
+Specs and test support live in `backend/tests/<module>/`, mirroring the source tree — see
+[Contributing](../contributing.md) for the placement rules. Jest only runs specs found under
+`tests/` (`testMatch`), while its `roots` still include `src` so that the coverage report lists
+source files no spec touches.
 
 ## Owned tables
 
@@ -94,8 +95,9 @@ for the rule) — Auth and Bank own tables today (Mail has no HTTP surface and n
 ## Build
 
 `nest build` (via `nest-cli.json`) compiles against `tsconfig.build.json`, not `tsconfig.json`
-directly — `tsconfig.build.json` extends the base config but excludes `**/*.spec.ts`,
-`**/*.e2e-spec.ts`, and `src/**/tests/**`, so test files never end up compiled into `dist/`.
+directly — `tsconfig.build.json` extends the base config but pins `rootDir: ./src` and
+`include: ["src/**/*.ts"]`,
+so nothing under `backend/tests/` is compiled into `dist/`.
 `tsconfig.json` intentionally does **not** set `incremental: true`: combined with `nest-cli.json`'s
 `deleteOutDir: true`, an incremental build's `.tsbuildinfo` cache can believe stale output is
 still current after `dist/` is wiped externally (e.g. a container restart) and skip re-emitting
@@ -283,7 +285,7 @@ against a real MySQL:
   The connection comes only from `WARD_TEST_MYSQL_*` (never the dev
   `WARD_MYSQL_*` vars; the harness refuses to run without
   `WARD_TEST_MYSQL_NAME`, since it drops every table). The shared harness lives in
-  `src/database/tests/integration/`: `test-data-source.ts` (`createTestDataSource()` — retries for
+  `tests/database/integration/`: `test-data-source.ts` (`createTestDataSource()` — retries for
   up to ~60 s while MySQL boots —, `resetDatabase()`, `runMigrationsUpTo()`) and
   `schema-inspection.ts` (`INFORMATION_SCHEMA` helpers). Build the service under test directly
   with the real `Repository`s from the test `DataSource`. Write one for migrations (seed rows in

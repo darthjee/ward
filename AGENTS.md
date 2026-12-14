@@ -97,8 +97,9 @@ docker-compose run --rm ward_tests yarn test
 - Backend code lives in `backend/`, frontend in `frontend/`.
 - Backend source lives under `backend/src/`, one folder per module (e.g. `backend/src/auth/`),
   following the standard module structure (`<name>.module.ts`, `.controller.ts`, `.service.ts`,
-  `dto/`, `entities/`, `events/`, `tests/`) — see
-  [Backend Architecture](docs/agents/architecture/backend.md).
+  `dto/`, `entities/`, `events/`) — see
+  [Backend Architecture](docs/agents/architecture/backend.md). Specs live apart, under
+  `backend/tests/<module>/`.
   TypeORM migrations live under `backend/src/database/migrations/`.
 - Frontend JS/JSX lives under `frontend/assets/js/`, specs under `frontend/specs/`.
 - Max 300 lines per file, max complexity 10 (both backend and frontend, ESLint-enforced).
