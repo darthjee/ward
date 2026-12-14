@@ -32,33 +32,33 @@ table, the accepted residual risks and the rules future changes must keep.
 
 ## Testing
 
-The user-approval and session-gate behavior is covered by `auth/tests/session.service.spec.ts`,
-`auth/tests/session-status.service.spec.ts`, `auth/tests/user-approval.config.spec.ts`,
-`auth/tests/auth.controller.session-gate.e2e-spec.ts`,
-`auth/tests/auth.controller.user-status.e2e-spec.ts` and
-`auth/tests/admin.controller.review.e2e-spec.ts`. E2e specs replace the real `SESSION_LOOKUP`
-with `auth/tests/support/in-memory-session-lookup.ts` (`InMemorySessionLookup`), backed by the
+The user-approval and session-gate behavior is covered by `tests/auth/session.service.spec.ts`,
+`tests/auth/session-status.service.spec.ts`, `tests/auth/user-approval.config.spec.ts`,
+`tests/auth/auth.controller.session-gate.e2e-spec.ts`,
+`tests/auth/auth.controller.user-status.e2e-spec.ts` and
+`tests/auth/admin.controller.review.e2e-spec.ts`. E2e specs replace the real `SESSION_LOOKUP`
+with `tests/auth/support/in-memory-session-lookup.ts` (`InMemorySessionLookup`), backed by the
 in-memory repositories.
 
-- `auth/tests/auth.service.login-register.spec.ts`, `auth.service.refresh-logout.spec.ts` and
+- `tests/auth/auth.service.login-register.spec.ts`, `auth.service.refresh-logout.spec.ts` and
   `auth.service.recovery.spec.ts` — unit specs, mocked repositories, port of the old
   `Authenticator_spec.js`/`Registrar_spec.js` coverage plus the JWT/refresh/logout behavior
   (login/register/`assertAvailableForUpdate`, refresh/logout, and recover/resetPassword
-  respectively). They share `auth/tests/support/auth-service-setup.ts` (`setupAuthService`,
+  respectively). They share `tests/auth/support/auth-service-setup.ts` (`setupAuthService`,
   with a `requireApproval` option), which builds the service over fresh doubles.
-- `auth/tests/auth.controller.e2e-spec.ts` — e2e specs via `supertest` against a real
+- `tests/auth/auth.controller.e2e-spec.ts` — e2e specs via `supertest` against a real
   `INestApplication` with in-memory fake repositories (see `architecture/backend.md`'s Testing
   section): login flow, refresh-token rotation (including replay/expiry rejection), logout, and
   the global `JwtGuard` (public routes, missing/invalid/valid access token) against two
   throwaway controllers defined in the spec itself.
-- `auth/tests/admin.service.spec.ts` — unit specs, mocked repositories: `searchUsers`
+- `tests/auth/admin.service.spec.ts` — unit specs, mocked repositories: `searchUsers`
   with/without a query, `generateRecoveryLink`/`sendRecoveryEmail` user-found/not-found paths,
   and the mail `sent`/`skipped`/throwing outcomes for `sendRecoveryEmail`.
-- `auth/tests/support/in-memory-repo.ts` — the single shared in-memory fake TypeORM repository
+- `tests/auth/support/in-memory-repo.ts` — the single shared in-memory fake TypeORM repository
   (`createInMemoryRepo`/`matchesCondition`), re-exported by
-  `auth/tests/auth.controller.e2e-test-support.ts` and
-  `auth/tests/authorization-request.controller.e2e-test-support.ts`.
-- `auth/tests/admin.controller.e2e-spec.ts` — e2e specs, built via the shared `buildTestApp({
+  `tests/auth/auth.controller.e2e-test-support.ts` and
+  `tests/auth/authorization-request.controller.e2e-test-support.ts`.
+- `tests/auth/admin.controller.e2e-spec.ts` — e2e specs, built via the shared `buildTestApp({
   adminGuard: true, registerDefaultUser: false })` from `auth.controller.e2e-test-support.ts`,
   plus the global `JwtGuard`/`AdminGuard` pair registered as `APP_GUARD`s: unauthenticated (`401`)
   and authenticated-non-admin (`403`) rejection on all three routes, an admin caller's documented
