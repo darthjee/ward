@@ -98,7 +98,9 @@ Every feature module (`src/<name>/`) follows the same shape:
 - `dto/` — request/response DTOs, annotated with `class-validator` decorators
 - `entities/` — TypeORM entities, table names prefixed with the module name (e.g. `auth_users`)
 - `events/` — `@OnEvent` handlers and event payload classes
-- `tests/` — Jest unit (`*.spec.ts`) and e2e (`*.e2e-spec.ts`) specs for the module
+
+Its Jest unit (`*.spec.ts`) and e2e (`*.e2e-spec.ts`) specs live outside `src/`, in
+`backend/tests/<name>/` — see [Contributing → Backend](../contributing.md#backend-backend).
 
 ## Inter-module communication (hybrid pattern)
 
@@ -182,8 +184,8 @@ Each module has a page at `docs/agents/modules/<name>.md` (sub-features or varia
 1. **Pick the tier** (lazy by default; see "Module classification") and record it in the
    module page.
 2. **Create `backend/src/<name>/`** with `<name>.module.ts`, `.controller.ts`, `.service.ts`,
-   `dto/`, `entities/`, `events/` and `tests/`. Split services early to stay under the
-   300-line / complexity-10 limits.
+   `dto/`, `entities/` and `events/`, with its specs in `backend/tests/<name>/`. Split services
+   early to stay under the 300-line / complexity-10 limits.
 3. **Wire it.** Always-on: add it to `AppModule.imports`. Lazy: leave it out of `AppModule`, add a
    resident `<name>RoutesModule` (controllers, entity `forFeature`, boot config) to
    `AppModule.imports`, and load the lazy module from the controllers through
