@@ -123,10 +123,9 @@ Test files are exempt and may run setup code freely.
     `*.test-support.ts` fixtures stay at the module's test root. `support/` holds the shared
     e2e harness and doubles and is not split.
   - **Transitional state:** this is the target for every module. The legacy locations are
-    tolerated until they are moved: `src/auth/tests/`, `src/database/tests/` and
-    `src/mail/tests/` ([#298](https://github.com/darthjee/ward/issues/298),
-    [#299](https://github.com/darthjee/ward/issues/299),
-    [#300](https://github.com/darthjee/ward/issues/300)), and a flat `src/bank/`
+    tolerated until they are moved: `src/auth/tests/` and `src/database/tests/`
+    ([#298](https://github.com/darthjee/ward/issues/298),
+    [#299](https://github.com/darthjee/ward/issues/299)), and a flat `src/bank/`
     ([#297](https://github.com/darthjee/ward/issues/297)). New specs follow the target layout.
   - Each module's doc lists its own folders, such as
     [Bank → Tests](modules/bank.md#tests).
