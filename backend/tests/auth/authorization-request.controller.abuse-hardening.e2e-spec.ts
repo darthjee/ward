@@ -9,8 +9,8 @@ import {
   login,
   useTestApp,
 } from './authorization-request.controller.e2e-test-support.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
 import { AuthorizationRequest } from '../../src/auth/entities/authorization-request.entity.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 describe('AuthorizationRequestController (e2e)', () => {
   const ctx = useTestApp();

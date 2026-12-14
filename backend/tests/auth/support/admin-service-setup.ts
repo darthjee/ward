@@ -1,9 +1,9 @@
-import { MailService } from '../../../src/mail/mail.service.js';
 import { AdminService } from '../../../src/auth/admin.service.js';
 import { AuthService } from '../../../src/auth/auth.service.js';
 import { PasswordResetService } from '../../../src/auth/password-reset.service.js';
 import { TokenService } from '../../../src/auth/token.service.js';
 import { UserUpdateService } from '../../../src/auth/user-update.service.js';
+import { MailService } from '../../../src/mail/mail.service.js';
 
 // Doubles shared by the `AdminService` unit specs (`admin.service`, `admin.service.recovery`,
 // `admin.service.edit`).

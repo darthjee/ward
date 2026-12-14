@@ -14,6 +14,14 @@ import {
 } from './in-memory-organization-repos.js';
 import { createInMemoryRepo } from './in-memory-repo.js';
 import { InMemorySessionLookup } from './in-memory-session-lookup.js';
+import { AuthModule } from '../../../src/auth/auth.module.js';
+import { AccountEditLockout } from '../../../src/auth/entities/account-edit-lockout.entity.js';
+import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
+import { OrganizationMembership } from '../../../src/auth/entities/organization-membership.entity.js';
+import { Organization } from '../../../src/auth/entities/organization.entity.js';
+import { PasswordResetToken } from '../../../src/auth/entities/password-reset-token.entity.js';
+import { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
+import { User } from '../../../src/auth/entities/user.entity.js';
 import { AdminGuard } from '../../../src/core/auth/admin.guard.js';
 import { JwtGuard } from '../../../src/core/auth/jwt.guard.js';
 import { OriginGuard } from '../../../src/core/auth/origin.guard.js';
@@ -23,14 +31,6 @@ import { CachePolicyInterceptor } from '../../../src/core/cache/cache-policy.int
 import { HttpExceptionFilter } from '../../../src/core/http/http-exception.filter.js';
 import { LoggingModule } from '../../../src/core/logging/logging.module.js';
 import { OwnerContextGuard } from '../../../src/core/owner/owner-context.guard.js';
-import { AuthModule } from '../../../src/auth/auth.module.js';
-import { AccountEditLockout } from '../../../src/auth/entities/account-edit-lockout.entity.js';
-import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
-import { OrganizationMembership } from '../../../src/auth/entities/organization-membership.entity.js';
-import { Organization } from '../../../src/auth/entities/organization.entity.js';
-import { PasswordResetToken } from '../../../src/auth/entities/password-reset-token.entity.js';
-import { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
-import { User } from '../../../src/auth/entities/user.entity.js';
 
 export interface BuildAuthTestAppOptions {
   adminGuard?: boolean;

@@ -2,10 +2,10 @@ import request from 'supertest';
 import { loginCookie } from './auth.controller.e2e-test-support.js';
 import { useAdminReviewApp } from './support/admin-review-e2e.js';
 import { expectErrorBody } from './support/error-body.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
 import { RevokedReason } from '../../src/auth/entities/refresh-token.entity.js';
 import { UserStatus } from '../../src/auth/entities/user.entity.js';
 import { TokenService } from '../../src/auth/token.service.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 const GATE_401 = { status: 401, code: ErrorCodes.UNAUTHORIZED, message: 'Invalid or expired access token' };
 

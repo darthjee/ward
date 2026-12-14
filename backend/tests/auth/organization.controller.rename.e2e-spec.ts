@@ -8,8 +8,8 @@ import {
   useOrganizationTestApp,
   withoutTimestamp,
 } from './organization.controller.e2e-test-support.js';
-import { MembershipRole, type OrganizationMembership } from '../../src/auth/entities/organization-membership.entity.js';
 import { expectValidationErrorBody } from './support/error-body.js';
+import { MembershipRole, type OrganizationMembership } from '../../src/auth/entities/organization-membership.entity.js';
 
 const UNIFORM_404 = { error: { code: 'NOT_FOUND', message: 'Not Found' }, statusCode: 404 };
 const UNIFORM_403 = { error: { code: 'FORBIDDEN', message: 'Forbidden' }, statusCode: 403 };

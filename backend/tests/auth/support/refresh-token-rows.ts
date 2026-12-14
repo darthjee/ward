@@ -1,5 +1,5 @@
-import { hashToken } from '../../../src/core/auth/token-hash.js';
 import { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
+import { hashToken } from '../../../src/core/auth/token-hash.js';
 
 // Refresh-token row lookup shared by the refresh/logout e2e specs (`auth.controller.refresh-logout`,
 // `auth.controller.refresh-logout.account-status`).

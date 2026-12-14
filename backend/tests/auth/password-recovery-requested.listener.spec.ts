@@ -1,5 +1,5 @@
-import type { MailService } from '../../src/mail/mail.service.js';
 import { PasswordRecoveryRequestedListener } from '../../src/auth/events/password-recovery-requested.listener.js';
+import type { MailService } from '../../src/mail/mail.service.js';
 
 describe('PasswordRecoveryRequestedListener', () => {
   const event = {

@@ -1,6 +1,6 @@
-import type { SessionLookup, SessionUser } from '../../../src/core/auth/session-lookup.js';
 import type { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
 import { UserStatus, type User } from '../../../src/auth/entities/user.entity.js';
+import type { SessionLookup, SessionUser } from '../../../src/core/auth/session-lookup.js';
 
 // In-memory stand-in for `SessionService` (the `SESSION_LOOKUP` provider) in
 // the e2e harnesses: the real implementation runs a query-builder join of

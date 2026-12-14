@@ -1,8 +1,8 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
+import { AccountServiceSetup, setupAccountService } from './support/account-service-setup.js';
 import { AccountService } from '../../src/auth/account.service.js';
 import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
-import { AccountServiceSetup, setupAccountService } from './support/account-service-setup.js';
 
 describe('AccountService', () => {
   let userRepository: AccountServiceSetup['userRepository'];

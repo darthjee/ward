@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
+import { AdminServiceDoubles, buildAdminService, createAdminServiceDoubles } from './support/admin-service-setup.js';
 import { AdminService } from '../../src/auth/admin.service.js';
 import { User } from '../../src/auth/entities/user.entity.js';
-import { AdminServiceDoubles, buildAdminService, createAdminServiceDoubles } from './support/admin-service-setup.js';
 
 describe('AdminService', () => {
   let userRepository: AdminServiceDoubles['userRepository'];

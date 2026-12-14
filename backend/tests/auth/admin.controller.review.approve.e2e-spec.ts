@@ -2,8 +2,8 @@ import request from 'supertest';
 import { loginCookie } from './auth.controller.e2e-test-support.js';
 import { useAdminReviewApp } from './support/admin-review-e2e.js';
 import { expectErrorBody } from './support/error-body.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
 import { UserStatus } from '../../src/auth/entities/user.entity.js';
+import { ErrorCodes } from '../../src/core/http/error-codes.js';
 
 const NOT_PENDING = { status: 422, code: ErrorCodes.USER_NOT_PENDING, message: 'Only pending users can be approved' };
 

@@ -1,11 +1,11 @@
 import { Controller, Get, INestApplication } from '@nestjs/common';
-import { Public } from '../../src/core/auth/public.decorator.js';
-import { PasswordResetToken } from '../../src/auth/entities/password-reset-token.entity.js';
-import { RefreshToken } from '../../src/auth/entities/refresh-token.entity.js';
-import { User } from '../../src/auth/entities/user.entity.js';
 import { loginAs, loginCookie, registerUser } from './support/auth-requests.js';
 import { buildAuthTestApp } from './support/build-auth-test-app.js';
 import { createInMemoryRepo, matchesCondition } from './support/in-memory-repo.js';
+import { PasswordResetToken } from '../../src/auth/entities/password-reset-token.entity.js';
+import { RefreshToken } from '../../src/auth/entities/refresh-token.entity.js';
+import { User } from '../../src/auth/entities/user.entity.js';
+import { Public } from '../../src/core/auth/public.decorator.js';
 
 export { createInMemoryRepo, loginAs, loginCookie, matchesCondition, registerUser };
 

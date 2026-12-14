@@ -1,8 +1,8 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { AdminServiceDoubles, buildAdminService, createAdminServiceDoubles } from './support/admin-service-setup.js';
 import { AdminService } from '../../src/auth/admin.service.js';
 import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
 import { UserUpdateService } from '../../src/auth/user-update.service.js';
-import { AdminServiceDoubles, buildAdminService, createAdminServiceDoubles } from './support/admin-service-setup.js';
 
 describe('AdminService', () => {
   let doubles: AdminServiceDoubles;
