@@ -1,6 +1,6 @@
 import type { EntityManager } from 'typeorm';
-import { ORGANIZATION, PERSONAL } from './account.test-support.js';
-import { AccountantChargesQuery, PREVIEW_MAX_ROWS } from '../../src/bank/accountant-charges.query.js';
+import { AccountantChargesQuery, PREVIEW_MAX_ROWS } from '../../../src/bank/accountant-charges.query.js';
+import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
 
 function setup(result: unknown[] = []) {
   const repository = { query: jest.fn(async () => result) };

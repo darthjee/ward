@@ -1,15 +1,15 @@
 import type { INestApplication } from '@nestjs/common';
-import { type Body, CONTEXTS } from './support/bank-e2e.js';
-import { ALICE, base, buildBankTestApp, send } from './support/build-bank-test-app.js';
-import { calendarE2e, clearRepos } from './support/calendar-e2e.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { todayUtc } from '../../src/bank/ledger-date.js';
-import { addDays } from '../../src/bank/occurrence-generator.js';
-import type { OccurrenceResponse } from '../../src/bank/occurrence-response.js';
+import { todayUtc } from '../../../src/bank/ledger-date.js';
+import { addDays } from '../../../src/bank/occurrence-generator.js';
+import type { OccurrenceResponse } from '../../../src/bank/occurrence-response.js';
+import { type Body, CONTEXTS } from '../support/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, send } from '../support/build-bank-test-app.js';
+import { calendarE2e, clearRepos } from '../support/calendar-e2e.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 
 // `GET calendar/overdue.json` (bills.md, *Routes and permissions*, and the decisions of #56), and a
 // provider with two recurring bills across both calendar routes.

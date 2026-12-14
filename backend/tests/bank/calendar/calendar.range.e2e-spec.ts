@@ -1,13 +1,13 @@
 import type { INestApplication } from '@nestjs/common';
-import { type Body, CONTEXTS, uniqueName } from './support/bank-e2e.js';
-import { ALICE, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
-import { calendarE2e, clearRepos } from './support/calendar-e2e.js';
-import type { InMemoryBankRepos } from './support/in-memory-bank-repos.js';
-import { ownerKeysIn } from './support/owner-matrix.js';
+import { type Body, CONTEXTS, uniqueName } from '../support/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
+import { calendarE2e, clearRepos } from '../support/calendar-e2e.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { ownerKeysIn } from '../support/owner-matrix.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 
 // `GET calendar.json` (bills.md, *Routes and permissions*, and the decisions of #56): occurrence
 // shape, status, sorting, totals, the 366-day cap and archived / hidden sources.

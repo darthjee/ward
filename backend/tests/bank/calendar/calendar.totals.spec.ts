@@ -1,5 +1,5 @@
-import { calendarTotals, overdueTotals } from '../../src/bank/calendar-totals.js';
-import type { OccurrenceView } from '../../src/bank/occurrence-response.js';
+import { calendarTotals, overdueTotals } from '../../../src/bank/calendar-totals.js';
+import type { OccurrenceView } from '../../../src/bank/occurrence-response.js';
 
 const view = (currency: string, status: string, expected: bigint | null, paid: bigint | null = null): OccurrenceView =>
   ({ response: { currency, status }, expected, paid }) as unknown as OccurrenceView;

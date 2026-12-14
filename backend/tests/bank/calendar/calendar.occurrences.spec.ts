@@ -1,7 +1,7 @@
-import { buildAccount } from './account.test-support.js';
-import { bill, debtSource, payment, providerAccount, TODAY } from './support/calendar.fixtures.js';
-import { billSourceOf, billSourceOfProviderBill } from '../../src/bank/bill-schedule.js';
-import { billInput, buildOccurrence, compareOccurrences, derivedInput, type OccurrenceView } from '../../src/bank/occurrence-response.js';
+import { billSourceOf, billSourceOfProviderBill } from '../../../src/bank/bill-schedule.js';
+import { billInput, buildOccurrence, compareOccurrences, derivedInput, type OccurrenceView } from '../../../src/bank/occurrence-response.js';
+import { buildAccount } from '../account.test-support.js';
+import { bill, debtSource, payment, providerAccount, TODAY } from '../support/calendar.fixtures.js';
 
 describe('billSourceOf', () => {
   it('reads the debt schedule, instalment amount and default paying account', () => {
