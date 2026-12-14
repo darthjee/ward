@@ -12,6 +12,14 @@ Related pages, not duplicated here:
 - [Bank module](../bank.md) — the first user-or-organization-owned module and its
   [ownership contract](../bank.md#bank-ownership-contract).
 
+## Sub-docs
+
+- [Owner context](organizations/owner-context.md) — the active context in the URL and the
+  owner-context mechanism (`OwnerContextGuard`, `@OwnerScopedController()`,
+  `@CurrentOwner()`, `ownerWhere()`).
+- [Security](organizations/security.md) — security rules, the `data-access` checks for
+  user-or-organization-owned modules, and edge cases.
+
 ## Summary
 
 - Two entities: **`Organization`** and **`OrganizationMembership`**.
@@ -21,7 +29,8 @@ Related pages, not duplicated here:
 - Every organization has **exactly one owner**: its creator.
 - Organizations are **optional**: registration creates none, and belonging to **zero
   organizations is the normal state**.
-- The **active context** (Personal or an organization) lives in the URL.
+- The [**active context**](organizations/owner-context.md#active-context) (Personal or an
+  organization) lives in the URL.
 - Domain data is either **user-owned** or **user-or-organization-owned**, one kind per module.
   `bank` is the only user-or-organization-owned module today.
 
@@ -106,21 +115,6 @@ and **enforced on every request**. The roles are ranked `user` < `admin` < `owne
   organization's data, is the *Closing (deleting) organizations* epic
   ([#83](https://github.com/darthjee/ward/issues/83)).
 
-## Active context
-
-- The active context lives **in the URL**:
-  - **Personal** — the current user's own data: backend `/<module>/...` (for example
-    `/bank/accounts.json`), UI `#/<module>/...`;
-  - **an organization** — backend `/orgs/:orgId/<module>/...`, UI `#/orgs/:orgId/<module>/...`.
-
-  The proxy adds the external `/api` prefix to backend paths.
-- Being in the URL, the context lets several tabs work on different contexts at once.
-- The UI's context switcher lists Personal, each of the user's organizations and **Create
-  organization**. With zero organizations it shows only Personal and Create organization.
-- When no context is in the URL (for example right after login), the UI uses the last used
-  context remembered in the browser, otherwise Personal. The frontend mechanics are in
-  [Frontend → Owner context](../../architecture/frontend/owner-context.md).
-
 ## Data ownership
 
 Two kinds of module. Here **owner** means a record's owner context, not the membership role.
@@ -147,153 +141,6 @@ Two kinds of module. Here **owner** means a record's owner context, not the memb
 - Moving a record between owners and sharing a personal record with an organization are
   deferred (epics [#93](https://github.com/darthjee/ward/issues/93) and
   [#94](https://github.com/darthjee/ward/issues/94)).
-
-## Owner-context mechanism
-
-The owner of every request to a user-or-organization-owned route is resolved in one place, so
-the check cannot be forgotten per route.
-
-- **`OwnerContextGuard`** (`backend/src/core/owner/owner-context.guard.ts`) is a global `APP_GUARD`,
-  registered after `JwtGuard`. It does nothing on routes without the `@OwnerScoped()` metadata.
-  On owner-scoped routes:
-  - **personal prefix** (no `:orgId`) → the owner is the JWT user, never the URL or body;
-  - **organization prefix** → `:orgId` is parsed strictly by `parseOrgId()` (a raw string, so
-    `1e3` never becomes `1000`) and the membership is checked on **every** request, with no
-    caching and no admin bypass. Every failure (missing user, malformed or unknown id,
-    non-member) throws the same uniform 404.
-
-  The result is stored as `request.ownerContext`. **Only then** does the guard read the route's
-  `@MinOrgRole` (see below) and throw the uniform 403 when the role is too low, so a 403 is
-  never reached by a non-member.
-- **`ORGANIZATION_MEMBERSHIP_LOOKUP`** (`core/owner/organization-membership-lookup.ts`) is the port
-  the guard depends on, so `core/` never imports `auth/` (the same pattern as `SESSION_LOOKUP`).
-  Its single method, `findRole(userId, orgId)`, returns the member's `OrgRole` or `null` (not a
-  member, or no such organization) with one lookup on the unique `(organization_id, user_id)`
-  index. `AuthModule` provides it with `OrganizationService` (`useExisting`), which also exports
-  `findMembership(userId, orgId)`. Other modules read memberships only through these, never by
-  querying the tables.
-- **`OrgRole`** (`core/owner/org-role.ts`) defines the roles, `hasMinRole(role, min)` and
-  `orgRoleForbidden()` (the uniform 403). It lives in `core/` so `core` never imports `auth`;
-  `auth`'s `MembershipRole` re-exports it.
-- **`@MinOrgRole(role)`** (`core/owner/min-org-role.decorator.ts`, on a method or a class) declares a
-  route's minimum role. `OwnerContextGuard` reads it (handler first, then class) and throws the
-  403 when `!hasMinRole(ownerRole(ctx), min)`. The role is re-read from the DB on every request,
-  with no caching and no `is_admin` bypass.
-- **Coverage spec** — `core/tests/owner/min-org-role.coverage.spec.ts` is **closed by default**:
-  every owner-scoped route that is not `GET` / `HEAD` must declare `@MinOrgRole` with a valid
-  `OrgRole`, with no exemptions list. Discovery must find at least one such route and every
-  known controller, and a fixture controller proves the check fails. The route discovery is
-  shared with `cache-policy.coverage.spec.ts` (`core/tests/support/route-discovery.ts`).
-- **Record-dependent check** — editing a **payment-generated transaction** (one referenced by a
-  bill payment as its payment, withdrawal or charge transaction) needs `admin`, which a route
-  decorator cannot express. `TransactionService#update` asks
-  `PaymentGeneratedQuery.isPaymentGenerated(owner, id)` (`bank/payment-generated.query.ts`, one
-  owner-filtered `EXISTS` over `bank_bill_payments`) once for every role, returns it as
-  `payment_generated`, and `#assertMayEdit` throws the uniform 403 below `admin` when it is
-  `true`. It fails closed for any role below `admin`. The ledger rows carry the same flag,
-  computed in the ledger SQL (see [Bank routes](../../backend/routes/bank.md)). Delete needs `admin` anyway, so it is not checked
-  there.
-- **`@OwnerScopedController(path)`** (`core/owner/owner-scoped.decorator.ts`) mounts a controller
-  under both `<path>` and `orgs/:orgId/<path>`, adds `@OwnerScoped()` and sets the cache class
-  to `user-scoped`, so mounting, scoping and cache class cannot be separated. A route may narrow
-  the class to `never` but never to `public`.
-- **`@CurrentOwner()`** (`core/owner/current-owner.decorator.ts`) gives handlers the resolved
-  `OwnerContext` (`{ kind: 'user', userId }` or `{ kind: 'organization', organizationId, role }`).
-  Services receive only this context, never a raw id. **`ownerRole(ctx)`** returns the
-  organization role, or `owner` for the personal context.
-- **`ownerWhere(scope)`** / **`ownerSqlWhere(scope, alias)`** (`core/owner/owner-context.ts`) build the
-  owner filter for TypeORM `where` objects and for raw SQL, so every query is filtered by
-  owner. They take an **`OwnerScope`**: the same union without `role`, also used for owners
-  derived from a record.
-- Handlers take bodies **only** through **`@StrictBody()`** (`core/validation/strict-validation.pipe.ts`),
-  so unknown fields, owner fields included, answer 400. A coverage spec fails on a plain
-  `@Body()` and on a `public` owner-scoped route.
-
-## Security rules
-
-- **Authentication** — every organization route requires the JWT guard (only `approved` users
-  are authenticated).
-- **404 before 403** — a non-member gets the uniform 404; a member whose role is too low gets
-  the uniform 403. The 404 check **always runs first**, so a 403 never tells a non-member that
-  an organization or record exists.
-- **Uniform 404** — an unknown, non-numeric or foreign `:orgId`, and a non-member (a global
-  admin included), all answer the same 404 body. Records of user-or-organization-owned modules
-  are looked up only inside the active owner context, so the **wrong context** (an organization
-  record on a personal route, or the reverse) answers the same 404 as an unknown id.
-- **Uniform 403** — every role failure (route minimum, payment-generated transaction, rename)
-  answers the same body, naming neither the resource nor the required role:
-
-  ```json
-  { "error": { "code": "FORBIDDEN", "message": "Forbidden" }, "statusCode": 403, "timestamp": "..." }
-  ```
-
-- **No `is_admin` bypass** — Ward's global admin gets no organization role.
-- **Personal routes carry no user id**: personal always means the JWT user, so another user's
-  personal data cannot be addressed.
-- **No client-supplied owner or role** — `organizationId` comes only from the URL, after the
-  membership check. `role` is never input (create always sets `owner`): the role used for every
-  check comes **only from the DB membership** (`findRole`), re-read on every request.
-  Organization bodies accept only `name`.
-- **Organization name** — trimmed; required; at most **255 code points** (not UTF-16 units);
-  no control characters (Unicode `Cc`); any other Unicode allowed. Always rendered escaped
-  (React text, never HTML).
-- **Minimal responses** — organization routes return only `id`, `name`, the caller's `role` and
-  timestamps; never member lists or other users' ids. Records of user-or-organization-owned
-  modules never expose owner fields.
-- **Caching** — `GET` routes are `user-scoped` (`@CachePolicy`, `X-Cache-Allow`, cached per caller); writes are
-  `never`. An organization id in the URL does **not** make a response public. Personal routes
-  carry no owner in the URL, so a shared cache would leak one user's data to another: they
-  **must** be `user-scoped`, with no exception. See
-  [Caching](../../architecture/caching.md).
-- **Concurrent renames** — last write wins; no optimistic locking.
-
-### `data-access` checks for user-or-organization-owned modules
-
-The `data-access` reviewer checks, for user-or-organization-owned modules, that:
-
-- every query is filtered through the **`OwnerContext`** resolved by `OwnerContextGuard`
-  (`ownerWhere()` / `ownerSqlWhere()`);
-- personal queries use **only the JWT user** as owner;
-- every `/orgs/:orgId/...` route verifies the current user's membership of `:orgId` (it is
-  mounted with `@OwnerScopedController()` or carries `@OwnerScoped()`);
-- **no owner fields** are read from input (the URL beyond `:orgId`, or the body) or written to
-  output;
-- unknown id, wrong context and non-member all get a **uniform 404** with identical bodies,
-  with no disclosure that a record or organization exists;
-- every owner-scoped write route declares a minimum role with **`@MinOrgRole`**; organization
-  routes outside the owner-scoped mechanism check the role in the service (as
-  `OrganizationService.rename` does); record-dependent rules (payment-generated transactions)
-  check it in the service and fail closed;
-- the role **never comes from input**: only from the DB membership through `findRole`, re-read
-  on every request;
-- the non-member **404 comes before any 403**;
-- the **403 body is uniform** (`FORBIDDEN` / `Forbidden`, no resource or role named);
-- there is **no `is_admin` bypass**.
-
-User-owned modules keep the usual per-user checks.
-
-## Edge cases
-
-- **Zero organizations** — the normal case: the user works in Personal.
-- **Pending or denied user** — cannot log in, so reaches nothing. A denied user's memberships
-  and personal data are kept but unreachable; organization data they created belongs to the
-  organization.
-- **Many organizations** — no cap per user. Rate-limiting `POST /orgs.json` is the
-  *Organization-creation rate limit* epic ([#84](https://github.com/darthjee/ward/issues/84)).
-- **Stale remembered context** — an organization the user no longer belongs to is dropped by
-  the frontend (see [Frontend](../../architecture/frontend/owner-context.md)) and
-  the UI falls back to Personal.
-- **Role changed mid-session** — the backend re-reads the role on every request, so a change
-  applies at once. The frontend refreshes its copy of the role on any 403 (see
-  [Frontend](../../architecture/frontend/owner-context.md)).
-- **A `user` cannot undo their own mistakes** — deleting a record and undoing a payment need
-  `admin`, even for a record the `user` created. Authorship is deferred to the *Authorship /
-  audit trail* epic ([#95](https://github.com/darthjee/ward/issues/95)).
-- **Edit on payment-generated transactions** — hidden from a `user`: each ledger row carries
-  `payment_generated`, and the UI shows Edit only on ordinary rows. The backend `403` stays as
-  the real enforcement.
-- **User deletion** — Ward has none; what would happen to personal data is left to a future
-  decision.
 
 ## Deferred
 

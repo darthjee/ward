@@ -19,6 +19,8 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
     - [Admin authorization and events](modules/auth/admin-and-events.md)
     - [User approval](modules/auth/user-approval.md)
     - [Organizations](modules/auth/organizations.md)
+      - [Owner context](modules/auth/organizations/owner-context.md)
+      - [Security](modules/auth/organizations/security.md)
   - [Mail](modules/mail.md)
   - [Bank](modules/bank.md)
     - [Accounts](modules/bank/accounts.md)

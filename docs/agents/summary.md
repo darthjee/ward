@@ -43,7 +43,8 @@ full file before loading it. For a bare link-only table of contents instead, see
     `auth_organization_memberships`, roles enforced per action (`@MinOrgRole`, `can` / `useCan`), the active context in the
     URL, the user-or-organization data-ownership rule, `OwnerContextGuard` /
     `@OwnerScopedController()` and the `data-access` checks for user-or-organization-owned
-    modules.
+    modules. Split into [owner context](modules/auth/organizations/owner-context.md) and
+    [security](modules/auth/organizations/security.md) sub-pages.
   - **[Mail](modules/mail.md)** — Always-on, general-purpose transactional email sender. No HTTP
     surface; consumed via the exported `MailService`. `WARD_EMAIL_*` config read once at boot;
     disabled by default (log-and-skip). Templated sends via `sendEmailTemplate`, backed by
