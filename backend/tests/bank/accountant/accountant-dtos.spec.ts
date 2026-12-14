@@ -3,10 +3,10 @@ import {
   AccountantChargesQueryDto,
   assertHandOffRange,
   handOffValidationFailed,
-} from '../../src/bank/dto/accountant-charges-query.dto.js';
-import { MarkChargesDto } from '../../src/bank/dto/mark-charges.dto.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
-import { StrictValidationPipe } from '../../src/core/validation/strict-validation.pipe.js';
+} from '../../../src/bank/dto/accountant-charges-query.dto.js';
+import { MarkChargesDto } from '../../../src/bank/dto/mark-charges.dto.js';
+import { ErrorCodes } from '../../../src/core/http/error-codes.js';
+import { StrictValidationPipe } from '../../../src/core/validation/strict-validation.pipe.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const isoDay = (offsetDays: number): string => new Date(Date.now() + offsetDays * DAY_MS).toISOString().slice(0, 10);
