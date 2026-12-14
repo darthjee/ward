@@ -121,27 +121,33 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 
 ## Testing
 
-- `mail/tests/mail.config.spec.ts` — unit specs for `buildMailConfig`: disabled/enabled
+The specs live in `backend/tests/mail/`. The three `mail.service*` specs share
+`backend/tests/mail/support/` (service setup + fixtures) and `new MailService(config,
+fakeMethods, fakeTemplates, logger)`.
+
+- `backend/tests/mail/mail.config.spec.ts` — unit specs for `buildMailConfig`: disabled/enabled
   resolution, required-var validation (including `WARD_EMAIL_METHOD`), and the
   port/TLS/auth/timeout mapping, with a fake `ConfigService`.
-- `mail/tests/mail.method.spec.ts` — unit specs for `NativeEmailMethod.deliver`: the `sendMail`
-  call shape, the resolved `messageId`, and the recipient-rejection throw.
-- `mail/tests/mail.service.spec.ts` — unit specs that `new MailService(config, fakeMethods,
-  fakeTemplates, logger)`: successful `sendEmail` (default and per-call `method`), `from`
-  fallback/override, the disabled skip path, delivery-failure logging (asserting the bodies are
-  not leaked), recipient rejection, the `to`/header-injection guards, and the unknown-method
-  throw (both enabled and disabled). Also the `sendEmailTemplate` cases: render + delegate,
-  `from`/`method` passthrough, disabled-skips-before-rendering, unknown template, missing
-  variable, unknown method, the header-injection guard on the rendered subject, and non-leaking
+- `backend/tests/mail/mail.method.spec.ts` — unit specs for `NativeEmailMethod.deliver`: the
+  `sendMail` call shape, the resolved `messageId`, and the recipient-rejection throw.
+- `backend/tests/mail/mail.service.spec.ts` — behaviour common to `sendEmail` and
+  `sendEmailTemplate`: per-call `method` and `from` overrides, the debug log before sending, the
+  disabled skip path, the unknown-method throw (both enabled and disabled), and non-leaking
   failure logs.
-- `mail/tests/render-template.spec.ts` — unit specs for `renderTemplate` against a synthetic
-  in-memory registry: verbatim vs. HTML-escaped substitution, spaced placeholders, missing
-  variable / unknown template throws, ignored extra keys, and the absent-`html` branch.
-- `mail/tests/password-recovery.template.spec.ts` — unit specs that render the real on-disk
-  `password-recovery` template (via `buildTemplateRegistry` + `renderTemplate`) from
+- `backend/tests/mail/mail.service.send-email.spec.ts` — `sendEmail` specifics: the delivered
+  message fields, `from` fallback, delivery and recipient rejection, and the
+  `to`/header-injection guards.
+- `backend/tests/mail/mail.service.send-email-template.spec.ts` — `sendEmailTemplate`
+  specifics: render + delegate, unknown template, missing variable, the header-injection guard
+  on the rendered subject, and disabled-skips-before-rendering.
+- `backend/tests/mail/render-template.spec.ts` — unit specs for `renderTemplate` against a
+  synthetic in-memory registry: verbatim vs. HTML-escaped substitution, spaced placeholders,
+  missing variable / unknown template throws, ignored extra keys, and the absent-`html` branch.
+- `backend/tests/mail/password-recovery.template.spec.ts` — unit specs that render the real
+  on-disk `password-recovery` template (via `buildTemplateRegistry` + `renderTemplate`) from
   `{ resetUrl }`: registry key present, static subject, the URL on its own line, the two
   reassurance sentences present, no `html`, and the missing-`resetUrl` throw.
-- `mail/tests/template-registry.spec.ts` — unit specs for `buildTemplateRegistry` over a
-  `tests/fixtures/` template tree: keying, trailing-newline strip, verbatim bodies, the
-  optional-`html` branch, frozen output, the missing-`body.txt` throw, and the
+- `backend/tests/mail/template-registry.spec.ts` — unit specs for `buildTemplateRegistry` over
+  the `backend/tests/mail/fixtures/` template tree: keying, trailing-newline strip, verbatim
+  bodies, the optional-`html` branch, frozen output, the missing-`body.txt` throw, and the
   empty/absent-directory branches.
