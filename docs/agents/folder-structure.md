@@ -28,12 +28,13 @@
 |---|---|
 | `src/main.ts` | Nest app bootstrap (cookie-parser, global `ValidationPipe`, `PORT`) |
 | `src/app.module.ts` | Root module — see `docs/agents/architecture/backend.md` |
-| `src/core/` | Core layer: JWT Guard, `@Public()` decorator, CacheToken service, `LazyModuleLoader` wrapper, the owner context (`OwnerContextGuard`, `@OwnerScopedController()`, `@CurrentOwner()`, `ownerWhere()` — see `docs/agents/modules/auth/organizations/owner-context.md`), `@StrictBody()`, `tests/`. Organised in sub-folders by responsibility: `auth/`, `owner/`, `cache/`, `logging/`, `http/`, `validation/`, `config/` (only `lazy-module-loader.service.ts` stays at the root) — see `docs/agents/architecture/backend.md` |
+| `src/core/` | Core layer: JWT Guard, `@Public()` decorator, CacheToken service, `LazyModuleLoader` wrapper, the owner context (`OwnerContextGuard`, `@OwnerScopedController()`, `@CurrentOwner()`, `ownerWhere()` — see `docs/agents/modules/auth/organizations/owner-context.md`), `@StrictBody()`. Organised in sub-folders by responsibility: `auth/`, `owner/`, `cache/`, `logging/`, `http/`, `validation/`, `config/` (only `lazy-module-loader.service.ts` stays at the root) — see `docs/agents/architecture/backend.md` |
 | `src/database/` | TypeORM `DataSource` config + `migrations/` (`<timestamp>-<module>-<action>.ts`) |
 | `src/health/` | `GET /health.json` controller |
 | `src/auth/` | Auth module, organizations included — see `docs/agents/modules/auth.md` |
 | `src/bank/` | Bank module (lazy): resident controllers and config, lazy `BankModule` services — see `docs/agents/modules/bank.md` |
 | `src/mail/` | Mail module — always-on, no routes/entities; filesystem email templates live under `mail/templates/` — see `docs/agents/modules/mail.md` |
+| `tests/` | Jest specs and test support, one folder per module (`tests/<module>/`), mirroring `src/`; not compiled into `dist/` nor shipped in the production image |
 | `dist/` | Compiled build output (gitignored) |
 | `nest-cli.json`, `tsconfig.json`, `tsconfig.build.json`, `jest.config.mjs`, `jest.integration.config.mjs`, `package.json`, `eslint.config.mjs` | Tooling config |
 

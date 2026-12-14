@@ -15,10 +15,11 @@ You own everything inside `backend/`:
 
 - `backend/src/` — NestJS application source (modules, controllers, services, entities, DTOs,
   events, core layer, database config/migrations)
-- `backend/src/*/tests/` and `backend/tests/<module>/` — Jest unit and e2e specs (two locations
-  while the specs move to `backend/tests/`, Epic #253; see "Tests (Jest)")
+- `backend/tests/<module>/` — Jest unit, e2e and integration specs and their support files (see
+  "Tests (Jest)")
 - `backend/package.json`, `backend/tsconfig.json`, `backend/tsconfig.build.json`,
-  `backend/nest-cli.json`, `backend/jest.config.mjs`, `backend/eslint.config.mjs`
+  `backend/nest-cli.json`, `backend/jest.config.mjs`, `backend/jest.integration.config.mjs`,
+  `backend/eslint.config.mjs`
 
 Do NOT touch `frontend/` (delegate to the `frontend` agent), `docker-compose.yml`/`dockerfiles/`/
 `.circleci/config.yml`/`Makefile` (delegate to the `infra` agent), or `proxy/`/`navi/` (delegate
@@ -55,14 +56,12 @@ To open an interactive shell inside the backend container:
 docker-compose run --rm ward_tests /bin/bash
 ```
 
-> `nest-cli.json` builds against `tsconfig.build.json` (not `tsconfig.json` directly) so that
-> colocated `*.spec.ts`/`*.e2e-spec.ts` files and `src/**/tests/**` never end up compiled into
-> `dist/`. If you delete `dist/` and `*.tsbuildinfo` manually between builds, delete both
+> `nest-cli.json` builds against `tsconfig.build.json` (not `tsconfig.json` directly), which pins
+> `rootDir: ./src` and `include: ["src/**/*.ts"]` (while `tsconfig.json` covers `src/` and
+> `tests/`), so `backend/tests/` is never compiled into `dist/`. If you delete `dist/` and `*.tsbuildinfo` manually between builds, delete both
 > together — TypeScript's incremental cache can otherwise believe stale output is still current
 > and skip re-emitting entirely (this broke `nest start --watch` once; see the `tsconfig.json`
 > history around issue #24 for the fix, which was to drop `incremental: true`).
-> `tsconfig.build.json` also pins `rootDir: ./src` and `include: ["src/**/*.ts"]` (while
-> `tsconfig.json` covers `src/` and `tests/`), so `backend/tests/` is never compiled into `dist/`.
 
 ## Module classification
 
@@ -92,7 +91,8 @@ Every feature module (`src/<name>/`) follows the same shape:
 - `dto/` — request/response DTOs, annotated with `class-validator` decorators
 - `entities/` — TypeORM entities, table names prefixed with the module name (e.g. `auth_users`)
 - `events/` — `@OnEvent` handlers and event payload classes
-- `tests/` — Jest unit (`*.spec.ts`) and e2e (`*.e2e-spec.ts`) specs for the module
+
+The module's specs do not live inside this folder: they go to `backend/tests/<name>/`.
 
 ## Inter-module communication (hybrid pattern)
 
@@ -131,7 +131,7 @@ etc. are constructed once (via `ConfigService`) and injected. See
 - **Max nesting depth**: 4
 - **File naming**: `kebab-case.ts` matching the exported class's purpose (e.g.
   `auth.service.ts`, `refresh-token.entity.ts`); specs are `<name>.spec.ts`/`<name>.e2e-spec.ts`
-  under the module's `tests/` folder
+  under `backend/tests/<module>/`
 - **Cache class**: every new controller or route must declare `@CachePolicy(CacheClass.X)`
   (`public`, `user-scoped`, or `never`) — a coverage spec fails otherwise. Never set
   `X-Cache-Allow`, `X-Skip-Cache` or `Cache-Control` by hand. See `docs/agents/architecture/caching.md`.
@@ -139,17 +139,15 @@ etc. are constructed once (via `ConfigService`) and injected. See
 ### JSDoc (required for public code)
 
 Public classes, methods, and constructors require JSDoc with `@param`/`@returns` (each with a
-description). Not required in `tests/` files.
+description). Not required in files under `backend/tests/`.
 
 ### Tests (Jest)
 
-- Spec location is transitional while specs move to `backend/tests/` (Epic #253). Specs for
-  modules already moved (so far `health`, `core`, `mail` and `auth`) live in `backend/tests/<module>/`, mirroring
-  the old `tests/` subtree (for `core`, `tests/core/<group>/` follows the `src/core/<group>/`
-  sub-folder of the file under test) and importing from `src/` with plain relative `.js` imports
-  (e.g. `../../src/health/health.service.js`). Specs for every other module stay in
-  `src/<module>/tests/` until that module's sub-issue moves them. Specs are never colocated
-  directly next to the source file.
+- Every module's specs live in `backend/tests/<module>/`, mirroring `src/<module>/` (e.g.
+  `tests/core/<group>/` follows the `src/core/<group>/` sub-folder of the file under test), and
+  import from `src/` with plain relative `.js` imports (e.g.
+  `../../src/health/health.service.js`). Jest only runs specs under `tests/`, so specs are never
+  placed under `src/`.
 - No live database in CI (`backend_tests` has no DB service container yet) — inject mocked/fake
   TypeORM repositories (`overrideProvider(getRepositoryToken(Entity)).useValue(...)` in e2e
   specs, or plain `jest.fn()`-based doubles in unit specs) rather than hitting MySQL. Add a
