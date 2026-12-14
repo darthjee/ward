@@ -9,10 +9,12 @@
 /** @type {import('jest').Config} */
 const config = {
   rootDir: '.',
+  // Specs live only under `tests/` (see `testMatch`); `src` stays a root so
+  // that coverage also lists source files no spec touches.
   roots: ['src', 'tests'],
   testEnvironment: 'node',
   moduleFileExtensions: ['js', 'json', 'ts'],
-  testRegex: '.*\\.(spec|e2e-spec)\\.ts$',
+  testMatch: ['<rootDir>/tests/**/*.{spec,e2e-spec}.ts'],
   transform: {
     '^.+\\.ts$': [
       '@swc/jest',
@@ -31,10 +33,6 @@ const config = {
   },
   collectCoverageFrom: [
     'src/**/*.(t|j)s',
-    '!src/**/*.spec.ts',
-    '!src/**/*.e2e-spec.ts',
-    // MySQL-backed specs run only under `yarn test:integration` (no coverage).
-    '!src/**/*.integration-spec.ts',
     // Bootstrap/wiring and TypeORM migrations are exercised by booting the
     // app, by `yarn migration:run`/`migration:revert` against a real
     // database and by the MySQL-backed `yarn test:integration` suite (see

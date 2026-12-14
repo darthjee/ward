@@ -14,7 +14,7 @@ import baseConfig from './jest.config.mjs';
 /** @type {import('jest').Config} */
 const config = {
   ...baseConfig,
-  testRegex: '.*\\.integration-spec\\.ts$',
+  testMatch: ['<rootDir>/tests/**/*.integration-spec.ts'],
   collectCoverage: false,
   collectCoverageFrom: undefined,
   coverageDirectory: undefined,
