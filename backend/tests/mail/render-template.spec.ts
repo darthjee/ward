@@ -1,5 +1,5 @@
-import { renderTemplate } from '../render-template.js';
-import type { TemplateRegistry } from '../template-registry.js';
+import { renderTemplate } from '../../src/mail/render-template.js';
+import type { TemplateRegistry } from '../../src/mail/template-registry.js';
 
 const registry: TemplateRegistry = Object.freeze({
   greet: Object.freeze({

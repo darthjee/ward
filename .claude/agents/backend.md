@@ -144,7 +144,7 @@ description). Not required in `tests/` files.
 ### Tests (Jest)
 
 - Spec location is transitional while specs move to `backend/tests/` (Epic #253). Specs for
-  modules already moved (so far `health` and `core`) live in `backend/tests/<module>/`, mirroring
+  modules already moved (so far `health`, `core` and `mail`) live in `backend/tests/<module>/`, mirroring
   the old `tests/` subtree (for `core`, `tests/core/<group>/` follows the `src/core/<group>/`
   sub-folder of the file under test) and importing from `src/` with plain relative `.js` imports
   (e.g. `../../src/health/health.service.js`). Specs for every other module stay in

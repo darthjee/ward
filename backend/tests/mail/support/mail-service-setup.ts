@@ -1,6 +1,6 @@
 import { templates } from './mail.fixtures.js';
-import type { MailConfig } from '../../mail.config.js';
-import { MailService } from '../../mail.service.js';
+import type { MailConfig } from '../../../src/mail/mail.config.js';
+import { MailService } from '../../../src/mail/mail.service.js';
 
 // Setup shared by the MailService unit specs (mail.service, mail.service.send-email,
 // mail.service.send-email-template).

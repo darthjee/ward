@@ -1,4 +1,4 @@
-import { buildMailConfig } from '../mail.config.js';
+import { buildMailConfig } from '../../src/mail/mail.config.js';
 
 function fakeConfigService(values: Record<string, string | undefined>) {
   return { get: jest.fn((key: string) => values[key]) } as never;

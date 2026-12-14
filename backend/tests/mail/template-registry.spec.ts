@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { buildTemplateRegistry, readTemplateFile } from '../template-registry.js';
+import { buildTemplateRegistry, readTemplateFile } from '../../src/mail/template-registry.js';
 
 const fixture = (...segments: string[]): string => join(__dirname, 'fixtures', ...segments);
 
