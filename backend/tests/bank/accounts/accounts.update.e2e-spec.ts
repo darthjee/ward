@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { ALICE, ALICE_ORG, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
 jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));

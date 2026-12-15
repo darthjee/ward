@@ -4,8 +4,8 @@ import {
   assertAnchorUnlocked,
   hasLockingStatement,
   touchesStatementLockedFields,
-} from '../../../src/bank/account-reconciliation-guard.js';
-import type { UpdateAccountDto } from '../../../src/bank/dto/update-account.dto.js';
+} from '../../../src/bank/accounts/account-reconciliation-guard.js';
+import type { UpdateAccountDto } from '../../../src/bank/accounts/dto/update-account.dto.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { buildAccount } from '../account.test-support.js';
 

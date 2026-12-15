@@ -1,7 +1,7 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
-import { CreateAccountDto } from '../../../src/bank/dto/create-account.dto.js';
-import { ListAccountsQueryDto } from '../../../src/bank/dto/list-accounts-query.dto.js';
-import { UpdateAccountDto } from '../../../src/bank/dto/update-account.dto.js';
+import { CreateAccountDto } from '../../../src/bank/accounts/dto/create-account.dto.js';
+import { ListAccountsQueryDto } from '../../../src/bank/accounts/dto/list-accounts-query.dto.js';
+import { UpdateAccountDto } from '../../../src/bank/accounts/dto/update-account.dto.js';
 import { create, isoDay, update } from '../support/account-dtos.pipes.js';
 
 describe('CreateAccountDto', () => {

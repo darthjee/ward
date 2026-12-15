@@ -1,7 +1,7 @@
 import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
 import { ProviderExpenseAccountHandler } from '../../../src/bank/account-types/provider-expense-account.handler.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
-import { AccountPresenter } from '../../../src/bank/account.presenter.js';
+import { AccountPresenter } from '../../../src/bank/accounts/account.presenter.js';
 import type { Account } from '../../../src/bank/entities/account.entity.js';
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import { buildAccount } from '../account.test-support.js';

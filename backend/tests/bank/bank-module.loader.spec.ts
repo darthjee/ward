@@ -1,5 +1,5 @@
-import { AccountService } from '../../src/bank/account.service.js';
 import { AccountantService } from '../../src/bank/accountant/accountant.service.js';
+import { AccountService } from '../../src/bank/accounts/account.service.js';
 import { BankModuleLoader } from '../../src/bank/bank-module.loader.js';
 import { BankModule } from '../../src/bank/bank.module.js';
 import { BillHistoryService } from '../../src/bank/bills/bill-history.service.js';

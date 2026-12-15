@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { defaultDebtState } from '../../../src/bank/account-types/debt-details.js';
-import type { CreateAccountDto } from '../../../src/bank/dto/create-account.dto.js';
+import type { CreateAccountDto } from '../../../src/bank/accounts/dto/create-account.dto.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { buildAccount, PERSONAL } from '../account.test-support.js';
 import { codeOf, createDto, setupAccountService, STORED_DEBT, updateDto } from '../support/account-service-setup.js';

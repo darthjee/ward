@@ -1,9 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
-import { CreateAccountDto } from '../../../src/bank/dto/create-account.dto.js';
-import { DebtDetailsDto } from '../../../src/bank/dto/debt-details.dto.js';
-import { INVESTMENT_KINDS, InvestmentDetailsDto } from '../../../src/bank/dto/investment-details.dto.js';
-import { ProviderExpenseDetailsDto } from '../../../src/bank/dto/provider-expense-details.dto.js';
-import { UpdateAccountDto } from '../../../src/bank/dto/update-account.dto.js';
+import { DebtDetailsDto } from '../../../src/bank/account-types/dto/debt-details.dto.js';
+import { INVESTMENT_KINDS, InvestmentDetailsDto } from '../../../src/bank/account-types/dto/investment-details.dto.js';
+import { ProviderExpenseDetailsDto } from '../../../src/bank/account-types/dto/provider-expense-details.dto.js';
+import { CreateAccountDto } from '../../../src/bank/accounts/dto/create-account.dto.js';
+import { UpdateAccountDto } from '../../../src/bank/accounts/dto/update-account.dto.js';
 import { create, isoDay, update } from '../support/account-dtos.pipes.js';
 
 describe('nested debt object', () => {

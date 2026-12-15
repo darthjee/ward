@@ -1,4 +1,4 @@
-import { accountRefsById, withPayingAccounts } from '../../../src/bank/account-refs.js';
+import { accountRefsById, withPayingAccounts } from '../../../src/bank/accounts/account-refs.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 
 describe('account refs', () => {
