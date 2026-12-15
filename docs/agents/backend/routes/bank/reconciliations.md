@@ -52,7 +52,7 @@ account's members. Every 409 message is fixed text.
 ## Reconciliation error codes
 
 All 409, defined in `backend/src/core/http/error-codes.ts` with factories in
-`backend/src/bank/reconciliation-conflicts.ts`:
+`backend/src/bank/reconciliations/reconciliation-conflicts.ts`:
 
 | Code | When |
 |---|---|

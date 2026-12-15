@@ -13,7 +13,7 @@ import type { Account } from '../../../src/bank/entities/account.entity.js';
 import type { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { LedgerQuery } from '../../../src/bank/ledger.query.js';
-import { reconciliationDifference } from '../../../src/bank/reconciliation-balance.js';
+import { reconciliationDifference } from '../../../src/bank/reconciliations/reconciliation-balance.js';
 import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };

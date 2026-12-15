@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import { AccountBalancesQuery } from './account-balances.query.js';
-import type { Account } from './entities/account.entity.js';
-import type { Reconciliation } from './entities/reconciliation.entity.js';
+import { AccountBalancesQuery } from '../account-balances.query.js';
 import { presentStatement, type StatementResponse } from './reconciliation-response.js';
 import { ReconciliationQuery } from './reconciliation.query.js';
+import type { Account } from '../entities/account.entity.js';
+import type { Reconciliation } from '../entities/reconciliation.entity.js';
 
 /**
  * Computes the live values of a statement (cleared balance, ticked sum, row count: each one SQL

@@ -1,6 +1,6 @@
 import { ConflictException } from '@nestjs/common';
-import { isMysqlError, MYSQL_DUPLICATE_ENTRY, MYSQL_LOCK_DEADLOCK, MYSQL_LOCK_WAIT_TIMEOUT } from './mysql-errors.js';
-import { ErrorCodes } from '../core/http/error-codes.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
+import { isMysqlError, MYSQL_DUPLICATE_ENTRY, MYSQL_LOCK_DEADLOCK, MYSQL_LOCK_WAIT_TIMEOUT } from '../mysql-errors.js';
 
 /*
  * The messages are fixed static text: they never carry a balance, difference, date, id or count

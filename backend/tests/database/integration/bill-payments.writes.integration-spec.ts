@@ -8,7 +8,7 @@ import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
 import { PayingAccountResolver } from '../../../src/bank/paying-account.resolver.js';
-import type { ReconciliationQuery } from '../../../src/bank/reconciliation.query.js';
+import type { ReconciliationQuery } from '../../../src/bank/reconciliations/reconciliation.query.js';
 
 describe('bill payment writes (MySQL)', () => {
   const dataSource = useMigratedDataSource();

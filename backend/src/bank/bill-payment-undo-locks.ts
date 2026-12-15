@@ -3,9 +3,9 @@ import { Account } from './entities/account.entity.js';
 import type { BillPayment } from './entities/bill-payment.entity.js';
 import type { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
-import { transactionCleared } from './reconciliation-conflicts.js';
-import { lockStatement } from './reconciliation-guards.js';
-import type { ReconciliationQuery } from './reconciliation.query.js';
+import { transactionCleared } from './reconciliations/reconciliation-conflicts.js';
+import { lockStatement } from './reconciliations/reconciliation-guards.js';
+import type { ReconciliationQuery } from './reconciliations/reconciliation.query.js';
 import { lockTransfer } from './transfer-locks.js';
 
 // The locks of a payment undo, in the fixed order of `docs/agents/modules/bank/reconciliation.md`, *Concurrency*
