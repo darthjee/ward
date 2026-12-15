@@ -10,7 +10,7 @@ import { OwnerScopedController } from '../../core/owner/owner-scoped.decorator.j
 import { parseId } from '../../core/validation/parse-id.js';
 import { StrictBody } from '../../core/validation/strict-validation.pipe.js';
 import { BankModuleLoader } from '../bank-module.loader.js';
-import type { CreatedTransferResponse } from '../transfer-response.js';
+import type { CreatedTransferResponse } from '../transfers/transfer-response.js';
 
 /** The transfer sub-resource of a transaction. */
 const TRANSFER_PATH = 'accounts/:accountId/transactions/:transactionId/transfer.json';

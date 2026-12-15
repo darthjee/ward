@@ -33,7 +33,7 @@ jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requir
 jest.mock('../../../src/bank/accountant/accountant-charges.query.js', () => jest.requireActual('../support/in-memory-accountant-charges.query.js'));
 jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
 jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
-jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // Paying, skipping and undoing per provider bill (recurring and one-off).
 

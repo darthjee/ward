@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
-import type { CreateTransferDto } from '../../../src/bank/dto/create-transfer.dto.js';
-import { TransfersController } from '../../../src/bank/transfers.controller.js';
+import type { CreateTransferDto } from '../../../src/bank/transfers/dto/create-transfer.dto.js';
+import { TransfersController } from '../../../src/bank/transfers/transfers.controller.js';
 import { CacheClass } from '../../../src/core/cache/cache-class.js';
 import { CACHE_CLASS_KEY } from '../../../src/core/cache/cache-policy.decorator.js';
 import { MIN_ORG_ROLE_KEY } from '../../../src/core/owner/min-org-role.decorator.js';

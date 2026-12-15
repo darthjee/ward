@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, type EntityManager, type Repository } from 'typeorm';
-import { accountOwnerWhere } from './account-fields.js';
-import { accountNotFoundInBody, currencyMismatch } from './body-reference-errors.js';
-import { Account } from './entities/account.entity.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { accountOwnerWhere } from '../account-fields.js';
+import { accountNotFoundInBody, currencyMismatch } from '../body-reference-errors.js';
+import { Account } from '../entities/account.entity.js';
 
 /** The account types a transfer may move money between (never `provider_expense`). */
 export const TRANSFER_ACCOUNT_TYPES: readonly string[] = ['regular', 'debt', 'investment'];

@@ -5,7 +5,7 @@ import type { Transaction } from './entities/transaction.entity.js';
 import type { LedgerRow } from './ledger.query.js';
 import type { Pagination } from './pagination.js';
 import { reconciliationStatus } from './reconciliations/reconciliation-balance.js';
-import type { TransferResponse } from './transfer-response.js';
+import type { TransferResponse } from './transfers/transfer-response.js';
 
 /** The account type whose charges carry the accountant hand-off mark. */
 export const PROVIDER_EXPENSE_TYPE = 'provider_expense';

@@ -1,7 +1,7 @@
-import type { CreateTransferDto } from '../../../src/bank/dto/create-transfer.dto.js';
 import type { Account } from '../../../src/bank/entities/account.entity.js';
-import { TransferDestinationResolver } from '../../../src/bank/transfer-destination.resolver.js';
-import { TransferService } from '../../../src/bank/transfer.service.js';
+import type { CreateTransferDto } from '../../../src/bank/transfers/dto/create-transfer.dto.js';
+import { TransferDestinationResolver } from '../../../src/bank/transfers/transfer-destination.resolver.js';
+import { TransferService } from '../../../src/bank/transfers/transfer.service.js';
 import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
 import { buildAccount, PERSONAL } from '../account.test-support.js';
 import { matches } from '../support/in-memory-where.js';

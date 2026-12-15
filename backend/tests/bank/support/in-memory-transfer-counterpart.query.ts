@@ -4,8 +4,8 @@ import type { InMemoryBankRepo } from './in-memory-bank-repos.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import type { pairCounterparts, transferIdsOf, TransferLegRow, TransferRowRef } from '../../../src/bank/transfer-counterpart.query.js';
-import type { TransferResponse } from '../../../src/bank/transfer-response.js';
+import type { pairCounterparts, transferIdsOf, TransferLegRow, TransferRowRef } from '../../../src/bank/transfers/transfer-counterpart.query.js';
+import type { TransferResponse } from '../../../src/bank/transfers/transfer-response.js';
 import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
 
 // TypeScript stand-in for the owner-scoped join of `TransferCounterpartQuery` (raw SQL the
@@ -17,7 +17,7 @@ import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
 // so the pure helpers are taken with `jest.requireActual`.
 
 const actual = (): { pairCounterparts: typeof pairCounterparts; transferIdsOf: typeof transferIdsOf } =>
-  jest.requireActual('../../../src/bank/transfer-counterpart.query.js');
+  jest.requireActual('../../../src/bank/transfers/transfer-counterpart.query.js');
 
 @Injectable()
 export class TransferCounterpartQuery {

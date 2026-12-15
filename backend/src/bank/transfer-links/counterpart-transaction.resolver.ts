@@ -7,7 +7,7 @@ import { currencyMismatch, transactionNotFoundInBody, transferSameAccount } from
 import { Account } from '../entities/account.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
 import { lockAccount } from '../reconciliations/reconciliation-guards.js';
-import { TRANSFER_ACCOUNT_TYPES } from '../transfer-destination.resolver.js';
+import { TRANSFER_ACCOUNT_TYPES } from '../transfers/transfer-destination.resolver.js';
 
 /** Where a transaction lives: its id and its account id. */
 export interface TransactionRef {
