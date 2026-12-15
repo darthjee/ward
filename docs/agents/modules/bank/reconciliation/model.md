@@ -53,7 +53,7 @@ Computed, never stored (checkpoint anchors were rejected, see
 - **ticked sum** = SUM(amount of rows linked to the open statement);
 - **difference** = `statementBalance` − (cleared balance + ticked sum).
 
-The queries live in `AccountBalancesQuery` (`backend/src/bank/account-balances.query.ts`), next to
+The queries live in `AccountBalancesQuery` (`backend/src/bank/accounts/account-balances.query.ts`), next to
 `currentBalance()`, and in `reconciliation.query.ts`.
 
 ### Queries and indexes
