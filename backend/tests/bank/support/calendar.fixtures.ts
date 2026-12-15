@@ -1,4 +1,4 @@
-import { billSourceOf } from '../../../src/bank/bill-schedule.js';
+import { billSourceOf } from '../../../src/bank/bills/bill-schedule.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
 import { buildAccount } from '../account.test-support.js';

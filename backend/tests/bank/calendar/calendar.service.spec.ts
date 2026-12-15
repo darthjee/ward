@@ -1,4 +1,4 @@
-import { billSourceOfProviderBill } from '../../../src/bank/bill-schedule.js';
+import { billSourceOfProviderBill } from '../../../src/bank/bills/bill-schedule.js';
 import { CalendarService } from '../../../src/bank/calendar/calendar.service.js';
 import { PERSONAL } from '../account.test-support.js';
 import { bill, debtSource, payment, providerAccount } from '../support/calendar.fixtures.js';

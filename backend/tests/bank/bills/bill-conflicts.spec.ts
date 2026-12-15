@@ -1,4 +1,4 @@
-import { billPaymentTransaction } from '../../../src/bank/bill-conflicts.js';
+import { billPaymentTransaction } from '../../../src/bank/bills/bill-conflicts.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 
 describe('bill conflicts', () => {

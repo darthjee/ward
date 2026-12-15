@@ -9,8 +9,8 @@ import { OwnerScopedController } from '../../core/owner/owner-scoped.decorator.j
 import { parseId } from '../../core/validation/parse-id.js';
 import { StrictBody } from '../../core/validation/strict-validation.pipe.js';
 import { BankModuleLoader } from '../bank-module.loader.js';
-import type { BillHistoryResponse } from '../bill-history.service.js';
-import { PayOccurrenceDto } from '../dto/pay-occurrence.dto.js';
+import type { BillHistoryResponse } from '../bills/bill-history.service.js';
+import { PayOccurrenceDto } from '../bills/dto/pay-occurrence.dto.js';
 import type { OccurrenceResponse } from '../occurrence-response.js';
 import { parsePage } from '../pagination.js';
 
