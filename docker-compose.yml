@@ -42,6 +42,8 @@ services:
     build:
       context: .
       dockerfile: dockerfiles/ward/Dockerfile
+    # Only builds the image: drop the dev database link merged from `base`.
+    links: []
     command: echo done
 
   base_prod: &base_prod
@@ -77,9 +79,9 @@ services:
   ward_tests:
     <<: *base
     container_name: ward_tests
-    # `links` replaces the list inherited from `base`, so the dev `mysql` link is repeated.
+    # `links` replaces the list inherited from `base`; this deliberately drops the dev `mysql`
+    # link so test runs never start or touch the dev database container.
     links:
-      - ward_mysql:mysql
       - ward_mysql_test:mysql_test
     depends_on:
       - base_build
