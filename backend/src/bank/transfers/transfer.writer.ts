@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
-import { accountArchived } from '../account-conflicts.js';
+import { accountArchived } from '../accounts/account-conflicts.js';
 import { accountNotFoundInBody, currencyMismatch } from '../body-reference-errors.js';
 import type { TransferInput } from './transfer-body.js';
 import { transferDescriptions } from './transfer-description.js';

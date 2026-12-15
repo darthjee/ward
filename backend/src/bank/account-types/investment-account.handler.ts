@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { In, type EntityManager } from 'typeorm';
 import type { AccountTypeHandler } from './account-type-handler.js';
+import type { InvestmentDetailsDto } from './dto/investment-details.dto.js';
 import {
   assertInvestmentPairs,
   defaultInvestmentState,
@@ -10,7 +11,6 @@ import {
   type InvestmentResponse,
   type InvestmentState,
 } from './investment-details.js';
-import type { InvestmentDetailsDto } from '../dto/investment-details.dto.js';
 import type { Account } from '../entities/account.entity.js';
 import { InvestmentDetails } from '../entities/investment-details.entity.js';
 

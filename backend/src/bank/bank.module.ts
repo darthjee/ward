@@ -1,16 +1,17 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AccountBalancesQuery } from './account-balances.query.js';
-import { AccountScheduleValidator } from './account-schedule.validator.js';
 import { ACCOUNT_TYPE_HANDLERS, type AccountTypeHandler } from './account-types/account-type-handler.js';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
 import { DebtAccountHandler } from './account-types/debt-account.handler.js';
 import { InvestmentAccountHandler } from './account-types/investment-account.handler.js';
 import { ProviderExpenseAccountHandler } from './account-types/provider-expense-account.handler.js';
 import { RegularAccountHandler } from './account-types/regular-account.handler.js';
-import { AccountService } from './account.service.js';
 import { AccountantChargesQuery } from './accountant/accountant-charges.query.js';
 import { AccountantService } from './accountant/accountant.service.js';
+import { AccountBalancesQuery } from './accounts/account-balances.query.js';
+import { AccountScheduleValidator } from './accounts/account-schedule.validator.js';
+import { AccountService } from './accounts/account.service.js';
+import { PayingAccountResolver } from './accounts/paying-account.resolver.js';
 import { BankConfigModule } from './bank-config.module.js';
 import { BillHistoryService } from './bills/bill-history.service.js';
 import { BillPaymentService } from './bills/bill-payment.service.js';
@@ -28,7 +29,6 @@ import { ProviderExpenseDetails } from './entities/provider-expense-details.enti
 import { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
-import { PayingAccountResolver } from './paying-account.resolver.js';
 import { ProviderBillPaymentService } from './provider-bills/provider-bill-payment.service.js';
 import { ProviderBillResolver } from './provider-bills/provider-bill.resolver.js';
 import { ProviderBillService } from './provider-bills/provider-bill.service.js';
@@ -52,7 +52,7 @@ import { TransferWriter } from './transfers/transfer.writer.js';
 
 // Re-exported so the resident `BankModuleLoader` reaches the service classes
 // only through its dynamic `import()` of this file.
-export { AccountService } from './account.service.js';
+export { AccountService } from './accounts/account.service.js';
 export { AccountantService } from './accountant/accountant.service.js';
 export { BillHistoryService } from './bills/bill-history.service.js';
 export { BillPaymentService } from './bills/bill-payment.service.js';

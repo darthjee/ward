@@ -1,5 +1,5 @@
 import { In, type EntityManager } from 'typeorm';
-import { Account } from './entities/account.entity.js';
+import { Account } from '../entities/account.entity.js';
 
 /** An account as exposed inside another resource: id and name only, never owner fields. */
 export type AccountRef = { id: number; name: string };

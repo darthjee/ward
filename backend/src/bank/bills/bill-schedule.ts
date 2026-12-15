@@ -1,5 +1,5 @@
-import type { AccountRef } from '../account-refs.js';
 import type { WithPayingAccount } from '../account-types/schedule-fields.js';
+import type { AccountRef } from '../accounts/account-refs.js';
 import type { Account } from '../entities/account.entity.js';
 import type { DebtDetails } from '../entities/debt-details.entity.js';
 import type { ProviderBill } from '../entities/provider-bill.entity.js';

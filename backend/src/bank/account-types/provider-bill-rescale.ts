@@ -2,11 +2,11 @@ import type { EntityManager } from 'typeorm';
 import { IsNull } from 'typeorm';
 import type { OwnerScope } from '../../core/owner/owner-context.js';
 import { accountOwnerWhere } from '../account-fields.js';
+import { PAYING_ACCOUNT_TYPE } from '../accounts/paying-account.resolver.js';
 import { convertAmountInput } from '../amount-input.js';
 import { accountNotFoundInBody, currencyMismatch } from '../body-reference-errors.js';
 import { Account } from '../entities/account.entity.js';
 import { ProviderBill } from '../entities/provider-bill.entity.js';
-import { PAYING_ACCOUNT_TYPE } from '../paying-account.resolver.js';
 
 /**
  * @param {Account} account - An account.

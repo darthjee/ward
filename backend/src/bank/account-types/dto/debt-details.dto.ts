@@ -1,5 +1,5 @@
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
-import { IsCalendarDate, IsInterestRate, IsOptionalNonNull, MAX_INT_COLUMN, RATE_PERIODS } from './field-validators.js';
+import { IsCalendarDate, IsInterestRate, IsOptionalNonNull, MAX_INT_COLUMN, RATE_PERIODS } from '../../dto/field-validators.js';
 
 /** The periods a debt's interest rate and instalment frequency accept. */
 export const DEBT_PERIODS = RATE_PERIODS;

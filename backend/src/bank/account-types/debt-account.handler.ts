@@ -1,8 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { In, type EntityManager } from 'typeorm';
 import type { AccountTypeContext, AccountTypeHandler } from './account-type-handler.js';
-import type { WithPayingAccount } from './schedule-fields.js';
-import { withPayingAccounts } from '../account-refs.js';
 import {
   assertDebtPairs,
   debtStateOf,
@@ -13,7 +11,9 @@ import {
   type DebtResponse,
   type DebtState,
 } from './debt-details.js';
-import type { DebtDetailsDto } from '../dto/debt-details.dto.js';
+import type { WithPayingAccount } from './schedule-fields.js';
+import { withPayingAccounts } from '../accounts/account-refs.js';
+import type { DebtDetailsDto } from './dto/debt-details.dto.js';
 import type { Account } from '../entities/account.entity.js';
 import { DebtDetails } from '../entities/debt-details.entity.js';
 import { todayUtc } from '../ledger-date.js';

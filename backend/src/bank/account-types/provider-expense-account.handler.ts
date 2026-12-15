@@ -11,7 +11,7 @@ import {
   type ProviderExpenseState,
 } from './provider-expense-details.js';
 import { formatAmount } from '../currency.js';
-import type { ProviderExpenseDetailsDto } from '../dto/provider-expense-details.dto.js';
+import type { ProviderExpenseDetailsDto } from './dto/provider-expense-details.dto.js';
 import type { Account } from '../entities/account.entity.js';
 import { ProviderExpenseDetails } from '../entities/provider-expense-details.entity.js';
 import { lockProvider } from '../provider-bills/provider-bill-checks.js';

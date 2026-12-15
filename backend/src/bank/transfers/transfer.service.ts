@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { accountArchived } from '../account-conflicts.js';
-import { AccountService } from '../account.service.js';
+import { accountArchived } from '../accounts/account-conflicts.js';
+import { AccountService } from '../accounts/account.service.js';
 import { transferSameAccount } from '../body-reference-errors.js';
 import type { CreateTransferDto } from './dto/create-transfer.dto.js';
 import { transferInput } from './transfer-body.js';

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
-import { Account } from './entities/account.entity.js';
-import { Reconciliation } from './entities/reconciliation.entity.js';
-import { Transaction } from './entities/transaction.entity.js';
-import { clearedBalance, sumToBigInt } from './reconciliations/reconciliation-balance.js';
+import { Account } from '../entities/account.entity.js';
+import { Reconciliation } from '../entities/reconciliation.entity.js';
+import { Transaction } from '../entities/transaction.entity.js';
+import { clearedBalance, sumToBigInt } from '../reconciliations/reconciliation-balance.js';
 
 /**
  * Balance reads over `bank_transactions`. Balances are computed, never stored:

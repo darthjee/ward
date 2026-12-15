@@ -1,9 +1,9 @@
 import type { Repository } from 'typeorm';
 import type { AccountBalancesQuery } from './account-balances.query.js';
 import { serializeAccount, type AccountResponse, type ReconciliationFields } from './account-response.js';
-import type { AccountTypeRegistry } from './account-types/account-type.registry.js';
-import type { Account } from './entities/account.entity.js';
-import type { ReconciliationQuery } from './reconciliations/reconciliation.query.js';
+import type { AccountTypeRegistry } from '../account-types/account-type.registry.js';
+import type { Account } from '../entities/account.entity.js';
+import type { ReconciliationQuery } from '../reconciliations/reconciliation.query.js';
 
 /** Options of {@link AccountPresenter.present}. */
 export interface PresentAccountsOptions {

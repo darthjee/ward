@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
-import { AccountBalancesQuery } from '../account-balances.query.js';
+import { AccountBalancesQuery } from '../accounts/account-balances.query.js';
 import type { CreateReconciliationDto, UpdateReconciliationDto } from './dto/reconciliation.dto.js';
 import { isBalanced, reconciliationDifference } from './reconciliation-balance.js';
 import {

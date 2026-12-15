@@ -1,6 +1,6 @@
 import { IsIn, IsOptional, IsString } from 'class-validator';
-import { ACCOUNT_TYPE_MAX_LENGTH } from './field-validators.js';
-import { MaxCodePoints } from '../../core/validation/string-validators.js';
+import { MaxCodePoints } from '../../../core/validation/string-validators.js';
+import { ACCOUNT_TYPE_MAX_LENGTH } from '../../dto/field-validators.js';
 
 /**
  * Query of `GET <base>/accounts.json`: `type` (default `regular`; a type

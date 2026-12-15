@@ -1,11 +1,11 @@
 import type { EntityManager } from 'typeorm';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
-import { accountArchived } from '../account-conflicts.js';
+import { accountArchived } from '../accounts/account-conflicts.js';
+import type { PayingAccountResolver } from '../accounts/paying-account.resolver.js';
 import { currencyMismatch } from '../body-reference-errors.js';
 import type { Account } from '../entities/account.entity.js';
 import { BillPayment } from '../entities/bill-payment.entity.js';
 import type { ProviderBill, ProviderBillKind } from '../entities/provider-bill.entity.js';
-import type { PayingAccountResolver } from '../paying-account.resolver.js';
 
 // Logic shared by `BillService` (`bills.json`, one-off only) and
 // `ProviderBillService` (`provider-bills`, both kinds).

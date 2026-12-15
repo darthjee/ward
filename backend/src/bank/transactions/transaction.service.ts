@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { accountArchived } from '../account-conflicts.js';
 import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
-import { AccountService } from '../account.service.js';
+import { accountArchived } from '../accounts/account-conflicts.js';
+import { AccountService } from '../accounts/account.service.js';
 import { parseAmountInput } from '../amount-input.js';
 import { billPaymentTransaction } from '../bills/bill-conflicts.js';
 import { buildPagination, LEDGER_PER_PAGE } from '../pagination.js';

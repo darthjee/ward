@@ -1,5 +1,5 @@
 import type { FindOptionsWhere } from 'typeorm';
-import type { UpdateAccountDto } from './dto/update-account.dto.js';
+import type { UpdateAccountDto } from './accounts/dto/update-account.dto.js';
 import type { Account } from './entities/account.entity.js';
 import { ownerWhere, type OwnerScope } from '../core/owner/owner-context.js';
 
