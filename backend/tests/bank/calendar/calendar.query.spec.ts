@@ -1,4 +1,4 @@
-import { CalendarQuery } from '../../../src/bank/calendar.query.js';
+import { CalendarQuery } from '../../../src/bank/calendar/calendar.query.js';
 import { buildAccount, PERSONAL } from '../account.test-support.js';
 import { bill, debtAccount, providerAccount } from '../support/calendar.fixtures.js';
 

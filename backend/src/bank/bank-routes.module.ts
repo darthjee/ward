@@ -6,7 +6,7 @@ import { BankConfigModule } from './bank-config.module.js';
 import { BankModuleLoader } from './bank-module.loader.js';
 import { BillPaymentsController } from './bill-payments.controller.js';
 import { BillsController } from './bills.controller.js';
-import { CalendarController } from './calendar.controller.js';
+import { CalendarController } from './calendar/calendar.controller.js';
 import { Account } from './entities/account.entity.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
 import { DebtDetails } from './entities/debt-details.entity.js';

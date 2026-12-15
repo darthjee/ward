@@ -4,7 +4,7 @@ import type { AccountantService } from './accountant/accountant.service.js';
 import type { BillHistoryService } from './bill-history.service.js';
 import type { BillPaymentService } from './bill-payment.service.js';
 import type { BillService } from './bill.service.js';
-import type { CalendarService } from './calendar.service.js';
+import type { CalendarService } from './calendar/calendar.service.js';
 import type { ProviderBillPaymentService } from './provider-bill-payment.service.js';
 import type { ProviderBillService } from './provider-bill.service.js';
 import type { ReconciliationService } from './reconciliation.service.js';

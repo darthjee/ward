@@ -5,7 +5,7 @@ import { BankModule } from '../../src/bank/bank.module.js';
 import { BillHistoryService } from '../../src/bank/bill-history.service.js';
 import { BillPaymentService } from '../../src/bank/bill-payment.service.js';
 import { BillService } from '../../src/bank/bill.service.js';
-import { CalendarService } from '../../src/bank/calendar.service.js';
+import { CalendarService } from '../../src/bank/calendar/calendar.service.js';
 import { ReconciliationService } from '../../src/bank/reconciliation.service.js';
 import { TransactionService } from '../../src/bank/transaction.service.js';
 import { TransferService } from '../../src/bank/transfer.service.js';

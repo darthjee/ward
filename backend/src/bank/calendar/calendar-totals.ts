@@ -1,5 +1,5 @@
-import { formatAmount } from './currency.js';
-import type { OccurrenceView } from './occurrence-response.js';
+import { formatAmount } from '../currency.js';
+import type { OccurrenceView } from '../occurrence-response.js';
 
 /** One per-currency total of `calendar.json`. */
 export interface CalendarTotal {
