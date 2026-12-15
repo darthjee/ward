@@ -1,6 +1,6 @@
 import { currencyMismatch, transactionNotFoundInBody, transferSameAccount } from '../../../src/bank/body-reference-errors.js';
-import { CounterpartTransactionResolver } from '../../../src/bank/counterpart-transaction.resolver.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
+import { CounterpartTransactionResolver } from '../../../src/bank/transfer-links/counterpart-transaction.resolver.js';
 import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
 import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';

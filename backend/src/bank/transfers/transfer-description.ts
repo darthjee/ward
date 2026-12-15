@@ -1,4 +1,4 @@
-import { DESCRIPTION_MAX_LENGTH } from './dto/field-validators.js';
+import { DESCRIPTION_MAX_LENGTH } from '../dto/field-validators.js';
 
 /** The descriptions of the two transactions of a transfer. */
 export interface TransferDescriptions {

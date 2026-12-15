@@ -1,24 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, type EntityManager, type Repository } from 'typeorm';
-import { accountOwnerWhere } from './account-fields.js';
-import { transactionNotFoundInBody, transferAmountMismatch } from './body-reference-errors.js';
+import { accountOwnerWhere } from '../account-fields.js';
+import { transactionNotFoundInBody, transferAmountMismatch } from '../body-reference-errors.js';
 import { CounterpartTransactionResolver, type TransactionRef } from './counterpart-transaction.resolver.js';
-import { Account } from './entities/account.entity.js';
-import { Transaction } from './entities/transaction.entity.js';
-import { Transfer } from './entities/transfer.entity.js';
-import { PaymentGeneratedQuery } from './payment-generated.query.js';
-import { concurrentUpdate, mapDeadlock } from './reconciliations/reconciliation-conflicts.js';
-import { assertNotArchived } from './reconciliations/reconciliation-guards.js';
-import { ReconciliationQuery, type LockedTransaction } from './reconciliations/reconciliation.query.js';
-import { statementOf } from './transaction-edit-rules.js';
-import { PROVIDER_EXPENSE_TYPE, serializeTransaction } from './transaction-response.js';
-import { transactionNotLinkable, transactionNotLinked } from './transfer-conflicts.js';
-import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
-import { lockPairAccounts, lockPairRows, lockTransfer } from './transfer-locks.js';
-import type { CreatedTransferResponse, TransferResponse, TransferSideResponse } from './transfer-response.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
+import { Account } from '../entities/account.entity.js';
+import { Transaction } from '../entities/transaction.entity.js';
+import { Transfer } from '../entities/transfer.entity.js';
+import { PaymentGeneratedQuery } from '../payment-generated.query.js';
+import { concurrentUpdate, mapDeadlock } from '../reconciliations/reconciliation-conflicts.js';
+import { assertNotArchived } from '../reconciliations/reconciliation-guards.js';
+import { ReconciliationQuery, type LockedTransaction } from '../reconciliations/reconciliation.query.js';
+import { statementOf } from '../transaction-edit-rules.js';
+import { PROVIDER_EXPENSE_TYPE, serializeTransaction } from '../transaction-response.js';
+import { transactionNotLinkable, transactionNotLinked } from '../transfers/transfer-conflicts.js';
+import { TransferCounterpartQuery } from '../transfers/transfer-counterpart.query.js';
+import { lockPairAccounts, lockPairRows, lockTransfer } from '../transfers/transfer-locks.js';
+import type { CreatedTransferResponse, TransferResponse, TransferSideResponse } from '../transfers/transfer-response.js';
 
 /** One side of a link: its row and the account it lives on. */
 interface LinkSide {

@@ -11,8 +11,8 @@ import { PaymentGeneratedQuery } from '../../../src/bank/payment-generated.query
 import { ReconciliationQuery } from '../../../src/bank/reconciliations/reconciliation.query.js';
 import { TransactionService } from '../../../src/bank/transaction.service.js';
 import { TransactionWriter } from '../../../src/bank/transaction.writer.js';
-import { TransferCounterpartQuery } from '../../../src/bank/transfer-counterpart.query.js';
-import { TransferPairWriter } from '../../../src/bank/transfer-pair.writer.js';
+import { TransferCounterpartQuery } from '../../../src/bank/transfers/transfer-counterpart.query.js';
+import { TransferPairWriter } from '../../../src/bank/transfers/transfer-pair.writer.js';
 
 const ALICE = { kind: 'user', userId: 1 } as const;
 const ROUNDS = 5;

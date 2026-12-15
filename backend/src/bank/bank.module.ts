@@ -19,7 +19,6 @@ import { BillSourceResolver } from './bill-source.resolver.js';
 import { BillService } from './bill.service.js';
 import { CalendarQuery } from './calendar/calendar.query.js';
 import { CalendarService } from './calendar/calendar.service.js';
-import { CounterpartTransactionResolver } from './counterpart-transaction.resolver.js';
 import { Account } from './entities/account.entity.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
 import { DebtDetails } from './entities/debt-details.entity.js';
@@ -43,12 +42,13 @@ import { ReconciliationQuery } from './reconciliations/reconciliation.query.js';
 import { ReconciliationService } from './reconciliations/reconciliation.service.js';
 import { TransactionService } from './transaction.service.js';
 import { TransactionWriter } from './transaction.writer.js';
-import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
-import { TransferDestinationResolver } from './transfer-destination.resolver.js';
-import { TransferLinkWriter } from './transfer-link.writer.js';
-import { TransferPairWriter } from './transfer-pair.writer.js';
-import { TransferService } from './transfer.service.js';
-import { TransferWriter } from './transfer.writer.js';
+import { CounterpartTransactionResolver } from './transfer-links/counterpart-transaction.resolver.js';
+import { TransferLinkWriter } from './transfer-links/transfer-link.writer.js';
+import { TransferCounterpartQuery } from './transfers/transfer-counterpart.query.js';
+import { TransferDestinationResolver } from './transfers/transfer-destination.resolver.js';
+import { TransferPairWriter } from './transfers/transfer-pair.writer.js';
+import { TransferService } from './transfers/transfer.service.js';
+import { TransferWriter } from './transfers/transfer.writer.js';
 
 // Re-exported so the resident `BankModuleLoader` reaches the service classes
 // only through its dynamic `import()` of this file.
@@ -62,7 +62,7 @@ export { ProviderBillPaymentService } from './provider-bill-payment.service.js';
 export { ProviderBillService } from './provider-bill.service.js';
 export { ReconciliationService } from './reconciliations/reconciliation.service.js';
 export { TransactionService } from './transaction.service.js';
-export { TransferService } from './transfer.service.js';
+export { TransferService } from './transfers/transfer.service.js';
 
 /**
  * The lazy `bank` domain module: every service, query and piece of business

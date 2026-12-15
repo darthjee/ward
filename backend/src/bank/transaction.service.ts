@@ -21,9 +21,9 @@ import {
   type TransactionResponse,
 } from './transaction-response.js';
 import { TransactionWriter, type TransactionEdit } from './transaction.writer.js';
-import { transferDirectionFixed, transferZeroAmount } from './transfer-conflicts.js';
-import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
-import { TransferPairWriter } from './transfer-pair.writer.js';
+import { transferDirectionFixed, transferZeroAmount } from './transfers/transfer-conflicts.js';
+import { TransferCounterpartQuery } from './transfers/transfer-counterpart.query.js';
+import { TransferPairWriter } from './transfers/transfer-pair.writer.js';
 import type { OwnerContext } from '../core/owner/owner-context.js';
 import { ownerNotFound } from '../core/validation/parse-id.js';
 

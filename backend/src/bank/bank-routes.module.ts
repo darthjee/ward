@@ -21,8 +21,8 @@ import { ProviderBillsController } from './provider-bills.controller.js';
 import { ReconciliationsController } from './reconciliations/reconciliations.controller.js';
 import { SettingsController } from './settings.controller.js';
 import { TransactionsController } from './transactions.controller.js';
-import { TransferLinksController } from './transfer-links.controller.js';
-import { TransfersController } from './transfers.controller.js';
+import { TransferLinksController } from './transfer-links/transfer-links.controller.js';
+import { TransfersController } from './transfers/transfers.controller.js';
 import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
 
 /**
