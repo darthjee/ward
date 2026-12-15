@@ -2,8 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
 import type { ReconciliationTicksDto } from './dto/reconciliation.dto.js';
-import type { Account } from './entities/account.entity.js';
-import { Reconciliation } from './entities/reconciliation.entity.js';
 import { mapDeadlock, transactionNotEligible } from './reconciliation-conflicts.js';
 import { ineligibilityReason } from './reconciliation-eligibility.js';
 import { assertNotArchived, assertOpen, lockAccount, lockStatement } from './reconciliation-guards.js';
@@ -11,8 +9,10 @@ import type { StatementResponse } from './reconciliation-response.js';
 import { normalizeTicks } from './reconciliation-ticks.js';
 import { ReconciliationViewer } from './reconciliation-viewer.js';
 import { ReconciliationQuery, type LockedTransaction } from './reconciliation.query.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
+import type { Account } from '../entities/account.entity.js';
+import { Reconciliation } from '../entities/reconciliation.entity.js';
 
 /**
  * The bulk ticks write of an open statement (lazy `BankModule`). One DB transaction locks the

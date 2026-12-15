@@ -1,6 +1,6 @@
 import { ArrayMaxSize, IsArray, IsInt, IsString, Max, Min } from 'class-validator';
-import { IsLedgerDate, IsOptionalNonNull } from './field-validators.js';
-import { MAX_ID } from '../../core/validation/parse-id.js';
+import { MAX_ID } from '../../../core/validation/parse-id.js';
+import { IsLedgerDate, IsOptionalNonNull } from '../../dto/field-validators.js';
 
 /** Most transaction ids one ticks request accepts per array (`tick` and `untick`), counted raw. */
 export const RECONCILIATION_TICK_MAX_IDS = 50;

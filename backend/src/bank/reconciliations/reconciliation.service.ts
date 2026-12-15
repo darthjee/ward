@@ -1,21 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import { AccountService } from './account.service.js';
+import { AccountService } from '../account.service.js';
 import type {
   CreateReconciliationDto,
   ReconciliationTicksDto,
   UpdateReconciliationDto,
 } from './dto/reconciliation.dto.js';
-import { Reconciliation } from './entities/reconciliation.entity.js';
-import { buildPagination, HISTORY_PER_PAGE } from './pagination.js';
+import { Reconciliation } from '../entities/reconciliation.entity.js';
+import { buildPagination, HISTORY_PER_PAGE } from '../pagination.js';
 import { ReconciliationLifecycleWriter } from './reconciliation-lifecycle.writer.js';
 import { presentHistoryRow, type HistoryResponse, type StatementResponse } from './reconciliation-response.js';
 import { ReconciliationTicksWriter } from './reconciliation-ticks.writer.js';
 import { ReconciliationViewer } from './reconciliation-viewer.js';
 import { ReconciliationQuery } from './reconciliation.query.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
 
 /**
  * Reconciliation statements of an account (lazy `BankModule`): a facade over the read paths and

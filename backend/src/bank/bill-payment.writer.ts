@@ -14,8 +14,8 @@ import { PayingAccountResolver } from './paying-account.resolver.js';
 import type { PaymentCommand } from './payment-body.js';
 import { paymentDescription } from './payment-description.js';
 import { isProviderBillOccurrence } from './provider-bill.schedule.js';
-import { mapDeadlock } from './reconciliation-conflicts.js';
-import { ReconciliationQuery } from './reconciliation.query.js';
+import { mapDeadlock } from './reconciliations/reconciliation-conflicts.js';
+import { ReconciliationQuery } from './reconciliations/reconciliation.query.js';
 import type { OwnerContext } from '../core/owner/owner-context.js';
 import { ownerNotFound } from '../core/validation/parse-id.js';
 

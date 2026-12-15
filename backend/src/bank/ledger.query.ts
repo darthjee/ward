@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import type { Account } from './entities/account.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { paymentGeneratedExistsSql } from './payment-generated.query.js';
-import { reconciliationStatus, type ReconciliationStatus } from './reconciliation-balance.js';
+import { reconciliationStatus, type ReconciliationStatus } from './reconciliations/reconciliation-balance.js';
 import type { OwnerScope } from '../core/owner/owner-context.js';
 
 /** The statement a ledger row is ticked on (or cleared by). */

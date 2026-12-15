@@ -1,5 +1,5 @@
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
-import { presentHistoryRow, presentStatement } from '../../../src/bank/reconciliation-response.js';
+import { presentHistoryRow, presentStatement } from '../../../src/bank/reconciliations/reconciliation-response.js';
 
 const statement = (fields: Partial<Reconciliation> = {}): Reconciliation =>
   Object.assign(new Reconciliation(), {
