@@ -2,7 +2,6 @@ import type { DataSource, Repository } from 'typeorm';
 import { createTestDataSource, resetDatabase } from './test-data-source.js';
 import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
-import { CounterpartTransactionResolver } from '../../../src/bank/counterpart-transaction.resolver.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
@@ -13,7 +12,8 @@ import { ReconciliationQuery } from '../../../src/bank/reconciliations/reconcili
 import { TransactionService } from '../../../src/bank/transaction.service.js';
 import { TransactionWriter } from '../../../src/bank/transaction.writer.js';
 import { TransferCounterpartQuery } from '../../../src/bank/transfer-counterpart.query.js';
-import { TransferLinkWriter } from '../../../src/bank/transfer-link.writer.js';
+import { CounterpartTransactionResolver } from '../../../src/bank/transfer-links/counterpart-transaction.resolver.js';
+import { TransferLinkWriter } from '../../../src/bank/transfer-links/transfer-link.writer.js';
 import { TransferPairWriter } from '../../../src/bank/transfer-pair.writer.js';
 
 const ALICE = { kind: 'user', userId: 1 } as const;
