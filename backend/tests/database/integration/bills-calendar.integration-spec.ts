@@ -4,8 +4,8 @@ import { AccountTypeRegistry } from '../../../src/bank/account-types/account-typ
 import { DebtAccountHandler } from '../../../src/bank/account-types/debt-account.handler.js';
 import { ProviderExpenseAccountHandler } from '../../../src/bank/account-types/provider-expense-account.handler.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
-import { CalendarQuery } from '../../../src/bank/calendar.query.js';
-import { CalendarService } from '../../../src/bank/calendar.service.js';
+import { CalendarQuery } from '../../../src/bank/calendar/calendar.query.js';
+import { CalendarService } from '../../../src/bank/calendar/calendar.service.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
