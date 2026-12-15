@@ -7,6 +7,8 @@ FE_IMAGE?=$(DOCKER_ID_USER)/vite_$(PROJECT)
 PUSH_IMAGE=$(DOCKER_ID_USER)/$(PROJECT)
 DOCKER_FILE=dockerfiles/$(PROJECT)/Dockerfile
 DOCKER_FILE_FE=dockerfiles/vite_$(PROJECT)/Dockerfile
+# Opt-in host port mappings (only dev-up publishes ports; tests use the base file alone)
+COMPOSE_PORTS=-f docker-compose.yml -f docker-compose.ports.yml
 
 # ── Base images ────────────────────────────────────────────────────────────────
 
@@ -62,7 +64,7 @@ dev:
 	docker-compose run $(PROJECT)_app /bin/bash
 
 dev-up:
-	docker-compose up $(PROJECT)_proxy $(PROJECT)_app $(PROJECT)_fe
+	docker-compose $(COMPOSE_PORTS) up $(PROJECT)_proxy $(PROJECT)_app $(PROJECT)_fe
 
 tests:
 	docker-compose run $(PROJECT)_tests /bin/bash

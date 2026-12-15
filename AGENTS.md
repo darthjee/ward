@@ -76,7 +76,12 @@ make tests
 make setup
 ```
 
-Backend runs on port `3030`, frontend dev server on `3010`, full stack proxy on `3000`.
+Backend runs on port `3030`, frontend dev server on `3010`, full stack proxy on `3000`. These host
+ports (bound to `127.0.0.1`) are published only by `make dev-up`, via `docker-compose.ports.yml`;
+the base `docker-compose.yml` publishes none, so tests bind no host port. While `make dev-up` is
+running, use `docker-compose exec ward_app <command>` or
+`docker-compose run --rm --no-deps ward_app <command>` instead of `make dev`/`make setup`, which
+recreate the database container without its port.
 
 **Always run project commands through `docker-compose`.** Never install packages or invoke
 tooling (`yarn`, `npm`, `php`, etc.) directly on the host machine. The only exception is when the
