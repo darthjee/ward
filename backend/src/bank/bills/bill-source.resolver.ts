@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import { accountOwnerWhere } from './account-fields.js';
-import { AccountTypeRegistry } from './account-types/account-type.registry.js';
+import { accountOwnerWhere } from '../account-fields.js';
 import { billSourceOf, DEBT_TYPE, type BillSource } from './bill-schedule.js';
-import { Account } from './entities/account.entity.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
+import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
+import { Account } from '../entities/account.entity.js';
 
 /**
  * Resolves a path `:accountId` of the account-level occurrence routes into a

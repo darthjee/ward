@@ -5,7 +5,7 @@ import { accountArchived } from '../account-conflicts.js';
 import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
 import { AccountService } from '../account.service.js';
 import { parseAmountInput } from '../amount-input.js';
-import { billPaymentTransaction } from '../bill-conflicts.js';
+import { billPaymentTransaction } from '../bills/bill-conflicts.js';
 import { buildPagination, LEDGER_PER_PAGE } from '../pagination.js';
 import type { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import type { UpdateTransactionDto } from './dto/update-transaction.dto.js';

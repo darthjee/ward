@@ -1,5 +1,5 @@
 import { In, type EntityManager } from 'typeorm';
-import { BillPayment } from './entities/bill-payment.entity.js';
+import { BillPayment } from '../entities/bill-payment.entity.js';
 
 /**
  * Keeps `bank_bill_payments.amount` equal to a bill pair's mirrored amount: the payment (+) and the

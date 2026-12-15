@@ -1,4 +1,4 @@
-import { DESCRIPTION_MAX_LENGTH } from './dto/field-validators.js';
+import { DESCRIPTION_MAX_LENGTH } from '../dto/field-validators.js';
 
 /**
  * The description of the transactions a payment records:

@@ -1,5 +1,5 @@
 import type { AccountRef } from './account-refs.js';
-import type { BillSource, OccurrenceKind } from './bill-schedule.js';
+import type { BillSource, OccurrenceKind } from './bills/bill-schedule.js';
 import { formatAmount } from './currency.js';
 import type { Account } from './entities/account.entity.js';
 import type { BillPayment, BillPaymentStatus } from './entities/bill-payment.entity.js';
