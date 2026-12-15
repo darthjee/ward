@@ -6,7 +6,7 @@ import { accountNotFoundInBody, currencyMismatch } from './body-reference-errors
 import type { Account } from './entities/account.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
-import { mapDeadlock } from './reconciliation-conflicts.js';
+import { mapDeadlock } from './reconciliations/reconciliation-conflicts.js';
 import { serializeTransaction } from './transaction-response.js';
 import type { TransferInput } from './transfer-body.js';
 import { transferDescriptions } from './transfer-description.js';

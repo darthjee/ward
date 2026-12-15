@@ -1,5 +1,5 @@
 import { IsInt, Max, Min } from 'class-validator';
-import { MAX_INT_COLUMN } from './field-validators.js';
+import { MAX_INT_COLUMN } from '../../dto/field-validators.js';
 
 /**
  * Request body for `POST <base>/accounts/:accountId/transactions/:transactionId/transfer.json`

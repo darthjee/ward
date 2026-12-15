@@ -1,8 +1,8 @@
 import { billPaymentTransaction } from './bill-conflicts.js';
 import type { Reconciliation } from './entities/reconciliation.entity.js';
 import type { PaymentGeneratedQuery } from './payment-generated.query.js';
-import { transactionCleared } from './reconciliation-conflicts.js';
-import type { LockedTransaction } from './reconciliation.query.js';
+import { transactionCleared } from './reconciliations/reconciliation-conflicts.js';
+import type { LockedTransaction } from './reconciliations/reconciliation.query.js';
 import { cleared } from './transaction-edit-rules.js';
 import { transferCounterpartCleared } from './transfer-conflicts.js';
 import type { OwnerContext } from '../core/owner/owner-context.js';

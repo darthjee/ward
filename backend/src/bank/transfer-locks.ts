@@ -2,8 +2,8 @@ import type { EntityManager } from 'typeorm';
 import { accountOwnerWhere } from './account-fields.js';
 import { Account } from './entities/account.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
-import { lockAccount } from './reconciliation-guards.js';
-import type { LockedTransaction, ReconciliationQuery } from './reconciliation.query.js';
+import { lockAccount } from './reconciliations/reconciliation-guards.js';
+import type { LockedTransaction, ReconciliationQuery } from './reconciliations/reconciliation.query.js';
 import type { OwnerContext } from '../core/owner/owner-context.js';
 
 /** The two accounts of a transfer, as read under their locks; `null` when not (or no longer) the owner's. */

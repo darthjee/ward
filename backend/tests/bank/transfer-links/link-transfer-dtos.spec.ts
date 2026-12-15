@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { LinkTransferDto } from '../../../src/bank/dto/link-transfer.dto.js';
+import { LinkTransferDto } from '../../../src/bank/transfer-links/dto/link-transfer.dto.js';
 import { StrictValidationPipe } from '../../../src/core/validation/strict-validation.pipe.js';
 
 const pipe = new StrictValidationPipe();

@@ -5,8 +5,8 @@ import type {
   EmptyReconciliationBodyDto,
   ReconciliationTicksDto,
   UpdateReconciliationDto,
-} from '../../../src/bank/dto/reconciliation.dto.js';
-import { ReconciliationsController } from '../../../src/bank/reconciliations.controller.js';
+} from '../../../src/bank/reconciliations/dto/reconciliation.dto.js';
+import { ReconciliationsController } from '../../../src/bank/reconciliations/reconciliations.controller.js';
 import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
 
 function fakeLoader() {

@@ -5,8 +5,8 @@ import {
   RECONCILIATION_TICK_MAX_IDS,
   ReconciliationTicksDto,
   UpdateReconciliationDto,
-} from '../../../src/bank/dto/reconciliation.dto.js';
-import { normalizeTicks } from '../../../src/bank/reconciliation-ticks.js';
+} from '../../../src/bank/reconciliations/dto/reconciliation.dto.js';
+import { normalizeTicks } from '../../../src/bank/reconciliations/reconciliation-ticks.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { StrictValidationPipe } from '../../../src/core/validation/strict-validation.pipe.js';
 
