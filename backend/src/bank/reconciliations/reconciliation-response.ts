@@ -1,6 +1,6 @@
-import { formatAmount } from './currency.js';
-import type { Reconciliation } from './entities/reconciliation.entity.js';
-import type { Pagination } from './pagination.js';
+import { formatAmount } from '../currency.js';
+import type { Reconciliation } from '../entities/reconciliation.entity.js';
+import type { Pagination } from '../pagination.js';
 import { reconciliationDifference, reconciliationStatus, type ReconciliationStatus } from './reconciliation-balance.js';
 
 /** The computed values presented next to a statement. */

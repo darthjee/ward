@@ -5,7 +5,7 @@ import { accountOwnerWhere } from './account-fields.js';
 import { currencyMismatch, transactionNotFoundInBody, transferSameAccount } from './body-reference-errors.js';
 import { Account } from './entities/account.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
-import { lockAccount } from './reconciliation-guards.js';
+import { lockAccount } from './reconciliations/reconciliation-guards.js';
 import { TRANSFER_ACCOUNT_TYPES } from './transfer-destination.resolver.js';
 import type { OwnerContext } from '../core/owner/owner-context.js';
 

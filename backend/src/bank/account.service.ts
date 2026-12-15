@@ -17,9 +17,9 @@ import type { UpdateAccountDto } from './dto/update-account.dto.js';
 import { Account } from './entities/account.entity.js';
 import { todayUtc } from './ledger-date.js';
 import { isMysqlError, MYSQL_ROW_IS_REFERENCED } from './mysql-errors.js';
-import { mapDeadlock } from './reconciliation-conflicts.js';
-import { lockAccount } from './reconciliation-guards.js';
-import { ReconciliationQuery } from './reconciliation.query.js';
+import { mapDeadlock } from './reconciliations/reconciliation-conflicts.js';
+import { lockAccount } from './reconciliations/reconciliation-guards.js';
+import { ReconciliationQuery } from './reconciliations/reconciliation.query.js';
 import type { OwnerContext } from '../core/owner/owner-context.js';
 import { ownerNotFound } from '../core/validation/parse-id.js';
 
