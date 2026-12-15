@@ -6,7 +6,7 @@ import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity
 import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { PayingAccountResolver } from '../../../../src/bank/paying-account.resolver.js';
-import { ReconciliationQuery } from '../../../../src/bank/reconciliation.query.js';
+import { ReconciliationQuery } from '../../../../src/bank/reconciliations/reconciliation.query.js';
 
 /** A paid outcome of 10.00 on 2026-01-12, recording the charge; callers set `payingAccountId`. */
 export const PAID = { status: 'paid', paidOn: '2026-01-12', amount: 1000n, payingAccountId: 0, recordCharge: true } as const;

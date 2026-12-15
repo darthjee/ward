@@ -5,7 +5,7 @@ import type { Account } from '../../../src/bank/entities/account.entity.js';
 import type { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { isMysqlError } from '../../../src/bank/mysql-errors.js';
-import { ReconciliationQuery } from '../../../src/bank/reconciliation.query.js';
+import { ReconciliationQuery } from '../../../src/bank/reconciliations/reconciliation.query.js';
 
 describe('reconciliation SQL (MySQL)', () => {
   const dataSource = useMigratedDataSource();

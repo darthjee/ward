@@ -13,7 +13,7 @@ import {
   reconciliationUnbalanced,
   transactionCleared,
   transactionNotEligible,
-} from '../../../src/bank/reconciliation-conflicts.js';
+} from '../../../src/bank/reconciliations/reconciliation-conflicts.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 
 describe('reconciliation conflicts', () => {

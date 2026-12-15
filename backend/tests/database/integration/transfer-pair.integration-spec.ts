@@ -8,7 +8,7 @@ import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
 import { PaymentGeneratedQuery } from '../../../src/bank/payment-generated.query.js';
-import { ReconciliationQuery } from '../../../src/bank/reconciliation.query.js';
+import { ReconciliationQuery } from '../../../src/bank/reconciliations/reconciliation.query.js';
 import { TransactionService } from '../../../src/bank/transaction.service.js';
 import { TransactionWriter } from '../../../src/bank/transaction.writer.js';
 import { TransferCounterpartQuery } from '../../../src/bank/transfer-counterpart.query.js';

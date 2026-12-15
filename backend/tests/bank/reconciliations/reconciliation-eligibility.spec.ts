@@ -1,4 +1,4 @@
-import { ineligibilityReason, isEligibleToTick, shouldAutoUntick } from '../../../src/bank/reconciliation-eligibility.js';
+import { ineligibilityReason, isEligibleToTick, shouldAutoUntick } from '../../../src/bank/reconciliations/reconciliation-eligibility.js';
 
 const statement = { id: 7, statementDate: '2026-10-31' };
 const account = { openingDate: '2026-01-01' };
