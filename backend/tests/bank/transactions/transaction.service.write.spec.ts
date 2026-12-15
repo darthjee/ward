@@ -1,7 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
-import type { CreateTransactionDto } from '../../../src/bank/dto/create-transaction.dto.js';
+import type { CreateTransactionDto } from '../../../src/bank/transactions/dto/create-transaction.dto.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';
 import { mysqlError } from '../support/in-memory-where.js';

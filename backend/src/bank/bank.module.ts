@@ -28,9 +28,7 @@ import { ProviderExpenseDetails } from './entities/provider-expense-details.enti
 import { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
-import { LedgerQuery } from './ledger.query.js';
 import { PayingAccountResolver } from './paying-account.resolver.js';
-import { PaymentGeneratedQuery } from './payment-generated.query.js';
 import { ProviderBillPaymentService } from './provider-bill-payment.service.js';
 import { ProviderBillResolver } from './provider-bill.resolver.js';
 import { ProviderBillService } from './provider-bill.service.js';
@@ -40,8 +38,10 @@ import { ReconciliationTicksWriter } from './reconciliations/reconciliation-tick
 import { ReconciliationViewer } from './reconciliations/reconciliation-viewer.js';
 import { ReconciliationQuery } from './reconciliations/reconciliation.query.js';
 import { ReconciliationService } from './reconciliations/reconciliation.service.js';
-import { TransactionService } from './transaction.service.js';
-import { TransactionWriter } from './transaction.writer.js';
+import { LedgerQuery } from './transactions/ledger.query.js';
+import { PaymentGeneratedQuery } from './transactions/payment-generated.query.js';
+import { TransactionService } from './transactions/transaction.service.js';
+import { TransactionWriter } from './transactions/transaction.writer.js';
 import { CounterpartTransactionResolver } from './transfer-links/counterpart-transaction.resolver.js';
 import { TransferLinkWriter } from './transfer-links/transfer-link.writer.js';
 import { TransferCounterpartQuery } from './transfers/transfer-counterpart.query.js';
@@ -61,7 +61,7 @@ export { CalendarService } from './calendar/calendar.service.js';
 export { ProviderBillPaymentService } from './provider-bill-payment.service.js';
 export { ProviderBillService } from './provider-bill.service.js';
 export { ReconciliationService } from './reconciliations/reconciliation.service.js';
-export { TransactionService } from './transaction.service.js';
+export { TransactionService } from './transactions/transaction.service.js';
 export { TransferService } from './transfers/transfer.service.js';
 
 /**

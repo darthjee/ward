@@ -4,7 +4,7 @@ import { ownerColumns } from '../../../src/bank/account-fields.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import { PaymentGeneratedQuery } from '../../../src/bank/payment-generated.query.js';
+import { PaymentGeneratedQuery } from '../../../src/bank/transactions/payment-generated.query.js';
 import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };

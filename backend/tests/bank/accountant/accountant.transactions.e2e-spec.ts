@@ -4,8 +4,8 @@ import { CONTEXTS } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 
-jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../../../src/bank/accountant/accountant-charges.query.js', () => jest.requireActual('../support/in-memory-accountant-charges.query.js'));

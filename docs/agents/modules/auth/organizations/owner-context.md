@@ -56,7 +56,7 @@ the check cannot be forgotten per route.
 - **Record-dependent check** — editing a **payment-generated transaction** (one referenced by a
   bill payment as its payment, withdrawal or charge transaction) needs `admin`, which a route
   decorator cannot express. `TransactionService#update` asks
-  `PaymentGeneratedQuery.isPaymentGenerated(owner, id)` (`bank/payment-generated.query.ts`, one
+  `PaymentGeneratedQuery.isPaymentGenerated(owner, id)` (`bank/transactions/payment-generated.query.ts`, one
   owner-filtered `EXISTS` over `bank_bill_payments`) once for every role, returns it as
   `payment_generated`, and `#assertMayEdit` throws the uniform 403 below `admin` when it is
   `true`. It fails closed for any role below `admin`. The ledger rows carry the same flag,

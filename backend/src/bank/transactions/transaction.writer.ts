@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
-import { AccountTypeRegistry } from './account-types/account-type.registry.js';
-import { Transaction } from './entities/transaction.entity.js';
 import { PaymentGeneratedQuery } from './payment-generated.query.js';
-import { mapDeadlock, transactionCleared } from './reconciliations/reconciliation-conflicts.js';
-import { assertNotArchived, lockAccount, lockStatement } from './reconciliations/reconciliation-guards.js';
-import { ReconciliationQuery, type LockedTransaction } from './reconciliations/reconciliation.query.js';
 import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from './transaction-edit-rules.js';
 import { serializeTransaction, type TransactionResponse } from './transaction-response.js';
-import { TransferCounterpartQuery } from './transfers/transfer-counterpart.query.js';
-import { TransferPairWriter } from './transfers/transfer-pair.writer.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
+import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
+import { Transaction } from '../entities/transaction.entity.js';
+import { mapDeadlock, transactionCleared } from '../reconciliations/reconciliation-conflicts.js';
+import { assertNotArchived, lockAccount, lockStatement } from '../reconciliations/reconciliation-guards.js';
+import { ReconciliationQuery, type LockedTransaction } from '../reconciliations/reconciliation.query.js';
+import { TransferCounterpartQuery } from '../transfers/transfer-counterpart.query.js';
+import { TransferPairWriter } from '../transfers/transfer-pair.writer.js';
 
 export type { TransactionEdit } from './transaction-edit-rules.js';
 

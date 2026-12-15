@@ -1,5 +1,5 @@
 import { ForbiddenException } from '@nestjs/common';
-import type { TransactionEdit } from '../../../src/bank/transaction.writer.js';
+import type { TransactionEdit } from '../../../src/bank/transactions/transaction.writer.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { ORGANIZATION } from '../account.test-support.js';
 import { buildTransferPair } from '../support/build-transfer-pair.js';
