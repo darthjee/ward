@@ -1,10 +1,10 @@
-import type { AccountRef } from './account-refs.js';
-import { formatAmount } from './currency.js';
-import type { Account } from './entities/account.entity.js';
-import type { BillPayment } from './entities/bill-payment.entity.js';
-import type { ProviderBill } from './entities/provider-bill.entity.js';
-import { serializePayment, type PaymentResponse } from './occurrence-response.js';
-import type { Pagination } from './pagination.js';
+import type { AccountRef } from '../account-refs.js';
+import { formatAmount } from '../currency.js';
+import type { Account } from '../entities/account.entity.js';
+import type { BillPayment } from '../entities/bill-payment.entity.js';
+import type { ProviderBill } from '../entities/provider-bill.entity.js';
+import { serializePayment, type PaymentResponse } from '../occurrence-response.js';
+import type { Pagination } from '../pagination.js';
 
 /** The public view of a one-off bill (snake_case; never an owner field). */
 export interface BillResponse {

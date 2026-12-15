@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { AccountService } from './account.service.js';
 import type { AccountantService } from './accountant/accountant.service.js';
-import type { BillHistoryService } from './bill-history.service.js';
-import type { BillPaymentService } from './bill-payment.service.js';
-import type { BillService } from './bill.service.js';
+import type { BillHistoryService } from './bills/bill-history.service.js';
+import type { BillPaymentService } from './bills/bill-payment.service.js';
+import type { BillService } from './bills/bill.service.js';
 import type { CalendarService } from './calendar/calendar.service.js';
 import type { ProviderBillPaymentService } from './provider-bills/provider-bill-payment.service.js';
 import type { ProviderBillService } from './provider-bills/provider-bill.service.js';

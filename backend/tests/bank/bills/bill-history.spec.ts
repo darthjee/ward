@@ -1,6 +1,6 @@
-import { BillHistoryService } from '../../../src/bank/bill-history.service.js';
-import { billSourceOf } from '../../../src/bank/bill-schedule.js';
-import { BillSourceResolver } from '../../../src/bank/bill-source.resolver.js';
+import { BillHistoryService } from '../../../src/bank/bills/bill-history.service.js';
+import { billSourceOf } from '../../../src/bank/bills/bill-schedule.js';
+import { BillSourceResolver } from '../../../src/bank/bills/bill-source.resolver.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
 import { buildAccount, PERSONAL } from '../account.test-support.js';

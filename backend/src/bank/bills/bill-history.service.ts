@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, type FindOptionsWhere, type Repository } from 'typeorm';
-import { accountRefsById } from './account-refs.js';
+import { accountRefsById } from '../account-refs.js';
 import type { BillSource } from './bill-schedule.js';
 import { BillSourceResolver } from './bill-source.resolver.js';
-import { Account } from './entities/account.entity.js';
-import { BillPayment } from './entities/bill-payment.entity.js';
-import { ProviderBill } from './entities/provider-bill.entity.js';
-import { isNominalOccurrence } from './occurrence-generator.js';
-import { serializePayment, type PaymentResponse } from './occurrence-response.js';
-import { buildPagination, LEDGER_PER_PAGE, type Pagination } from './pagination.js';
-import { ProviderBillResolver } from './provider-bills/provider-bill.resolver.js';
-import { providerBillSchedule } from './provider-bills/provider-bill.schedule.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { Account } from '../entities/account.entity.js';
+import { BillPayment } from '../entities/bill-payment.entity.js';
+import { ProviderBill } from '../entities/provider-bill.entity.js';
+import { isNominalOccurrence } from '../occurrence-generator.js';
+import { serializePayment, type PaymentResponse } from '../occurrence-response.js';
+import { buildPagination, LEDGER_PER_PAGE, type Pagination } from '../pagination.js';
+import { ProviderBillResolver } from '../provider-bills/provider-bill.resolver.js';
+import { providerBillSchedule } from '../provider-bills/provider-bill.schedule.js';
 
 /**
  * One row of the bill history: the occurrence's payment shape

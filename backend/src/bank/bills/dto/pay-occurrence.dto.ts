@@ -1,6 +1,6 @@
 import { IsBoolean, IsIn, IsInt, IsString, Max, Min } from 'class-validator';
-import { IsLedgerDate, IsOptionalNonNull, MAX_INT_COLUMN } from './field-validators.js';
-import type { BillPaymentStatus } from '../entities/bill-payment.entity.js';
+import { IsLedgerDate, IsOptionalNonNull, MAX_INT_COLUMN } from '../../dto/field-validators.js';
+import type { BillPaymentStatus } from '../../entities/bill-payment.entity.js';
 
 /**
  * Request body of the pay / skip routes (see `docs/agents/modules/bank/bills.md`,

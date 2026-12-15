@@ -1,10 +1,10 @@
-import type { AccountRef } from './account-refs.js';
-import type { WithPayingAccount } from './account-types/schedule-fields.js';
-import type { Account } from './entities/account.entity.js';
-import type { DebtDetails } from './entities/debt-details.entity.js';
-import type { ProviderBill } from './entities/provider-bill.entity.js';
-import type { BillSchedule } from './occurrence-generator.js';
-import { providerBillSchedule } from './provider-bills/provider-bill.schedule.js';
+import type { AccountRef } from '../account-refs.js';
+import type { WithPayingAccount } from '../account-types/schedule-fields.js';
+import type { Account } from '../entities/account.entity.js';
+import type { DebtDetails } from '../entities/debt-details.entity.js';
+import type { ProviderBill } from '../entities/provider-bill.entity.js';
+import type { BillSchedule } from '../occurrence-generator.js';
+import { providerBillSchedule } from '../provider-bills/provider-bill.schedule.js';
 
 /** The account types that are recurring bill sources. */
 export const DEBT_TYPE = 'debt';

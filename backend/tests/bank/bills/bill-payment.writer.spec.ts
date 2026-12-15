@@ -1,9 +1,9 @@
 import { BadRequestException, ConflictException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
-import type { PayOccurrenceDto } from '../../../src/bank/dto/pay-occurrence.dto.js';
+import type { PayOccurrenceDto } from '../../../src/bank/bills/dto/pay-occurrence.dto.js';
+import { paymentCommand } from '../../../src/bank/bills/payment-body.js';
+import { paymentDescription } from '../../../src/bank/bills/payment-description.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
-import { paymentCommand } from '../../../src/bank/payment-body.js';
-import { paymentDescription } from '../../../src/bank/payment-description.js';
 import { PERSONAL } from '../account.test-support.js';
 import { fakeDatabase, PAID, TARGET } from '../support/bill-payment-writer.fake-database.js';
 

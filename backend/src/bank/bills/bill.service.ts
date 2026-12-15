@@ -1,23 +1,23 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, type EntityManager, type Repository } from 'typeorm';
-import { accountOwnerWhere } from './account-fields.js';
-import { accountRefsById } from './account-refs.js';
-import { parseAmountInput } from './amount-input.js';
+import { accountOwnerWhere } from '../account-fields.js';
+import { accountRefsById } from '../account-refs.js';
+import { parseAmountInput } from '../amount-input.js';
 import { billPaid } from './bill-conflicts.js';
 import { serializeBill, type BillListResponse, type BillResponse } from './bill-response.js';
 import { PROVIDER_TYPE } from './bill-schedule.js';
 import { applyPayingAccount, assertMoveTarget, ONE_OFF } from './bill-shared.js';
-import { accountNotFoundInBody } from './body-reference-errors.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
+import { accountNotFoundInBody } from '../body-reference-errors.js';
 import type { CreateBillDto } from './dto/create-bill.dto.js';
 import type { UpdateBillDto } from './dto/update-bill.dto.js';
-import { Account } from './entities/account.entity.js';
-import { BillPayment } from './entities/bill-payment.entity.js';
-import { ProviderBill } from './entities/provider-bill.entity.js';
-import { buildPagination, LEDGER_PER_PAGE } from './pagination.js';
-import { PayingAccountResolver } from './paying-account.resolver.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import { Account } from '../entities/account.entity.js';
+import { BillPayment } from '../entities/bill-payment.entity.js';
+import { ProviderBill } from '../entities/provider-bill.entity.js';
+import { buildPagination, LEDGER_PER_PAGE } from '../pagination.js';
+import { PayingAccountResolver } from '../paying-account.resolver.js';
 
 /** A one-off bill and its (owned, active) provider-expense account. */
 export interface OwnedBill {

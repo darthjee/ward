@@ -1,5 +1,5 @@
 import type { DataSource, Repository } from 'typeorm';
-import { BillPaymentWriter } from '../../../../src/bank/bill-payment.writer.js';
+import { BillPaymentWriter } from '../../../../src/bank/bills/bill-payment.writer.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';

@@ -1,8 +1,8 @@
 import type { DataSource, Repository } from 'typeorm';
 import { ALICE, insertAccount, PAID, settle, useBillPaymentsSetup } from './support/bill-payments-setup.js';
 import { useMigratedDataSource } from './support/migrated-data-source.js';
-import type { BillPaymentWriter } from '../../../src/bank/bill-payment.writer.js';
-import { BillService } from '../../../src/bank/bill.service.js';
+import type { BillPaymentWriter } from '../../../src/bank/bills/bill-payment.writer.js';
+import { BillService } from '../../../src/bank/bills/bill.service.js';
 import type { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';

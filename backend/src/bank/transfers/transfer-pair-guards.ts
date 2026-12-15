@@ -1,6 +1,6 @@
-import { billPaymentTransaction } from '../bill-conflicts.js';
 import { transferCounterpartCleared } from './transfer-conflicts.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { billPaymentTransaction } from '../bills/bill-conflicts.js';
 import type { Reconciliation } from '../entities/reconciliation.entity.js';
 import { transactionCleared } from '../reconciliations/reconciliation-conflicts.js';
 import type { LockedTransaction } from '../reconciliations/reconciliation.query.js';
