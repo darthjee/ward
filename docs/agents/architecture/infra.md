@@ -205,7 +205,7 @@ Backend unit/e2e specs (`*.spec.ts`, `*.e2e-spec.ts`; `yarn test`/`yarn coverage
   `MYSQL_DATABASE=ward_test`, user/password `ward`). Its data dir
   `/var/lib/mysql` is on `tmpfs`, with no volume, no host port and no `env_file`, so each start is
   empty and dev `.env` values cannot leak in. `ward_tests` links it as `mysql_test`
-  (alongside the dev `mysql` link), `depends_on` it, and sets the
+  (and no longer links the dev database), `depends_on` it, and sets the
   `WARD_TEST_MYSQL_*` vars in its own `environment:` so an existing `.env` without
   them still works:
 
@@ -215,6 +215,30 @@ Backend unit/e2e specs (`*.spec.ts`, `*.e2e-spec.ts`; `yarn test`/`yarn coverage
 
 - **CircleCI:** the same image/env as a service container in `backend_integration`, reached at
   `127.0.0.1`.
+
+## Host ports (two compose files)
+
+`docker-compose.yml` publishes **no** host port. The mappings live in `docker-compose.ports.yml`,
+which is opt-in and never loaded automatically; `make dev-up` loads both files (the Makefile's
+`COMPOSE_PORTS`). A plain `docker-compose up`, `make setup`, `make dev`, `make tests` and every
+`ward_tests` run use the base file only, so tests bind no host port and do not collide with a dev
+stack, another service on the host, or the dev database container. `.claude/scripts/check_infra.sh`
+fails when `docker-compose.yml` contains a `ports:` entry.
+
+- All mappings are bound to `127.0.0.1`, so the services are not reachable from the LAN.
+- `WARD_MYSQL_HOST_PORT` (default `3306`) is the host-side MySQL port, used only by
+  `docker-compose.ports.yml`. `WARD_MYSQL_PORT` is the in-network port and stays `3306` in the dev
+  stack; anyone who changed it to avoid a host clash must set it back and use `WARD_MYSQL_HOST_PORT`.
+- `ward_tests` (and `base_build`) no longer link `ward_mysql`, so running tests never starts or
+  recreates the dev database.
+- While `make dev-up` is running, `make dev`, `make setup` and `docker-compose run ward_app ...`
+  (base file only) recreate `ward_mysql` without its host port and restart the database. Use
+  `docker-compose exec ward_app <command>` or
+  `docker-compose run --rm --no-deps ward_app <command>` instead. `ward_tests` is not affected.
+- Starting a single service with its port needs both files, for example
+  `docker-compose -f docker-compose.yml -f docker-compose.ports.yml up ward_navi`.
+- `ward_app` and `ward_prod_app` both map host port 3030, so they cannot run together with the
+  ports file.
 
 ## Validating the CircleCI config locally
 

@@ -18,6 +18,7 @@
 | `navi/` | Navi cache-warmer config |
 | `Makefile` | Dev command interface |
 | `docker-compose.yml` | Full stack service definitions (includes a `circleci` service running the CircleCI CLI to validate `.circleci/config.yml`) |
+| `docker-compose.ports.yml` | Opt-in host port mappings (127.0.0.1), loaded together with `docker-compose.yml` by `make dev-up`; the base file publishes no ports |
 | `version` | Base-image version registry |
 | `.env.dev.sample`, `.env`, `.env.prod` | Environment variable files |
 | `.codacy.yml`, `.gitguardian.yaml`, `.trivyignore` | Static analysis / secret-scanning / vulnerability-scan config |

@@ -47,6 +47,8 @@ docker-compose run --rm ward_tests yarn lint_fix       # ESLint auto-fix
 docker-compose run --rm ward_tests yarn build          # nest build (tsc, via tsconfig.build.json)
 docker-compose run --rm ward_app yarn migration:run    # apply TypeORM migrations
 docker-compose run --rm ward_app yarn migration:revert # revert the last migration
+# While `make dev-up` is running, use `docker-compose exec ward_app yarn migration:run`
+# (or `docker-compose run --rm --no-deps ...`) so the database container is not recreated.
 ```
 
 To open an interactive shell inside the backend container:

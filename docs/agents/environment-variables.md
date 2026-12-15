@@ -28,7 +28,8 @@ running `ward_prod_app` locally to sanity-check the production image).
 | `NODE_ENV` | **Consumed**, set to `production` in production | Read only by the CORS resolver: when exactly `production`, a `*` entry in `WARD_ALLOWED_ORIGINS` fails boot. The guard fails open — if it is unset or mistyped (`prod`), a `*` is accepted and reflects any origin with credentials — so production deployments must set `NODE_ENV=production`. Nothing else depends on it — the access-token cookie is always `Secure`/`httpOnly`/`SameSite=Strict` regardless of environment. | `backend/src/core/config/cors-config.ts` |
 | `PORT` | **Consumed**, optional | Port the Nest HTTP server listens on (defaults to `8080`). Render injects its own `PORT` automatically — only set this explicitly for other hosts. | `backend/src/main.ts` |
 | `WARD_MYSQL_HOST` | **Consumed** | Production MySQL connection. | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
-| `WARD_MYSQL_PORT` | **Consumed** | ditto | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
+| `WARD_MYSQL_PORT` | **Consumed** | ditto. In the dev stack this is the in-network port and must stay `3306` (the host-side port is `WARD_MYSQL_HOST_PORT`). | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
+| `WARD_MYSQL_HOST_PORT` | Dev only, optional | Host-side port `ward_mysql` is published on by `docker-compose.ports.yml` (`make dev-up`), bound to `127.0.0.1`; defaults to `3306`. Not read by the application. | `docker-compose.ports.yml`, `.env.dev.sample` |
 | `WARD_MYSQL_USER` | **Consumed** | ditto | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
 | `WARD_MYSQL_PASSWORD` | **Consumed** | ditto | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
 | `WARD_MYSQL_NAME` | **Consumed** | ditto | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
@@ -110,7 +111,7 @@ Used by the `ward_navi` compose service and the Navi scripts (`scripts/warm_navi
 |---|---|---|
 | `WARD_PRODUCTION_URL` | Base URL Navi warms requests against. | `navi/resources/clients.yml`, `docker-compose.yml` |
 | `NAVI_NAMEPACE` | Navi cache namespace. | `navi/resources/clients.yml`, `scripts/warm_navi_cache.sh` |
-| `NAVI_PORT` | Port Navi's own web UI listens on locally (`3100` in dev). | `navi/navi_config.yaml`, `docker-compose.yml` |
+| `NAVI_PORT` | Port Navi's own web UI listens on locally (`3100` in dev; the host mapping comes from `docker-compose.ports.yml`). | `navi/navi_config.yaml`, `docker-compose.yml` |
 
 ## 4. CircleCI project variables (deploy pipeline)
 

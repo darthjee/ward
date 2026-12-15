@@ -9,7 +9,8 @@ application for organising everyday life (bank, protocol, car-performance, links
 
 ## Your scope
 
-- `docker-compose.yml` — full stack service definitions
+- `docker-compose.yml` — full stack service definitions (must contain no `ports:`)
+- `docker-compose.ports.yml` — opt-in host port mappings, loaded by `make dev-up`
 - `dockerfiles/` — all service images (backend, frontend, production, CI variants)
 - `.circleci/config.yml` — CI/CD pipeline
 - `scripts/` — deployment and release scripts
@@ -28,6 +29,10 @@ through `docker-compose run` or the relevant image.
 
 ## Services (docker-compose.yml)
 
+Ports below are host ports published by `docker-compose.ports.yml` (bound to `127.0.0.1`, loaded
+by `make dev-up`). The base `docker-compose.yml` must never contain a `ports:` entry
+(`.claude/scripts/check_infra.sh` enforces it), so tests bind no host port.
+
 | Service | Image | Port | Purpose |
 |---------|-------|------|---------|
 | `ward_app` | `darthjee/ward` | 3030 | Backend dev server |
@@ -36,7 +41,7 @@ through `docker-compose run` or the relevant image.
 | `ward_proxy` | `darthjee/tent:1.1.0` | 3000 | Reverse proxy (single entry point) |
 | `proxy_tests` | `darthjee/tent-test:1.1.0` | — | PHPUnit tests for `proxy/extension/` |
 | `proxy_lint` | `darthjee/tent-test:1.1.0` | — | PSR-12 PHPCS check for `proxy/` (ruleset: root `phpcs.xml`) |
-| `ward_mysql` | `mysql:9.3.0` | configurable | Database |
+| `ward_mysql` | `mysql:9.3.0` | `WARD_MYSQL_HOST_PORT` (default 3306) | Database |
 | `ward_navi` | `darthjee/navi-hey:1.6.1` | 3100 | Cache warmer (local) |
 | `ward_phpmyadmin` | `phpmyadmin/phpmyadmin` | 3050 | DB admin UI |
 

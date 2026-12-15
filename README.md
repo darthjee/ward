@@ -73,7 +73,8 @@ ward/
 ├── navi/                 # Navi cache-warmer configuration
 ├── bin/, scripts/        # CI, release and deploy scripts
 ├── docs/agents/          # Project documentation
-└── docker-compose.yml    # Full stack service definitions
+├── docker-compose.yml    # Full stack service definitions (publishes no host ports)
+└── docker-compose.ports.yml  # Opt-in localhost port mappings, used by make dev-up
 ```
 
 ## Development Setup
@@ -113,6 +114,10 @@ The application will be available at:
 - **Backend API:** <http://localhost:3030>
 - **Frontend dev server:** <http://localhost:3010>
 
+Ports are published only by `make dev-up`, through `docker-compose.ports.yml`, and are bound to
+`127.0.0.1` (not reachable from the LAN). MySQL is published on `WARD_MYSQL_HOST_PORT` (default
+`3306`); `WARD_MYSQL_PORT` is the in-network port and must stay `3306`. Tests publish no ports.
+
 ### Development Shells
 
 ```bash
@@ -122,6 +127,10 @@ make dev
 # Open a test shell
 make tests
 ```
+
+While `make dev-up` is running, `make dev` recreates the database container without its host port.
+Use `docker-compose exec ward_app <command>` or
+`docker-compose run --rm --no-deps ward_app <command>` instead.
 
 ### Running Tests
 

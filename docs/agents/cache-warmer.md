@@ -76,9 +76,10 @@ set in the CircleCI project settings (Project Settings → Environment Variables
 ## Local testing (Docker Compose)
 
 ```bash
-docker-compose up ward_navi
+docker-compose -f docker-compose.yml -f docker-compose.ports.yml up ward_navi
 ```
 
+The base `docker-compose.yml` publishes no host ports, so both files are needed for the web UI.
 The Navi web UI will be available at <http://localhost:3100> while the container is running.
 `WARD_PRODUCTION_URL` defaults to `http://localhost:3000` in `.env.dev.sample`.
 `NAVI_NAMEPACE` doesn't need to be set manually for local dev — it defaults to `default`,
