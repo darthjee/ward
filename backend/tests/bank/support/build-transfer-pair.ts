@@ -7,7 +7,7 @@ import { AccountTypeRegistry } from '../../../src/bank/account-types/account-typ
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import { TransactionService } from '../../../src/bank/transaction.service.js';
+import { TransactionService } from '../../../src/bank/transactions/transaction.service.js';
 import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
 import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
 

@@ -7,10 +7,10 @@ import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
-import { PaymentGeneratedQuery } from '../../../src/bank/payment-generated.query.js';
 import { ReconciliationQuery } from '../../../src/bank/reconciliations/reconciliation.query.js';
-import { TransactionService } from '../../../src/bank/transaction.service.js';
-import { TransactionWriter } from '../../../src/bank/transaction.writer.js';
+import { PaymentGeneratedQuery } from '../../../src/bank/transactions/payment-generated.query.js';
+import { TransactionService } from '../../../src/bank/transactions/transaction.service.js';
+import { TransactionWriter } from '../../../src/bank/transactions/transaction.writer.js';
 import { TransferCounterpartQuery } from '../../../src/bank/transfers/transfer-counterpart.query.js';
 import { TransferPairWriter } from '../../../src/bank/transfers/transfer-pair.writer.js';
 

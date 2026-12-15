@@ -4,7 +4,7 @@ import { AccountBalancesQuery } from '../../../src/bank/account-balances.query.j
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import { LedgerQuery } from '../../../src/bank/ledger.query.js';
+import { LedgerQuery } from '../../../src/bank/transactions/ledger.query.js';
 import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };

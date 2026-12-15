@@ -7,7 +7,7 @@ import { BillPaymentService } from '../../src/bank/bill-payment.service.js';
 import { BillService } from '../../src/bank/bill.service.js';
 import { CalendarService } from '../../src/bank/calendar/calendar.service.js';
 import { ReconciliationService } from '../../src/bank/reconciliations/reconciliation.service.js';
-import { TransactionService } from '../../src/bank/transaction.service.js';
+import { TransactionService } from '../../src/bank/transactions/transaction.service.js';
 import { TransferService } from '../../src/bank/transfers/transfer.service.js';
 
 describe('BankModuleLoader', () => {

@@ -1,4 +1,4 @@
-import type { TransactionResponse } from '../transaction-response.js';
+import type { TransactionResponse } from '../transactions/transaction-response.js';
 
 /** The other side of a transfer, as seen from one of its transactions (never its number, balance or currency). */
 export interface TransferCounterpartResponse {

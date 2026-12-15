@@ -5,7 +5,7 @@ import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { ownerKeysIn } from '../support/owner-matrix.js';
 import { billPath, code, listPath, oneOff, providerBillsClient, recurring } from '../support/provider-bills-e2e.js';
 
-jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 

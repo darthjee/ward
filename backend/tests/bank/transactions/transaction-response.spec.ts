@@ -1,7 +1,7 @@
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { buildPagination } from '../../../src/bank/pagination.js';
-import { handOffMark, serializeLedger, serializeTransaction } from '../../../src/bank/transaction-response.js';
+import { handOffMark, serializeLedger, serializeTransaction } from '../../../src/bank/transactions/transaction-response.js';
 import { pairCounterparts, type TransferLegRow } from '../../../src/bank/transfers/transfer-counterpart.query.js';
 import { buildAccount } from '../account.test-support.js';
 
