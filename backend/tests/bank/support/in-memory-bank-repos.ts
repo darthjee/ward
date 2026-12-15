@@ -9,7 +9,7 @@ import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expe
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
-import { sameDescription } from '../../../src/bank/provider-bill-conflicts.js';
+import { sameDescription } from '../../../src/bank/provider-bills/provider-bill-conflicts.js';
 
 // In-memory stand-ins for the `bank_accounts` / `bank_transactions` / `bank_debt_details` /
 // `bank_investment_details` / `bank_provider_expense_details` repositories, used by the bank e2e harness (no DB in `backend_tests`). They mimic the DB rules

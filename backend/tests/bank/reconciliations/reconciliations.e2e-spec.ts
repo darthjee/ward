@@ -9,7 +9,7 @@ import { reconciliationClient } from '../support/reconciliation-e2e.js';
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
-jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 
 // Routes, error codes and check order of `api/reconciliations.md`, under both base paths: start,
 // edit, finish, cancel and undo. History, lookup, archived accounts, access and roles live in

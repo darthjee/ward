@@ -8,7 +8,7 @@ import { providerExpenseSpec } from '../support/provider-expense-accounts.fixtur
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // Provider-expense accounts: the `bills_summary` field of the provider list rows (count of the bills,

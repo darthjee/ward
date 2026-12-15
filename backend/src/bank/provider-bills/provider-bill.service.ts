@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
-import { applyPayingAccount, assertMoveTarget, paidPaymentExists } from './bill-shared.js';
+import { applyPayingAccount, assertMoveTarget, paidPaymentExists } from '../bill-shared.js';
 import type { CreateProviderBillDto } from './dto/create-provider-bill.dto.js';
 import type { UpdateProviderBillDto } from './dto/update-provider-bill.dto.js';
-import { Account } from './entities/account.entity.js';
-import { BillPayment } from './entities/bill-payment.entity.js';
-import { ProviderBill } from './entities/provider-bill.entity.js';
-import { todayUtc } from './ledger-date.js';
-import { PayingAccountResolver } from './paying-account.resolver.js';
+import { Account } from '../entities/account.entity.js';
+import { BillPayment } from '../entities/bill-payment.entity.js';
+import { ProviderBill } from '../entities/provider-bill.entity.js';
+import { todayUtc } from '../ledger-date.js';
+import { PayingAccountResolver } from '../paying-account.resolver.js';
 import { assertRecurringRoom, listProviderBills, lockProvider } from './provider-bill-checks.js';
 import {
   mapProviderBillNameClash,
@@ -20,7 +20,7 @@ import {
 import { defaultProviderBillFields, mergeProviderBillFields, providerBillFieldsOf } from './provider-bill-fields.js';
 import { serializeProviderBill, type ProviderBillListResponse, type ProviderBillResponse } from './provider-bill-response.js';
 import { ProviderBillResolver, type ResolvedProviderBill } from './provider-bill.resolver.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
 
 /**
  * Provider bills of both kinds (lazy `BankModule`, see

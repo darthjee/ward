@@ -10,8 +10,8 @@ import { ProviderBill } from './entities/provider-bill.entity.js';
 import { isNominalOccurrence } from './occurrence-generator.js';
 import { serializePayment, type PaymentResponse } from './occurrence-response.js';
 import { buildPagination, LEDGER_PER_PAGE, type Pagination } from './pagination.js';
-import { ProviderBillResolver } from './provider-bill.resolver.js';
-import { providerBillSchedule } from './provider-bill.schedule.js';
+import { ProviderBillResolver } from './provider-bills/provider-bill.resolver.js';
+import { providerBillSchedule } from './provider-bills/provider-bill.schedule.js';
 import type { OwnerContext } from '../core/owner/owner-context.js';
 
 /**

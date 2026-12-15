@@ -1,33 +1,30 @@
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
-import { PROVIDER_BILL_KINDS, PROVIDER_CHARGE_FREQUENCIES } from './create-provider-bill.dto.js';
-import { DESCRIPTION_MAX_LENGTH, IsCalendarDate, IsOptionalNonNull, MAX_INT_COLUMN, NOTES_MAX_LENGTH } from './field-validators.js';
-import { MaxCodePoints, trimString } from '../../core/validation/string-validators.js';
-import type { ProviderChargeFrequency } from '../entities/provider-bill.entity.js';
+import { MaxCodePoints, trimString } from '../../../core/validation/string-validators.js';
+import { DESCRIPTION_MAX_LENGTH, IsCalendarDate, IsOptionalNonNull, MAX_INT_COLUMN, NOTES_MAX_LENGTH, RATE_PERIODS } from '../../dto/field-validators.js';
+import type { ProviderChargeFrequency } from '../../entities/provider-bill.entity.js';
+
+/** The frequencies a recurring provider bill accepts. */
+export const PROVIDER_CHARGE_FREQUENCIES = RATE_PERIODS;
+
+/** The accepted provider bill kinds. */
+export const PROVIDER_BILL_KINDS = ['recurring', 'one_off'] as const;
 
 /**
- * Request body for `PATCH <base>/provider-bills/:id.json`: the fields of
- * `CreateProviderBillDto`, all optional, plus `provider_account_id` (a
- * one-off moves to another provider). `kind` is only compared with the stored
- * one (a different value answers 409), never applied.
+ * Request body for `POST <base>/accounts/:accountId/provider-bills.json`,
+ * taken through `@StrictBody()`. Formats and ranges only; the per-kind
+ * required / forbidden matrix runs on the merged state in
+ * `provider-bill-fields.ts`.
  */
-export class UpdateProviderBillDto {
-  @IsOptionalNonNull()
+export class CreateProviderBillDto {
   @IsIn(PROVIDER_BILL_KINDS)
-    kind?: 'recurring' | 'one_off';
+    kind!: 'recurring' | 'one_off';
 
-  @IsOptionalNonNull()
-  @IsInt()
-  @Min(1)
-  @Max(MAX_INT_COLUMN)
-    provider_account_id?: number;
-
-  @IsOptionalNonNull()
   @Transform(trimString)
   @IsString()
   @IsNotEmpty()
   @MaxCodePoints(DESCRIPTION_MAX_LENGTH)
-    description?: string;
+    description!: string;
 
   @IsOptional()
   @IsString()

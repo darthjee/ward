@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ProviderBill } from './entities/provider-bill.entity.js';
+import { ProviderBill } from '../entities/provider-bill.entity.js';
 
 /** Bill totals of one provider account, in its currency's minor units. */
 export interface ProviderBillsSummary {

@@ -11,7 +11,7 @@ import {
 
 jest.mock('../../src/bank/transactions/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
 
 describe('bank settings route (e2e)', () => {
   let app: INestApplication;

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo } from './in-memory-bank-repos.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
-import type { ProviderBillsSummary } from '../../../src/bank/provider-bills-summary.query.js';
+import type { ProviderBillsSummary } from '../../../src/bank/provider-bills/provider-bills-summary.query.js';
 
 // TypeScript stand-in for the grouped SQL of `ProviderBillsSummaryQuery`, which the in-memory
 // repositories cannot run. The bank e2e specs swap it in with `jest.mock(...)` (same class name

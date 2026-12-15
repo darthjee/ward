@@ -11,7 +11,7 @@ import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expense-details.entity.js';
-import { ProviderBillsSummaryQuery } from '../../../src/bank/provider-bills-summary.query.js';
+import { ProviderBillsSummaryQuery } from '../../../src/bank/provider-bills/provider-bills-summary.query.js';
 
 const ALICE = { kind: 'user', userId: 1 } as const;
 
