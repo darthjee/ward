@@ -1,6 +1,6 @@
-import { formatAmount } from './currency.js';
-import type { ProviderBill, ProviderBillKind } from './entities/provider-bill.entity.js';
-import type { Pagination } from './pagination.js';
+import { formatAmount } from '../currency.js';
+import type { ProviderBill, ProviderBillKind } from '../entities/provider-bill.entity.js';
+import type { Pagination } from '../pagination.js';
 
 /** A provider bill as returned by `provider-bills` (explicit mapping, never an entity spread). */
 export interface ProviderBillResponse {

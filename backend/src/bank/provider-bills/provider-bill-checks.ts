@@ -1,7 +1,7 @@
 import type { EntityManager, Repository } from 'typeorm';
-import { Account } from './entities/account.entity.js';
-import { ProviderBill } from './entities/provider-bill.entity.js';
-import { buildPagination, LEDGER_PER_PAGE } from './pagination.js';
+import { Account } from '../entities/account.entity.js';
+import { ProviderBill } from '../entities/provider-bill.entity.js';
+import { buildPagination, LEDGER_PER_PAGE } from '../pagination.js';
 import { PROVIDER_BILL_RECURRING_LIMIT, providerBillLimit, providerBillNameTaken, sameDescription } from './provider-bill-conflicts.js';
 import type { ProviderBillListResponse } from './provider-bill-response.js';
 import { serializeProviderBill } from './provider-bill-response.js';

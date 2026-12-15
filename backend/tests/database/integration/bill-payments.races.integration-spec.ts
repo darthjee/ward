@@ -8,8 +8,8 @@ import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { PayingAccountResolver } from '../../../src/bank/paying-account.resolver.js';
-import { ProviderBillResolver } from '../../../src/bank/provider-bill.resolver.js';
-import { ProviderBillService } from '../../../src/bank/provider-bill.service.js';
+import { ProviderBillResolver } from '../../../src/bank/provider-bills/provider-bill.resolver.js';
+import { ProviderBillService } from '../../../src/bank/provider-bills/provider-bill.service.js';
 
 describe('bill payment writes (MySQL)', () => {
   const dataSource = useMigratedDataSource();

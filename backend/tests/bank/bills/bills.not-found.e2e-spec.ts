@@ -8,7 +8,7 @@ import { createOwnerFixtures, NOT_FOUND_CASES, type OwnerFixtures } from '../sup
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 
 // One-off bill 404s (bills.md, *One-off bills*): recurring ids stay out of the one-off contract, archived providers hide their bills, and path ids answer the uniform 404.
 

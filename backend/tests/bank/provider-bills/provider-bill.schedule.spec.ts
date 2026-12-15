@@ -1,7 +1,7 @@
 import { billSourceOfProviderBill } from '../../../src/bank/bill-schedule.js';
 import type { Account } from '../../../src/bank/entities/account.entity.js';
 import type { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
-import { isProviderBillOccurrence, providerBillSchedule } from '../../../src/bank/provider-bill.schedule.js';
+import { isProviderBillOccurrence, providerBillSchedule } from '../../../src/bank/provider-bills/provider-bill.schedule.js';
 
 const provider = (archivedAt: Date | null = null): Account => ({ id: 1, archivedAt } as Account);
 

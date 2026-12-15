@@ -14,8 +14,8 @@ import { formatAmount } from '../currency.js';
 import type { ProviderExpenseDetailsDto } from '../dto/provider-expense-details.dto.js';
 import type { Account } from '../entities/account.entity.js';
 import { ProviderExpenseDetails } from '../entities/provider-expense-details.entity.js';
-import { lockProvider } from '../provider-bill-checks.js';
-import { ProviderBillsSummaryQuery } from '../provider-bills-summary.query.js';
+import { lockProvider } from '../provider-bills/provider-bill-checks.js';
+import { ProviderBillsSummaryQuery } from '../provider-bills/provider-bills-summary.query.js';
 
 // The previous currency learned by the validate step, keyed by the prepared
 // state object (always a fresh one per request), so the state stays plain.

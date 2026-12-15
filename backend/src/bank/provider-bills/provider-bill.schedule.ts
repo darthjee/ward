@@ -1,6 +1,6 @@
-import type { Account } from './entities/account.entity.js';
-import type { ProviderBill } from './entities/provider-bill.entity.js';
-import { isNominalOccurrence, type BillSchedule } from './occurrence-generator.js';
+import type { Account } from '../entities/account.entity.js';
+import type { ProviderBill } from '../entities/provider-bill.entity.js';
+import { isNominalOccurrence, type BillSchedule } from '../occurrence-generator.js';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 

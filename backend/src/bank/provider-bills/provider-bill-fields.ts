@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
-import { parseAmountInput } from './amount-input.js';
+import { parseAmountInput } from '../amount-input.js';
 import type { UpdateProviderBillDto } from './dto/update-provider-bill.dto.js';
-import type { ProviderBill, ProviderBillKind } from './entities/provider-bill.entity.js';
+import type { ProviderBill, ProviderBillKind } from '../entities/provider-bill.entity.js';
 
 // Pure merged-state rules of a provider bill (see
 // `docs/agents/specs/split-provider/model.md`, bill matrix).

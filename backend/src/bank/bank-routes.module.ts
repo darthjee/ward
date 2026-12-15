@@ -16,8 +16,8 @@ import { ProviderExpenseDetails } from './entities/provider-expense-details.enti
 import { Reconciliation } from './entities/reconciliation.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
-import { ProviderBillPaymentsController } from './provider-bill-payments.controller.js';
-import { ProviderBillsController } from './provider-bills.controller.js';
+import { ProviderBillPaymentsController } from './provider-bills/provider-bill-payments.controller.js';
+import { ProviderBillsController } from './provider-bills/provider-bills.controller.js';
 import { ReconciliationsController } from './reconciliations/reconciliations.controller.js';
 import { SettingsController } from './settings.controller.js';
 import { TransactionsController } from './transactions/transactions.controller.js';

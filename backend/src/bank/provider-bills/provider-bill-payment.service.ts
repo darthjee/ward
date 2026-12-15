@@ -1,22 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import { accountRefsById } from './account-refs.js';
-import { undoPayment } from './bill-payment-undo.js';
-import { BillPaymentWriter, type PaymentTarget } from './bill-payment.writer.js';
-import { billSourceOfProviderBill } from './bill-schedule.js';
-import type { PayOccurrenceDto } from './dto/pay-occurrence.dto.js';
-import { Account } from './entities/account.entity.js';
-import type { BillPayment } from './entities/bill-payment.entity.js';
-import { isIsoDate, todayUtc } from './ledger-date.js';
-import { shiftWeekend } from './occurrence-generator.js';
-import { billInput, buildOccurrence, derivedInput, type OccurrenceInput, type OccurrenceResponse } from './occurrence-response.js';
-import { PayingAccountResolver } from './paying-account.resolver.js';
-import { paymentCommand } from './payment-body.js';
+import { accountRefsById } from '../account-refs.js';
+import { undoPayment } from '../bill-payment-undo.js';
+import { BillPaymentWriter, type PaymentTarget } from '../bill-payment.writer.js';
+import { billSourceOfProviderBill } from '../bill-schedule.js';
+import type { PayOccurrenceDto } from '../dto/pay-occurrence.dto.js';
+import { Account } from '../entities/account.entity.js';
+import type { BillPayment } from '../entities/bill-payment.entity.js';
+import { isIsoDate, todayUtc } from '../ledger-date.js';
+import { shiftWeekend } from '../occurrence-generator.js';
+import { billInput, buildOccurrence, derivedInput, type OccurrenceInput, type OccurrenceResponse } from '../occurrence-response.js';
+import { PayingAccountResolver } from '../paying-account.resolver.js';
+import { paymentCommand } from '../payment-body.js';
 import { ProviderBillResolver, type ResolvedProviderBill } from './provider-bill.resolver.js';
 import { isProviderBillOccurrence } from './provider-bill.schedule.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
 
 /**
  * Pay, skip and undo of the occurrences of one provider bill, recurring or
