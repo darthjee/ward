@@ -1,6 +1,6 @@
-import { formatAmount } from './currency.js';
-import type { Account } from './entities/account.entity.js';
-import type { Reconciliation } from './entities/reconciliation.entity.js';
+import { formatAmount } from '../currency.js';
+import type { Account } from '../entities/account.entity.js';
+import type { Reconciliation } from '../entities/reconciliation.entity.js';
 
 const MASK_PREFIX = '•••• ';
 const MASK_VISIBLE_CHARACTERS = 4;

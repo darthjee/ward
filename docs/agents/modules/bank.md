@@ -153,16 +153,13 @@ Bank writes invalidate the whole owner prefix; transfer writes rely on that, see
 
 ## Tests
 
-Bank specs live in `backend/tests/bank/`, grouped one level deep by concern:
+`backend/tests/bank/<concern>/` mirrors `backend/src/bank/<concern>/`. The placement rule is
+"mirror the source path", as in the [general convention](../contributing.md#backend-backend):
+a spec goes to the folder of the unit under test, meaning the source file it is named after or,
+for an e2e spec, the controller or route it drives.
 
-`accounts/`, `account-types/`, `bills/`, `provider-bills/`, `transactions/`, `transfers/`,
-`transfer-links/`, `reconciliations/`, `accountant/`, `calendar/`
-
-- **Placement rule:** a spec goes to the folder of the unit under test, meaning the source file
-  it is named after or, for an e2e spec, the controller or route it drives. The file-name prefix
-  is a hint, not the rule: `accountant*` goes to `accountant/`, not `accounts/`. An e2e spec that
-  drives routes from several concerns goes to the concern of the controller it primarily drives,
-  or to the root if none dominates.
+- **E2e specs across concerns:** an e2e spec that drives routes from several concerns goes to
+  the concern of the controller it primarily drives, or to the root if none dominates.
 - **Root:** module-level and cross-concern specs stay at `backend/tests/bank/`: config, loader,
   lazy loading, settings, helpers, currency, ledger date, pagination, occurrences and org roles.
   So do the shared fixtures `account.test-support.ts` and `bank-controllers.test-support.ts`.
@@ -170,8 +167,3 @@ Bank specs live in `backend/tests/bank/`, grouped one level deep by concern:
   concern.
 - **New folders:** create one only when the concern has no folder yet and the spec cannot stay
   at the root.
-
-`backend/src/bank/` is not yet split by concern, so this page defines the folders. Once it is
-split ([#297](https://github.com/darthjee/ward/issues/297)), they mirror `src/bank/<concern>/`
-and the placement rule becomes "mirror the source path", as in the
-[general convention](../contributing.md#backend-backend).

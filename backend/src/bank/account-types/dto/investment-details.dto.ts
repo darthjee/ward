@@ -1,6 +1,6 @@
 import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
-import { IsCalendarDate, IsInterestRate, MAX_INT_COLUMN, RATE_PERIODS } from './field-validators.js';
-import type { InvestmentKind, InvestmentYieldPeriod } from '../entities/investment-details.entity.js';
+import { IsCalendarDate, IsInterestRate, MAX_INT_COLUMN, RATE_PERIODS } from '../../dto/field-validators.js';
+import type { InvestmentKind, InvestmentYieldPeriod } from '../../entities/investment-details.entity.js';
 
 /** The kinds of product an investment account accepts. */
 export const INVESTMENT_KINDS: readonly InvestmentKind[] = [

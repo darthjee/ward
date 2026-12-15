@@ -1,5 +1,5 @@
 import { defaultDebtState, type DebtState } from '../../../src/bank/account-types/debt-details.js';
-import type { DebtDetailsDto } from '../../../src/bank/dto/debt-details.dto.js';
+import type { DebtDetailsDto } from '../../../src/bank/account-types/dto/debt-details.dto.js';
 import { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
 
 // Builders shared by the DebtAccountHandler unit specs (`debt-account.handler.spec.ts` and

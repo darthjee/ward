@@ -1,4 +1,4 @@
-import type { ProviderExpenseDetailsDto } from '../dto/provider-expense-details.dto.js';
+import type { ProviderExpenseDetailsDto } from './dto/provider-expense-details.dto.js';
 import type { ProviderExpenseDetails } from '../entities/provider-expense-details.entity.js';
 
 // Pure helpers of the provider-expense account type: defaults, PATCH merge and

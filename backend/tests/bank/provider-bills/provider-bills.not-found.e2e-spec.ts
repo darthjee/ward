@@ -16,7 +16,7 @@ import { NOT_FOUND_CASES, type OwnerFixtures } from '../support/owner-matrix.js'
 import { billPath, listPath, oneOff, providerBillsClient, recurring } from '../support/provider-bills-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 
 // `provider-bills` uniform 404 (docs/agents/specs/split-provider/api/provider-bills.md): other

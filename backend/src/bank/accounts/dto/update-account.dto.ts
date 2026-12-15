@@ -1,39 +1,34 @@
 import { Transform, Type } from 'class-transformer';
 import { IsNotEmpty, IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
-import { DebtDetailsDto } from './debt-details.dto.js';
+import { MaxCodePoints, trimString } from '../../../core/validation/string-validators.js';
+import { DebtDetailsDto } from '../../account-types/dto/debt-details.dto.js';
+import { InvestmentDetailsDto } from '../../account-types/dto/investment-details.dto.js';
+import { ProviderExpenseDetailsDto } from '../../account-types/dto/provider-expense-details.dto.js';
 import {
   ACCOUNT_NAME_MAX_LENGTH,
   ACCOUNT_SHORT_FIELD_MAX_LENGTH,
-  ACCOUNT_TYPE_MAX_LENGTH,
   IsLedgerDate,
   IsOptionalNonNull,
   IsSupportedCurrency,
   NOTES_MAX_LENGTH,
   trimToNull,
-} from './field-validators.js';
-import { InvestmentDetailsDto } from './investment-details.dto.js';
-import { ProviderExpenseDetailsDto } from './provider-expense-details.dto.js';
-import { MaxCodePoints, trimString } from '../../core/validation/string-validators.js';
+} from '../../dto/field-validators.js';
 
 /**
- * Request body for `POST <base>/accounts.json`, taken through
- * `@StrictBody()`: owner fields (`user_id`, `organization_id`, …), ids and
- * computed fields (`balance`) are not declared, so they answer 400. `type`
- * defaults to `regular`; any type without a registered handler answers 400
- * (checked by the service). `opening_balance` is a decimal string whose
- * decimals are checked against the currency by the service.
+ * Request body for `PATCH <base>/accounts/:accountId.json`, taken through
+ * `@StrictBody()`. Every field is optional; `type` is not declared (fixed
+ * after creation), so sending it answers 400, as do owner fields, ids and
+ * computed fields. On an archived account only `name` is accepted, and
+ * `currency` is locked once the account has transactions (both 409, checked
+ * by the service).
  */
-export class CreateAccountDto {
+export class UpdateAccountDto {
   @IsOptionalNonNull()
-  @IsString()
-  @MaxCodePoints(ACCOUNT_TYPE_MAX_LENGTH)
-    type?: string;
-
   @Transform(trimString)
   @IsString()
   @IsNotEmpty()
   @MaxCodePoints(ACCOUNT_NAME_MAX_LENGTH)
-    name!: string;
+    name?: string;
 
   @Transform(trimToNull)
   @IsOptional()

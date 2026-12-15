@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
+import type { InvestmentDetailsDto } from './dto/investment-details.dto.js';
 import { normaliseRate } from './rate.js';
-import type { InvestmentDetailsDto } from '../dto/investment-details.dto.js';
 import type { InvestmentDetails, InvestmentKind, InvestmentYieldPeriod } from '../entities/investment-details.entity.js';
 
 // Pure helpers of the investment account type: defaults, PATCH merge, paired

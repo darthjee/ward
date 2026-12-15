@@ -1,5 +1,5 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { accountArchived } from '../../../src/bank/account-conflicts.js';
+import { accountArchived } from '../../../src/bank/accounts/account-conflicts.js';
 import { accountNotFoundInBody, currencyMismatch } from '../../../src/bank/body-reference-errors.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';

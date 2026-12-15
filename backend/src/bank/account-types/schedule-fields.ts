@@ -1,4 +1,4 @@
-import type { AccountRef } from '../account-refs.js';
+import type { AccountRef } from '../accounts/account-refs.js';
 
 // Pure helpers of the bill schedule fields shared by the debt and
 // provider-expense details (see `docs/agents/modules/bank/bills.md`,

@@ -1,11 +1,11 @@
 import type { EntityManager } from 'typeorm';
 import type { AccountBalancesQuery } from './account-balances.query.js';
 import { currencyLocked } from './account-conflicts.js';
-import { convertAmountInput, parseAmountInput } from './amount-input.js';
+import { convertAmountInput, parseAmountInput } from '../amount-input.js';
 import type { UpdateAccountDto } from './dto/update-account.dto.js';
-import type { Account } from './entities/account.entity.js';
-import { accountReconciled } from './reconciliations/reconciliation-conflicts.js';
-import type { ReconciliationQuery } from './reconciliations/reconciliation.query.js';
+import type { Account } from '../entities/account.entity.js';
+import { accountReconciled } from '../reconciliations/reconciliation-conflicts.js';
+import type { ReconciliationQuery } from '../reconciliations/reconciliation.query.js';
 
 // The statement-aware checks of `AccountService.update()` (see
 // `docs/agents/backend/routes/bank.md`, *Reconciliation locks on existing routes*). They run inside the

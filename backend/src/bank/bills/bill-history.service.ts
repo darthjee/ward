@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, type FindOptionsWhere, type Repository } from 'typeorm';
-import { accountRefsById } from '../account-refs.js';
 import type { BillSource } from './bill-schedule.js';
 import { BillSourceResolver } from './bill-source.resolver.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { accountRefsById } from '../accounts/account-refs.js';
 import { Account } from '../entities/account.entity.js';
 import { BillPayment } from '../entities/bill-payment.entity.js';
 import { ProviderBill } from '../entities/provider-bill.entity.js';

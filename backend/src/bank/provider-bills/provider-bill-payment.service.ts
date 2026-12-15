@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import { accountRefsById } from '../account-refs.js';
 import { ProviderBillResolver, type ResolvedProviderBill } from './provider-bill.resolver.js';
 import { isProviderBillOccurrence } from './provider-bill.schedule.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
 import { ownerNotFound } from '../../core/validation/parse-id.js';
+import { accountRefsById } from '../accounts/account-refs.js';
+import { PayingAccountResolver } from '../accounts/paying-account.resolver.js';
 import { undoPayment } from '../bills/bill-payment-undo.js';
 import { BillPaymentWriter, type PaymentTarget } from '../bills/bill-payment.writer.js';
 import { billSourceOfProviderBill } from '../bills/bill-schedule.js';
@@ -16,7 +17,6 @@ import type { BillPayment } from '../entities/bill-payment.entity.js';
 import { isIsoDate, todayUtc } from '../ledger-date.js';
 import { shiftWeekend } from '../occurrence-generator.js';
 import { billInput, buildOccurrence, derivedInput, type OccurrenceInput, type OccurrenceResponse } from '../occurrence-response.js';
-import { PayingAccountResolver } from '../paying-account.resolver.js';
 
 /**
  * Pay, skip and undo of the occurrences of one provider bill, recurring or

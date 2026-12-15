@@ -10,9 +10,9 @@ import {
   type ScheduleResponse,
   type ScheduleState,
 } from './schedule-fields.js';
-import type { AccountRef } from '../account-refs.js';
+import type { AccountRef } from '../accounts/account-refs.js';
 import { formatAmount } from '../currency.js';
-import type { DebtDetailsDto } from '../dto/debt-details.dto.js';
+import type { DebtDetailsDto } from './dto/debt-details.dto.js';
 import type { DebtDetails, DebtPeriod } from '../entities/debt-details.entity.js';
 
 // Pure helpers of the debt account type: defaults, PATCH merge, paired rules,

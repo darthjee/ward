@@ -1,13 +1,13 @@
 import type { DataSource, Repository } from 'typeorm';
 import { ALICE, insertAccount, PAID, settle, useBillPaymentsSetup } from './support/bill-payments-setup.js';
 import { useMigratedDataSource } from './support/migrated-data-source.js';
+import { PayingAccountResolver } from '../../../src/bank/accounts/paying-account.resolver.js';
 import { BillPaymentWriter } from '../../../src/bank/bills/bill-payment.writer.js';
 import type { Account } from '../../../src/bank/entities/account.entity.js';
 import type { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
-import { PayingAccountResolver } from '../../../src/bank/paying-account.resolver.js';
 import type { ReconciliationQuery } from '../../../src/bank/reconciliations/reconciliation.query.js';
 
 describe('bill payment writes (MySQL)', () => {

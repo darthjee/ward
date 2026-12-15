@@ -124,10 +124,9 @@ Test files are exempt and may run setup code freely.
     e2e harness and doubles and is not split.
   - **Transitional state:** this is the target for every module. The legacy layouts are
     tolerated until they are changed: a `tests/auth/` and `src/auth/` that are not yet split
-    into concern folders ([#298](https://github.com/darthjee/ward/issues/298)), a
+    into concern folders ([#298](https://github.com/darthjee/ward/issues/298)) and a
     `tests/database/` that does not yet mirror the source concern folders
-    ([#299](https://github.com/darthjee/ward/issues/299)), and a flat `src/bank/`
-    ([#297](https://github.com/darthjee/ward/issues/297)). New specs follow the target layout.
+    ([#299](https://github.com/darthjee/ward/issues/299)). New specs follow the target layout.
   - Each module's doc lists its own folders, such as
     [Bank → Tests](modules/bank.md#tests).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend

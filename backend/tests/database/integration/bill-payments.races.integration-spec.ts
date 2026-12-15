@@ -1,13 +1,13 @@
 import type { DataSource, Repository } from 'typeorm';
 import { ALICE, insertAccount, PAID, settle, useBillPaymentsSetup } from './support/bill-payments-setup.js';
 import { useMigratedDataSource } from './support/migrated-data-source.js';
+import { PayingAccountResolver } from '../../../src/bank/accounts/paying-account.resolver.js';
 import type { BillPaymentWriter } from '../../../src/bank/bills/bill-payment.writer.js';
 import { BillService } from '../../../src/bank/bills/bill.service.js';
 import type { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import { PayingAccountResolver } from '../../../src/bank/paying-account.resolver.js';
 import { ProviderBillResolver } from '../../../src/bank/provider-bills/provider-bill.resolver.js';
 import { ProviderBillService } from '../../../src/bank/provider-bills/provider-bill.service.js';
 

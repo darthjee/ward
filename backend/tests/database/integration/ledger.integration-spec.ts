@@ -1,6 +1,6 @@
 import type { DataSource, Repository } from 'typeorm';
 import { createTestDataSource, resetDatabase } from './test-data-source.js';
-import { AccountBalancesQuery } from '../../../src/bank/account-balances.query.js';
+import { AccountBalancesQuery } from '../../../src/bank/accounts/account-balances.query.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';

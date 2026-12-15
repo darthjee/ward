@@ -8,9 +8,9 @@ import { defaultInvestmentState } from '../../../src/bank/account-types/investme
 import { ProviderExpenseAccountHandler } from '../../../src/bank/account-types/provider-expense-account.handler.js';
 import { defaultProviderExpenseState } from '../../../src/bank/account-types/provider-expense-details.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
-import { AccountService } from '../../../src/bank/account.service.js';
-import type { CreateAccountDto } from '../../../src/bank/dto/create-account.dto.js';
-import type { UpdateAccountDto } from '../../../src/bank/dto/update-account.dto.js';
+import { AccountService } from '../../../src/bank/accounts/account.service.js';
+import type { CreateAccountDto } from '../../../src/bank/accounts/dto/create-account.dto.js';
+import type { UpdateAccountDto } from '../../../src/bank/accounts/dto/update-account.dto.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
 import { InvestmentDetails } from '../../../src/bank/entities/investment-details.entity.js';

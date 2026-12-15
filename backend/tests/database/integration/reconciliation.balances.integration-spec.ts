@@ -8,7 +8,7 @@ import {
   reconciliationRepos,
   undo,
 } from './support/reconciliation-seed.js';
-import { AccountBalancesQuery } from '../../../src/bank/account-balances.query.js';
+import { AccountBalancesQuery } from '../../../src/bank/accounts/account-balances.query.js';
 import type { Account } from '../../../src/bank/entities/account.entity.js';
 import type { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';

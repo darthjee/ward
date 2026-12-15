@@ -1,9 +1,9 @@
 import type { DataSource, Repository } from 'typeorm';
 import { createTestDataSource, resetDatabase } from './test-data-source.js';
+import { PayingAccountResolver } from '../../../src/bank/accounts/paying-account.resolver.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
-import { PayingAccountResolver } from '../../../src/bank/paying-account.resolver.js';
 import type { CreateProviderBillDto } from '../../../src/bank/provider-bills/dto/create-provider-bill.dto.js';
 import { PROVIDER_BILL_RECURRING_LIMIT } from '../../../src/bank/provider-bills/provider-bill-conflicts.js';
 import { ProviderBillResolver } from '../../../src/bank/provider-bills/provider-bill.resolver.js';

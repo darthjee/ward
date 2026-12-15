@@ -1,4 +1,4 @@
-import type { AccountRef } from './account-refs.js';
+import type { AccountRef } from './accounts/account-refs.js';
 import type { BillSource, OccurrenceKind } from './bills/bill-schedule.js';
 import { formatAmount } from './currency.js';
 import type { Account } from './entities/account.entity.js';

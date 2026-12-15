@@ -1,8 +1,8 @@
 import { UnprocessableEntityException } from '@nestjs/common';
-import { AccountScheduleValidator } from '../../../src/bank/account-schedule.validator.js';
+import { AccountScheduleValidator } from '../../../src/bank/accounts/account-schedule.validator.js';
+import { PayingAccountResolver } from '../../../src/bank/accounts/paying-account.resolver.js';
 import { accountNotFoundInBody, currencyMismatch } from '../../../src/bank/body-reference-errors.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
-import { PayingAccountResolver } from '../../../src/bank/paying-account.resolver.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';
 
 describe('body reference errors', () => {

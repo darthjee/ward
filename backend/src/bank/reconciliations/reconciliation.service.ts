@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import { AccountService } from '../account.service.js';
+import { AccountService } from '../accounts/account.service.js';
 import type {
   CreateReconciliationDto,
   ReconciliationTicksDto,
