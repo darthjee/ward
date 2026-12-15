@@ -7,7 +7,7 @@ import {
   transferCounterpartCleared,
   transferDirectionFixed,
   transferZeroAmount,
-} from '../../../src/bank/transfer-conflicts.js';
+} from '../../../src/bank/transfers/transfer-conflicts.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { HttpExceptionFilter } from '../../../src/core/http/http-exception.filter.js';
 import type { LoggerService } from '../../../src/core/logging/logger.service.js';

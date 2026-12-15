@@ -9,8 +9,8 @@ import { assertNotArchived, lockAccount, lockStatement } from './reconciliations
 import { ReconciliationQuery, type LockedTransaction } from './reconciliations/reconciliation.query.js';
 import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from './transaction-edit-rules.js';
 import { serializeTransaction, type TransactionResponse } from './transaction-response.js';
-import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
-import { TransferPairWriter } from './transfer-pair.writer.js';
+import { TransferCounterpartQuery } from './transfers/transfer-counterpart.query.js';
+import { TransferPairWriter } from './transfers/transfer-pair.writer.js';
 import type { OwnerContext } from '../core/owner/owner-context.js';
 import { ownerNotFound } from '../core/validation/parse-id.js';
 

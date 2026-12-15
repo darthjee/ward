@@ -1,5 +1,5 @@
-import { CreateTransferDto } from '../../../src/bank/dto/create-transfer.dto.js';
-import { transferInput, type TransferInput } from '../../../src/bank/transfer-body.js';
+import { CreateTransferDto } from '../../../src/bank/transfers/dto/create-transfer.dto.js';
+import { transferInput, type TransferInput } from '../../../src/bank/transfers/transfer-body.js';
 import { StrictValidationPipe } from '../../../src/core/validation/strict-validation.pipe.js';
 
 const pipe = new StrictValidationPipe();

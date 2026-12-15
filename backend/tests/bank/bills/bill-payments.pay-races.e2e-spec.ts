@@ -10,7 +10,7 @@ jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActua
 jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../../../src/bank/accountant/accountant-charges.query.js', () => jest.requireActual('../support/in-memory-accountant-charges.query.js'));
 jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
-jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // Pay races: the archive and delete checks are repeated under row locks inside the write.
 

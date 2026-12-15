@@ -1,4 +1,4 @@
-import { pairCounterparts, TransferCounterpartQuery, type TransferLegRow } from '../../../src/bank/transfer-counterpart.query.js';
+import { pairCounterparts, TransferCounterpartQuery, type TransferLegRow } from '../../../src/bank/transfers/transfer-counterpart.query.js';
 import { PERSONAL, ORGANIZATION } from '../account.test-support.js';
 
 const leg = (fields: Partial<TransferLegRow>): TransferLegRow => ({

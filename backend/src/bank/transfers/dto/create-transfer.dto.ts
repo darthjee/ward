@@ -1,12 +1,12 @@
 import { Transform } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { MaxCodePoints, trimString } from '../../../core/validation/string-validators.js';
 import {
   DESCRIPTION_MAX_LENGTH,
   IsLedgerDate,
   MAX_INT_COLUMN,
   NOTES_MAX_LENGTH,
-} from './field-validators.js';
-import { MaxCodePoints, trimString } from '../../core/validation/string-validators.js';
+} from '../../dto/field-validators.js';
 
 /**
  * Request body for `POST <base>/accounts/:accountId/transfers.json` (the path
