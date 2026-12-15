@@ -1,13 +1,13 @@
 import type { EntityManager } from 'typeorm';
-import type { Account } from './entities/account.entity.js';
-import { Reconciliation } from './entities/reconciliation.entity.js';
-import type { Transaction } from './entities/transaction.entity.js';
-import { transactionCleared } from './reconciliations/reconciliation-conflicts.js';
-import { shouldAutoUntick } from './reconciliations/reconciliation-eligibility.js';
-import type { LockedTransaction } from './reconciliations/reconciliation.query.js';
 import { PROVIDER_EXPENSE_TYPE } from './transaction-response.js';
-import { hasMinRole, OrgRole, orgRoleForbidden } from '../core/owner/org-role.js';
-import { ownerRole, type OwnerContext } from '../core/owner/owner-context.js';
+import { hasMinRole, OrgRole, orgRoleForbidden } from '../../core/owner/org-role.js';
+import { ownerRole, type OwnerContext } from '../../core/owner/owner-context.js';
+import type { Account } from '../entities/account.entity.js';
+import { Reconciliation } from '../entities/reconciliation.entity.js';
+import type { Transaction } from '../entities/transaction.entity.js';
+import { transactionCleared } from '../reconciliations/reconciliation-conflicts.js';
+import { shouldAutoUntick } from '../reconciliations/reconciliation-eligibility.js';
+import type { LockedTransaction } from '../reconciliations/reconciliation.query.js';
 
 // The per-row rules of a transaction PATCH, shared by `TransactionWriter` and `TransferPairWriter`
 // (see `docs/agents/modules/bank/reconciliation.md`, *Lock matrix*).

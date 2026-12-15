@@ -6,8 +6,8 @@ import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import type { LedgerRow } from '../../../src/bank/ledger.query.js';
 import { clearedBalance, reconciliationStatus } from '../../../src/bank/reconciliations/reconciliation-balance.js';
+import type { LedgerRow } from '../../../src/bank/transactions/ledger.query.js';
 import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
 
 // TypeScript stand-ins for the window-function / grouped SQL of `LedgerQuery` and

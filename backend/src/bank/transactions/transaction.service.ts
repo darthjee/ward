@@ -1,17 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { accountArchived } from './account-conflicts.js';
-import { AccountTypeRegistry } from './account-types/account-type.registry.js';
-import { AccountService } from './account.service.js';
-import { parseAmountInput } from './amount-input.js';
-import { billPaymentTransaction } from './bill-conflicts.js';
+import { accountArchived } from '../account-conflicts.js';
+import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
+import { AccountService } from '../account.service.js';
+import { parseAmountInput } from '../amount-input.js';
+import { billPaymentTransaction } from '../bill-conflicts.js';
+import { buildPagination, LEDGER_PER_PAGE } from '../pagination.js';
 import type { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import type { UpdateTransactionDto } from './dto/update-transaction.dto.js';
-import type { Account } from './entities/account.entity.js';
-import { Transaction } from './entities/transaction.entity.js';
 import { LedgerQuery } from './ledger.query.js';
-import { buildPagination, LEDGER_PER_PAGE } from './pagination.js';
 import { PaymentGeneratedQuery } from './payment-generated.query.js';
 import { assertMayEdit } from './transaction-edit-rules.js';
 import {
@@ -21,11 +19,13 @@ import {
   type TransactionResponse,
 } from './transaction-response.js';
 import { TransactionWriter, type TransactionEdit } from './transaction.writer.js';
-import { transferDirectionFixed, transferZeroAmount } from './transfer-conflicts.js';
-import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
-import { TransferPairWriter } from './transfer-pair.writer.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
+import type { Account } from '../entities/account.entity.js';
+import { Transaction } from '../entities/transaction.entity.js';
+import { transferDirectionFixed, transferZeroAmount } from '../transfers/transfer-conflicts.js';
+import { TransferCounterpartQuery } from '../transfers/transfer-counterpart.query.js';
+import { TransferPairWriter } from '../transfers/transfer-pair.writer.js';
 
 const AMOUNT_RULES = { nonZero: true };
 

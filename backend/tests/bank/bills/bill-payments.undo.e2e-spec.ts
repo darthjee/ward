@@ -19,13 +19,13 @@ import { billOf, ledgerOf } from '../support/bill-payments.repo-queries.js';
 import { ALICE, base, buildBankTestApp, NOT_FOUND_BODY, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 
-jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../../../src/bank/accountant/accountant-charges.query.js', () => jest.requireActual('../support/in-memory-accountant-charges.query.js'));
-jest.mock('../../../src/bank/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
 jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
-jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // Undoing a payment or a skip. The per-provider-bill cases live in `bill-payments.per-bill`.
 

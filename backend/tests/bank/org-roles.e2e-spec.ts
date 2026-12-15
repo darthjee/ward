@@ -6,13 +6,13 @@ import { orgRoleRoutes, ROLES } from './support/org-roles.fixtures.js';
 import { ORG_MEMBERS, seedOrgRoles, UNIFORM_403, UNIFORM_404 } from './support/owner-matrix.js';
 import { hasMinRole, OrgRole } from '../../src/core/owner/org-role.js';
 
-jest.mock('../../src/bank/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
+jest.mock('../../src/bank/transactions/ledger.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('./support/in-memory-payment-generated.query.js'));
 jest.mock('../../src/bank/account-balances.query.js', () => jest.requireActual('./support/in-memory-ledger.query.js'));
 jest.mock('../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('./support/in-memory-reconciliation.query.js'));
 jest.mock('../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory-provider-bills-summary.query.js'));
 jest.mock('../../src/bank/accountant/accountant-charges.query.js', () => jest.requireActual('./support/in-memory-accountant-charges.query.js'));
-jest.mock('../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory-transfer-counterpart.query.js'));
 
 // The per-role matrix of #143: every owner-scoped bank write route, under `/orgs/:orgId/bank/...`,
 // against an `owner`, an `admin`, a `user` and a non-member. A role at or above the route's

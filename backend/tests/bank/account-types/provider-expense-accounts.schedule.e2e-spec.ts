@@ -4,10 +4,10 @@ import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/b
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { FULL_PROVIDER_EXPENSE, providerExpenseSpec, SCHEDULE_FIELDS } from '../support/provider-expense-accounts.fixtures.js';
 
-jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // Provider-expense accounts: the schedule lives on the provider bills, not on the account, so the
 // account answers no schedule keys and its writes only touch the bills on a currency change.

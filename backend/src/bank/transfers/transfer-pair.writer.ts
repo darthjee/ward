@@ -1,24 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, type EntityManager, type Repository } from 'typeorm';
-import { AccountTypeRegistry } from './account-types/account-type.registry.js';
-import { syncBillPaymentAmount } from './bill-payment-amount-sync.js';
-import type { Account } from './entities/account.entity.js';
-import type { Reconciliation } from './entities/reconciliation.entity.js';
-import { Transaction } from './entities/transaction.entity.js';
-import { Transfer } from './entities/transfer.entity.js';
-import { PaymentGeneratedQuery } from './payment-generated.query.js';
-import { concurrentUpdate, mapDeadlock } from './reconciliations/reconciliation-conflicts.js';
-import { assertNotArchived, lockAccount, lockStatement } from './reconciliations/reconciliation-guards.js';
-import { ReconciliationQuery, type LockedTransaction } from './reconciliations/reconciliation.query.js';
-import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from './transaction-edit-rules.js';
-import { serializeTransaction, type TransactionResponse } from './transaction-response.js';
+import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
+import { syncBillPaymentAmount } from '../bill-payment-amount-sync.js';
 import { transferCounterpartCleared } from './transfer-conflicts.js';
 import { TransferCounterpartQuery } from './transfer-counterpart.query.js';
 import { lockPairAccounts, lockPairRows, lockTransfer } from './transfer-locks.js';
 import { assertDeletable, assertNotBillPayment } from './transfer-pair-guards.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
+import type { Account } from '../entities/account.entity.js';
+import type { Reconciliation } from '../entities/reconciliation.entity.js';
+import { Transaction } from '../entities/transaction.entity.js';
+import { Transfer } from '../entities/transfer.entity.js';
+import { concurrentUpdate, mapDeadlock } from '../reconciliations/reconciliation-conflicts.js';
+import { assertNotArchived, lockAccount, lockStatement } from '../reconciliations/reconciliation-guards.js';
+import { ReconciliationQuery, type LockedTransaction } from '../reconciliations/reconciliation.query.js';
+import { PaymentGeneratedQuery } from '../transactions/payment-generated.query.js';
+import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from '../transactions/transaction-edit-rules.js';
+import { serializeTransaction, type TransactionResponse } from '../transactions/transaction-response.js';
 
 /** Where a side of a transfer lives. */
 interface RowRef {

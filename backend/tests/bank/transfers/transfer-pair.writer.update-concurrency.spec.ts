@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import type { TransactionEdit } from '../../../src/bank/transaction.writer.js';
+import type { TransactionEdit } from '../../../src/bank/transactions/transaction.writer.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { buildTransferPair } from '../support/build-transfer-pair.js';
 import { mysqlError } from '../support/in-memory-where.js';

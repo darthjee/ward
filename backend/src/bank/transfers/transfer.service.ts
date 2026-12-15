@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { accountArchived } from './account-conflicts.js';
-import { AccountService } from './account.service.js';
-import { transferSameAccount } from './body-reference-errors.js';
+import { accountArchived } from '../account-conflicts.js';
+import { AccountService } from '../account.service.js';
+import { transferSameAccount } from '../body-reference-errors.js';
 import type { CreateTransferDto } from './dto/create-transfer.dto.js';
-import type { Account } from './entities/account.entity.js';
 import { transferInput } from './transfer-body.js';
 import { TRANSFER_ACCOUNT_TYPES, TransferDestinationResolver } from './transfer-destination.resolver.js';
-import type { LinkTransferDto } from './transfer-links/dto/link-transfer.dto.js';
-import { TransferLinkWriter } from './transfer-links/transfer-link.writer.js';
 import type { CreatedTransferResponse } from './transfer-response.js';
 import { TransferWriter } from './transfer.writer.js';
-import type { OwnerContext } from '../core/owner/owner-context.js';
-import { ownerNotFound } from '../core/validation/parse-id.js';
+import type { OwnerContext } from '../../core/owner/owner-context.js';
+import { ownerNotFound } from '../../core/validation/parse-id.js';
+import type { Account } from '../entities/account.entity.js';
+import type { LinkTransferDto } from '../transfer-links/dto/link-transfer.dto.js';
+import { TransferLinkWriter } from '../transfer-links/transfer-link.writer.js';
 
 /**
  * Transfers between two accounts of the same owner (lazy `BankModule`), checked

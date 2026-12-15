@@ -1,4 +1,4 @@
-import { LedgerQuery } from '../../../src/bank/ledger.query.js';
+import { LedgerQuery } from '../../../src/bank/transactions/ledger.query.js';
 import { buildAccount } from '../account.test-support.js';
 
 function setup(rows: unknown[]) {

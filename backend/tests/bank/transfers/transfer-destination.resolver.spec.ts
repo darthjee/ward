@@ -1,6 +1,6 @@
 import { accountNotFoundInBody, currencyMismatch, transferSameAccount } from '../../../src/bank/body-reference-errors.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
-import { TransferDestinationResolver } from '../../../src/bank/transfer-destination.resolver.js';
+import { TransferDestinationResolver } from '../../../src/bank/transfers/transfer-destination.resolver.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';
 import { matches } from '../support/in-memory-where.js';
 

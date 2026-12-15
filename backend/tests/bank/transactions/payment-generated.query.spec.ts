@@ -1,4 +1,4 @@
-import { PaymentGeneratedQuery } from '../../../src/bank/payment-generated.query.js';
+import { PaymentGeneratedQuery } from '../../../src/bank/transactions/payment-generated.query.js';
 
 function setup(rows: unknown[]) {
   const repository = { query: jest.fn(async () => rows) };

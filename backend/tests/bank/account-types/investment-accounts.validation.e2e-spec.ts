@@ -6,10 +6,10 @@ import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/b
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { investmentSpec, KINDS } from '../support/investment-accounts.fixtures.js';
 
-jest.mock('../../../src/bank/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../../src/bank/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
 
 // Investment accounts: the validation of the nested `investment` object (and of the debt object next
 // to it), on create and PATCH, in both owner contexts; and the request / response logging guard.
