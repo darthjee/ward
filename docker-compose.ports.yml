@@ -1,0 +1,36 @@
+# Host port mappings for the dev stack (opt-in).
+#
+# This file is NOT loaded automatically. Pass it together with the base file:
+#
+#   docker-compose -f docker-compose.yml -f docker-compose.ports.yml up ward_proxy ward_app ward_fe
+#
+# (`make dev-up` does this.) The base docker-compose.yml publishes no host port, so test runs
+# (`make tests`, `docker-compose run ward_tests ...`) bind nothing on the host and never collide
+# with a dev stack or another service already using these ports. Tests must use the base file only.
+#
+# Every port is bound to 127.0.0.1. The host-side MySQL port comes from WARD_MYSQL_HOST_PORT
+# (default 3306); WARD_MYSQL_PORT is the in-network port and stays 3306.
+#
+# Note: ward_app and ward_prod_app both map host port 3030, so they cannot run together.
+services:
+  ward_mysql:
+    ports:
+      - 127.0.0.1:${WARD_MYSQL_HOST_PORT:-3306}:3306
+  ward_app:
+    ports:
+      - 127.0.0.1:3030:8080
+  ward_prod_app:
+    ports:
+      - 127.0.0.1:3030:8080
+  ward_fe:
+    ports:
+      - 127.0.0.1:3010:8080
+  ward_proxy:
+    ports:
+      - 127.0.0.1:3000:80
+  ward_navi:
+    ports:
+      - 127.0.0.1:3100:3000
+  ward_phpmyadmin:
+    ports:
+      - 127.0.0.1:3050:80

@@ -10,8 +10,6 @@ services:
       MYSQL_USER: ward
       MYSQL_PASSWORD: ward
       MYSQL_ROOT_PASSWORD: ward
-    ports:
-      - 0.0.0.0:$WARD_MYSQL_PORT:3306
     volumes:
       - ./docker_volumes/mysql_data:/var/lib/mysql
 
@@ -73,8 +71,6 @@ services:
       - base_build
       - ward_mysql
       - ward_phpmyadmin
-    ports:
-      - 0.0.0.0:3030:8080
     environment:
       - WARD_MYSQL_PORT=3306
 
@@ -102,8 +98,6 @@ services:
     depends_on:
       - base_prod_build
       - ward_mysql
-    ports:
-      - 0.0.0.0:3030:8080
     environment:
       - WARD_MYSQL_PORT=3306
       - STAGE=production
@@ -117,8 +111,6 @@ services:
       - ./frontend:/home/node/app
       - ./docker_volumes/node_modules:/home/node/app/node_modules
       - ./docker_volumes/static:/home/node/app/dist
-    ports:
-      - 0.0.0.0:3010:8080
     env_file: .env
 
   ward_proxy:
@@ -136,8 +128,6 @@ services:
     depends_on:
       - ward_app
       - ward_fe
-    ports:
-      - 0.0.0.0:3000:80
 
   proxy_tests:
     image: darthjee/tent-test:1.1.0
@@ -162,8 +152,6 @@ services:
       - WARD_PRODUCTION_URL=$WARD_PRODUCTION_URL
       - NAVI_PORT=3000
       - NAVI_NAMEPACE=$NAVI_NAMEPACE
-    ports:
-      - 0.0.0.0:3100:3000
 
   # CircleCI CLI, for validating/processing .circleci/config.yml without installing anything on
   # the host, e.g.:
@@ -188,5 +176,3 @@ services:
       MYSQL_USER: root
       MYSQL_ROOT_PASSWORD: ward
       MYSQL_PASSWORD: ward
-    ports:
-      - 0.0.0.0:3050:80
