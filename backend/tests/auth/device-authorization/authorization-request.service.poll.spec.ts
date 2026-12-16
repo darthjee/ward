@@ -4,7 +4,7 @@ import {
   queryBuilderMock,
   useAuthorizationRequestServiceContext,
 } from './authorization-request.service.test-support.js';
-import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
+import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
 
 describe('AuthorizationRequestService', () => {
   const ctx = useAuthorizationRequestServiceContext();

@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { expectBothCreateCountsComputed } from './authorization-request.service.test-support.js';
-import { AuthorizationRequestAbuseGuardService } from '../../src/auth/authorization-request-abuse-guard.service.js';
-import { AuthorizationRequest } from '../../src/auth/entities/authorization-request.entity.js';
+import { AuthorizationRequestAbuseGuardService } from '../../../src/auth/device-authorization/authorization-request-abuse-guard.service.js';
+import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
 
 type RepoMock = {
   count: jest.Mock;

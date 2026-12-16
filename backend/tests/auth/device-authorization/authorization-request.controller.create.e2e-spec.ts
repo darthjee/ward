@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { expectUniformCreateResponse, useTestApp } from './authorization-request.controller.e2e-test-support.js';
+import { expectUniformCreateResponse, useTestApp } from '../authorization-request.controller.e2e-test-support.js';
 
 describe('AuthorizationRequestController (e2e)', () => {
   const ctx = useTestApp();
