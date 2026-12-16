@@ -9,7 +9,7 @@ token; plus the authenticated `GET /auth/account.json` and `PATCH /auth/account.
 device-authorization routes below — `create`/`poll` are `@Public()` for the same reason,
 `mine`/`authorize`/`deny` require the default `JwtGuard`). The organization routes
 (`/orgs.json`, `/orgs/:orgId.json`) are served by a third controller with no prefix,
-`OrganizationController` (`auth/organization.controller.ts`), described in
+`OrganizationController` (`auth/organizations/organization.controller.ts`), described in
 [Organization routes](auth/organizations.md).
 
 Business logic lives in `AuthService` (`auth/auth.service.ts`) for the classic routes
@@ -108,9 +108,9 @@ is, as it must be stored client-side to call `/auth/refresh.json` and
 | `auth/dto/create-authorization-request.dto.ts` | `CreateAuthorizationRequestDto` validation |
 | `auth/dto/poll-authorization-request.dto.ts` | `PollAuthorizationRequestDto` validation |
 | `auth/dto/authorize-authorization-request.dto.ts` | `AuthorizeAuthorizationRequestDto` validation |
-| `auth/organization.controller.ts` | Organization route definitions |
-| `auth/organization.service.ts` | Organizations and memberships; implements `ORGANIZATION_MEMBERSHIP_LOOKUP` |
-| `auth/organization-response.ts` | Organization serializer |
-| `auth/dto/organization-name.dto.ts` | `OrganizationNameDto` validation |
+| `auth/organizations/organization.controller.ts` | Organization route definitions |
+| `auth/organizations/organization.service.ts` | Organizations and memberships; implements `ORGANIZATION_MEMBERSHIP_LOOKUP` |
+| `auth/organizations/organization-response.ts` | Organization serializer |
+| `auth/organizations/dto/organization-name.dto.ts` | `OrganizationNameDto` validation |
 | `auth/entities/organization.entity.ts` | `Organization` entity (`auth_organizations`) |
 | `auth/entities/organization-membership.entity.ts` | `OrganizationMembership` entity (`auth_organization_memberships`) |

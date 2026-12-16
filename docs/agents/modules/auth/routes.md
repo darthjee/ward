@@ -79,7 +79,7 @@ different caller. See [API Caching](../../architecture/caching.md) for the gener
 
 ### Organization routes (`OrganizationController`)
 
-JWT-protected (no `@Public()`), served by `auth/organization.controller.ts` and delegating to
+JWT-protected (no `@Public()`), served by `auth/organizations/organization.controller.ts` and delegating to
 `OrganizationService`. Bodies come only through `@StrictBody()` and accept only `name`. Every
 miss (unknown, malformed or non-member `:orgId`, a non-member global admin included) answers
 the uniform 404. See [Organizations](organizations.md) for the rules and

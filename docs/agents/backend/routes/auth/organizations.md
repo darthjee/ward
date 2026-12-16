@@ -4,7 +4,7 @@
 codes, cache policy), the access token cookie and the source files.
 
 Served by `OrganizationController`, delegating to `OrganizationService`
-(`auth/organization.service.ts`); the rules are in
+(`auth/organizations/organization.service.ts`); the rules are in
 [Organizations](../../../modules/auth/organizations.md). Shared behavior:
 
 - **JWT-protected** (no `@Public()`), so the [gate `401`](../auth.md#gate-401) applies.
