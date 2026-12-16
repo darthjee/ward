@@ -1,5 +1,5 @@
 import type { Repository, UpdateQueryBuilder } from 'typeorm';
-import type { AuthorizationRequest, AuthorizationRequestStatus } from './entities/authorization-request.entity.js';
+import type { AuthorizationRequest, AuthorizationRequestStatus } from '../entities/authorization-request.entity.js';
 
 /** The `SET` payload of a guarded authorization-request transition. */
 export type TransitionSet = Parameters<UpdateQueryBuilder<AuthorizationRequest>['set']>[0];

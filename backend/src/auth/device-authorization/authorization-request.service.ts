@@ -11,15 +11,15 @@ import type {
   PollResult,
 } from './authorization-request-result.js';
 import { transitionRequest } from './authorization-request-transition.js';
-import { compareOrDummy } from './dummy-digest.js';
-import { AuthorizationRequest } from './entities/authorization-request.entity.js';
-import { User, UserStatus } from './entities/user.entity.js';
+import { hashToken } from '../../core/auth/token-hash.js';
+import { compareOrDummy } from '../dummy-digest.js';
+import { AuthorizationRequest } from '../entities/authorization-request.entity.js';
+import { User, UserStatus } from '../entities/user.entity.js';
+import { TokenService } from '../token.service.js';
 import { AuthorizationRequestApprovedEvent } from './events/authorization-request-approved.event.js';
 import { AuthorizationRequestCreatedEvent } from './events/authorization-request-created.event.js';
 import { AuthorizationRequestDeniedEvent } from './events/authorization-request-denied.event.js';
 import { AuthorizationRequestLoggedEvent } from './events/authorization-request-logged.event.js';
-import { TokenService } from './token.service.js';
-import { hashToken } from '../core/auth/token-hash.js';
 
 // Default authorization-request lifetime (1 hour, ms), used when `WARD_AUTHORIZATION_REQUEST_TTL_MS` is unset.
 const DEFAULT_AUTHORIZATION_REQUEST_TTL_MS = 3600000;

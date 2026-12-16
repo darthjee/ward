@@ -1,5 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
+import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import {
   buildTestApp,
   createAuthorizationRequest,
@@ -8,9 +10,7 @@ import {
   fillCreateLimit,
   login,
   useTestApp,
-} from './authorization-request.controller.e2e-test-support.js';
-import { AuthorizationRequest } from '../../src/auth/entities/authorization-request.entity.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
+} from '../authorization-request.controller.e2e-test-support.js';
 
 describe('AuthorizationRequestController (e2e)', () => {
   const ctx = useTestApp();

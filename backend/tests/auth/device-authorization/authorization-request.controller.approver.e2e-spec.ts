@@ -4,7 +4,7 @@ import {
   login,
   postMine,
   useTestApp,
-} from './authorization-request.controller.e2e-test-support.js';
+} from '../authorization-request.controller.e2e-test-support.js';
 
 describe('AuthorizationRequestController (e2e)', () => {
   const ctx = useTestApp();

@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { AuthorizationRequestAbuseGuardService } from '../../src/auth/authorization-request-abuse-guard.service.js';
-import { AuthorizationRequestService } from '../../src/auth/authorization-request.service.js';
-import { AuthorizationRequest } from '../../src/auth/entities/authorization-request.entity.js';
-import { User } from '../../src/auth/entities/user.entity.js';
-import { TokenService } from '../../src/auth/token.service.js';
+import { AuthorizationRequestAbuseGuardService } from '../../../src/auth/device-authorization/authorization-request-abuse-guard.service.js';
+import { AuthorizationRequestService } from '../../../src/auth/device-authorization/authorization-request.service.js';
+import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
+import { User } from '../../../src/auth/entities/user.entity.js';
+import { TokenService } from '../../../src/auth/token.service.js';
 
 export type RepoMock<T extends object> = {
   findOneBy: jest.Mock;

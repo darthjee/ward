@@ -5,7 +5,7 @@ prefix: `AuthController` (`auth/auth.controller.ts`, the classic routes below �
 register, refresh, logoff, status, recover, reset-password — all `@Public()`, since they exist to
 establish, renew or check credentials and must be reachable without an already-valid access
 token; plus the authenticated `GET /auth/account.json` and `PATCH /auth/account.json`) and
-`AuthorizationRequestController` (`auth/authorization-request.controller.ts`, the five
+`AuthorizationRequestController` (`auth/device-authorization/authorization-request.controller.ts`, the five
 device-authorization routes below — `create`/`poll` are `@Public()` for the same reason,
 `mine`/`authorize`/`deny` require the default `JwtGuard`). The organization routes
 (`/orgs.json`, `/orgs/:orgId.json`) are served by a third controller with no prefix,
@@ -14,7 +14,7 @@ device-authorization routes below — `create`/`poll` are `@Public()` for the sa
 
 Business logic lives in `AuthService` (`auth/auth.service.ts`) for the classic routes
 (`status.json` in `SessionStatusService`, recover/reset in `PasswordResetService`), and
-`AuthorizationRequestService` (`auth/authorization-request.service.ts`) for the five
+`AuthorizationRequestService` (`auth/device-authorization/authorization-request.service.ts`) for the five
 device-authorization routes; both controllers are thin delegation layers.
 
 ## Parts
@@ -101,13 +101,13 @@ is, as it must be stored client-side to call `/auth/refresh.json` and
 | `auth/dto/login.dto.ts` | `LoginDto` validation |
 | `auth/dto/register.dto.ts` | `RegisterDto` validation |
 | `auth/dto/refresh-token.dto.ts` | `RefreshTokenDto` validation |
-| `auth/authorization-request.controller.ts` | Device-authorization route definitions, cookie/header setup |
-| `auth/authorization-request.service.ts` | Device-authorization business logic (create, poll, listOpenForUser, authorize, deny) |
-| `auth/authorization-request-abuse-guard.service.ts` | Rate-limit/cap/cool-off hardening logic |
+| `auth/device-authorization/authorization-request.controller.ts` | Device-authorization route definitions, cookie/header setup |
+| `auth/device-authorization/authorization-request.service.ts` | Device-authorization business logic (create, poll, listOpenForUser, authorize, deny) |
+| `auth/device-authorization/authorization-request-abuse-guard.service.ts` | Rate-limit/cap/cool-off hardening logic |
 | `auth/entities/authorization-request.entity.ts` | `AuthorizationRequest` entity (`auth_authorization_requests`) |
-| `auth/dto/create-authorization-request.dto.ts` | `CreateAuthorizationRequestDto` validation |
-| `auth/dto/poll-authorization-request.dto.ts` | `PollAuthorizationRequestDto` validation |
-| `auth/dto/authorize-authorization-request.dto.ts` | `AuthorizeAuthorizationRequestDto` validation |
+| `auth/device-authorization/dto/create-authorization-request.dto.ts` | `CreateAuthorizationRequestDto` validation |
+| `auth/device-authorization/dto/poll-authorization-request.dto.ts` | `PollAuthorizationRequestDto` validation |
+| `auth/device-authorization/dto/authorize-authorization-request.dto.ts` | `AuthorizeAuthorizationRequestDto` validation |
 | `auth/organizations/organization.controller.ts` | Organization route definitions |
 | `auth/organizations/organization.service.ts` | Organizations and memberships; implements `ORGANIZATION_MEMBERSHIP_LOOKUP` |
 | `auth/organizations/organization-response.ts` | Organization serializer |

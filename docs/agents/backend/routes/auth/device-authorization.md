@@ -3,7 +3,7 @@
 [Routes — Auth](../auth.md) holds the introduction, the shared behavior (gate `401`, error
 codes, cache policy), the access token cookie and the source files.
 
-Served by `AuthorizationRequestController` (`auth/authorization-request.controller.ts`).
+Served by `AuthorizationRequestController` (`auth/device-authorization/authorization-request.controller.ts`).
 
 ## `POST /auth/authorization-requests.json`
 

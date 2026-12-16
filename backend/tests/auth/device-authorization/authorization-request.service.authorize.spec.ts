@@ -4,8 +4,8 @@ import {
   buildFakeAuthorizationRequest,
   useAuthorizationRequestServiceContext,
 } from './authorization-request.service.test-support.js';
-import { AuthorizationRequest } from '../../src/auth/entities/authorization-request.entity.js';
-import { User } from '../../src/auth/entities/user.entity.js';
+import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
+import { User } from '../../../src/auth/entities/user.entity.js';
 
 describe('AuthorizationRequestService', () => {
   const ctx = useAuthorizationRequestServiceContext();
