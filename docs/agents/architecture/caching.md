@@ -116,7 +116,7 @@ cached GET paths it changes. The decorators live in `backend/src/core/cache/cach
 | Decorator | Emits | Used by |
 |---|---|---|
 | `InvalidatesOwner()` | The owner's prefix: `/bank` for a personal write, `/orgs/<organizationId>/bank` for an organization write (id taken from `request.ownerContext`) | Applied by default through `OwnerScopedController` |
-| `InvalidatesPaths(build)` | The paths returned by `build(request)` | Organization writes: `POST /orgs.json` gives `/orgs.json`; `PATCH /orgs/:orgId.json` gives `/orgs.json, /orgs/<orgId>.json` (`backend/src/auth/organization-invalidation.ts`) |
+| `InvalidatesPaths(build)` | The paths returned by `build(request)` | Organization writes: `POST /orgs.json` gives `/orgs.json`; `PATCH /orgs/:orgId.json` gives `/orgs.json, /orgs/<orgId>.json` (`backend/src/auth/organizations/organization-invalidation.ts`) |
 | `NoCacheInvalidation()` | Nothing | Auth, authorization-request and admin controllers |
 
 The global `CacheInvalidationInterceptor` (`backend/src/core/cache/cache-invalidation.interceptor.ts`)

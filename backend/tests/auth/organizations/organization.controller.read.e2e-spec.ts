@@ -8,8 +8,8 @@ import {
   renameOrganization,
   showOrganization,
   useOrganizationTestApp,
-} from './organization.controller.e2e-test-support.js';
-import { expectValidationErrorBody } from './support/error-body.js';
+} from '../organization.controller.e2e-test-support.js';
+import { expectValidationErrorBody } from '../support/error-body.js';
 
 describe('OrganizationController (e2e) — reading and renaming', () => {
   // One app per file (bcrypt-heavy setup): darthjee owns Family (1) and Work (3), leia owns

@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import { organizationCreateInvalidation, organizationRenameInvalidation } from '../../src/auth/organization-invalidation.js';
+import { organizationCreateInvalidation, organizationRenameInvalidation } from '../../../src/auth/organizations/organization-invalidation.js';
 
 const requestWith = (orgId: unknown): Request => ({ params: { orgId } }) as unknown as Request;
 

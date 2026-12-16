@@ -8,8 +8,8 @@ import {
   showOrganization,
   useOrganizationTestApp,
   withoutTimestamp,
-} from './organization.controller.e2e-test-support.js';
-import { expectValidationErrorBody } from './support/error-body.js';
+} from '../organization.controller.e2e-test-support.js';
+import { expectValidationErrorBody } from '../support/error-body.js';
 
 const UNIFORM_404 = { error: { code: 'NOT_FOUND', message: 'Not Found' }, statusCode: 404 };
 
