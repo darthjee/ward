@@ -1,5 +1,5 @@
-import type { MembershipRole } from './entities/organization-membership.entity.js';
-import type { Organization } from './entities/organization.entity.js';
+import type { MembershipRole } from '../entities/organization-membership.entity.js';
+import type { Organization } from '../entities/organization.entity.js';
 
 /**
  * The public view of an organization, from the current user's point of view.

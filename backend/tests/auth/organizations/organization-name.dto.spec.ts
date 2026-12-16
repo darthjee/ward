@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { OrganizationNameDto } from '../../src/auth/dto/organization-name.dto.js';
+import { OrganizationNameDto } from '../../../src/auth/organizations/dto/organization-name.dto.js';
 
 async function errorsFor(body: Record<string, unknown>): Promise<string[]> {
   const dto = plainToInstance(OrganizationNameDto, body);
