@@ -1,4 +1,4 @@
-import { AdminService } from '../../../src/auth/admin.service.js';
+import { AdminService } from '../../../src/auth/admin/admin.service.js';
 import { AuthService } from '../../../src/auth/auth.service.js';
 import { PasswordResetService } from '../../../src/auth/password-reset.service.js';
 import { TokenService } from '../../../src/auth/token.service.js';
