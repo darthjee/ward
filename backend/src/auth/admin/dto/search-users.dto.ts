@@ -1,5 +1,5 @@
 import { IsIn, IsOptional, IsString } from 'class-validator';
-import { UserStatus } from '../entities/user.entity.js';
+import { UserStatus } from '../../entities/user.entity.js';
 
 /** Request body for `POST /admin/users/search.json`. */
 export class SearchUsersDto {

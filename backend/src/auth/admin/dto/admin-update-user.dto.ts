@@ -1,4 +1,4 @@
-import { UserFieldChangesDto } from './user-field-changes.dto.js';
+import { UserFieldChangesDto } from '../../dto/user-field-changes.dto.js';
 
 /**
  * Request body for `POST admin/users/:id/edit.json`. At least one of

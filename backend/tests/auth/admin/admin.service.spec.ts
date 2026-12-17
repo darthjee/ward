@@ -1,10 +1,10 @@
 import { NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { ILike } from 'typeorm';
-import { AdminServiceDoubles, buildAdminService, createAdminServiceDoubles } from './support/admin-service-setup.js';
-import { AdminService, CANNOT_DENY_SELF_MESSAGE, USER_NOT_PENDING_MESSAGE } from '../../src/auth/admin.service.js';
-import { RevokedReason } from '../../src/auth/entities/refresh-token.entity.js';
-import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
+import { AdminService, CANNOT_DENY_SELF_MESSAGE, USER_NOT_PENDING_MESSAGE } from '../../../src/auth/admin/admin.service.js';
+import { RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
+import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
+import { ErrorCodes } from '../../../src/core/http/error-codes.js';
+import { AdminServiceDoubles, buildAdminService, createAdminServiceDoubles } from '../support/admin-service-setup.js';
 
 describe('AdminService', () => {
   let userRepository: AdminServiceDoubles['userRepository'];
