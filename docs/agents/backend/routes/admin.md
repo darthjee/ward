@@ -1,11 +1,11 @@
 # Routes — Admin
 
-Admin user-tool routes, served by `AdminController` (`auth/admin.controller.ts`) under the
+Admin user-tool routes, served by `AdminController` (`auth/admin/admin.controller.ts`) under the
 `/admin` prefix. The controller lives in the Auth module, since it only reads and writes Auth
 tables. Every route requires the default `JwtGuard` (no `@Public()`) plus `@AdminOnly()`,
 applied once at the controller level: anonymous callers get `401` from the gate, authenticated
 non-admins get `403` from `AdminGuard`. The controller is thin; business logic lives in
-`AdminService` (`auth/admin.service.ts`).
+`AdminService` (`auth/admin/admin.service.ts`).
 
 The review tools (status filter, approve, deny) are **always available**, whatever
 `WARD_USER_APPROVAL_REQUIRED` says — see
@@ -130,9 +130,9 @@ All six routes are `@CachePolicy(CacheClass.Never)` (controller level), so they 
 
 | File | Role |
 | --- | --- |
-| `auth/admin.controller.ts` | Route definitions, admin user serializer |
-| `auth/admin.service.ts` | Search, edit, approve, deny, recovery-link/email business logic |
-| `auth/dto/search-users.dto.ts` | `SearchUsersDto` validation (`q`, `status`) |
-| `auth/dto/admin-update-user.dto.ts` | `AdminUpdateUserDto` validation |
+| `auth/admin/admin.controller.ts` | Route definitions, admin user serializer |
+| `auth/admin/admin.service.ts` | Search, edit, approve, deny, recovery-link/email business logic |
+| `auth/admin/dto/search-users.dto.ts` | `SearchUsersDto` validation (`q`, `status`) |
+| `auth/admin/dto/admin-update-user.dto.ts` | `AdminUpdateUserDto` validation |
 | `auth/token.service.ts` | `revokeUserTokens` used by deny |
 | `core/http/error-codes.ts` | `USER_NOT_PENDING`, `CANNOT_DENY_SELF` |
