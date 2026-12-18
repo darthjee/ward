@@ -1,6 +1,6 @@
-import { setupMailService } from './support/mail-service-setup.js';
-import { disabledConfig, enabledConfig, templateParams, validParams } from './support/mail.fixtures.js';
-import type { MailService, SendEmailResult } from '../../src/mail/mail.service.js';
+import type { MailService, SendEmailResult } from '../../../src/mail/mail.service.js';
+import { setupMailService } from '../support/mail-service-setup.js';
+import { disabledConfig, enabledConfig, templateParams, validParams } from '../support/mail.fixtures.js';
 
 type EntryPoint = {
   name: string;
