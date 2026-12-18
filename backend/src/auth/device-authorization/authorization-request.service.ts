@@ -15,7 +15,7 @@ import { hashToken } from '../../core/auth/token-hash.js';
 import { compareOrDummy } from '../dummy-digest.js';
 import { AuthorizationRequest } from '../entities/authorization-request.entity.js';
 import { User, UserStatus } from '../entities/user.entity.js';
-import { TokenService } from '../token.service.js';
+import { TokenService } from '../sessions/token.service.js';
 import { AuthorizationRequestApprovedEvent } from './events/authorization-request-approved.event.js';
 import { AuthorizationRequestCreatedEvent } from './events/authorization-request-created.event.js';
 import { AuthorizationRequestDeniedEvent } from './events/authorization-request-denied.event.js';

@@ -1,5 +1,5 @@
 import type { AuthorizationRequestStatus } from '../entities/authorization-request.entity.js';
-import type { AuthResult } from '../token.service.js';
+import type { AuthResult } from '../sessions/token.service.js';
 
 /** The result of `AuthorizationRequestService#create()`. */
 export interface CreatedAuthorizationRequest {

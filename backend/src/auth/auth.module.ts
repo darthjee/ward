@@ -22,9 +22,9 @@ import { OrganizationController } from './organizations/organization.controller.
 import { OrganizationService } from './organizations/organization.service.js';
 import { PasswordRecoveryRequestedListener } from './password-recovery/events/password-recovery-requested.listener.js';
 import { PasswordResetService } from './password-recovery/password-reset.service.js';
-import { SessionStatusService } from './session-status.service.js';
-import { SessionService } from './session.service.js';
-import { TokenService } from './token.service.js';
+import { SessionStatusService } from './sessions/session-status.service.js';
+import { SessionService } from './sessions/session.service.js';
+import { TokenService } from './sessions/token.service.js';
 import { UserApprovalConfig } from './user-approval.config.js';
 import { UserUpdateService } from './user-update.service.js';
 import { SESSION_LOOKUP } from '../core/auth/session-lookup.js';

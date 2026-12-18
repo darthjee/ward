@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
 import { User } from './entities/user.entity.js';
-import type { AuthResult } from './token.service.js';
+import type { AuthResult } from './sessions/token.service.js';
 
 const ACCESS_TOKEN_COOKIE = 'access_token';
 // Default access-token lifetime (15 minutes, in milliseconds) used when

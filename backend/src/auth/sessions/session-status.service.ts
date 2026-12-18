@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { RefreshToken, RevokedReason } from './entities/refresh-token.entity.js';
-import { User, UserStatus } from './entities/user.entity.js';
+import { RefreshToken, RevokedReason } from '../entities/refresh-token.entity.js';
+import { User, UserStatus } from '../entities/user.entity.js';
 import { TokenService } from './token.service.js';
 
 /**
