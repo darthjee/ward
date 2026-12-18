@@ -1,7 +1,7 @@
 import request from 'supertest';
+import { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
 import { loginAs, useTestApp } from '../auth.controller.e2e-test-support.js';
 import { refreshTokenRowOf } from '../support/refresh-token-rows.js';
-import { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
 
 describe('AuthController (e2e)', () => {
   const ctx = useTestApp();
