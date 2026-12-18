@@ -3,14 +3,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { AccountEditAbuseGuardService } from './account-edit-abuse-guard.service.js';
-import { assertAnyFieldPresent } from './assert-any-field-present.js';
-import { AuthService } from './auth.service.js';
+import { assertAnyFieldPresent } from '../assert-any-field-present.js';
+import { AuthService } from '../auth.service.js';
 import { UpdateAccountDto } from './dto/update-account.dto.js';
-import { User } from './entities/user.entity.js';
-import { isUserLocale, UserLocale } from './user-locale.js';
-import { AccountChanges, AccountSummary, UserUpdateService } from './user-update.service.js';
-import { ErrorCodes } from '../core/http/error-codes.js';
-import { LockedException } from '../core/http/locked.exception.js';
+import { ErrorCodes } from '../../core/http/error-codes.js';
+import { LockedException } from '../../core/http/locked.exception.js';
+import { User } from '../entities/user.entity.js';
+import { isUserLocale, UserLocale } from '../user-locale.js';
+import { AccountChanges, AccountSummary, UserUpdateService } from '../user-update.service.js';
 
 /** Message of the `422 INVALID_LOCALE` answer. */
 export const INVALID_LOCALE_MESSAGE = 'Unsupported display locale';

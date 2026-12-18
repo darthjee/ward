@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AccountEditAbuseGuardService } from './account-edit-abuse-guard.service.js';
-import { AccountService } from './account.service.js';
+import { AccountEditAbuseGuardService } from './account/account-edit-abuse-guard.service.js';
+import { AccountService } from './account/account.service.js';
 import { AdminController } from './admin/admin.controller.js';
 import { AdminService } from './admin/admin.service.js';
 import { AuthController } from './auth.controller.js';

@@ -1,8 +1,8 @@
 import { BadRequestException, UnauthorizedException, UnprocessableEntityException } from '@nestjs/common';
-import { AccountServiceSetup, setupAccountService } from './support/account-service-setup.js';
-import { AccountService } from '../../src/auth/account.service.js';
-import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
-import { ErrorCodes } from '../../src/core/http/error-codes.js';
+import { AccountService } from '../../../src/auth/account/account.service.js';
+import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
+import { ErrorCodes } from '../../../src/core/http/error-codes.js';
+import { AccountServiceSetup, setupAccountService } from '../support/account-service-setup.js';
 
 describe('AccountService', () => {
   let userRepository: AccountServiceSetup['userRepository'];
