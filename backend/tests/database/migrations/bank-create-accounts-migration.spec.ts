@@ -1,9 +1,9 @@
 import type { Table } from 'typeorm';
-import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
 import {
   ACCOUNTS_CONSTRAINTS_SQL,
   BankCreateAccounts20261108120016,
-} from '../../src/database/migrations/20261108120016-bank-create-accounts.js';
+} from '../../../src/database/migrations/20261108120016-bank-create-accounts.js';
+import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
 
 function createdTable(runner: ReturnType<typeof fakeQueryRunner>): Table {
   return runner.createTable.mock.calls[0][0] as Table;

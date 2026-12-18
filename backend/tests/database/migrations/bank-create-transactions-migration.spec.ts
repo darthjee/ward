@@ -1,6 +1,6 @@
 import type { Table } from 'typeorm';
-import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
-import { BankCreateTransactions20261108120017 } from '../../src/database/migrations/20261108120017-bank-create-transactions.js';
+import { BankCreateTransactions20261108120017 } from '../../../src/database/migrations/20261108120017-bank-create-transactions.js';
+import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
 
 function createdTable(runner: ReturnType<typeof fakeQueryRunner>): Table {
   return runner.createTable.mock.calls[0][0] as Table;

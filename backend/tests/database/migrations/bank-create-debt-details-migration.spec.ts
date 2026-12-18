@@ -1,22 +1,22 @@
 import type { Table } from 'typeorm';
-import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
-import { BankCreateProviderExpenseDetails20261108120020 } from '../../src/database/migrations/20261108120020-bank-create-provider-expense-details.js';
+import { BankCreateDebtDetails20261108120018 } from '../../../src/database/migrations/20261108120018-bank-create-debt-details.js';
+import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
 
 function createdTable(runner: ReturnType<typeof fakeQueryRunner>): Table {
   return runner.createTable.mock.calls[0][0] as Table;
 }
 
-describe('BankCreateProviderExpenseDetails20261108120020', () => {
-  const migration = new BankCreateProviderExpenseDetails20261108120020();
+describe('BankCreateDebtDetails20261108120018', () => {
+  const migration = new BankCreateDebtDetails20261108120018();
 
   describe('up', () => {
-    it('creates bank_provider_expense_details if missing', async () => {
+    it('creates bank_debt_details if missing', async () => {
       const runner = fakeQueryRunner();
 
       await migration.up(asQueryRunner(runner));
 
       expect(runner.calls).toEqual(['createTable']);
-      expect(createdTable(runner).name).toBe('bank_provider_expense_details');
+      expect(createdTable(runner).name).toBe('bank_debt_details');
       expect(runner.createTable.mock.calls[0][1]).toBe(true);
     });
 
@@ -27,12 +27,13 @@ describe('BankCreateProviderExpenseDetails20261108120020', () => {
 
       expect(createdTable(runner).columns.map((c) => [c.name, c.type, c.length, c.isNullable])).toEqual([
         ['account_id', 'int', '', false],
-        ['for_accountant', 'boolean', '', false],
-        ['provider_tax_id', 'varchar', '32', true],
-        ['expected_amount', 'bigint', '', true],
+        ['interest_rate', 'decimal', '', true],
+        ['interest_period', 'varchar', '16', true],
+        ['instalment_amount', 'bigint', '', true],
+        ['instalment_frequency', 'varchar', '16', false],
         ['due_day', 'tinyint', '', true],
-        ['charge_frequency', 'varchar', '16', false],
         ['due_month', 'tinyint', '', true],
+        ['instalment_count', 'int', '', true],
         ['created_at', 'datetime', '', false],
         ['updated_at', 'datetime', '', false],
       ]);
@@ -48,14 +49,15 @@ describe('BankCreateProviderExpenseDetails20261108120020', () => {
       expect(accountId?.isGenerated).toBe(false);
     });
 
-    it('defaults for_accountant to true and the charge frequency to monthly', async () => {
+    it('declares interest_rate as DECIMAL(7,4) and defaults the frequency to monthly', async () => {
       const runner = fakeQueryRunner();
 
       await migration.up(asQueryRunner(runner));
 
       const columns = createdTable(runner).columns;
-      expect(columns.find((c) => c.name === 'for_accountant')?.default).toBe(true);
-      expect(columns.find((c) => c.name === 'charge_frequency')?.default).toBe("'monthly'");
+      const rate = columns.find((c) => c.name === 'interest_rate');
+      expect([rate?.precision, rate?.scale]).toEqual([7, 4]);
+      expect(columns.find((c) => c.name === 'instalment_frequency')?.default).toBe("'monthly'");
     });
 
     it('adds a real ON DELETE CASCADE FK to bank_accounts', async () => {
@@ -64,8 +66,8 @@ describe('BankCreateProviderExpenseDetails20261108120020', () => {
       await migration.up(asQueryRunner(runner));
 
       expect(
-        createdTable(runner).foreignKeys.map((fk) => [fk.name, fk.columnNames, fk.referencedTableName, fk.referencedColumnNames, fk.onDelete]),
-      ).toEqual([['fk_bank_provider_expense_details_account_id', ['account_id'], 'bank_accounts', ['id'], 'CASCADE']]);
+        createdTable(runner).foreignKeys.map((fk) => [fk.columnNames, fk.referencedTableName, fk.referencedColumnNames, fk.onDelete]),
+      ).toEqual([[['account_id'], 'bank_accounts', ['id'], 'CASCADE']]);
     });
   });
 
@@ -75,7 +77,7 @@ describe('BankCreateProviderExpenseDetails20261108120020', () => {
 
       await migration.down(asQueryRunner(runner));
 
-      expect(runner.query).toHaveBeenCalledWith('DROP TABLE IF EXISTS `bank_provider_expense_details`');
+      expect(runner.query).toHaveBeenCalledWith('DROP TABLE IF EXISTS `bank_debt_details`');
     });
   });
 });

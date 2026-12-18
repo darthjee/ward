@@ -1,4 +1,3 @@
-import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
 import {
   ADD_DERIVED_SQL,
   ADD_RECURRING_KEYS_SQL,
@@ -6,7 +5,8 @@ import {
   BACKFILL_SCHEDULED_SQL,
   BankExpandProviderBills20261117120025,
   RESTORE_DERIVED_SQL,
-} from '../../src/database/migrations/20261117120025-bank-expand-provider-bills.js';
+} from '../../../src/database/migrations/20261117120025-bank-expand-provider-bills.js';
+import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
 
 function sqls(runner: ReturnType<typeof fakeQueryRunner>): string[] {
   return runner.query.mock.calls.map(([sql]) => sql as string);
