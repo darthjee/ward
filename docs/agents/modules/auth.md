@@ -30,10 +30,24 @@ routes (`login.json`, `register.json`, `recover.json`, `reset-password.json`, `r
 [`docs/agents/architecture/security.md`](../architecture/security.md#csrf) for the full decision
 table, the accepted residual risks and the rules future changes must keep.
 
-## Testing
+## Tests
 
-The user-approval and session-gate behavior is covered by `tests/auth/session.service.spec.ts`,
-`tests/auth/session-status.service.spec.ts`, `tests/auth/user-approval.config.spec.ts`,
+`backend/tests/auth/<concern>/` mirrors `backend/src/auth/<concern>/`, for `account`, `admin`,
+`device-authorization`, `organizations`, `password-recovery` and `sessions`. The placement rule is
+"mirror the source path", as in the [general convention](../contributing.md#backend-backend): a
+spec goes to the folder of the unit under test, meaning the source file it is named after or, for
+an e2e spec, the route it drives.
+
+- **E2e specs and the root controller:** an e2e spec goes to the concern of the route it drives,
+  even when its controller is the root `auth.controller.ts` (for example
+  `sessions/auth.controller.refresh-logout.e2e-spec.ts`).
+- **Root:** module-level and cross-concern specs stay at `backend/tests/auth/`, together with the
+  shared `*.test-support.ts` fixtures.
+- **`support/`:** the shared e2e harness, fixtures and in-memory doubles. It is not split by
+  concern.
+
+The user-approval and session-gate behavior is covered by `tests/auth/sessions/session.service.spec.ts`,
+`tests/auth/sessions/session-status.service.spec.ts`, `tests/auth/user-approval.config.spec.ts`,
 `tests/auth/auth.controller.session-gate.e2e-spec.ts`,
 `tests/auth/auth.controller.user-status.e2e-spec.ts` and
 `tests/auth/admin/admin.controller.review.e2e-spec.ts`. E2e specs replace the real `SESSION_LOOKUP`
@@ -44,13 +58,20 @@ in-memory repositories.
   `auth.service.recovery.spec.ts` — unit specs, mocked repositories, port of the old
   `Authenticator_spec.js`/`Registrar_spec.js` coverage plus the JWT/refresh/logout behavior
   (login/register/`assertAvailableForUpdate`, refresh/logout, and recover/resetPassword
-  respectively). They share `tests/auth/support/auth-service-setup.ts` (`setupAuthService`,
-  with a `requireApproval` option), which builds the service over fresh doubles.
-- `tests/auth/auth.controller.e2e-spec.ts` — e2e specs via `supertest` against a real
-  `INestApplication` with in-memory fake repositories (see `architecture/backend.md`'s Testing
-  section): login flow, refresh-token rotation (including replay/expiry rejection), logout, and
-  the global `JwtGuard` (public routes, missing/invalid/valid access token) against two
-  throwaway controllers defined in the spec itself.
+  respectively). They stay at the root, as they test the root `auth.service.ts`. They share
+  `tests/auth/support/auth-service-setup.ts` (`setupAuthService`, with a `requireApproval`
+  option), which builds the service over fresh doubles.
+- `tests/auth/auth.controller.login.e2e-spec.ts` and `tests/auth/auth.controller.guard.e2e-spec.ts`
+  — e2e specs via `supertest` against a real `INestApplication` with in-memory fake repositories
+  (see `architecture/backend.md`'s Testing section): the login flow, and the global `JwtGuard`
+  (public routes, missing/invalid/valid access token) against two throwaway controllers
+  (`/public` and `/protected`) defined in `auth.controller.e2e-test-support.ts`.
+- `tests/auth/sessions/auth.controller.refresh-logout*.e2e-spec.ts` — e2e specs for refresh-token
+  rotation (including replay/expiry rejection) and logout.
+- `tests/auth/sessions/session.service.integration-spec.ts` and
+  `tests/auth/sessions/token-rotation.integration-spec.ts` — the two MySQL-backed integration
+  specs (`yarn test:integration`), which use the shared harness in
+  `tests/database/integration/`.
 - `tests/auth/admin/admin.service.spec.ts` — unit specs, mocked repositories: `searchUsers`
   with/without a query, `generateRecoveryLink`/`sendRecoveryEmail` user-found/not-found paths,
   and the mail `sent`/`skipped`/throwing outcomes for `sendRecoveryEmail`.

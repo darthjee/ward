@@ -58,7 +58,7 @@ error propagates as `500`, never a misleading `401`.
 `core/` never imports `auth/`, so Core owns the `SESSION_LOOKUP` token and `SessionLookup`
 interface, and `AuthModule` provides the implementation (`{ provide: SESSION_LOOKUP,
 useExisting: SessionService }`, exported). `SessionService#findActiveSessionUser`
-(`auth/session.service.ts`) is one indexed query: `auth_users` joined to `auth_refresh_tokens`
+(`auth/sessions/session.service.ts`) is one indexed query: `auth_users` joined to `auth_refresh_tokens`
 on `session_uuid`, requiring the row to be unrevoked and unexpired and the user to be
 **`approved`** — an in-module join, so it does not break the no-cross-module-JOIN rule. That
 single condition makes pending and denied users anonymous to every business endpoint (see

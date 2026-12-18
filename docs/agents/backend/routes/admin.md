@@ -134,5 +134,5 @@ All six routes are `@CachePolicy(CacheClass.Never)` (controller level), so they 
 | `auth/admin/admin.service.ts` | Search, edit, approve, deny, recovery-link/email business logic |
 | `auth/admin/dto/search-users.dto.ts` | `SearchUsersDto` validation (`q`, `status`) |
 | `auth/admin/dto/admin-update-user.dto.ts` | `AdminUpdateUserDto` validation |
-| `auth/token.service.ts` | `revokeUserTokens` used by deny |
+| `auth/sessions/token.service.ts` | `revokeUserTokens` used by deny |
 | `core/http/error-codes.ts` | `USER_NOT_PENDING`, `CANNOT_DENY_SELF` |
