@@ -39,8 +39,8 @@ per the modular pattern's event-driven communication rule.
 
 `PasswordResetService#recover` fires `password-recovery.requested` (via `EventEmitter2`) with a
 `PasswordRecoveryRequestedEvent { userId, token, resetUrl, email }` payload whenever a recovery
-is requested for a known email — see `events/password-recovery-requested.event.ts`. It is
-consumed in-module by `events/password-recovery-requested.listener.ts`, which renders the
+is requested for a known email — see `password-recovery/events/password-recovery-requested.event.ts`. It is
+consumed in-module by `password-recovery/events/password-recovery-requested.listener.ts`, which renders the
 `password-recovery` mail template and sends it through `MailService.sendEmailTemplate` (Mail
 module, direct DI — `AuthModule` imports `MailModule`). Delivery is best-effort: the listener
 swallows every send error (one `warn` line, `userId` only) and treats

@@ -28,7 +28,7 @@ engines:
       - 'backend/src/auth/device-authorization/events/authorization-request-created.event.ts'
       - 'backend/src/auth/device-authorization/events/authorization-request-denied.event.ts'
       - 'backend/src/auth/device-authorization/events/authorization-request-logged.event.ts'
-      - 'backend/src/auth/events/password-recovery-requested.event.ts'
+      - 'backend/src/auth/password-recovery/events/password-recovery-requested.event.ts'
       - 'backend/src/auth/events/user-registered.event.ts'
       # `@typescript-eslint/no-extraneous-class` flags LoggingModule's empty class body, but an
       # empty class is how a decorated NestJS `@Module` is declared. See issue #225.
@@ -45,7 +45,7 @@ engines:
       - 'backend/src/auth/device-authorization/events/authorization-request-created.event.ts'
       - 'backend/src/auth/device-authorization/events/authorization-request-denied.event.ts'
       - 'backend/src/auth/device-authorization/events/authorization-request-logged.event.ts'
-      - 'backend/src/auth/events/password-recovery-requested.event.ts'
+      - 'backend/src/auth/password-recovery/events/password-recovery-requested.event.ts'
       - 'backend/src/auth/events/user-registered.event.ts'
       # `@typescript-eslint/no-extraneous-class` flags LoggingModule's empty class body, but an
       # empty class is how a decorated NestJS `@Module` is declared. See issue #225.
@@ -62,7 +62,7 @@ engines:
       - 'backend/src/auth/device-authorization/events/authorization-request-created.event.ts'
       - 'backend/src/auth/device-authorization/events/authorization-request-denied.event.ts'
       - 'backend/src/auth/device-authorization/events/authorization-request-logged.event.ts'
-      - 'backend/src/auth/events/password-recovery-requested.event.ts'
+      - 'backend/src/auth/password-recovery/events/password-recovery-requested.event.ts'
       - 'backend/src/auth/events/user-registered.event.ts'
       # `@typescript-eslint/no-extraneous-class` flags LoggingModule's empty class body, but an
       # empty class is how a decorated NestJS `@Module` is declared. See issue #225.

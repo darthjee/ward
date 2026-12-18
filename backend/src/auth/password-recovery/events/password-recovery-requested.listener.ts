@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { PasswordRecoveryRequestedEvent } from './password-recovery-requested.event.js';
-import { LoggerService } from '../../core/logging/logger.service.js';
-import { MailService } from '../../mail/mail.service.js';
+import { LoggerService } from '../../../core/logging/logger.service.js';
+import { MailService } from '../../../mail/mail.service.js';
 
 /**
  * In-module consumer of the `password-recovery.requested` event: renders the
