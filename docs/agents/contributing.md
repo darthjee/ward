@@ -122,13 +122,12 @@ Test files are exempt and may run setup code freely.
   - **Root and `support/`:** module-level and cross-concern specs and shared
     `*.test-support.ts` fixtures stay at the module's test root. `support/` holds the shared
     e2e harness and doubles and is not split.
-  - **Transitional state:** this is the target for every module. The legacy layouts are
-    tolerated until they are changed: a `tests/auth/` and `src/auth/` that are not yet split
-    into concern folders ([#298](https://github.com/darthjee/ward/issues/298)) and a
-    `tests/database/` that does not yet mirror the source concern folders
-    ([#299](https://github.com/darthjee/ward/issues/299)). New specs follow the target layout.
+  - **Transitional state:** this is the target for every module. The legacy layout is
+    tolerated until it is changed: a `tests/database/` that does not yet mirror the source
+    concern folders ([#299](https://github.com/darthjee/ward/issues/299)). New specs follow the
+    target layout.
   - Each module's doc lists its own folders, such as
-    [Bank → Tests](modules/bank.md#tests).
+    [Bank → Tests](modules/bank.md#tests) and [Auth → Tests](modules/auth.md#tests).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend
   (`proxy/dev_configuration/rules/backend.php`) — verify a new route through a live
   `ward_proxy` container, not just by hitting the backend directly, before considering it

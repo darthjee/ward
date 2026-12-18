@@ -12,7 +12,7 @@ import { UserRegisteredEvent } from './events/user-registered.event.js';
 import { RecoverDto } from './password-recovery/dto/recover.dto.js';
 import { ResetPasswordDto } from './password-recovery/dto/reset-password.dto.js';
 import { PasswordResetService } from './password-recovery/password-reset.service.js';
-import { TokenService, type AuthResult } from './token.service.js';
+import { TokenService, type AuthResult } from './sessions/token.service.js';
 import { UserApprovalConfig } from './user-approval.config.js';
 import { ErrorCodes } from '../core/http/error-codes.js';
 

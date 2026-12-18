@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
 import { UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { TokenService } from '../../../src/auth/token.service.js';
+import { TokenService } from '../../../src/auth/sessions/token.service.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { loginCookie } from '../auth.controller.e2e-test-support.js';
 import { useAdminReviewApp } from '../support/admin-review-e2e.js';

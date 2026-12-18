@@ -37,7 +37,7 @@ interface SessionClaims {
  * Supports zero-downtime `WARD_SECRET_KEY` rotation: a token is first
  * verified against the module secret (the current key), then against each
  * retired key from `WARD_PREVIOUS_SECRET_KEYS`, in order. Tokens are only
- * ever signed with the current key (see `auth/token.service.ts`).
+ * ever signed with the current key (see `auth/sessions/token.service.ts`).
  *
  * Session gate: after the signature/expiry check the token must carry a
  * UUID `sid` and an integer `sub`, and `sid` must resolve (through the

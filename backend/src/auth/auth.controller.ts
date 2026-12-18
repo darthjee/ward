@@ -10,7 +10,7 @@ import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { RecoverDto } from './password-recovery/dto/recover.dto.js';
 import { ResetPasswordDto } from './password-recovery/dto/reset-password.dto.js';
-import { SessionStatusService } from './session-status.service.js';
+import { SessionStatusService } from './sessions/session-status.service.js';
 import type { AccessTokenPayload } from '../core/auth/access-token-payload.js';
 import { CurrentUser } from '../core/auth/current-user.decorator.js';
 import { Public } from '../core/auth/public.decorator.js';
