@@ -119,13 +119,23 @@ Test files are exempt and may run setup code freely.
     `tests/<module>/<concern>/<file>.spec.ts`; an e2e spec goes to the concern of the controller
     or route it drives. While a module's source is still flat, the concern is the one the
     module's doc assigns to the source file; the file-name prefix is a hint, not the rule.
+  - **Several specs for one source file:** a source file with two or more specs gets a folder
+    named exactly like the file minus `.ts`: `tests/<module>/[<concern>/]<file>/`, such as
+    `tests/mail/mail.service/` for `src/mail/mail.service.ts`. Spec file names do not change, and
+    a source file with a single spec gets no folder. Every spec kind counts (unit, e2e,
+    integration), but only specs that belong in the same test folder: an e2e spec placed in
+    another concern's folder because of its route stays there. Shared helpers stay in
+    `support/`, even when only one source file's specs use them.
   - **Root and `support/`:** module-level and cross-concern specs and shared
     `*.test-support.ts` fixtures stay at the module's test root. `support/` holds the shared
     e2e harness and doubles and is not split.
-  - **Transitional state:** this is the target for every module. The legacy layout is
-    tolerated until it is changed: the Bank query/service integration specs still in
+  - **Transitional state:** this is the target for every module. The legacy layouts are
+    tolerated until they are changed: the Bank query/service integration specs still in
     `tests/database/integration/`, which move to `tests/bank/<concern>/` in
-    [#342](https://github.com/darthjee/ward/issues/342). New specs follow the target layout.
+    [#342](https://github.com/darthjee/ward/issues/342), and the other modules (`auth`, `bank`,
+    `core`), which lack the per-source-file folders until
+    [#344](https://github.com/darthjee/ward/issues/344) lands. New specs follow the target
+    layout.
   - Each module's doc lists its own folders, such as
     [Bank → Tests](modules/bank.md#tests) and [Auth → Tests](modules/auth.md#tests).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend

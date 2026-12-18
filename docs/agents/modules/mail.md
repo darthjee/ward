@@ -121,7 +121,9 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 
 ## Testing
 
-The specs live in `backend/tests/mail/`. The three `mail.service*` specs share
+The specs live in `backend/tests/mail/`. The three `mail.service*` specs live in
+`backend/tests/mail/mail.service/` (see the
+[contributing rule](../contributing.md#backend-backend)) and still share
 `backend/tests/mail/support/` (service setup + fixtures) and `new MailService(config,
 fakeMethods, fakeTemplates, logger)`.
 
@@ -130,14 +132,14 @@ fakeMethods, fakeTemplates, logger)`.
   port/TLS/auth/timeout mapping, with a fake `ConfigService`.
 - `backend/tests/mail/mail.method.spec.ts` — unit specs for `NativeEmailMethod.deliver`: the
   `sendMail` call shape, the resolved `messageId`, and the recipient-rejection throw.
-- `backend/tests/mail/mail.service.spec.ts` — behaviour common to `sendEmail` and
+- `backend/tests/mail/mail.service/mail.service.spec.ts` — behaviour common to `sendEmail` and
   `sendEmailTemplate`: per-call `method` and `from` overrides, the debug log before sending, the
   disabled skip path, the unknown-method throw (both enabled and disabled), and non-leaking
   failure logs.
-- `backend/tests/mail/mail.service.send-email.spec.ts` — `sendEmail` specifics: the delivered
-  message fields, `from` fallback, delivery and recipient rejection, and the
+- `backend/tests/mail/mail.service/mail.service.send-email.spec.ts` — `sendEmail` specifics: the
+  delivered message fields, `from` fallback, delivery and recipient rejection, and the
   `to`/header-injection guards.
-- `backend/tests/mail/mail.service.send-email-template.spec.ts` — `sendEmailTemplate`
+- `backend/tests/mail/mail.service/mail.service.send-email-template.spec.ts` — `sendEmailTemplate`
   specifics: render + delegate, unknown template, missing variable, the header-injection guard
   on the rendered subject, and disabled-skips-before-rendering.
 - `backend/tests/mail/render-template.spec.ts` — unit specs for `renderTemplate` against a
