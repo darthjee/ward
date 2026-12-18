@@ -8,7 +8,7 @@ import { ErrorCodes } from '../../core/http/error-codes.js';
 import { MailService } from '../../mail/mail.service.js';
 import { RevokedReason } from '../entities/refresh-token.entity.js';
 import { User, UserStatus } from '../entities/user.entity.js';
-import { PasswordResetService } from '../password-reset.service.js';
+import { PasswordResetService } from '../password-recovery/password-reset.service.js';
 import { TokenService } from '../token.service.js';
 import { UserUpdateService } from '../user-update.service.js';
 

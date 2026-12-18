@@ -96,7 +96,7 @@ is, as it must be stored client-side to call `/auth/refresh.json` and
 | `auth/auth.controller.ts` | Route definitions, cookie/header setup |
 | `auth/auth.service.ts` | Business logic (login, register, refresh, logout, reset delegation) |
 | `auth/session-status.service.ts` | `status.json` answer |
-| `auth/password-reset.service.ts` | Recover / reset-password business logic |
+| `auth/password-recovery/password-reset.service.ts` | Recover / reset-password business logic |
 | `auth/user-approval.config.ts` | `WARD_USER_APPROVAL_REQUIRED` → registration status |
 | `auth/dto/login.dto.ts` | `LoginDto` validation |
 | `auth/dto/register.dto.ts` | `RegisterDto` validation |

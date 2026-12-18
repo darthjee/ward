@@ -6,7 +6,7 @@ lazy-loaded. It has **no HTTP surface** (no controller, routes, DTOs, entities, 
 other modules and event listeners consume it through the exported `MailService`, injected via
 direct DI. First consumer: the password-recovery email, an
 `@OnEvent('password-recovery.requested')` listener in the **Auth** module
-(`backend/src/auth/events/password-recovery-requested.listener.ts`) that calls
+(`backend/src/auth/password-recovery/events/password-recovery-requested.listener.ts`) that calls
 `MailService.sendEmailTemplate` with the `password-recovery` template.
 
 ## Configuration
@@ -99,7 +99,7 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 - **Shipped templates**
   - `password-recovery` — subject `Reset your Ward password`; the only variable is
     `{{resetUrl}}` (on its own line so mail clients linkify it); no `body.html`. Consumed by
-    `auth/events/password-recovery-requested.listener.ts` (best-effort, on
+    `auth/password-recovery/events/password-recovery-requested.listener.ts` (best-effort, on
     `password-recovery.requested`) and `Auth`'s `AdminService.sendRecoveryEmail` (synchronous),
     both via `sendEmailTemplate`.
 - **Rendering** — `renderTemplate(registry, name, variables)` (pure, `render-template.ts`) →
