@@ -293,3 +293,14 @@ against a real MySQL:
   query-builder SQL; everything else stays a fake-backed unit/e2e spec. **Every new migration
   must be added to the harness's `MIGRATIONS` list** (TypeORM's `dist/**` globs don't resolve
   under `@swc/jest`) — `migrations-registry.integration-spec.ts` fails otherwise.
+
+`tests/database/` mirrors `src/database/`:
+
+- **Root:** `mysql-ssl.spec.ts`, like its source `mysql-ssl.ts`.
+- **`migrations/`:** the migration unit specs, named `<module>-<action>-migration.spec.ts`, which
+  is the source name without its timestamp (for example `20261108120023-bank-create-bills.ts` is
+  tested by `bank-create-bills-migration.spec.ts`). It is not split by module, because the source
+  is not: the production glob `dist/database/migrations/[0-9]*.js` would skip sub-folders.
+- **`support/`:** `fake-query-runner.ts`, the `QueryRunner` double used by those specs.
+- **`integration/`:** the MySQL-backed schema and migration specs and the shared harness described
+  in the "Integration specs" bullet above.
