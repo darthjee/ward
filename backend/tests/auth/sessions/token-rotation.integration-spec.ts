@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { DataSource, Repository } from 'typeorm';
 import { RefreshToken, RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { TokenService } from '../../../src/auth/token.service.js';
+import { TokenService } from '../../../src/auth/sessions/token.service.js';
 import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
 
 const RACE_ROUNDS = 5;

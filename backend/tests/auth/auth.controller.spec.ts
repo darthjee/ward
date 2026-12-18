@@ -4,7 +4,7 @@ import { AccountService } from '../../src/auth/account/account.service.js';
 import { AuthController } from '../../src/auth/auth.controller.js';
 import { AuthService } from '../../src/auth/auth.service.js';
 import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
-import { SessionStatusService } from '../../src/auth/session-status.service.js';
+import { SessionStatusService } from '../../src/auth/sessions/session-status.service.js';
 
 type AuthServiceMock = {
   login: jest.Mock;
