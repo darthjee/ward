@@ -1,6 +1,6 @@
 import type { TableColumn, TableIndex } from 'typeorm';
-import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
-import { AuthAddRefreshTokensSession20261018120011 } from '../../src/database/migrations/20261018120011-auth-add-refresh-tokens-session.js';
+import { AuthAddRefreshTokensSession20261018120011 } from '../../../src/database/migrations/20261018120011-auth-add-refresh-tokens-session.js';
+import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
 
 describe('AuthAddRefreshTokensSession20261018120011', () => {
   const migration = new AuthAddRefreshTokensSession20261018120011();

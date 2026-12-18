@@ -1,10 +1,10 @@
 import type { Table } from 'typeorm';
-import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
 import {
   BankCreateReconciliations20261123120027,
   OPEN_KEY_SQL,
   TRANSACTIONS_RECONCILIATION_SQL,
-} from '../../src/database/migrations/20261123120027-bank-create-reconciliations.js';
+} from '../../../src/database/migrations/20261123120027-bank-create-reconciliations.js';
+import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
 
 function sqls(runner: ReturnType<typeof fakeQueryRunner>): string[] {
   return runner.query.mock.calls.map((call) => call[0] as string);

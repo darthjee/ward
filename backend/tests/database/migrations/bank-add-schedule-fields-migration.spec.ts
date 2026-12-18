@@ -1,6 +1,6 @@
 import type { TableColumn, TableForeignKey } from 'typeorm';
-import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
-import { BankAddScheduleFields20261108120022 } from '../../src/database/migrations/20261108120022-bank-add-schedule-fields.js';
+import { BankAddScheduleFields20261108120022 } from '../../../src/database/migrations/20261108120022-bank-add-schedule-fields.js';
+import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
 
 const TABLES = ['bank_debt_details', 'bank_provider_expense_details'];
 

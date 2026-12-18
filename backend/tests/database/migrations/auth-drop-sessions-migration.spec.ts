@@ -1,6 +1,6 @@
 import type { Table, TableIndex } from 'typeorm';
-import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
-import { AuthDropSessions20261018120013 } from '../../src/database/migrations/20261018120013-auth-drop-sessions.js';
+import { AuthDropSessions20261018120013 } from '../../../src/database/migrations/20261018120013-auth-drop-sessions.js';
+import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
 
 describe('AuthDropSessions20261018120013', () => {
   const migration = new AuthDropSessions20261018120013();
