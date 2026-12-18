@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Patch, Post, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
-import { AccountService } from './account.service.js';
+import { AccountService } from './account/account.service.js';
 import { respondWithSession } from './auth-response.js';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -9,7 +9,7 @@ import { RecoverDto } from './dto/recover.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
-import { UpdateAccountDto } from './dto/update-account.dto.js';
+import { UpdateAccountDto } from './account/dto/update-account.dto.js';
 import { SessionStatusService } from './session-status.service.js';
 import type { AccessTokenPayload } from '../core/auth/access-token-payload.js';
 import { CurrentUser } from '../core/auth/current-user.decorator.js';

@@ -1,5 +1,5 @@
 import { Allow, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { UserFieldChangesDto } from './user-field-changes.dto.js';
+import { UserFieldChangesDto } from '../../dto/user-field-changes.dto.js';
 
 /**
  * Request body for `PATCH /auth/account.json`. At least one of `username`,
