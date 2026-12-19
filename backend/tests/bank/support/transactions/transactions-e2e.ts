@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { ALICE, createAccount } from './build-bank-test-app.js';
+import { ALICE, createAccount } from '../build-bank-test-app.js';
 
 // Constants and request helpers shared by the transaction route e2e specs (`transactions`,
 // `transactions.not-found`, `transactions.ledger`). The account helper reads `app` lazily: the

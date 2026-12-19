@@ -1,19 +1,19 @@
 import type { ConflictException } from '@nestjs/common';
-import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
-import { ProviderExpenseAccountHandler } from '../../../src/bank/account-types/provider-expense-account.handler.js';
-import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
-import { Account } from '../../../src/bank/entities/account.entity.js';
-import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
-import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
-import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import type { LedgerRow } from '../../../src/bank/transactions/ledger.query.js';
-import { TransactionService } from '../../../src/bank/transactions/transaction.service.js';
-import { buildAccount, NO_BILLS_SUMMARY } from '../account.test-support.js';
 import { buildTransactionWriters } from './build-transaction-writers.js';
-import { createInMemoryBankRepo } from './in-memory-bank-repos.js';
-import { PaymentGeneratedQuery } from './in-memory-payment-generated.query.js';
-import { TransferCounterpartQuery } from './in-memory-transfer-counterpart.query.js';
-import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
+import { AccountTypeRegistry } from '../../../../src/bank/account-types/account-type.registry.js';
+import { ProviderExpenseAccountHandler } from '../../../../src/bank/account-types/provider-expense-account.handler.js';
+import { RegularAccountHandler } from '../../../../src/bank/account-types/regular-account.handler.js';
+import { Account } from '../../../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import type { LedgerRow } from '../../../../src/bank/transactions/ledger.query.js';
+import { TransactionService } from '../../../../src/bank/transactions/transaction.service.js';
+import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
+import { buildAccount, NO_BILLS_SUMMARY } from '../../account.test-support.js';
+import { createInMemoryBankRepo } from '../in-memory-bank-repos.js';
+import { PaymentGeneratedQuery } from '../in-memory-payment-generated.query.js';
+import { TransferCounterpartQuery } from '../in-memory-transfer-counterpart.query.js';
 
 /**
  * Builds a stored transaction of the default account (id 5, "Coffee", -12.50).

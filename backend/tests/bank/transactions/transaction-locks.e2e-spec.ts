@@ -4,7 +4,7 @@ import { buildBankTestApp, type BankTestApp } from '../support/build-bank-test-a
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { type RowState, STATEMENT_DATE } from '../support/lock-states-e2e.js';
 import { ORG_MEMBERS, seedOrgRoles } from '../support/owner-matrix.js';
-import { transactionLockE2e } from '../support/transaction-locks-e2e.js';
+import { transactionLockE2e } from '../support/transactions/transaction-locks-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));

@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { ALICE, base, buildBankTestApp, send, withoutTimestamp } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { createOwnerFixtures, NOT_FOUND_CASES, type OwnerFixtures } from '../support/owner-matrix.js';
-import { transactionPath } from '../support/transactions-e2e.js';
+import { transactionPath } from '../support/transactions/transactions-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));

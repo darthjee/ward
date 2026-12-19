@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { ALICE, ALICE_ORG, base, buildBankTestApp, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
-import { isoDay, newTransactionAccount, transactionPath } from '../support/transactions-e2e.js';
+import { isoDay, newTransactionAccount, transactionPath } from '../support/transactions/transactions-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));
