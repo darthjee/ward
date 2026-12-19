@@ -1,7 +1,7 @@
 import { HttpException } from '@nestjs/common';
-import { buildReconciliationServices } from './build-reconciliation-services.js';
 import { PaymentGeneratedQuery } from './in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from './in-memory-transfer-counterpart.query.js';
+import { buildReconciliationServices } from './reconciliations/build-reconciliation-services.js';
 import type { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';

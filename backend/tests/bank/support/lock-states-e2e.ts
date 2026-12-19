@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { ALICE, send } from './build-bank-test-app.js';
-import type { ReconciliationClient } from './reconciliation-e2e.js';
+import type { ReconciliationClient } from './reconciliations/reconciliation-e2e.js';
 
 // Row states and request helpers shared by the reconciliation lock e2e specs (`transaction-locks`,
 // `transaction-locks.concurrency`, `transfer-locks`): a ledger row moved to uncleared, ticked or

@@ -3,7 +3,7 @@ import type request from 'supertest';
 import { CONTEXTS } from '../support/bank-e2e.js';
 import { ALICE, buildBankTestApp, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
-import { reconciliationClient } from '../support/reconciliation-e2e.js';
+import { reconciliationClient } from '../support/reconciliations/reconciliation-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));

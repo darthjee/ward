@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type request from 'supertest';
-import { type Body, uniqueName } from './bank-e2e.js';
-import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
+import { type Body, uniqueName } from '../bank-e2e.js';
+import { ALICE, base, createAccount, send } from '../build-bank-test-app.js';
 
 // Fixtures shared by the reconciliation e2e specs (`reconciliations`, `reconciliation-ticks`,
 // `reconciliation-bounds`, `reconciliation-lifecycle`): paths, an account, ledger rows and
