@@ -3,7 +3,7 @@ import { defaultProviderExpenseState } from '../../../../src/bank/account-types/
 import { AccountService } from '../../../../src/bank/accounts/account.service.js';
 import type { CreateAccountDto } from '../../../../src/bank/accounts/dto/create-account.dto.js';
 import { buildAccount, PERSONAL } from '../../account.test-support.js';
-import { createDto, setupAccountService, updateDto } from '../../support/account-service-setup.js';
+import { createDto, setupAccountService, updateDto } from '../../support/accounts/account-service-setup.js';
 
 describe('AccountService with provider-expense accounts', () => {
   describe('create', () => {

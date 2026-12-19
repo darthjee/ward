@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { describeCaching, describeUniform404 } from '../support/account-type-e2e.js';
+import { describeCaching, describeUniform404 } from '../support/account-types/account-type-e2e.js';
 import {
   describeArchivedAccount,
   describeDelete,
@@ -7,10 +7,10 @@ import {
   describeNameUniquenessAcrossTypes,
   itLocksTheCurrencyAfterTransactions,
   itRejectsATypeChange,
-} from '../support/account-type-scenarios.js';
+} from '../support/account-types/account-type-scenarios.js';
+import { DEBT_ROUTES, debtSpec, DEFAULT_DEBT, FULL_DEBT, FULL_DEBT_RESPONSE } from '../support/account-types/debt-accounts.fixtures.js';
 import { CONTEXTS } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
-import { DEBT_ROUTES, debtSpec, DEFAULT_DEBT, FULL_DEBT, FULL_DEBT_RESPONSE } from '../support/debt-accounts.fixtures.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from '../support/in-memory-ledger.query.js';
 import { ownerKeysIn } from '../support/owner-matrix.js';

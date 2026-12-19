@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { type Body, uniqueName } from './bank-e2e.js';
+import { type Body, uniqueName } from '../bank-e2e.js';
 import {
   ALICE,
   ALICE_ORG,
@@ -10,9 +10,9 @@ import {
   NOT_FOUND_BODY,
   send,
   withoutTimestamp,
-} from './build-bank-test-app.js';
-import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
-import { NOT_FOUND_CASES, type OwnerFixtures } from './owner-matrix.js';
+} from '../build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
+import { NOT_FOUND_CASES, type OwnerFixtures } from '../owner-matrix.js';
 
 // Shared e2e scenarios for the account-type specs (provider-expense, investment, debt): the
 // uniform-404 matrix, the caching headers and the request / response logging guard are identical

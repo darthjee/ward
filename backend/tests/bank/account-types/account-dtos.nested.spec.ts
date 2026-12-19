@@ -4,7 +4,7 @@ import { INVESTMENT_KINDS, InvestmentDetailsDto } from '../../../src/bank/accoun
 import { ProviderExpenseDetailsDto } from '../../../src/bank/account-types/dto/provider-expense-details.dto.js';
 import { CreateAccountDto } from '../../../src/bank/accounts/dto/create-account.dto.js';
 import { UpdateAccountDto } from '../../../src/bank/accounts/dto/update-account.dto.js';
-import { create, isoDay, update } from '../support/account-dtos.pipes.js';
+import { create, isoDay, update } from '../support/accounts/account-dtos.pipes.js';
 
 describe('nested debt object', () => {
   const FULL_DEBT = {

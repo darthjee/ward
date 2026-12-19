@@ -1,9 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
 import type request from 'supertest';
 import type { CreateAccount } from './account-type-e2e.js';
-import { type Body, uniqueName } from './bank-e2e.js';
-import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
-import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
+import { type Body, uniqueName } from '../bank-e2e.js';
+import { ALICE, base, createAccount, send } from '../build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
 
 // The request helpers every account-type spec (provider-expense, investment, debt) builds:
 // `accountTypeSpec` replaces the specs' local `createX` / `patch` / `detailsOf` closures and is

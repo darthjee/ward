@@ -3,7 +3,7 @@ import { defaultInvestmentState } from '../../../../src/bank/account-types/inves
 import type { CreateAccountDto } from '../../../../src/bank/accounts/dto/create-account.dto.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
 import { buildAccount, PERSONAL } from '../../account.test-support.js';
-import { codeOf, createDto, setupAccountService, updateDto } from '../../support/account-service-setup.js';
+import { codeOf, createDto, setupAccountService, updateDto } from '../../support/accounts/account-service-setup.js';
 
 describe('AccountService with investment accounts', () => {
   describe('create', () => {

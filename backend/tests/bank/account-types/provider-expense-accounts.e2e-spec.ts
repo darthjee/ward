@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import type { ProviderExpenseResponse } from '../../../src/bank/account-types/provider-expense-details.js';
-import { describeCaching, describeUniform404 } from '../support/account-type-e2e.js';
+import { describeCaching, describeUniform404 } from '../support/account-types/account-type-e2e.js';
 import {
   describeArchivedAccount,
   describeDelete,
@@ -8,19 +8,19 @@ import {
   describeNameUniquenessAcrossTypes,
   itLocksTheCurrencyAfterTransactions,
   itRejectsATypeChange,
-} from '../support/account-type-scenarios.js';
-import { CONTEXTS } from '../support/bank-e2e.js';
-import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
-import { AccountBalancesQuery } from '../support/in-memory-ledger.query.js';
-import { ownerKeysIn } from '../support/owner-matrix.js';
+} from '../support/account-types/account-type-scenarios.js';
 import {
   DEFAULT_PROVIDER_EXPENSE,
   FULL_PROVIDER_EXPENSE,
   FULL_PROVIDER_EXPENSE_RESPONSE,
   PROVIDER_ROUTES,
   providerExpenseSpec,
-} from '../support/provider-expense-accounts.fixtures.js';
+} from '../support/account-types/provider-expense-accounts.fixtures.js';
+import { CONTEXTS } from '../support/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import { AccountBalancesQuery } from '../support/in-memory-ledger.query.js';
+import { ownerKeysIn } from '../support/owner-matrix.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
