@@ -3,8 +3,8 @@ import { CONTEXTS } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, send, withoutTimestamp } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { ownerKeysIn, seedOrgRoles } from '../support/owner-matrix.js';
-import { transactionPath, transferLinkE2e } from '../support/transfer-links-e2e.js';
-import { errorBody } from '../support/transfers-e2e.js';
+import { transactionPath, transferLinkE2e } from '../support/transfer-links/transfer-links-e2e.js';
+import { errorBody } from '../support/transfers/transfers-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));

@@ -3,7 +3,7 @@ import { CONTEXTS } from '../../support/bank-e2e.js';
 import { ALICE_ORG, buildBankTestApp, send, type BankTestApp } from '../../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../../support/in-memory-bank-repos.js';
 import { ORG_MEMBERS, seedOrgRoles, UNIFORM_403 } from '../../support/owner-matrix.js';
-import { SIDES, transferLockE2e } from '../../support/transfer-locks-e2e.js';
+import { SIDES, transferLockE2e } from '../../support/transfers/transfer-locks-e2e.js';
 
 jest.mock('../../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/in-memory-ledger.query.js'));
 jest.mock('../../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../../support/in-memory-payment-generated.query.js'));
