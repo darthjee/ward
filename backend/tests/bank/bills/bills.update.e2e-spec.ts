@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { type Body, CONTEXTS, CURRENCY_MISMATCH } from '../support/bank-e2e.js';
-import { billPath, createBill, post, provider, regular, setup } from '../support/bills.fixtures.js';
-import { addPayment } from '../support/bills.repo-queries.js';
+import { billPath, createBill, post, provider, regular, setup } from '../support/bills/bills.fixtures.js';
+import { addPayment } from '../support/bills/bills.repo-queries.js';
 import { ALICE, base, BOB, buildBankTestApp, send, withoutTimestamp } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 

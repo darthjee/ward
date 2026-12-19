@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
-import { type Body, uniqueName } from './bank-e2e.js';
-import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
-import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
-import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import { type Body, uniqueName } from '../bank-e2e.js';
+import { ALICE, base, createAccount, send } from '../build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
 
 // Helpers shared by the `provider-bills` e2e specs (`provider-bills`, `provider-bills.update`,
 // `provider-bills.not-found`) — docs/agents/specs/split-provider/api/provider-bills.md.

@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
-import { type Body, uniqueName } from './bank-e2e.js';
-import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
+import { type Body, uniqueName } from '../bank-e2e.js';
+import { ALICE, base, createAccount, send } from '../build-bank-test-app.js';
 
 // Builders, paths and request wrappers shared by the bill-payments e2e specs (`pay`, `undo`,
 // `history`). Each one reads only `app`; the readers of the in-memory repos live in
