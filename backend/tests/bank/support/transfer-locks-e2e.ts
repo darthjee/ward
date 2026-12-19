@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { ALICE, send } from './build-bank-test-app.js';
 import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
 import { reconcileRow, type RowState, transactionRequests } from './lock-states-e2e.js';
-import { reconciliationClient, type ReconciliationClient } from './reconciliation-e2e.js';
+import { reconciliationClient, type ReconciliationClient } from './reconciliations/reconciliation-e2e.js';
 
 // The linked-transfer fixtures and per-context closure shared by the transfer lock e2e specs
 // (`transfer-locks`, `transfer-locks.delete`). Each transfer moves 150.00 on 2026-01-10 between two

@@ -1,18 +1,18 @@
-import { createInMemoryBankRepos } from './in-memory-bank-repos.js';
-import { AccountBalancesQuery } from './in-memory-ledger.query.js';
-import { ReconciliationQuery } from './in-memory-reconciliation.query.js';
-import { Account } from '../../../src/bank/entities/account.entity.js';
-import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
-import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
-import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
-import { ReconciliationLifecycleWriter } from '../../../src/bank/reconciliations/reconciliation-lifecycle.writer.js';
-import { ReconciliationTicksWriter } from '../../../src/bank/reconciliations/reconciliation-ticks.writer.js';
-import { ReconciliationViewer } from '../../../src/bank/reconciliations/reconciliation-viewer.js';
-import { ReconciliationService } from '../../../src/bank/reconciliations/reconciliation.service.js';
-import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
-import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
-import { buildAccount, PERSONAL } from '../account.test-support.js';
+import { Account } from '../../../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import { Transfer } from '../../../../src/bank/entities/transfer.entity.js';
+import { ReconciliationLifecycleWriter } from '../../../../src/bank/reconciliations/reconciliation-lifecycle.writer.js';
+import { ReconciliationTicksWriter } from '../../../../src/bank/reconciliations/reconciliation-ticks.writer.js';
+import { ReconciliationViewer } from '../../../../src/bank/reconciliations/reconciliation-viewer.js';
+import { ReconciliationService } from '../../../../src/bank/reconciliations/reconciliation.service.js';
+import type { OwnerContext } from '../../../../src/core/owner/owner-context.js';
+import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
+import { buildAccount, PERSONAL } from '../../account.test-support.js';
+import { createInMemoryBankRepos } from '../in-memory-bank-repos.js';
+import { AccountBalancesQuery } from '../in-memory-ledger.query.js';
+import { ReconciliationQuery } from '../in-memory-reconciliation.query.js';
 
 const ENTITY_NAMES = new Map<unknown, string>([
   [Account, 'Account'], [Reconciliation, 'Reconciliation'], [Transaction, 'Transaction'], [Transfer, 'Transfer'],

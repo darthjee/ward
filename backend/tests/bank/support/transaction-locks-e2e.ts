@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { ALICE } from './build-bank-test-app.js';
 import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
 import { reconcileRow, type RowState, transactionRequests } from './lock-states-e2e.js';
-import { reconciliationClient, type ReconciliationClient } from './reconciliation-e2e.js';
+import { reconciliationClient, type ReconciliationClient } from './reconciliations/reconciliation-e2e.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 
 // The per-context closure shared by the transaction lock e2e specs (`transaction-locks`,

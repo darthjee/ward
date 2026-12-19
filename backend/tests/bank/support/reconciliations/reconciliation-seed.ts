@@ -1,7 +1,7 @@
 import type { DataSource, Repository, UpdateResult } from 'typeorm';
-import { Account } from '../../../src/bank/entities/account.entity.js';
-import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
-import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import { Account } from '../../../../src/bank/entities/account.entity.js';
+import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 
 /** The repositories the reconciliation integration specs seed through. */
 export interface ReconciliationRepos {
