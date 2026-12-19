@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
-import { type Body, uniqueName } from './bank-e2e.js';
-import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
-import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
+import { type Body, uniqueName } from '../bank-e2e.js';
+import { ALICE, base, createAccount, send } from '../build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
 
 // Accounts, requests and error shapes shared by the transfer e2e specs (`transfers`,
 // `transfers.rejections`, `transfers.owner-matrix`, `transfer-links*`). The helpers read `app` /

@@ -1,15 +1,15 @@
-import { PaymentGeneratedQuery } from './in-memory-payment-generated.query.js';
-import { TransferCounterpartQuery } from './in-memory-transfer-counterpart.query.js';
-import { buildReconciliationServices } from './reconciliations/build-reconciliation-services.js';
-import { buildTransactionWriters } from './transactions/build-transaction-writers.js';
-import { accountOwnerWhere } from '../../../src/bank/account-fields.js';
-import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
-import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
-import { Account } from '../../../src/bank/entities/account.entity.js';
-import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import { TransactionService } from '../../../src/bank/transactions/transaction.service.js';
-import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
-import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
+import { accountOwnerWhere } from '../../../../src/bank/account-fields.js';
+import { AccountTypeRegistry } from '../../../../src/bank/account-types/account-type.registry.js';
+import { RegularAccountHandler } from '../../../../src/bank/account-types/regular-account.handler.js';
+import { Account } from '../../../../src/bank/entities/account.entity.js';
+import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import { TransactionService } from '../../../../src/bank/transactions/transaction.service.js';
+import type { OwnerContext } from '../../../../src/core/owner/owner-context.js';
+import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
+import { PaymentGeneratedQuery } from '../in-memory-payment-generated.query.js';
+import { TransferCounterpartQuery } from '../in-memory-transfer-counterpart.query.js';
+import { buildReconciliationServices } from '../reconciliations/build-reconciliation-services.js';
+import { buildTransactionWriters } from '../transactions/build-transaction-writers.js';
 
 /**
  * Builds the transaction service and both writers over the in-memory bank repositories, seeded

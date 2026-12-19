@@ -6,7 +6,7 @@ import type { RowState } from '../../support/lock-states-e2e.js';
 import { seedOrgRoles } from '../../support/owner-matrix.js';
 import {
   CHANGED, COUNTERPART_CLEARED, errorBody, FLIPPED, MIRRORED, OTHER, type SideName, SIDES, transferLockE2e,
-} from '../../support/transfer-locks-e2e.js';
+} from '../../support/transfers/transfer-locks-e2e.js';
 
 jest.mock('../../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/in-memory-ledger.query.js'));
 jest.mock('../../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../../support/in-memory-payment-generated.query.js'));
