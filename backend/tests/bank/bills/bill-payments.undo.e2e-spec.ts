@@ -14,8 +14,8 @@ import {
   undo,
   undoBill,
   unarchive,
-} from '../support/bill-payments.fixtures.js';
-import { billOf, ledgerOf } from '../support/bill-payments.repo-queries.js';
+} from '../support/bills/bill-payments.fixtures.js';
+import { billOf, ledgerOf } from '../support/bills/bill-payments.repo-queries.js';
 import { ALICE, base, buildBankTestApp, NOT_FOUND_BODY, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 

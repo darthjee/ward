@@ -5,10 +5,10 @@ import { paymentCommand } from '../../../../src/bank/bills/payment-body.js';
 import { paymentDescription } from '../../../../src/bank/bills/payment-description.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import { PERSONAL } from '../../account.test-support.js';
-import { fakeDatabase, PAID, TARGET } from '../../support/bill-payment-writer.fake-database.js';
+import { fakeDatabase, PAID, TARGET } from '../../support/bills/bill-payment-writer.fake-database.js';
 
 // The record and lookup paths of `BillPaymentWriter`, on the fake manager of
-// `support/bill-payment-writer.fake-database.ts`. The undo under the reconciliation locks lives in
+// `support/bills/bill-payment-writer.fake-database.ts`. The undo under the reconciliation locks lives in
 // `bill-payment.writer.undo-locks.spec.ts`.
 
 describe('BillPaymentWriter', () => {

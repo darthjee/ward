@@ -1,4 +1,4 @@
-import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
+import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
 
 // Readers of the in-memory repos for the bill-payments e2e specs; they take `repos` explicitly so
 // the builders in `bill-payments.fixtures.ts` stay free of it.

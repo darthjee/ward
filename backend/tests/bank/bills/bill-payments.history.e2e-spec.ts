@@ -17,8 +17,8 @@ import {
   regular,
   undoBill,
   unarchive,
-} from '../support/bill-payments.fixtures.js';
-import { billOf, recurringOf } from '../support/bill-payments.repo-queries.js';
+} from '../support/bills/bill-payments.fixtures.js';
+import { billOf, recurringOf } from '../support/bills/bill-payments.repo-queries.js';
 import {
   ADMIN,
   ALICE,

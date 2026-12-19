@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { ACCOUNT_NOT_FOUND, CONTEXTS } from '../support/bank-e2e.js';
-import { billPaymentPath, createBill, debt, paid, pay, provider, regular } from '../support/bill-payments.fixtures.js';
-import { ledgerOf } from '../support/bill-payments.repo-queries.js';
+import { billPaymentPath, createBill, debt, paid, pay, provider, regular } from '../support/bills/bill-payments.fixtures.js';
+import { ledgerOf } from '../support/bills/bill-payments.repo-queries.js';
 import { ALICE, beforeNextTransaction, buildBankTestApp, NOT_FOUND_BODY, send, withoutTimestamp } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 

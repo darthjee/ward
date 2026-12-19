@@ -3,7 +3,7 @@ import { type Body, CONTEXTS } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { ownerKeysIn } from '../support/owner-matrix.js';
-import { billPath, code, listPath, oneOff, providerBillsClient, recurring } from '../support/provider-bills-e2e.js';
+import { billPath, code, listPath, oneOff, providerBillsClient, recurring } from '../support/provider-bills/provider-bills-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));

@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { CONTEXTS } from '../support/bank-e2e.js';
-import { calendarRow, paid, payBill, provider, regular, undoBill } from '../support/bill-payments.fixtures.js';
-import { billOf } from '../support/bill-payments.repo-queries.js';
+import { calendarRow, paid, payBill, provider, regular, undoBill } from '../support/bills/bill-payments.fixtures.js';
+import { billOf } from '../support/bills/bill-payments.repo-queries.js';
 import { ALICE, ALICE_ORG, base, buildBankTestApp, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { ORG_MEMBERS, seedOrgRoles } from '../support/owner-matrix.js';

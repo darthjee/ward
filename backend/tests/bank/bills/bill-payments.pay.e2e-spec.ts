@@ -13,8 +13,8 @@ import {
   payBill,
   provider,
   regular,
-} from '../support/bill-payments.fixtures.js';
-import { billOf, ledgerOf } from '../support/bill-payments.repo-queries.js';
+} from '../support/bills/bill-payments.fixtures.js';
+import { billOf, ledgerOf } from '../support/bills/bill-payments.repo-queries.js';
 import {
   ALICE,
   ALICE_ORG,

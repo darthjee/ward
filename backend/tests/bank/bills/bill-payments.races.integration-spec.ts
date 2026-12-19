@@ -9,7 +9,7 @@ import type { Transaction } from '../../../src/bank/entities/transaction.entity.
 import { ProviderBillResolver } from '../../../src/bank/provider-bills/provider-bill.resolver.js';
 import { ProviderBillService } from '../../../src/bank/provider-bills/provider-bill.service.js';
 import { useMigratedDataSource } from '../../database/integration/support/migrated-data-source.js';
-import { ALICE, insertAccount, PAID, settle, useBillPaymentsSetup } from '../support/bill-payments-setup.js';
+import { ALICE, insertAccount, PAID, settle, useBillPaymentsSetup } from '../support/bills/bill-payments-setup.js';
 
 describe('bill payment writes (MySQL)', () => {
   const dataSource = useMigratedDataSource();
