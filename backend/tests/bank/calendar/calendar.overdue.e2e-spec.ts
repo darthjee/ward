@@ -4,7 +4,7 @@ import { addDays } from '../../../src/bank/occurrence-generator.js';
 import type { OccurrenceResponse } from '../../../src/bank/occurrence-response.js';
 import { type Body, CONTEXTS } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, send } from '../support/build-bank-test-app.js';
-import { calendarE2e, clearRepos } from '../support/calendar-e2e.js';
+import { calendarE2e, clearRepos } from '../support/calendar/calendar-e2e.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
