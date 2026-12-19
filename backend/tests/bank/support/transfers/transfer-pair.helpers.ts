@@ -1,8 +1,8 @@
 import { ConflictException } from '@nestjs/common';
 import type { TransferPair } from './build-transfer-pair.js';
-import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
-import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import type { TransactionEdit } from '../../../src/bank/transactions/transaction.writer.js';
+import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import type { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import type { TransactionEdit } from '../../../../src/bank/transactions/transaction.writer.js';
 
 // Helpers over a `buildTransferPair()` pair, shared by the `TransferPairWriter` specs
 // (`transfer-pair.writer`, `transfer-pair.writer.update-concurrency`, `transfer-pair.writer.delete`).

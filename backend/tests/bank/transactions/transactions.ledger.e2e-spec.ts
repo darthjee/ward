@@ -4,7 +4,7 @@ import { ALICE, ALICE_ORG, buildBankTestApp, send } from '../support/build-bank-
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { ownerKeysIn } from '../support/owner-matrix.js';
 import { reconciliationClient } from '../support/reconciliations/reconciliation-e2e.js';
-import { DAY_MS, newTransactionAccount, transactionPath } from '../support/transactions-e2e.js';
+import { DAY_MS, newTransactionAccount, transactionPath } from '../support/transactions/transactions-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/in-memory-payment-generated.query.js'));

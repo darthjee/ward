@@ -1,9 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
-import { uniqueName } from './bank-e2e.js';
-import { ALICE, base, send } from './build-bank-test-app.js';
-import type { InMemoryBankRepos } from './in-memory-bank-repos.js';
-import { type TransferAccount, transferE2e } from './transfers-e2e.js';
-import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import type { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import { uniqueName } from '../bank-e2e.js';
+import { ALICE, base, send } from '../build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
+import { type TransferAccount, transferE2e } from '../transfers/transfers-e2e.js';
 
 // Rows, requests and stored-state readers shared by the transfer link e2e specs (`transfer-links`,
 // `transfer-links.rejections`, `transfer-links.owner-matrix`). The helpers read `app` / `repos`
