@@ -41,45 +41,49 @@ an e2e spec, the route it drives.
 - **E2e specs and the root controller:** an e2e spec goes to the concern of the route it drives,
   even when its controller is the root `auth.controller.ts` (for example
   `sessions/auth.controller.refresh-logout.e2e-spec.ts`).
+- **Per-source-file folders:** a source file with two or more specs has a folder named after it,
+  such as `sessions/session.service/` or `auth.service/`, as in the
+  [general convention](../contributing.md#backend-backend).
 - **Root:** module-level and cross-concern specs stay at `backend/tests/auth/`, together with the
   shared `*.test-support.ts` fixtures.
 - **`support/`:** the shared e2e harness, fixtures and in-memory doubles. It is not split by
   concern.
 
-The user-approval and session-gate behavior is covered by `tests/auth/sessions/session.service.spec.ts`,
+The user-approval and session-gate behavior is covered by `tests/auth/sessions/session.service/session.service.spec.ts`,
 `tests/auth/sessions/session-status.service.spec.ts`, `tests/auth/user-approval.config.spec.ts`,
-`tests/auth/auth.controller.session-gate.e2e-spec.ts`,
-`tests/auth/auth.controller.user-status.e2e-spec.ts` and
-`tests/auth/admin/admin.controller.review.e2e-spec.ts`. E2e specs replace the real `SESSION_LOOKUP`
+`tests/auth/auth.controller/auth.controller.session-gate.e2e-spec.ts`,
+`tests/auth/auth.controller/auth.controller.user-status.e2e-spec.ts` and
+`tests/auth/admin/admin.controller/admin.controller.review.e2e-spec.ts`. E2e specs replace the real `SESSION_LOOKUP`
 with `tests/auth/support/in-memory-session-lookup.ts` (`InMemorySessionLookup`), backed by the
 in-memory repositories.
 
-- `tests/auth/auth.service.login-register.spec.ts`, `auth.service.refresh-logout.spec.ts` and
+- `tests/auth/auth.service/auth.service.login-register.spec.ts`, `auth.service.refresh-logout.spec.ts` and
   `auth.service.recovery.spec.ts` — unit specs, mocked repositories, port of the old
   `Authenticator_spec.js`/`Registrar_spec.js` coverage plus the JWT/refresh/logout behavior
   (login/register/`assertAvailableForUpdate`, refresh/logout, and recover/resetPassword
-  respectively). They stay at the root, as they test the root `auth.service.ts`. They share
+  respectively). They live in `tests/auth/auth.service/`, the folder of the root `auth.service.ts`. They share
   `tests/auth/support/auth-service-setup.ts` (`setupAuthService`, with a `requireApproval`
   option), which builds the service over fresh doubles.
-- `tests/auth/auth.controller.login.e2e-spec.ts` and `tests/auth/auth.controller.guard.e2e-spec.ts`
+- `tests/auth/auth.controller/auth.controller.login.e2e-spec.ts` and
+  `tests/auth/auth.controller/auth.controller.guard.e2e-spec.ts`
   — e2e specs via `supertest` against a real `INestApplication` with in-memory fake repositories
   (see `architecture/backend.md`'s Testing section): the login flow, and the global `JwtGuard`
   (public routes, missing/invalid/valid access token) against two throwaway controllers
   (`/public` and `/protected`) defined in `auth.controller.e2e-test-support.ts`.
 - `tests/auth/sessions/auth.controller.refresh-logout*.e2e-spec.ts` — e2e specs for refresh-token
   rotation (including replay/expiry rejection) and logout.
-- `tests/auth/sessions/session.service.integration-spec.ts` and
+- `tests/auth/sessions/session.service/session.service.integration-spec.ts` and
   `tests/auth/sessions/token-rotation.integration-spec.ts` — the two MySQL-backed integration
   specs (`yarn test:integration`), which use the shared harness in
   `tests/database/integration/`.
-- `tests/auth/admin/admin.service.spec.ts` — unit specs, mocked repositories: `searchUsers`
+- `tests/auth/admin/admin.service/admin.service.spec.ts` — unit specs, mocked repositories: `searchUsers`
   with/without a query, `generateRecoveryLink`/`sendRecoveryEmail` user-found/not-found paths,
   and the mail `sent`/`skipped`/throwing outcomes for `sendRecoveryEmail`.
 - `tests/auth/support/in-memory-repo.ts` — the single shared in-memory fake TypeORM repository
   (`createInMemoryRepo`/`matchesCondition`), re-exported by
   `tests/auth/auth.controller.e2e-test-support.ts` and
   `tests/auth/authorization-request.controller.e2e-test-support.ts`.
-- `tests/auth/admin/admin.controller.e2e-spec.ts` — e2e specs, built via the shared `buildTestApp({
+- `tests/auth/admin/admin.controller/admin.controller.e2e-spec.ts` — e2e specs, built via the shared `buildTestApp({
   adminGuard: true, registerDefaultUser: false })` from `auth.controller.e2e-test-support.ts`,
   plus the global `JwtGuard`/`AdminGuard` pair registered as `APP_GUARD`s: unauthenticated (`401`)
   and authenticated-non-admin (`403`) rejection on all three routes, an admin caller's documented
