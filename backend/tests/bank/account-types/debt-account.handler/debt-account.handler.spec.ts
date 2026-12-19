@@ -5,7 +5,7 @@ import type { DebtDetailsDto } from '../../../../src/bank/account-types/dto/debt
 import { DebtDetails } from '../../../../src/bank/entities/debt-details.entity.js';
 import { todayUtc } from '../../../../src/bank/ledger-date.js';
 import { buildAccount } from '../../account.test-support.js';
-import { BRL, debt, stored } from '../../support/debt-account-handler.fixtures.js';
+import { BRL, debt, stored } from '../../support/account-types/debt-account-handler.fixtures.js';
 
 describe('DebtAccountHandler', () => {
   const handler = new DebtAccountHandler();

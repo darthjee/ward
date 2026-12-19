@@ -1,6 +1,6 @@
 import type { AccountTypeSpec } from './account-type-spec.js';
-import { type Body, uniqueName } from './bank-e2e.js';
-import { ALICE, base, createAccount, send } from './build-bank-test-app.js';
+import { type Body, uniqueName } from '../bank-e2e.js';
+import { ALICE, base, createAccount, send } from '../build-bank-test-app.js';
 
 // Shared e2e scenarios for the account-type specs (provider-expense, investment, debt), on top of
 // `account-type-e2e.ts`: the describe / it blocks whose shape is identical across types (type

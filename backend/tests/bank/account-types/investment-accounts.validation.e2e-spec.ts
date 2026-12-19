@@ -1,10 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
-import { describeRequestLogging } from '../support/account-type-e2e.js';
-import { itAcceptsNestedBodies, itRejectsNestedBodies } from '../support/account-type-validation.js';
+import { describeRequestLogging } from '../support/account-types/account-type-e2e.js';
+import { itAcceptsNestedBodies, itRejectsNestedBodies } from '../support/account-types/account-type-validation.js';
+import { investmentSpec, KINDS } from '../support/account-types/investment-accounts.fixtures.js';
 import { type Body, CONTEXTS, uniqueName } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
-import { investmentSpec, KINDS } from '../support/investment-accounts.fixtures.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));

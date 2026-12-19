@@ -1,6 +1,6 @@
 import type { AccountTypeSpec } from './account-type-spec.js';
-import { type Body, uniqueName } from './bank-e2e.js';
-import { ALICE, base, send } from './build-bank-test-app.js';
+import { type Body, uniqueName } from '../bank-e2e.js';
+import { ALICE, base, send } from '../build-bank-test-app.js';
 
 // Shared validation scenarios for the account-type specs (provider-expense, investment, debt): a
 // table of nested bodies rejected on create and PATCH, and a table of nested bodies accepted on

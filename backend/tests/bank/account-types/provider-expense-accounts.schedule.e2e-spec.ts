@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
+import { FULL_PROVIDER_EXPENSE, providerExpenseSpec, SCHEDULE_FIELDS } from '../support/account-types/provider-expense-accounts.fixtures.js';
 import { type Body, CONTEXTS, uniqueName } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
-import { FULL_PROVIDER_EXPENSE, providerExpenseSpec, SCHEDULE_FIELDS } from '../support/provider-expense-accounts.fixtures.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
