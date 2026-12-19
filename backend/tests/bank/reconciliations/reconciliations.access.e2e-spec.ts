@@ -2,14 +2,14 @@ import type { INestApplication } from '@nestjs/common';
 import { OrgRole } from '../../../src/core/owner/org-role.js';
 import { CONTEXTS } from '../support/bank-e2e.js';
 import { ADMIN, ALICE_ORG, BOB, buildBankTestApp, NOT_FOUND_BODY, send, withoutTimestamp } from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
 import { ORG_MEMBERS, seedOrgRoles, UNIFORM_403 } from '../support/owner-matrix.js';
 import { reconciliationClient } from '../support/reconciliations/reconciliation-e2e.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory-reconciliation.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
 
 // History, lookup, archived accounts, access and roles of `api/reconciliations.md`, under both
 // base paths. The lifecycle routes (start, edit, finish, cancel, undo) live in `reconciliations.e2e-spec.ts`.

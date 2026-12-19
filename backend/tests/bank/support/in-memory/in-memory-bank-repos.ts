@@ -1,15 +1,15 @@
 import { checkOpenKey, wireReconciliationDeletes } from './in-memory-reconciliation-repos.js';
 import { matches, mysqlError, type Where } from './in-memory-where.js';
-import { Account } from '../../../src/bank/entities/account.entity.js';
-import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
-import { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
-import { InvestmentDetails } from '../../../src/bank/entities/investment-details.entity.js';
-import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
-import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expense-details.entity.js';
-import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
-import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
-import { sameDescription } from '../../../src/bank/provider-bills/provider-bill-conflicts.js';
+import { Account } from '../../../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import { DebtDetails } from '../../../../src/bank/entities/debt-details.entity.js';
+import { InvestmentDetails } from '../../../../src/bank/entities/investment-details.entity.js';
+import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';
+import { ProviderExpenseDetails } from '../../../../src/bank/entities/provider-expense-details.entity.js';
+import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import { Transfer } from '../../../../src/bank/entities/transfer.entity.js';
+import { sameDescription } from '../../../../src/bank/provider-bills/provider-bill-conflicts.js';
 
 // In-memory stand-ins for the `bank_accounts` / `bank_transactions` / `bank_debt_details` /
 // `bank_investment_details` / `bank_provider_expense_details` repositories, used by the bank e2e harness (no DB in `backend_tests`). They mimic the DB rules

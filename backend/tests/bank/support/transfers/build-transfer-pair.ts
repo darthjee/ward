@@ -6,8 +6,8 @@ import { Transaction } from '../../../../src/bank/entities/transaction.entity.js
 import { TransactionService } from '../../../../src/bank/transactions/transaction.service.js';
 import type { OwnerContext } from '../../../../src/core/owner/owner-context.js';
 import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
-import { PaymentGeneratedQuery } from '../in-memory-payment-generated.query.js';
-import { TransferCounterpartQuery } from '../in-memory-transfer-counterpart.query.js';
+import { PaymentGeneratedQuery } from '../in-memory/in-memory-payment-generated.query.js';
+import { TransferCounterpartQuery } from '../in-memory/in-memory-transfer-counterpart.query.js';
 import { buildReconciliationServices } from '../reconciliations/build-reconciliation-services.js';
 import { buildTransactionWriters } from '../transactions/build-transaction-writers.js';
 

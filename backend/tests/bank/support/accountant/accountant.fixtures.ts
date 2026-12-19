@@ -3,7 +3,7 @@ import type { ProviderExpenseDetails } from '../../../../src/bank/entities/provi
 import type { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { type Body, uniqueName } from '../bank-e2e.js';
 import { ALICE, base, createAccount, send } from '../build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
+import type { InMemoryBankRepos } from '../in-memory/in-memory-bank-repos.js';
 
 // Constants and request helpers shared by the accountant hand-off e2e specs (`preview`, `mark`,
 // `transactions`). The helpers read `app` / `repos` lazily: the specs assign them in `beforeAll`.

@@ -11,7 +11,7 @@ import {
   send,
   withoutTimestamp,
 } from '../build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
+import type { InMemoryBankRepos } from '../in-memory/in-memory-bank-repos.js';
 import { NOT_FOUND_CASES, type OwnerFixtures } from '../owner-matrix.js';
 
 // Shared e2e scenarios for the account-type specs (provider-expense, investment, debt): the

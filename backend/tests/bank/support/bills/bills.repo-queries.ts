@@ -1,6 +1,6 @@
 import { DUE_DATE, PAID_AMOUNT } from './bills.fixtures.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
-import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
+import type { InMemoryBankRepos } from '../in-memory/in-memory-bank-repos.js';
 
 // Writers of the in-memory repos for the one-off bills e2e specs; they take `repos` explicitly so
 // the builders in `bills.fixtures.ts` stay free of it.

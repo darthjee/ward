@@ -4,9 +4,9 @@ import { ACCOUNT_NOT_FOUND, type Body, CONTEXTS, CURRENCY_MISMATCH, uniqueName }
 import { ALICE, ALICE_ORG, base, BOB, buildBankTestApp, createAccount, send, withoutTimestamp } from '../../support/build-bank-test-app.js';
 import { ownerKeysIn } from '../../support/owner-matrix.js';
 
-jest.mock('../../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/in-memory-ledger.query.js'));
-jest.mock('../../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/in-memory-ledger.query.js'));
-jest.mock('../../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/in-memory/in-memory-provider-bills-summary.query.js'));
 
 // The bill schedule fields on the debt object (bills.md, *Schedule fields on source accounts*;
 // providers carry their schedule on provider bills since #125): bills_from lifecycle,

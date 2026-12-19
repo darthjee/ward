@@ -3,7 +3,7 @@ import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.j
 import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';
 import { type Body, uniqueName } from '../bank-e2e.js';
 import { ALICE, base, createAccount, send } from '../build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../in-memory-bank-repos.js';
+import type { InMemoryBankRepos } from '../in-memory/in-memory-bank-repos.js';
 
 // Helpers shared by the `calendar` e2e specs (`calendar.range`, `calendar.overdue`, `calendar.owner-contexts`)
 // — bills.md, *Routes and permissions*, and the decisions of #56. January 2026: the 5th is a

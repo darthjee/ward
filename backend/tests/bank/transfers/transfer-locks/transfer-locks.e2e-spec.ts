@@ -1,19 +1,19 @@
 import type { INestApplication } from '@nestjs/common';
 import { CONTEXTS } from '../../support/bank-e2e.js';
 import { buildBankTestApp, type BankTestApp } from '../../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../../support/in-memory-bank-repos.js';
+import type { InMemoryBankRepos } from '../../support/in-memory/in-memory-bank-repos.js';
 import type { RowState } from '../../support/lock-states-e2e.js';
 import { seedOrgRoles } from '../../support/owner-matrix.js';
 import {
   CHANGED, COUNTERPART_CLEARED, errorBody, FLIPPED, MIRRORED, OTHER, type SideName, SIDES, transferLockE2e,
 } from '../../support/transfers/transfer-locks-e2e.js';
 
-jest.mock('../../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/in-memory-ledger.query.js'));
-jest.mock('../../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../../support/in-memory-payment-generated.query.js'));
-jest.mock('../../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/in-memory-ledger.query.js'));
-jest.mock('../../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../../support/in-memory-reconciliation.query.js'));
-jest.mock('../../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../../support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../../support/in-memory/in-memory-payment-generated.query.js'));
+jest.mock('../../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../../support/in-memory/in-memory-reconciliation.query.js'));
+jest.mock('../../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../../support/in-memory/in-memory-transfer-counterpart.query.js'));
 
 // The pair-aware `PATCH` and `DELETE .../transactions/:id.json` of linked transfers: the contract
 // the frontend consumes (response shape, status and error codes). Each transfer moves 150.00 on

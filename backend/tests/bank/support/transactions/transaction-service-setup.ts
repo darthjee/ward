@@ -11,9 +11,9 @@ import type { LedgerRow } from '../../../../src/bank/transactions/ledger.query.j
 import { TransactionService } from '../../../../src/bank/transactions/transaction.service.js';
 import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
 import { buildAccount, NO_BILLS_SUMMARY } from '../../account.test-support.js';
-import { createInMemoryBankRepo } from '../in-memory-bank-repos.js';
-import { PaymentGeneratedQuery } from '../in-memory-payment-generated.query.js';
-import { TransferCounterpartQuery } from '../in-memory-transfer-counterpart.query.js';
+import { createInMemoryBankRepo } from '../in-memory/in-memory-bank-repos.js';
+import { PaymentGeneratedQuery } from '../in-memory/in-memory-payment-generated.query.js';
+import { TransferCounterpartQuery } from '../in-memory/in-memory-transfer-counterpart.query.js';
 
 /**
  * Builds a stored transaction of the default account (id 5, "Coffee", -12.50).

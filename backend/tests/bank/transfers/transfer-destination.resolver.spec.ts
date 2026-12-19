@@ -2,7 +2,7 @@ import { accountNotFoundInBody, currencyMismatch, transferSameAccount } from '..
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { TransferDestinationResolver } from '../../../src/bank/transfers/transfer-destination.resolver.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';
-import { matches } from '../support/in-memory-where.js';
+import { matches } from '../support/in-memory/in-memory-where.js';
 
 describe('transferSameAccount', () => {
   it('answers 422 TRANSFER_SAME_ACCOUNT', () => {

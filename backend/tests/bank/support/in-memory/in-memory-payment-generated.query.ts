@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo } from './in-memory-bank-repos.js';
-import { Account } from '../../../src/bank/entities/account.entity.js';
-import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
-import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
+import { Account } from '../../../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import type { OwnerScope } from '../../../../src/core/owner/owner-context.js';
 
 // TypeScript stand-in for the owner-scoped EXISTS of `PaymentGeneratedQuery` (raw SQL the
 // in-memory repositories cannot run). Specs swap it in with `jest.mock(...)` (same class name and

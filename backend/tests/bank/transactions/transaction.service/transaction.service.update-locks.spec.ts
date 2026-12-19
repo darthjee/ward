@@ -2,7 +2,7 @@ import { BadRequestException, ForbiddenException, NotFoundException } from '@nes
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../../account.test-support.js';
-import { mysqlError } from '../../support/in-memory-where.js';
+import { mysqlError } from '../../support/in-memory/in-memory-where.js';
 import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from '../../support/transactions/transaction-service-setup.js';
 
 // `update` under the reconciliation locks: lock order, error precedence and the cleared / ticked

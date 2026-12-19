@@ -11,14 +11,14 @@ import {
 import { DEBT_ROUTES, debtSpec, DEFAULT_DEBT, FULL_DEBT, FULL_DEBT_RESPONSE } from '../support/account-types/debt-accounts.fixtures.js';
 import { CONTEXTS } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
-import { AccountBalancesQuery } from '../support/in-memory-ledger.query.js';
+import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
+import { AccountBalancesQuery } from '../support/in-memory/in-memory-ledger.query.js';
 import { ownerKeysIn } from '../support/owner-matrix.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory/in-memory-transfer-counterpart.query.js'));
 
 // Debt accounts (docs/agents/modules/bank/debt.md, docs/agents/backend/routes/bank.md): the generic
 // account routes with `type: debt` and a nested `debt` object, in both owner contexts. The

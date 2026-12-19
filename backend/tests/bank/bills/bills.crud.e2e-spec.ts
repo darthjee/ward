@@ -3,12 +3,12 @@ import { ACCOUNT_NOT_FOUND, type Body, CONTEXTS, CURRENCY_MISMATCH, uniqueName }
 import { billPath, createBill, post, provider, regular, setup } from '../support/bills/bills.fixtures.js';
 import { addPayment } from '../support/bills/bills.repo-queries.js';
 import { ALICE, ALICE_ORG, base, BOB, buildBankTestApp, createAccount, send, withoutTimestamp } from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
 import { ownerKeysIn } from '../support/owner-matrix.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
 
 // One-off bill CRUD (bills.md, *One-off bills* and *Validation*, and the decisions of #56): create and show, list, delete.
 // Updates live in `bills.update`.

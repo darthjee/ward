@@ -4,7 +4,7 @@ import { TransferDestinationResolver } from '../../../src/bank/transfers/transfe
 import { TransferService } from '../../../src/bank/transfers/transfer.service.js';
 import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
 import { buildAccount, PERSONAL } from '../account.test-support.js';
-import { matches } from '../support/in-memory-where.js';
+import { matches } from '../support/in-memory/in-memory-where.js';
 
 const dto = (fields: Partial<CreateTransferDto> = {}): CreateTransferDto =>
   ({ destination_account_id: 2, amount: '10.00', date: '2026-01-10', ...fields });

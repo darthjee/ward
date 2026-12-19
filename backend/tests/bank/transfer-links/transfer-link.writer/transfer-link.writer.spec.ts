@@ -2,7 +2,7 @@ import { transactionNotFoundInBody } from '../../../../src/bank/body-reference-e
 import type { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
 import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
-import { mysqlError } from '../../support/in-memory-where.js';
+import { mysqlError } from '../../support/in-memory/in-memory-where.js';
 import { buildTransferLink, responseOf, type TransferLinkSetup } from '../../support/transfer-links/build-transfer-link.js';
 
 // `TransferLinkWriter.link`: the happy path and the rejections. `unlink` lives in

@@ -2,8 +2,8 @@ import { AccountTypeRegistry } from '../../../src/bank/account-types/account-typ
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { PERSONAL } from '../account.test-support.js';
-import { PaymentGeneratedQuery } from '../support/in-memory-payment-generated.query.js';
-import { TransferCounterpartQuery } from '../support/in-memory-transfer-counterpart.query.js';
+import { PaymentGeneratedQuery } from '../support/in-memory/in-memory-payment-generated.query.js';
+import { TransferCounterpartQuery } from '../support/in-memory/in-memory-transfer-counterpart.query.js';
 import { buildReconciliationServices } from '../support/reconciliations/build-reconciliation-services.js';
 import { buildTransactionWriters } from '../support/transactions/build-transaction-writers.js';
 
