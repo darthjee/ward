@@ -5,7 +5,7 @@ import type { Transaction } from '../../../../src/bank/entities/transaction.enti
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
 import type { OwnerContext } from '../../../../src/core/owner/owner-context.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../../account.test-support.js';
-import { buildTransaction, conflictCode, setupTransactionService } from '../../support/transaction-service-setup.js';
+import { buildTransaction, conflictCode, setupTransactionService } from '../../support/transactions/transaction-service-setup.js';
 
 // `update`: the edited fields, the accountant mark and the payment-generated rule. The
 // reconciliation locks live in `transaction.service.update-locks.spec.ts`.

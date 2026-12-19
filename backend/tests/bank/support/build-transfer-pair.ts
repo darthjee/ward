@@ -1,7 +1,7 @@
-import { buildTransactionWriters } from './build-transaction-writers.js';
 import { PaymentGeneratedQuery } from './in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from './in-memory-transfer-counterpart.query.js';
 import { buildReconciliationServices } from './reconciliations/build-reconciliation-services.js';
+import { buildTransactionWriters } from './transactions/build-transaction-writers.js';
 import { accountOwnerWhere } from '../../../src/bank/account-fields.js';
 import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';

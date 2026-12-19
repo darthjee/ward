@@ -4,7 +4,7 @@ import { Transaction } from '../../../../src/bank/entities/transaction.entity.js
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../../account.test-support.js';
 import { buildTransferPair } from '../../support/build-transfer-pair.js';
-import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from '../../support/transaction-service-setup.js';
+import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from '../../support/transactions/transaction-service-setup.js';
 
 describe('TransactionService', () => {
   describe('update of a linked transfer row: amount rules', () => {
