@@ -126,13 +126,14 @@ Test files are exempt and may run setup code freely.
     integration), but only specs that belong in the same test folder: an e2e spec placed in
     another concern's folder because of its route stays there. Shared helpers stay in
     `support/`, even when only one source file's specs use them.
+    A spec belongs to the source file it is named after (`<file>[.<topic>].<kind>.ts`) in the
+    same mirrored folder; when several source files match, the longest name wins. An integration
+    spec may also drop the type suffix when it calls that file's class directly, such as
+    `ledger.integration-spec.ts` for `ledger.query.ts`. Specs named after a route or a behavior
+    stay in the concern folder.
   - **Root and `support/`:** module-level and cross-concern specs and shared
     `*.test-support.ts` fixtures stay at the module's test root. `support/` holds the shared
     e2e harness and doubles and is not split.
-  - **Transitional state:** this is the target for every module. The legacy layout is
-    tolerated until it is changed: the modules (`auth`, `bank`, `core`) lack the
-    per-source-file folders until [#344](https://github.com/darthjee/ward/issues/344) lands.
-    New specs follow the target layout.
   - Each module's doc lists its own folders, such as
     [Bank → Tests](modules/bank.md#tests) and [Auth → Tests](modules/auth.md#tests).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend
