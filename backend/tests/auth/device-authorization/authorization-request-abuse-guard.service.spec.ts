@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { expectBothCreateCountsComputed } from './authorization-request.service.test-support.js';
+import { expectBothCreateCountsComputed } from '../support/authorization-request.service.test-support.js';
 import { AuthorizationRequestAbuseGuardService } from '../../../src/auth/device-authorization/authorization-request-abuse-guard.service.js';
 import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
 
