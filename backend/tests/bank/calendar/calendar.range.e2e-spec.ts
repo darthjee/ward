@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { type Body, CONTEXTS, uniqueName } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
-import { calendarE2e, clearRepos } from '../support/calendar-e2e.js';
+import { calendarE2e, clearRepos } from '../support/calendar/calendar-e2e.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
 import { ownerKeysIn } from '../support/owner-matrix.js';
 

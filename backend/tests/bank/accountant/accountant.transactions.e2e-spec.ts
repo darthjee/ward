@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { accountantE2e, OCTOBER, resetBankRows } from '../support/accountant.fixtures.js';
+import { accountantE2e, OCTOBER, resetBankRows } from '../support/accountant/accountant.fixtures.js';
 import { CONTEXTS } from '../support/bank-e2e.js';
 import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
