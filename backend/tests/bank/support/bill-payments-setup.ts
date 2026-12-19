@@ -1,12 +1,12 @@
 import type { DataSource, Repository } from 'typeorm';
-import { PayingAccountResolver } from '../../../../src/bank/accounts/paying-account.resolver.js';
-import { BillPaymentWriter } from '../../../../src/bank/bills/bill-payment.writer.js';
-import { Account } from '../../../../src/bank/entities/account.entity.js';
-import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
-import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';
-import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
-import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
-import { ReconciliationQuery } from '../../../../src/bank/reconciliations/reconciliation.query.js';
+import { PayingAccountResolver } from '../../../src/bank/accounts/paying-account.resolver.js';
+import { BillPaymentWriter } from '../../../src/bank/bills/bill-payment.writer.js';
+import { Account } from '../../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
+import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import { ReconciliationQuery } from '../../../src/bank/reconciliations/reconciliation.query.js';
 
 /** A paid outcome of 10.00 on 2026-01-12, recording the charge; callers set `payingAccountId`. */
 export const PAID = { status: 'paid', paidOn: '2026-01-12', amount: 1000n, payingAccountId: 0, recordCharge: true } as const;

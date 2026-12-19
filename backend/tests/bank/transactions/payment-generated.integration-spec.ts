@@ -1,11 +1,11 @@
 import type { DataSource, Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from './test-data-source.js';
 import { ownerColumns } from '../../../src/bank/account-fields.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { PaymentGeneratedQuery } from '../../../src/bank/transactions/payment-generated.query.js';
 import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
+import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 const ALICE_ORG: OwnerScope = { kind: 'organization', organizationId: 1 };
