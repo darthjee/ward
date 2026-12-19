@@ -1,9 +1,9 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { loginCookie, useTestApp } from '../auth.controller.e2e-test-support.js';
 import { buildAuthTestApp } from '../support/build-auth-test-app.js';
 import { expectErrorBody } from '../support/error-body.js';
-import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 
 const EVIL_ORIGIN = 'https://evil.example';
 const TRUSTED_ORIGIN = 'https://app.example.com';

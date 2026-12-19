@@ -1,9 +1,9 @@
-import { registerUser, useTestApp } from '../auth.controller.e2e-test-support.js';
-import { buildAuthTestApp, type BuildAuthTestAppResult } from '../support/build-auth-test-app.js';
-import { expectErrorBody, expectValidationErrorBody } from '../support/error-body.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
 import { hashToken } from '../../../src/core/auth/token-hash.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
+import { registerUser, useTestApp } from '../auth.controller.e2e-test-support.js';
+import { buildAuthTestApp, type BuildAuthTestAppResult } from '../support/build-auth-test-app.js';
+import { expectErrorBody, expectValidationErrorBody } from '../support/error-body.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 

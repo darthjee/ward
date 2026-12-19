@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { setupAuthService } from '../support/auth-service-setup.js';
 import { RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
+import { setupAuthService } from '../support/auth-service-setup.js';
 
 describe('AuthService', () => {
   let service: ReturnType<typeof setupAuthService>['service'];

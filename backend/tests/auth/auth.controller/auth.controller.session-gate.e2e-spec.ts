@@ -1,13 +1,13 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
-import { loginAs, useTestApp } from '../auth.controller.e2e-test-support.js';
-import { createAuthorizationRequest } from '../authorization-request.controller.e2e-test-support.js';
-import { expectErrorBody } from '../support/error-body.js';
 import { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
 import { hashToken } from '../../../src/core/auth/token-hash.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
+import { loginAs, useTestApp } from '../auth.controller.e2e-test-support.js';
+import { createAuthorizationRequest } from '../authorization-request.controller.e2e-test-support.js';
+import { expectErrorBody } from '../support/error-body.js';
 
 const INVALID = { status: 401, code: ErrorCodes.UNAUTHORIZED, message: 'Invalid or expired access token' };
 

@@ -1,7 +1,7 @@
 import request from 'supertest';
+import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { loginCookie, useTestApp } from '../auth.controller.e2e-test-support.js';
 import { expectErrorBody } from '../support/error-body.js';
-import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 
 describe('AuthController (e2e)', () => {
   const ctx = useTestApp();
