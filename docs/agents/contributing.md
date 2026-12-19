@@ -129,13 +129,10 @@ Test files are exempt and may run setup code freely.
   - **Root and `support/`:** module-level and cross-concern specs and shared
     `*.test-support.ts` fixtures stay at the module's test root. `support/` holds the shared
     e2e harness and doubles and is not split.
-  - **Transitional state:** this is the target for every module. The legacy layouts are
-    tolerated until they are changed: the Bank query/service integration specs still in
-    `tests/database/integration/`, which move to `tests/bank/<concern>/` in
-    [#342](https://github.com/darthjee/ward/issues/342), and the other modules (`auth`, `bank`,
-    `core`), which lack the per-source-file folders until
-    [#344](https://github.com/darthjee/ward/issues/344) lands. New specs follow the target
-    layout.
+  - **Transitional state:** this is the target for every module. The legacy layout is
+    tolerated until it is changed: the modules (`auth`, `bank`, `core`) lack the
+    per-source-file folders until [#344](https://github.com/darthjee/ward/issues/344) lands.
+    New specs follow the target layout.
   - Each module's doc lists its own folders, such as
     [Bank → Tests](modules/bank.md#tests) and [Auth → Tests](modules/auth.md#tests).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend

@@ -163,7 +163,13 @@ for an e2e spec, the controller or route it drives.
 - **Root:** module-level and cross-concern specs stay at `backend/tests/bank/`: config, loader,
   lazy loading, settings, helpers, currency, ledger date, pagination, occurrences and org roles.
   So do the shared fixtures `account.test-support.ts` and `bank-controllers.test-support.ts`.
-- **`support/`:** the shared e2e harness, fixtures and in-memory doubles. It is not split by
-  concern.
+- **`support/`:** the shared e2e harness, fixtures and in-memory doubles, plus the helpers used
+  only by the MySQL-backed integration specs (`bill-payments-setup.ts`,
+  `reconciliation-seed.ts`). It is not split by concern.
+- **Integration specs:** the MySQL-backed specs (`*.integration-spec.ts`) live in the concern
+  folders, like any other spec. They use the shared harness in `tests/database/integration/`
+  (`test-data-source.ts`, `support/migrated-data-source.ts`), and keep their Bank-only helpers
+  in `support/`. Only the schema and migration integration specs stay in
+  `tests/database/integration/`.
 - **New folders:** create one only when the concern has no folder yet and the spec cannot stay
   at the root.

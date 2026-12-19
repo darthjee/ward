@@ -1,5 +1,4 @@
 import type { DataSource, Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from './test-data-source.js';
 import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
@@ -15,6 +14,7 @@ import { CounterpartTransactionResolver } from '../../../src/bank/transfer-links
 import { TransferLinkWriter } from '../../../src/bank/transfer-links/transfer-link.writer.js';
 import { TransferCounterpartQuery } from '../../../src/bank/transfers/transfer-counterpart.query.js';
 import { TransferPairWriter } from '../../../src/bank/transfers/transfer-pair.writer.js';
+import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
 
 const ALICE = { kind: 'user', userId: 1 } as const;
 const ROUNDS = 5;

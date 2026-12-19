@@ -1,8 +1,8 @@
 import type { DataSource, Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from './test-data-source.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
 import { ProviderBillsSummaryQuery } from '../../../src/bank/provider-bills/provider-bills-summary.query.js';
+import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
 
 describe('provider bills summary (MySQL)', () => {
   let ds: DataSource;

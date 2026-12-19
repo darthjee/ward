@@ -1,5 +1,4 @@
 import { Between, LessThan, type DataSource, type Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from './test-data-source.js';
 import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
 import { DebtAccountHandler } from '../../../src/bank/account-types/debt-account.handler.js';
 import { ProviderExpenseAccountHandler } from '../../../src/bank/account-types/provider-expense-account.handler.js';
@@ -12,6 +11,7 @@ import { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expense-details.entity.js';
 import { ProviderBillsSummaryQuery } from '../../../src/bank/provider-bills/provider-bills-summary.query.js';
+import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
 
 const ALICE = { kind: 'user', userId: 1 } as const;
 

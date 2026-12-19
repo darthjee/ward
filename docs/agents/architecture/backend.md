@@ -293,6 +293,9 @@ against a real MySQL:
   query-builder SQL; everything else stays a fake-backed unit/e2e spec. **Every new migration
   must be added to the harness's `MIGRATIONS` list** (TypeORM's `dist/**` globs don't resolve
   under `@swc/jest`) — `migrations-registry.integration-spec.ts` fails otherwise.
+  A module's own integration specs go in `tests/<module>/<concern>/`, next to its other specs
+  (for example `tests/bank/transfers/`), importing the harness across folders; only the schema
+  and migration specs stay in `tests/database/integration/`.
 
 `tests/database/` mirrors `src/database/`:
 

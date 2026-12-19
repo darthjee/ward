@@ -1,5 +1,4 @@
 import type { DataSource, Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from './test-data-source.js';
 import { PayingAccountResolver } from '../../../src/bank/accounts/paying-account.resolver.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
@@ -8,6 +7,7 @@ import type { CreateProviderBillDto } from '../../../src/bank/provider-bills/dto
 import { PROVIDER_BILL_RECURRING_LIMIT } from '../../../src/bank/provider-bills/provider-bill-conflicts.js';
 import { ProviderBillResolver } from '../../../src/bank/provider-bills/provider-bill.resolver.js';
 import { ProviderBillService } from '../../../src/bank/provider-bills/provider-bill.service.js';
+import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
 
 const ALICE = { kind: 'user', userId: 1 } as const;
 const recurring = (description: string): CreateProviderBillDto => ({ kind: 'recurring', description, due_day: 5 });

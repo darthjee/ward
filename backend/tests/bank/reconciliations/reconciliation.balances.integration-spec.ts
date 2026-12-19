@@ -1,13 +1,4 @@
 import type { Repository } from 'typeorm';
-import { useMigratedDataSource } from './support/migrated-data-source.js';
-import {
-  finish,
-  insertAccount,
-  insertReconciliation,
-  insertTransaction,
-  reconciliationRepos,
-  undo,
-} from './support/reconciliation-seed.js';
 import { AccountBalancesQuery } from '../../../src/bank/accounts/account-balances.query.js';
 import type { Account } from '../../../src/bank/entities/account.entity.js';
 import type { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
@@ -15,6 +6,15 @@ import type { Transaction } from '../../../src/bank/entities/transaction.entity.
 import { reconciliationDifference } from '../../../src/bank/reconciliations/reconciliation-balance.js';
 import { LedgerQuery } from '../../../src/bank/transactions/ledger.query.js';
 import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
+import { useMigratedDataSource } from '../../database/integration/support/migrated-data-source.js';
+import {
+  finish,
+  insertAccount,
+  insertReconciliation,
+  insertTransaction,
+  reconciliationRepos,
+  undo,
+} from '../support/reconciliation-seed.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 
