@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo } from './in-memory-bank-repos.js';
 import { paymentGeneratedIds } from './in-memory-payment-generated.query.js';
-import { Account } from '../../../src/bank/entities/account.entity.js';
-import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
-import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
-import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import { clearedBalance, reconciliationStatus } from '../../../src/bank/reconciliations/reconciliation-balance.js';
-import type { LedgerRow } from '../../../src/bank/transactions/ledger.query.js';
-import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
+import { Account } from '../../../../src/bank/entities/account.entity.js';
+import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import { clearedBalance, reconciliationStatus } from '../../../../src/bank/reconciliations/reconciliation-balance.js';
+import type { LedgerRow } from '../../../../src/bank/transactions/ledger.query.js';
+import type { OwnerScope } from '../../../../src/core/owner/owner-context.js';
 
 // TypeScript stand-ins for the window-function / grouped SQL of `LedgerQuery` and
 // `AccountBalancesQuery`, which the in-memory repositories cannot run. The bank e2e specs swap

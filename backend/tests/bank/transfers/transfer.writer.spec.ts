@@ -7,7 +7,7 @@ import type { TransferInput } from '../../../src/bank/transfers/transfer-body.js
 import { TransferWriter } from '../../../src/bank/transfers/transfer.writer.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
 import { buildAccount, PERSONAL } from '../account.test-support.js';
-import { mysqlError } from '../support/in-memory-where.js';
+import { mysqlError } from '../support/in-memory/in-memory-where.js';
 
 const CHECKING = buildAccount({ id: 9, name: 'Checking' });
 const SAVINGS = buildAccount({ id: 3, name: 'Savings', type: 'investment' });

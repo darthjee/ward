@@ -1,8 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
 import { lockPairAccounts, lockPairRows, lockTransfer, lockTransferAccounts } from '../../../../src/bank/transfers/transfer-locks.js';
 import { buildAccount, PERSONAL } from '../../account.test-support.js';
-import { createInMemoryBankRepos } from '../../support/in-memory-bank-repos.js';
-import { ReconciliationQuery } from '../../support/in-memory-reconciliation.query.js';
+import { createInMemoryBankRepos } from '../../support/in-memory/in-memory-bank-repos.js';
+import { ReconciliationQuery } from '../../support/in-memory/in-memory-reconciliation.query.js';
 
 interface Options {
   where: { id: number; userId: number };

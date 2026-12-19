@@ -4,8 +4,8 @@ import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.j
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { CounterpartTransactionResolver } from '../../../../src/bank/transfer-links/counterpart-transaction.resolver.js';
 import { TransferLinkWriter } from '../../../../src/bank/transfer-links/transfer-link.writer.js';
-import { PaymentGeneratedQuery } from '../in-memory-payment-generated.query.js';
-import { TransferCounterpartQuery } from '../in-memory-transfer-counterpart.query.js';
+import { PaymentGeneratedQuery } from '../in-memory/in-memory-payment-generated.query.js';
+import { TransferCounterpartQuery } from '../in-memory/in-memory-transfer-counterpart.query.js';
 import { buildReconciliationServices } from '../reconciliations/build-reconciliation-services.js';
 
 // The `TransferLinkWriter` graph shared by its specs (`transfer-link.writer`,

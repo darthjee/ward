@@ -1,7 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { ReconciliationQuery } from '../../support/in-memory-reconciliation.query.js';
+import { ReconciliationQuery } from '../../support/in-memory/in-memory-reconciliation.query.js';
 import type { ReconciliationServices } from '../../support/reconciliations/build-reconciliation-services.js';
 import { expectConflict, failureOf, setupReconciliationService } from '../../support/reconciliations/reconciliation-service.helpers.js';
 

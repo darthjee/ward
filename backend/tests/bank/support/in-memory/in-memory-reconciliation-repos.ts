@@ -1,6 +1,6 @@
 import { matches, mysqlError, type Where } from './in-memory-where.js';
-import type { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
-import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import type { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
+import type { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 
 // The `bank_reconciliations` rules of the in-memory bank repositories (see
 // `docs/agents/modules/bank/reconciliation.md`, *Reconciliation entity*): the unique-open key, `ON DELETE SET NULL` of

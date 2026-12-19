@@ -10,9 +10,9 @@ import { ReconciliationService } from '../../../../src/bank/reconciliations/reco
 import type { OwnerContext } from '../../../../src/core/owner/owner-context.js';
 import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
 import { buildAccount, PERSONAL } from '../../account.test-support.js';
-import { createInMemoryBankRepos } from '../in-memory-bank-repos.js';
-import { AccountBalancesQuery } from '../in-memory-ledger.query.js';
-import { ReconciliationQuery } from '../in-memory-reconciliation.query.js';
+import { createInMemoryBankRepos } from '../in-memory/in-memory-bank-repos.js';
+import { AccountBalancesQuery } from '../in-memory/in-memory-ledger.query.js';
+import { ReconciliationQuery } from '../in-memory/in-memory-reconciliation.query.js';
 
 const ENTITY_NAMES = new Map<unknown, string>([
   [Account, 'Account'], [Reconciliation, 'Reconciliation'], [Transaction, 'Transaction'], [Transfer, 'Transfer'],

@@ -3,11 +3,11 @@ import { CONTEXTS } from '../support/bank-e2e.js';
 import { billPath, createBill, provider } from '../support/bills/bills.fixtures.js';
 import { addPayment } from '../support/bills/bills.repo-queries.js';
 import { ALICE, beforeNextTransaction, buildBankTestApp, NOT_FOUND_BODY, send } from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory-bank-repos.js';
+import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
 
 // One-off bill races (bills.md, *One-off bills*): a payment recorded or a bill moved between the pre-checks and the bill row lock.
 

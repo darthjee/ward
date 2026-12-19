@@ -4,7 +4,7 @@ import { CounterpartTransactionResolver } from '../../../src/bank/transfer-links
 import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
 import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';
-import { matches } from '../support/in-memory-where.js';
+import { matches } from '../support/in-memory/in-memory-where.js';
 
 const PATH = buildAccount({ id: 1 });
 

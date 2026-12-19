@@ -4,7 +4,7 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, NestFactory } from '@nestjs/cor
 import { getDataSourceToken } from '@nestjs/typeorm';
 import type { Request } from 'express';
 import request from 'supertest';
-import { createInMemoryBankRepos, type InMemoryBankRepos } from './in-memory-bank-repos.js';
+import { createInMemoryBankRepos, type InMemoryBankRepos } from './in-memory/in-memory-bank-repos.js';
 import { BankRoutesModule } from '../../../src/bank/bank-routes.module.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';

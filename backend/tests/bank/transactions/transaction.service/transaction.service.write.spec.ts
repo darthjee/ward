@@ -4,7 +4,7 @@ import { RegularAccountHandler } from '../../../../src/bank/account-types/regula
 import type { CreateTransactionDto } from '../../../../src/bank/transactions/dto/create-transaction.dto.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
 import { buildAccount, ORGANIZATION, PERSONAL } from '../../account.test-support.js';
-import { mysqlError } from '../../support/in-memory-where.js';
+import { mysqlError } from '../../support/in-memory/in-memory-where.js';
 import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from '../../support/transactions/transaction-service-setup.js';
 
 // `create` and `delete`. `update` lives in `transaction.service.update.spec.ts`, its reconciliation

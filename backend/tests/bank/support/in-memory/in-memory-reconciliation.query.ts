@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo } from './in-memory-bank-repos.js';
 import { checkOpenKey } from './in-memory-reconciliation-repos.js';
-import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
-import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
-import { HISTORY_PER_PAGE } from '../../../src/bank/pagination.js';
-import type { HistoryPage, LockedTransaction } from '../../../src/bank/reconciliations/reconciliation.query.js';
+import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
+import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import { HISTORY_PER_PAGE } from '../../../../src/bank/pagination.js';
+import type { HistoryPage, LockedTransaction } from '../../../../src/bank/reconciliations/reconciliation.query.js';
 
 // TypeScript stand-in for the bulk / grouped SQL of `ReconciliationQuery`, which the in-memory
 // repositories cannot run. The bank e2e specs swap it in with `jest.mock('../../src/bank/reconciliations/reconciliation.query.js', ...)`

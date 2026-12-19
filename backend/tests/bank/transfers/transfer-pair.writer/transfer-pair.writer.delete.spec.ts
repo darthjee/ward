@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import type { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { mysqlError } from '../../support/in-memory-where.js';
+import { mysqlError } from '../../support/in-memory/in-memory-where.js';
 import { buildTransferPair, type TransferPair } from '../../support/transfers/build-transfer-pair.js';
 import { archive, codeOf, generate, reconcile, type SideName } from '../../support/transfers/transfer-pair.helpers.js';
 
