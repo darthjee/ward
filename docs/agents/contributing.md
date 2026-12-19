@@ -133,7 +133,8 @@ Test files are exempt and may run setup code freely.
     stay in the concern folder.
   - **Root and `support/`:** module-level and cross-concern specs and shared
     `*.test-support.ts` fixtures stay at the module's test root. `support/` holds the shared
-    e2e harness and doubles and is not split.
+    e2e harness and doubles. A module with a large `support/` may group it by concern, as Bank
+    does ([Bank → Tests](modules/bank.md#tests)); small ones stay flat.
   - Each module's doc lists its own folders, such as
     [Bank → Tests](modules/bank.md#tests) and [Auth → Tests](modules/auth.md#tests).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend
