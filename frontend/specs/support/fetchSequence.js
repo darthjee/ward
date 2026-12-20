@@ -1,5 +1,5 @@
 import ApiError from '../../assets/js/client/ApiError.js';
-import AuthSession from '../../assets/js/client/AuthSession.js';
+import AuthSession from '../../assets/js/client/auth/AuthSession.js';
 import LoginModalEvents from '../../assets/js/client/events/LoginModalEvents.js';
 
 /**

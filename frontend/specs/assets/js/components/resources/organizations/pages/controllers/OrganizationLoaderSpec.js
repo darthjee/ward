@@ -1,7 +1,7 @@
 import OrganizationLoader, {
   buildOrganizationLoadEffect,
 } from '../../../../../../../../assets/js/components/resources/organizations/pages/controllers/OrganizationLoader.js';
-import OrganizationsClient from '../../../../../../../../assets/js/client/OrganizationsClient.js';
+import OrganizationsClient from '../../../../../../../../assets/js/client/auth/OrganizationsClient.js';
 import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
 import sessionExpiredError from '../../../../../../../support/sessionExpiredError.js';
 

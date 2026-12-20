@@ -1,5 +1,5 @@
-import AccountsClient from '../../../../client/AccountsClient.js';
-import AuthStatus from '../../../../client/AuthStatus.js';
+import AccountsClient from '../../../../client/auth/AccountsClient.js';
+import AuthStatus from '../../../../client/auth/AuthStatus.js';
 import LoginModalEvents from '../../../../client/events/LoginModalEvents.js';
 import LoginErrorMessages from './LoginErrorMessages.js';
 import AuthorizationRequestPoller from '../../../../utils/polling/AuthorizationRequestPoller.js';

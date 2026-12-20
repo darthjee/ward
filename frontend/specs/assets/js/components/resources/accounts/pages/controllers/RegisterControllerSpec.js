@@ -1,6 +1,6 @@
 import RegisterController from '../../../../../../../../assets/js/components/resources/accounts/pages/controllers/RegisterController.js';
 import AuthEvents from '../../../../../../../../assets/js/client/events/AuthEvents.js';
-import AuthSession from '../../../../../../../../assets/js/client/AuthSession.js';
+import AuthSession from '../../../../../../../../assets/js/client/auth/AuthSession.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../../support/fakeWindow.js';
 
 describe('RegisterController', () => {

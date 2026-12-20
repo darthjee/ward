@@ -4,7 +4,7 @@ Part of the [Frontend architecture](../frontend.md).
 
 ## Auth flow
 
-`client/AccountsClient.js` wraps every `auth` route the backend exposes — see
+`client/auth/AccountsClient.js` wraps every `auth` route the backend exposes — see
 `docs/agents/modules/auth.md` for the request/response contract, not duplicated here:
 
 - `register(fields)` — `POST /auth/register.json`
@@ -19,7 +19,7 @@ Part of the [Frontend architecture](../frontend.md).
   `docs/agents/modules/auth/device-authorization.md`)
 
 `register`/`login`/`refresh` and a winning `pollAuthorizationRequest` all persist the response's
-`refreshToken` via `client/AuthSession.js` before resolving; `logout` clears it unconditionally,
+`refreshToken` via `client/auth/AuthSession.js` before resolving; `logout` clears it unconditionally,
 even when the request itself fails, so the client-side session always ends. `AuthSession` is a
 thin `localStorage` wrapper (`get`/`set`/`clear`/`isLoggedIn`) around a single key — the access
 token itself is never touched by the frontend at all, since the backend sets it as an `httpOnly`

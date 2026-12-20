@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import HeaderHelper from './helpers/HeaderHelper.jsx';
 import HeaderController from './controllers/HeaderController.js';
 import useAuthEffect from './hooks/useAuthEffect.js';
-import AuthSession from '../../../client/AuthSession.js';
+import AuthSession from '../../../client/auth/AuthSession.js';
 import AwaitingApprovalGate from '../awaitingApproval/AwaitingApprovalGate.jsx';
 
 /**

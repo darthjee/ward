@@ -1,6 +1,6 @@
 import AccountsClient from './AccountsClient.js';
 import AuthSession from './AuthSession.js';
-import AuthEvents from './events/AuthEvents.js';
+import AuthEvents from '../events/AuthEvents.js';
 
 /**
  * Single place that confirms the stored session against `POST /auth/status.json` and announces

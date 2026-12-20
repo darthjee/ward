@@ -1,4 +1,4 @@
-import AccountsClient from '../../client/AccountsClient.js';
+import AccountsClient from '../../client/auth/AccountsClient.js';
 import AuthEvents from '../../client/events/AuthEvents.js';
 import DisplayLocale from './DisplayLocale.js';
 

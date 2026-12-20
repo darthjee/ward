@@ -1,5 +1,5 @@
-import AccountsClient from '../../../../client/AccountsClient.js';
-import AuthStatus from '../../../../client/AuthStatus.js';
+import AccountsClient from '../../../../client/auth/AccountsClient.js';
+import AuthStatus from '../../../../client/auth/AuthStatus.js';
 
 /** Shown when the status re-check itself fails (network error, server error, ...). */
 export const CHECK_FAILED_MESSAGE = 'Could not check your account status, please try again.';

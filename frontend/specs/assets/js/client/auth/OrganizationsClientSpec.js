@@ -1,5 +1,5 @@
-import OrganizationsClient from '../../../../assets/js/client/OrganizationsClient.js';
-import { fetchSequence } from '../../../support/fetchSequence.js';
+import OrganizationsClient from '../../../../../assets/js/client/auth/OrganizationsClient.js';
+import { fetchSequence } from '../../../../support/fetchSequence.js';
 
 const ORGANIZATION = {
   id: 5, name: 'Acme', role: 'owner', created_at: '2026-01-01T00:00:00.000Z', updated_at: '2026-01-01T00:00:00.000Z',

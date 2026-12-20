@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import Header from '../../../../../../assets/js/components/common/header/Header.jsx';
 import HeaderHelper from '../../../../../../assets/js/components/common/header/helpers/HeaderHelper.jsx';
 import HeaderController from '../../../../../../assets/js/components/common/header/controllers/HeaderController.js';
-import AuthSession from '../../../../../../assets/js/client/AuthSession.js';
+import AuthSession from '../../../../../../assets/js/client/auth/AuthSession.js';
 import AwaitingApprovalGate from '../../../../../../assets/js/components/common/awaitingApproval/AwaitingApprovalGate.jsx';
 
 describe('Header', () => {

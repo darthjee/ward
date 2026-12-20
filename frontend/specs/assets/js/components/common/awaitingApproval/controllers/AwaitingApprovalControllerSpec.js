@@ -1,7 +1,7 @@
 import AwaitingApprovalController, {
   CHECK_FAILED_MESSAGE,
 } from '../../../../../../../assets/js/components/common/awaitingApproval/controllers/AwaitingApprovalController.js';
-import AuthStatus from '../../../../../../../assets/js/client/AuthStatus.js';
+import AuthStatus from '../../../../../../../assets/js/client/auth/AuthStatus.js';
 
 describe('AwaitingApprovalController', () => {
   let setError;
