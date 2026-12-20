@@ -1,13 +1,13 @@
 import type { INestApplication } from '@nestjs/common';
-import { CONTEXTS } from '../support/bank-e2e.js';
-import { buildBankTestApp, NOT_FOUND_BODY, withoutTimestamp } from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
-import { reconciliationClient } from '../support/reconciliations/reconciliation-e2e.js';
+import { CONTEXTS } from '../../support/bank/bank-e2e.js';
+import { buildBankTestApp, NOT_FOUND_BODY, withoutTimestamp } from '../../support/bank/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../../support/bank/in-memory/in-memory-bank-repos.js';
+import { reconciliationClient } from '../../support/bank/reconciliations/reconciliation-e2e.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory/in-memory-reconciliation.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-provider-bills-summary.query.js'));
 
 // `PATCH .../reconciliations/:id/ticks.json` (api/reconciliations.md and security.md): the bulk
 // tick / untick, its eligibility causes, the whole-batch rollback and its body bounds.

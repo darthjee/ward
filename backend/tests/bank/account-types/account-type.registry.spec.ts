@@ -4,7 +4,7 @@ import { DebtAccountHandler } from '../../../src/bank/account-types/debt-account
 import { InvestmentAccountHandler } from '../../../src/bank/account-types/investment-account.handler.js';
 import { ProviderExpenseAccountHandler } from '../../../src/bank/account-types/provider-expense-account.handler.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
-import { buildAccount, NO_BILLS_SUMMARY } from '../account.test-support.js';
+import { buildAccount, NO_BILLS_SUMMARY } from '../../support/bank/account.js';
 
 const allHandlers = (): AccountTypeRegistry => new AccountTypeRegistry([
   new RegularAccountHandler(),

@@ -1,9 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { ReconciliationQuery } from '../../support/in-memory/in-memory-reconciliation.query.js';
-import type { ReconciliationServices } from '../../support/reconciliations/build-reconciliation-services.js';
-import { expectConflict, failureOf, setupReconciliationService } from '../../support/reconciliations/reconciliation-service.helpers.js';
+import { ReconciliationQuery } from '../../../support/bank/in-memory/in-memory-reconciliation.query.js';
+import type { ReconciliationServices } from '../../../support/bank/reconciliations/build-reconciliation-services.js';
+import { expectConflict, failureOf, setupReconciliationService } from '../../../support/bank/reconciliations/reconciliation-service.helpers.js';
 
 // `ReconciliationService`: start, edit, cancel, list and get. Ticks live in
 // `reconciliation.service.tick.spec.ts`, finish and undo in `reconciliation.service.finish.spec.ts`.

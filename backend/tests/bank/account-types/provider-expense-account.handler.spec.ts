@@ -3,7 +3,7 @@ import { ProviderExpenseAccountHandler } from '../../../src/bank/account-types/p
 import { defaultProviderExpenseState, type ProviderExpenseState } from '../../../src/bank/account-types/provider-expense-details.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expense-details.entity.js';
-import { buildAccount, NO_BILLS_SUMMARY } from '../account.test-support.js';
+import { buildAccount, NO_BILLS_SUMMARY } from '../../support/bank/account.js';
 
 const BRL = { currency: 'BRL' };
 

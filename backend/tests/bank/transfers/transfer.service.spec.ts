@@ -3,8 +3,8 @@ import type { CreateTransferDto } from '../../../src/bank/transfers/dto/create-t
 import { TransferDestinationResolver } from '../../../src/bank/transfers/transfer-destination.resolver.js';
 import { TransferService } from '../../../src/bank/transfers/transfer.service.js';
 import { ownerNotFound } from '../../../src/core/validation/parse-id.js';
-import { buildAccount, PERSONAL } from '../account.test-support.js';
-import { matches } from '../support/in-memory/in-memory-where.js';
+import { buildAccount, PERSONAL } from '../../support/bank/account.js';
+import { matches } from '../../support/bank/in-memory/in-memory-where.js';
 
 const dto = (fields: Partial<CreateTransferDto> = {}): CreateTransferDto =>
   ({ destination_account_id: 2, amount: '10.00', date: '2026-01-10', ...fields });

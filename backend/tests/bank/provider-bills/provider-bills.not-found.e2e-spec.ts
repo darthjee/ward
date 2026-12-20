@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { uniqueName } from '../support/bank-e2e.js';
+import { uniqueName } from '../../support/bank/bank-e2e.js';
 import {
   ALICE,
   ALICE_ORG,
@@ -10,14 +10,14 @@ import {
   NOT_FOUND_BODY,
   send,
   withoutTimestamp,
-} from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
-import { NOT_FOUND_CASES, type OwnerFixtures } from '../support/owner-matrix.js';
-import { billPath, listPath, oneOff, providerBillsClient, recurring } from '../support/provider-bills/provider-bills-e2e.js';
+} from '../../support/bank/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../../support/bank/in-memory/in-memory-bank-repos.js';
+import { NOT_FOUND_CASES, type OwnerFixtures } from '../../support/bank/owner-matrix.js';
+import { billPath, listPath, oneOff, providerBillsClient, recurring } from '../../support/bank/provider-bills/provider-bills-e2e.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-provider-bills-summary.query.js'));
 
 // `provider-bills` uniform 404 (docs/agents/specs/split-provider/api/provider-bills.md): other
 // owners, non-provider accounts and archived providers.

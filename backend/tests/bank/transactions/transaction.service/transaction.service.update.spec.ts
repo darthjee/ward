@@ -4,8 +4,8 @@ import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.j
 import type { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
 import type { OwnerContext } from '../../../../src/core/owner/owner-context.js';
-import { buildAccount, ORGANIZATION, PERSONAL } from '../../account.test-support.js';
-import { buildTransaction, conflictCode, setupTransactionService } from '../../support/transactions/transaction-service-setup.js';
+import { buildAccount, ORGANIZATION, PERSONAL } from '../../../support/bank/account.js';
+import { buildTransaction, conflictCode, setupTransactionService } from '../../../support/bank/transactions/transaction-service-setup.js';
 
 // `update`: the edited fields, the accountant mark and the payment-generated rule. The
 // reconciliation locks live in `transaction.service.update-locks.spec.ts`.

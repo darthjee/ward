@@ -7,7 +7,7 @@ import type {
   UpdateReconciliationDto,
 } from '../../../src/bank/reconciliations/dto/reconciliation.dto.js';
 import { ReconciliationsController } from '../../../src/bank/reconciliations/reconciliations.controller.js';
-import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
+import { ORGANIZATION, PERSONAL } from '../../support/bank/account.js';
 
 function fakeLoader() {
   const reconciliations = {

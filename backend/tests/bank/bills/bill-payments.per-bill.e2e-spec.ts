@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { ACCOUNT_NOT_FOUND, CONTEXTS } from '../support/bank-e2e.js';
+import { ACCOUNT_NOT_FOUND, CONTEXTS } from '../../support/bank/bank-e2e.js';
 import {
   addRecurring,
   archive,
@@ -14,8 +14,8 @@ import {
   undo,
   undoBill,
   unarchive,
-} from '../support/bills/bill-payments.fixtures.js';
-import { ledgerOf, recurringOf } from '../support/bills/bill-payments.repo-queries.js';
+} from '../../support/bank/bills/bill-payments.fixtures.js';
+import { ledgerOf, recurringOf } from '../../support/bank/bills/bill-payments.repo-queries.js';
 import {
   ALICE,
   base,
@@ -24,16 +24,16 @@ import {
   NOT_FOUND_BODY,
   send,
   withoutTimestamp,
-} from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
+} from '../../support/bank/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../../support/bank/in-memory/in-memory-bank-repos.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../../src/bank/accountant/accountant-charges.query.js', () => jest.requireActual('../support/in-memory/in-memory-accountant-charges.query.js'));
-jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/in-memory/in-memory-payment-generated.query.js'));
-jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory/in-memory-reconciliation.query.js'));
-jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/accountant/accountant-charges.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-accountant-charges.query.js'));
+jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-payment-generated.query.js'));
+jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-transfer-counterpart.query.js'));
 
 // Paying, skipping and undoing per provider bill (recurring and one-off).
 

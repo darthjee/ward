@@ -4,7 +4,7 @@ import type { InvestmentDetailsDto } from '../../../src/bank/account-types/dto/i
 import { InvestmentAccountHandler } from '../../../src/bank/account-types/investment-account.handler.js';
 import { defaultInvestmentState, type InvestmentState } from '../../../src/bank/account-types/investment-details.js';
 import { InvestmentDetails } from '../../../src/bank/entities/investment-details.entity.js';
-import { buildAccount } from '../account.test-support.js';
+import { buildAccount } from '../../support/bank/account.js';
 
 function stored(overrides: Partial<InvestmentState> = {}): InvestmentDetails {
   return Object.assign(new InvestmentDetails(), {

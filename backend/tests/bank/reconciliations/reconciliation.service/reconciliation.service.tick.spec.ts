@@ -1,8 +1,8 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { ReconciliationQuery } from '../../support/in-memory/in-memory-reconciliation.query.js';
-import type { ReconciliationServices } from '../../support/reconciliations/build-reconciliation-services.js';
-import { expectConflict, setupReconciliationService, ticks } from '../../support/reconciliations/reconciliation-service.helpers.js';
+import { ReconciliationQuery } from '../../../support/bank/in-memory/in-memory-reconciliation.query.js';
+import type { ReconciliationServices } from '../../../support/bank/reconciliations/build-reconciliation-services.js';
+import { expectConflict, setupReconciliationService, ticks } from '../../../support/bank/reconciliations/reconciliation-service.helpers.js';
 
 // `ReconciliationService#ticks`.
 

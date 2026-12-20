@@ -2,9 +2,9 @@ import { NotFoundException } from '@nestjs/common';
 import type { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import type { TransactionEdit } from '../../../../src/bank/transactions/transaction.writer.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { mysqlError } from '../../support/in-memory/in-memory-where.js';
-import { buildTransferPair } from '../../support/transfers/build-transfer-pair.js';
-import { codeOf, edit, snapshot } from '../../support/transfers/transfer-pair.helpers.js';
+import { mysqlError } from '../../../support/bank/in-memory/in-memory-where.js';
+import { buildTransferPair } from '../../../support/bank/transfers/build-transfer-pair.js';
+import { codeOf, edit, snapshot } from '../../../support/bank/transfers/transfer-pair.helpers.js';
 
 // `TransferPairWriter.update`: missing or changed parts and the lock order. The rest of `update`
 // lives in `transfer-pair.writer.spec.ts`.

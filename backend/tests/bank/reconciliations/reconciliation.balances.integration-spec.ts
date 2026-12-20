@@ -14,7 +14,7 @@ import {
   insertTransaction,
   reconciliationRepos,
   undo,
-} from '../support/reconciliations/reconciliation-seed.js';
+} from '../../support/bank/reconciliations/reconciliation-seed.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 

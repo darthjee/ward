@@ -2,8 +2,8 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { fakeDatabase } from '../../support/bills/bill-payment-writer.fake-database.js';
-import { mysqlError } from '../../support/in-memory/in-memory-where.js';
+import { fakeDatabase } from '../../../support/bank/bills/bill-payment-writer.fake-database.js';
+import { mysqlError } from '../../../support/bank/in-memory/in-memory-where.js';
 
 // `BillPaymentWriter#remove` under the reconciliation locks, on the fake manager of
 // `support/bills/bill-payment-writer.fake-database.ts`.

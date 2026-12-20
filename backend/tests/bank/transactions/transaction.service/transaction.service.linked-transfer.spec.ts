@@ -2,9 +2,9 @@ import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { buildAccount, ORGANIZATION, PERSONAL } from '../../account.test-support.js';
-import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from '../../support/transactions/transaction-service-setup.js';
-import { buildTransferPair } from '../../support/transfers/build-transfer-pair.js';
+import { buildAccount, ORGANIZATION, PERSONAL } from '../../../support/bank/account.js';
+import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from '../../../support/bank/transactions/transaction-service-setup.js';
+import { buildTransferPair } from '../../../support/bank/transfers/build-transfer-pair.js';
 
 describe('TransactionService', () => {
   describe('update of a linked transfer row: amount rules', () => {

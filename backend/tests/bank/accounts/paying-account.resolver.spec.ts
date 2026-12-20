@@ -3,7 +3,7 @@ import { AccountScheduleValidator } from '../../../src/bank/accounts/account-sch
 import { PayingAccountResolver } from '../../../src/bank/accounts/paying-account.resolver.js';
 import { accountNotFoundInBody, currencyMismatch } from '../../../src/bank/body-reference-errors.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
-import { buildAccount, ORGANIZATION, PERSONAL } from '../account.test-support.js';
+import { buildAccount, ORGANIZATION, PERSONAL } from '../../support/bank/account.js';
 
 describe('body reference errors', () => {
   it('answers 422 with one generic body per error', () => {

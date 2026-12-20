@@ -2,8 +2,8 @@ import { BadRequestException } from '@nestjs/common';
 import { defaultInvestmentState } from '../../../../src/bank/account-types/investment-details.js';
 import type { CreateAccountDto } from '../../../../src/bank/accounts/dto/create-account.dto.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { buildAccount, PERSONAL } from '../../account.test-support.js';
-import { codeOf, createDto, setupAccountService, updateDto } from '../../support/accounts/account-service-setup.js';
+import { buildAccount, PERSONAL } from '../../../support/bank/account.js';
+import { codeOf, createDto, setupAccountService, updateDto } from '../../../support/bank/accounts/account-service-setup.js';
 
 describe('AccountService with investment accounts', () => {
   describe('create', () => {

@@ -2,7 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { DebtAccountHandler } from '../../../../src/bank/account-types/debt-account.handler.js';
 import { defaultDebtState } from '../../../../src/bank/account-types/debt-details.js';
 import { todayUtc } from '../../../../src/bank/ledger-date.js';
-import { BRL, debt, stored } from '../../support/account-types/debt-account-handler.fixtures.js';
+import { BRL, debt, stored } from '../../../support/bank/account-types/debt-account-handler.fixtures.js';
 
 describe('DebtAccountHandler', () => {
   const handler = new DebtAccountHandler();

@@ -2,8 +2,8 @@ import { NotFoundException } from '@nestjs/common';
 import { AccountsController } from '../../../src/bank/accounts/accounts.controller.js';
 import type { CreateAccountDto } from '../../../src/bank/accounts/dto/create-account.dto.js';
 import type { UpdateAccountDto } from '../../../src/bank/accounts/dto/update-account.dto.js';
-import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
-import { fakeLoader } from '../bank-controllers.test-support.js';
+import { ORGANIZATION, PERSONAL } from '../../support/bank/account.js';
+import { fakeLoader } from '../../support/bank/bank-controllers.js';
 
 describe('AccountsController', () => {
   it('lists with the owner and the parsed filters', async () => {
