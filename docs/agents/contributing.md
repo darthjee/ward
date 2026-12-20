@@ -124,17 +124,19 @@ Test files are exempt and may run setup code freely.
     `tests/mail/mail.service/` for `src/mail/mail.service.ts`. Spec file names do not change, and
     a source file with a single spec gets no folder. Every spec kind counts (unit, e2e,
     integration), but only specs that belong in the same test folder: an e2e spec placed in
-    another concern's folder because of its route stays there. Shared helpers stay in
-    `support/`, even when only one source file's specs use them.
+    another concern's folder because of its route stays there. Shared helpers go to
+    `tests/support/<module>/`, even when only one source file's specs use them.
     A spec belongs to the source file it is named after (`<file>[.<topic>].<kind>.ts`) in the
     same mirrored folder; when several source files match, the longest name wins. An integration
     spec may also drop the type suffix when it calls that file's class directly, such as
     `ledger.integration-spec.ts` for `ledger.query.ts`. Specs named after a route or a behavior
     stay in the concern folder.
-  - **Root and `support/`:** module-level and cross-concern specs and shared
-    `*.test-support.ts` fixtures stay at the module's test root. `support/` holds the shared
-    e2e harness and doubles. A module with a large `support/` may group it by concern, as Bank
-    does ([Bank → Tests](modules/bank.md#tests)); small ones stay flat.
+  - **Root:** module-level and cross-concern specs stay at the module's test root.
+  - **Support code:** shared fixtures, harnesses and doubles live in `tests/support/<module>/`,
+    never between the specs. A large module may group them by concern, as Bank does
+    ([Bank → Tests](modules/bank.md#tests)); small ones stay flat. Files there carry no
+    `test-support` suffix, because the folder already says it. Database, Auth and Bank are
+    still being moved (Epic #363): until then their support files stay in `tests/<module>/`.
   - Each module's doc lists its own folders, such as
     [Bank → Tests](modules/bank.md#tests) and [Auth → Tests](modules/auth.md#tests).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend

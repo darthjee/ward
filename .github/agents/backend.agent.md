@@ -15,7 +15,8 @@ You own everything inside `backend/`:
 
 - `backend/src/` — NestJS application source (modules, controllers, services, entities, DTOs,
   events, core layer, database config/migrations)
-- `backend/tests/<module>/` — Jest unit, e2e and integration specs and their support files
+- `backend/tests/<module>/` — Jest unit, e2e and integration specs
+- `backend/tests/support/<module>/` — the support files of those specs
 - `backend/package.json`, `backend/tsconfig.json`, `backend/tsconfig.build.json`,
   `backend/nest-cli.json`, `backend/jest.config.mjs`, `backend/jest.integration.config.mjs`,
   `backend/eslint.config.mjs`
