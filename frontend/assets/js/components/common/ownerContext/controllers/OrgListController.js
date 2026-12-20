@@ -1,4 +1,4 @@
-import AuthEvents from '../../../../client/AuthEvents.js';
+import AuthEvents from '../../../../client/events/AuthEvents.js';
 import { isSessionExpired } from '../../../../client/isSessionExpired.js';
 import OrganizationsClient from '../../../../client/OrganizationsClient.js';
 

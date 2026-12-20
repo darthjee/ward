@@ -1,5 +1,5 @@
-import PermissionEvents from '../../../../assets/js/client/PermissionEvents.js';
-import { installFakeWindow, uninstallFakeWindow } from '../../../support/fakeWindow.js';
+import PermissionEvents from '../../../../../assets/js/client/events/PermissionEvents.js';
+import { installFakeWindow, uninstallFakeWindow } from '../../../../support/fakeWindow.js';
 
 describe('PermissionEvents', () => {
   afterEach(() => {

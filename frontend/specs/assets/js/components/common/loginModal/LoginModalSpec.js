@@ -2,7 +2,7 @@ import React from 'react';
 import LoginModal from '../../../../../../assets/js/components/common/loginModal/LoginModal.jsx';
 import LoginModalHelper from '../../../../../../assets/js/components/common/loginModal/helpers/LoginModalHelper.jsx';
 import LoginModalController from '../../../../../../assets/js/components/common/loginModal/controllers/LoginModalController.js';
-import LoginModalEvents from '../../../../../../assets/js/client/LoginModalEvents.js';
+import LoginModalEvents from '../../../../../../assets/js/client/events/LoginModalEvents.js';
 import { renderedOutput } from '../../../../../support/renderedOutput.js';
 
 describe('LoginModal', () => {

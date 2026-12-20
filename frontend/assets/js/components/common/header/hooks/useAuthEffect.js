@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import AuthEvents from '../../../../client/AuthEvents.js';
+import AuthEvents from '../../../../client/events/AuthEvents.js';
 
 /**
  * Build the mount-time auth effect: subscribes to the shared `AuthEvents` bus (so any live

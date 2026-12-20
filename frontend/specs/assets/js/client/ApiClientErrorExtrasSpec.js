@@ -1,5 +1,5 @@
 import ApiClient from '../../../../assets/js/client/ApiClient.js';
-import PermissionEvents from '../../../../assets/js/client/PermissionEvents.js';
+import PermissionEvents from '../../../../assets/js/client/events/PermissionEvents.js';
 import { fetchSequence } from '../../../support/fetchSequence.js';
 
 describe('ApiClient error extras', () => {

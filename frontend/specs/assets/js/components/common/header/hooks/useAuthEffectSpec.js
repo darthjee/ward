@@ -1,5 +1,5 @@
 import { buildAuthEffect } from '../../../../../../../assets/js/components/common/header/hooks/useAuthEffect.js';
-import AuthEvents from '../../../../../../../assets/js/client/AuthEvents.js';
+import AuthEvents from '../../../../../../../assets/js/client/events/AuthEvents.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../support/fakeWindow.js';
 
 describe('useAuthEffect', () => {

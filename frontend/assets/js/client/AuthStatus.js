@@ -1,12 +1,12 @@
 import AccountsClient from './AccountsClient.js';
 import AuthSession from './AuthSession.js';
-import AuthEvents from './AuthEvents.js';
+import AuthEvents from './events/AuthEvents.js';
 
 /**
  * Single place that confirms the stored session against `POST /auth/status.json` and announces
  * the result on the shared {@link AuthEvents} bus. Reused by every status re-check (the header's
  * mount-time check, and the re-checks after login and register). A plain object module, matching
- * {@link module:client/AuthEvents}'s style.
+ * {@link module:client/events/AuthEvents}'s style.
  */
 const AuthStatus = {
   /**

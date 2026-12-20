@@ -1,6 +1,6 @@
 import AccountsClient from '../../../../client/AccountsClient.js';
 import AuthStatus from '../../../../client/AuthStatus.js';
-import LoginModalEvents from '../../../../client/LoginModalEvents.js';
+import LoginModalEvents from '../../../../client/events/LoginModalEvents.js';
 import LoginErrorMessages from './LoginErrorMessages.js';
 import AuthorizationRequestPoller from '../../../../utils/polling/AuthorizationRequestPoller.js';
 import { validateRegistration, validateResetPassword } from '../../../../utils/validation/formValidators.js';

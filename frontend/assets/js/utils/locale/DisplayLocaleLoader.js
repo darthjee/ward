@@ -1,5 +1,5 @@
 import AccountsClient from '../../client/AccountsClient.js';
-import AuthEvents from '../../client/AuthEvents.js';
+import AuthEvents from '../../client/events/AuthEvents.js';
 import DisplayLocale from './DisplayLocale.js';
 
 let started = false;

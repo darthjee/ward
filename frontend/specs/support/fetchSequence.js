@@ -1,6 +1,6 @@
 import ApiError from '../../assets/js/client/ApiError.js';
 import AuthSession from '../../assets/js/client/AuthSession.js';
-import LoginModalEvents from '../../assets/js/client/LoginModalEvents.js';
+import LoginModalEvents from '../../assets/js/client/events/LoginModalEvents.js';
 
 /**
  * Build a fake `fetch` `Response`-like object whose `json`/`text` behave like a real one: an

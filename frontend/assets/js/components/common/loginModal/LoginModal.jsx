@@ -3,7 +3,7 @@ import LoginModalController from './controllers/LoginModalController.js';
 import LoginModalHelper from './helpers/LoginModalHelper.jsx';
 import useLoginModal from './hooks/useLoginModal.js';
 import useDeviceCountdown from './hooks/useDeviceCountdown.js';
-import LoginModalEvents from '../../../client/LoginModalEvents.js';
+import LoginModalEvents from '../../../client/events/LoginModalEvents.js';
 
 const INITIAL_FIELDS = {
   username: '', email: '', password: '', passwordConfirmation: '',

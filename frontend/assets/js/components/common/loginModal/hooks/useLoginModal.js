@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import LoginModalEvents from '../../../../client/LoginModalEvents.js';
+import LoginModalEvents from '../../../../client/events/LoginModalEvents.js';
 
 /**
  * Build the mount-time login-modal effect: subscribes to the shared `LoginModalEvents` bus so

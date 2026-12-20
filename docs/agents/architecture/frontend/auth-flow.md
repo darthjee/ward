@@ -31,7 +31,7 @@ request, not through `AccountsClient`, to avoid a circular import), persists the
 `refreshToken`, and retries the original request exactly once. If there is no stored refresh
 token, or the refresh call itself fails (invalid/expired/already-revoked refresh token) or the
 retried request comes back `401` again, `ApiClient` treats the session as expired: it clears
-`AuthSession`, opens the login modal in Password mode via `client/LoginModalEvents.js`, and
+`AuthSession`, opens the login modal in Password mode via `client/events/LoginModalEvents.js`, and
 **rejects** the original call with the original (first) `401`'s `ApiError`, marked
 `sessionExpired: true` (see [API errors](api-errors.md)). It never resolves `undefined`.
 
@@ -47,7 +47,7 @@ The authenticated methods (e.g. `logout`) keep the default recovery.
 
 `components/common/loginModal/LoginModal.jsx` is the single, route-independent entry point for
 every auth interaction — standalone login/register pages no longer exist. It is opened/closed
-via the shared `client/LoginModalEvents.js` bus (from the header, from `ApiClient`'s
+via the shared `client/events/LoginModalEvents.js` bus (from the header, from `ApiClient`'s
 session-expired handling above, or from `components/common/ModalRedirect.jsx`, which the
 `#/login` and `#/register` hash routes resolve to so a direct link still opens the modal in the
 right mode) and driven by `LoginModalController`/`useLoginModal`/`useDeviceCountdown`. Its modes:
@@ -76,7 +76,7 @@ The approving device reviews and resolves open requests from the "My account" pa
 all of this.
 
 `components/common/header/Header.jsx` keeps `loggedIn`/`isAdmin`/`pending` state in sync with
-the shared `client/AuthEvents.js` bus (via `useAuthEffect`, confirmed at mount time through
+the shared `client/events/AuthEvents.js` bus (via `useAuthEffect`, confirmed at mount time through
 `HeaderController#checkStatus`, which delegates to `AuthStatus.refresh`) rather than only reading
 `AuthSession.isLoggedIn()` once at render time, so it reacts to any auth-state change (login,
 logout, or a winning device-authorization poll) independently of a page redirect. It shows a

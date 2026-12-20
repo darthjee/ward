@@ -1,5 +1,5 @@
-import LoginModalEvents from '../../../../assets/js/client/LoginModalEvents.js';
-import { installFakeWindow, uninstallFakeWindow } from '../../../support/fakeWindow.js';
+import LoginModalEvents from '../../../../../assets/js/client/events/LoginModalEvents.js';
+import { installFakeWindow, uninstallFakeWindow } from '../../../../support/fakeWindow.js';
 
 describe('LoginModalEvents', () => {
 

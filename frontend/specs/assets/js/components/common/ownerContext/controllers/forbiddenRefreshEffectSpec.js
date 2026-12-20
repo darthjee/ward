@@ -1,5 +1,5 @@
 import buildForbiddenRefreshEffect from '../../../../../../../assets/js/components/common/ownerContext/controllers/forbiddenRefreshEffect.js';
-import PermissionEvents from '../../../../../../../assets/js/client/PermissionEvents.js';
+import PermissionEvents from '../../../../../../../assets/js/client/events/PermissionEvents.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../support/fakeWindow.js';
 
 function fakeEvents() {
