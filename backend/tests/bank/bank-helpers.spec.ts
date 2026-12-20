@@ -1,9 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
-import { buildAccount, ORGANIZATION, PERSONAL } from '../support/bank/account.js';
 import { copyEditableFields, nestedObject, ownerColumns, presentFields } from '../../src/bank/account-fields.js';
 import { convertAmountInput, parseAmountInput } from '../../src/bank/amount-input.js';
 import { isMysqlError, MYSQL_DUPLICATE_ENTRY } from '../../src/bank/mysql-errors.js';
+import { buildAccount, ORGANIZATION, PERSONAL } from '../support/bank/account.js';
 
 describe('account fields', () => {
   it('builds the owner columns from the context', () => {

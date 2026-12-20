@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
+import { BankModule } from '../../src/bank/bank.module.js';
 import { ALICE, ALICE_ORG, base, buildBankTestApp, createAccount, send } from '../support/bank/build-bank-test-app.js';
 import { ORG_MEMBERS, seedOrgRoles } from '../support/bank/owner-matrix.js';
-import { BankModule } from '../../src/bank/bank.module.js';
 
 jest.mock('../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-ledger.query.js'));
 jest.mock('../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-ledger.query.js'));

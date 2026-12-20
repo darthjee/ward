@@ -1,10 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
+import { hasMinRole, OrgRole } from '../../src/core/owner/org-role.js';
 import type { Body } from '../support/bank/bank-e2e.js';
 import { ALICE, ALICE_ORG, base, BOB, buildBankTestApp, send, withoutTimestamp } from '../support/bank/build-bank-test-app.js';
 import type { InMemoryBankRepos } from '../support/bank/in-memory/in-memory-bank-repos.js';
 import { orgRoleRoutes, ROLES } from '../support/bank/org-roles.fixtures.js';
 import { ORG_MEMBERS, seedOrgRoles, UNIFORM_403, UNIFORM_404 } from '../support/bank/owner-matrix.js';
-import { hasMinRole, OrgRole } from '../../src/core/owner/org-role.js';
 
 jest.mock('../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-ledger.query.js'));
 jest.mock('../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-payment-generated.query.js'));
