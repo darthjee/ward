@@ -1,9 +1,9 @@
 import { Get, Post } from '@nestjs/common';
 import { IsString } from 'class-validator';
-import { CurrentOwner } from '../../src/core/owner/current-owner.decorator.js';
-import type { OwnerContext } from '../../src/core/owner/owner-context.js';
-import { OwnerScopedController } from '../../src/core/owner/owner-scoped.decorator.js';
-import { StrictBody } from '../../src/core/validation/strict-validation.pipe.js';
+import { CurrentOwner } from '../../../src/core/owner/current-owner.decorator.js';
+import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
+import { OwnerScopedController } from '../../../src/core/owner/owner-scoped.decorator.js';
+import { StrictBody } from '../../../src/core/validation/strict-validation.pipe.js';
 
 // Body accepted by the test-only echo route: `label` only.
 export class WidgetEchoDto {
