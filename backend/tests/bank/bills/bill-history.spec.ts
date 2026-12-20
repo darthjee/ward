@@ -3,7 +3,7 @@ import { billSourceOf } from '../../../src/bank/bills/bill-schedule.js';
 import { BillSourceResolver } from '../../../src/bank/bills/bill-source.resolver.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
-import { buildAccount, PERSONAL } from '../account.test-support.js';
+import { buildAccount, PERSONAL } from '../../support/bank/account.js';
 
 const loan = buildAccount({ id: 3, type: 'debt', archivedAt: new Date() });
 const source = billSourceOf(loan, { dueDay: 10, billsFrom: '2026-01-01', showInCalendar: false, instalmentFrequency: 'monthly' });

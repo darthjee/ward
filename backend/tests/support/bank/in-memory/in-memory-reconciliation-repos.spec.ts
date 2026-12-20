@@ -1,7 +1,7 @@
 import { QueryFailedError } from 'typeorm';
 import { createInMemoryBankRepos, type InMemoryBankRepos } from './in-memory-bank-repos.js';
 import { AccountBalancesQuery, LedgerQuery } from './in-memory-ledger.query.js';
-import { buildAccount } from '../../account.test-support.js';
+import { buildAccount } from '../account.js';
 
 async function seed(repos: InMemoryBankRepos) {
   const account = await repos.accounts.save(repos.accounts.create({ ...buildAccount({ id: undefined }) }));

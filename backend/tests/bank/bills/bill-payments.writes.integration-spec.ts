@@ -7,8 +7,8 @@ import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
 import type { ReconciliationQuery } from '../../../src/bank/reconciliations/reconciliation.query.js';
+import { ALICE, insertAccount, PAID, settle, useBillPaymentsSetup } from '../../support/bank/bills/bill-payments-setup.js';
 import { useMigratedDataSource } from '../../support/database/integration/migrated-data-source.js';
-import { ALICE, insertAccount, PAID, settle, useBillPaymentsSetup } from '../support/bills/bill-payments-setup.js';
 
 describe('bill payment writes (MySQL)', () => {
   const dataSource = useMigratedDataSource();

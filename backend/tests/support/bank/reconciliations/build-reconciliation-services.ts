@@ -9,7 +9,7 @@ import { ReconciliationViewer } from '../../../../src/bank/reconciliations/recon
 import { ReconciliationService } from '../../../../src/bank/reconciliations/reconciliation.service.js';
 import type { OwnerContext } from '../../../../src/core/owner/owner-context.js';
 import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
-import { buildAccount, PERSONAL } from '../../account.test-support.js';
+import { buildAccount, PERSONAL } from '../account.js';
 import { createInMemoryBankRepos } from '../in-memory/in-memory-bank-repos.js';
 import { AccountBalancesQuery } from '../in-memory/in-memory-ledger.query.js';
 import { ReconciliationQuery } from '../in-memory/in-memory-reconciliation.query.js';

@@ -1,23 +1,23 @@
 import type { INestApplication } from '@nestjs/common';
-import { describeCaching, describeUniform404 } from '../support/account-types/account-type-e2e.js';
+import { describeCaching, describeUniform404 } from '../../support/bank/account-types/account-type-e2e.js';
 import {
   describeArchivedAccount,
   describeDelete,
   describeList,
   describeNameUniquenessAcrossTypes,
   itRejectsATypeChange,
-} from '../support/account-types/account-type-scenarios.js';
-import { FULL_INVESTMENT, INVESTMENT_ROUTES, investmentSpec, NULL_INVESTMENT } from '../support/account-types/investment-accounts.fixtures.js';
-import { CONTEXTS, uniqueName } from '../support/bank-e2e.js';
-import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
-import { AccountBalancesQuery } from '../support/in-memory/in-memory-ledger.query.js';
-import { ownerKeysIn } from '../support/owner-matrix.js';
+} from '../../support/bank/account-types/account-type-scenarios.js';
+import { FULL_INVESTMENT, INVESTMENT_ROUTES, investmentSpec, NULL_INVESTMENT } from '../../support/bank/account-types/investment-accounts.fixtures.js';
+import { CONTEXTS, uniqueName } from '../../support/bank/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from '../../support/bank/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../../support/bank/in-memory/in-memory-bank-repos.js';
+import { AccountBalancesQuery } from '../../support/bank/in-memory/in-memory-ledger.query.js';
+import { ownerKeysIn } from '../../support/bank/owner-matrix.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-transfer-counterpart.query.js'));
 
 // Investment accounts (docs/agents/modules/bank/investment.md, docs/agents/backend/routes/bank.md): the
 // generic account routes with `type: investment` and a nested `investment` object, in both owner

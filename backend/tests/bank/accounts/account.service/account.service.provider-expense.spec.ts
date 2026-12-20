@@ -2,8 +2,8 @@ import { BadRequestException } from '@nestjs/common';
 import { defaultProviderExpenseState } from '../../../../src/bank/account-types/provider-expense-details.js';
 import { AccountService } from '../../../../src/bank/accounts/account.service.js';
 import type { CreateAccountDto } from '../../../../src/bank/accounts/dto/create-account.dto.js';
-import { buildAccount, PERSONAL } from '../../account.test-support.js';
-import { createDto, setupAccountService, updateDto } from '../../support/accounts/account-service-setup.js';
+import { buildAccount, PERSONAL } from '../../../support/bank/account.js';
+import { createDto, setupAccountService, updateDto } from '../../../support/bank/accounts/account-service-setup.js';
 
 describe('AccountService with provider-expense accounts', () => {
   describe('create', () => {

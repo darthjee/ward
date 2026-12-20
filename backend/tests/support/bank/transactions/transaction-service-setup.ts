@@ -10,7 +10,7 @@ import { Transaction } from '../../../../src/bank/entities/transaction.entity.js
 import type { LedgerRow } from '../../../../src/bank/transactions/ledger.query.js';
 import { TransactionService } from '../../../../src/bank/transactions/transaction.service.js';
 import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
-import { buildAccount, NO_BILLS_SUMMARY } from '../../account.test-support.js';
+import { buildAccount, NO_BILLS_SUMMARY } from '../account.js';
 import { createInMemoryBankRepo } from '../in-memory/in-memory-bank-repos.js';
 import { PaymentGeneratedQuery } from '../in-memory/in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from '../in-memory/in-memory-transfer-counterpart.query.js';

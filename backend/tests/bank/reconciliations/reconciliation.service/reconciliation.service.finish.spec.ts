@@ -1,7 +1,7 @@
 import { QueryFailedError } from 'typeorm';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import type { ReconciliationServices } from '../../support/reconciliations/build-reconciliation-services.js';
-import { expectConflict, setupReconciliationService } from '../../support/reconciliations/reconciliation-service.helpers.js';
+import type { ReconciliationServices } from '../../../support/bank/reconciliations/build-reconciliation-services.js';
+import { expectConflict, setupReconciliationService } from '../../../support/bank/reconciliations/reconciliation-service.helpers.js';
 
 // `ReconciliationService#finish` and `#undo`.
 

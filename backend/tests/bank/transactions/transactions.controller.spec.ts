@@ -2,8 +2,8 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { CreateTransactionDto } from '../../../src/bank/transactions/dto/create-transaction.dto.js';
 import type { UpdateTransactionDto } from '../../../src/bank/transactions/dto/update-transaction.dto.js';
 import { TransactionsController } from '../../../src/bank/transactions/transactions.controller.js';
-import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
-import { fakeLoader } from '../bank-controllers.test-support.js';
+import { ORGANIZATION, PERSONAL } from '../../support/bank/account.js';
+import { fakeLoader } from '../../support/bank/bank-controllers.js';
 
 describe('TransactionsController', () => {
   it('reads the ledger with the parsed id and page (default 1)', async () => {

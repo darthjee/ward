@@ -1,5 +1,5 @@
 import { LedgerQuery } from '../../../../src/bank/transactions/ledger.query.js';
-import { buildAccount } from '../../account.test-support.js';
+import { buildAccount } from '../../../support/bank/account.js';
 
 function setup(rows: unknown[]) {
   const repository = { query: jest.fn(async () => rows) };

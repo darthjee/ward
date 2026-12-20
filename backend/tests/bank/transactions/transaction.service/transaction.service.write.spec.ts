@@ -3,9 +3,9 @@ import { AccountTypeRegistry } from '../../../../src/bank/account-types/account-
 import { RegularAccountHandler } from '../../../../src/bank/account-types/regular-account.handler.js';
 import type { CreateTransactionDto } from '../../../../src/bank/transactions/dto/create-transaction.dto.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { buildAccount, ORGANIZATION, PERSONAL } from '../../account.test-support.js';
-import { mysqlError } from '../../support/in-memory/in-memory-where.js';
-import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from '../../support/transactions/transaction-service-setup.js';
+import { buildAccount, ORGANIZATION, PERSONAL } from '../../../support/bank/account.js';
+import { mysqlError } from '../../../support/bank/in-memory/in-memory-where.js';
+import { buildStatement, buildTransaction, conflictCode, setupTransactionService } from '../../../support/bank/transactions/transaction-service-setup.js';
 
 // `create` and `delete`. `update` lives in `transaction.service.update.spec.ts`, its reconciliation
 // locks in `transaction.service.update-locks.spec.ts`.

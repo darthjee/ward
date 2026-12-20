@@ -1,9 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { IsNull } from 'typeorm';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { buildAccount, PERSONAL } from '../../account.test-support.js';
-import { codeOf, setupAccountService, updateDto } from '../../support/accounts/account-service-setup.js';
-import { mysqlError } from '../../support/in-memory/in-memory-where.js';
+import { buildAccount, PERSONAL } from '../../../support/bank/account.js';
+import { codeOf, setupAccountService, updateDto } from '../../../support/bank/accounts/account-service-setup.js';
+import { mysqlError } from '../../../support/bank/in-memory/in-memory-where.js';
 
 describe('AccountService', () => {
   describe('update', () => {

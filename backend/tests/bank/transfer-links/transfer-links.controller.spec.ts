@@ -6,8 +6,8 @@ import { CacheClass } from '../../../src/core/cache/cache-class.js';
 import { CACHE_CLASS_KEY } from '../../../src/core/cache/cache-policy.decorator.js';
 import { MIN_ORG_ROLE_KEY } from '../../../src/core/owner/min-org-role.decorator.js';
 import { OrgRole } from '../../../src/core/owner/org-role.js';
-import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
-import { fakeLoader } from '../bank-controllers.test-support.js';
+import { ORGANIZATION, PERSONAL } from '../../support/bank/account.js';
+import { fakeLoader } from '../../support/bank/bank-controllers.js';
 
 const dto = { counterpart_transaction_id: 9 } as LinkTransferDto;
 

@@ -1,6 +1,6 @@
 import { CalendarQuery } from '../../../src/bank/calendar/calendar.query.js';
-import { buildAccount, PERSONAL } from '../account.test-support.js';
-import { bill, debtAccount, providerAccount } from '../support/calendar/calendar.fixtures.js';
+import { buildAccount, PERSONAL } from '../../support/bank/account.js';
+import { bill, debtAccount, providerAccount } from '../../support/bank/calendar/calendar.fixtures.js';
 
 describe('CalendarQuery', () => {
   const setup = () => {

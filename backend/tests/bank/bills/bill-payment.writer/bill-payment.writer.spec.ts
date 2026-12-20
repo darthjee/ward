@@ -4,8 +4,8 @@ import type { PayOccurrenceDto } from '../../../../src/bank/bills/dto/pay-occurr
 import { paymentCommand } from '../../../../src/bank/bills/payment-body.js';
 import { paymentDescription } from '../../../../src/bank/bills/payment-description.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
-import { PERSONAL } from '../../account.test-support.js';
-import { fakeDatabase, PAID, TARGET } from '../../support/bills/bill-payment-writer.fake-database.js';
+import { PERSONAL } from '../../../support/bank/account.js';
+import { fakeDatabase, PAID, TARGET } from '../../../support/bank/bills/bill-payment-writer.fake-database.js';
 
 // The record and lookup paths of `BillPaymentWriter`, on the fake manager of
 // `support/bills/bill-payment-writer.fake-database.ts`. The undo under the reconciliation locks lives in

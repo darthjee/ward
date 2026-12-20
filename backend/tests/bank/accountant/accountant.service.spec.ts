@@ -3,7 +3,7 @@ import type { AccountantChargeRow, ResolvedMarkRow } from '../../../src/bank/acc
 import { AccountantService } from '../../../src/bank/accountant/accountant.service.js';
 import type { AccountantChargesQueryDto } from '../../../src/bank/accountant/dto/accountant-charges-query.dto.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
-import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
+import { ORGANIZATION, PERSONAL } from '../../support/bank/account.js';
 
 const SENT_AT = new Date('2026-10-01T08:00:00Z');
 const NOW = new Date('2026-11-09T12:00:00.789Z');

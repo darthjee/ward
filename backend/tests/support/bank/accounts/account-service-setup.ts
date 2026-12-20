@@ -16,7 +16,7 @@ import { DebtDetails } from '../../../../src/bank/entities/debt-details.entity.j
 import { InvestmentDetails } from '../../../../src/bank/entities/investment-details.entity.js';
 import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from '../../../../src/bank/entities/provider-expense-details.entity.js';
-import { buildAccount, NO_BILLS_SUMMARY, NO_RECONCILIATION } from '../../account.test-support.js';
+import { buildAccount, NO_BILLS_SUMMARY, NO_RECONCILIATION } from '../account.js';
 
 export const NO_SCHEDULE_CHECK = { validate: async () => undefined } as never;
 

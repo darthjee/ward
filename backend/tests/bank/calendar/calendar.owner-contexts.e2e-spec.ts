@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import type { Body } from '../support/bank-e2e.js';
+import type { Body } from '../../support/bank/bank-e2e.js';
 import {
   ADMIN,
   ALICE,
@@ -10,13 +10,13 @@ import {
   buildBankTestApp,
   NOT_FOUND_BODY,
   send,
-} from '../support/build-bank-test-app.js';
-import { calendarE2e, clearRepos, JANUARY } from '../support/calendar/calendar-e2e.js';
-import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
+} from '../../support/bank/build-bank-test-app.js';
+import { calendarE2e, clearRepos, JANUARY } from '../../support/bank/calendar/calendar-e2e.js';
+import type { InMemoryBankRepos } from '../../support/bank/in-memory/in-memory-bank-repos.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-provider-bills-summary.query.js'));
 
 // The owner-context matrix of the calendar and overdue routes (bills.md, *Routes and permissions*).
 

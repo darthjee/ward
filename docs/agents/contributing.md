@@ -135,9 +135,8 @@ Test files are exempt and may run setup code freely.
   - **Support code:** shared fixtures, harnesses and doubles live in `tests/support/<module>/`,
     never between the specs. A large module may group them by concern, as Bank does
     ([Bank → Tests](modules/bank.md#tests)); small ones stay flat. Files there carry no
-    `test-support` suffix, because the folder already says it. Database and Auth support are
-    already there (`tests/support/database/`, `tests/support/auth/`); Bank is still being moved
-    (Epic #363): until then its support files stay in `tests/bank/`.
+    `test-support` suffix, because the folder already says it (for example
+    `tests/support/database/`, `tests/support/auth/`, `tests/support/bank/`).
   - Each module's doc lists its own folders, such as
     [Bank → Tests](modules/bank.md#tests) and [Auth → Tests](modules/auth.md#tests).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend

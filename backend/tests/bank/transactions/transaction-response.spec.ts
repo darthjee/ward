@@ -3,7 +3,7 @@ import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { buildPagination } from '../../../src/bank/pagination.js';
 import { handOffMark, serializeLedger, serializeTransaction } from '../../../src/bank/transactions/transaction-response.js';
 import { pairCounterparts, type TransferLegRow } from '../../../src/bank/transfers/transfer-counterpart.query.js';
-import { buildAccount } from '../account.test-support.js';
+import { buildAccount } from '../../support/bank/account.js';
 
 const SENT_AT = new Date('2026-11-09T12:00:00Z');
 const provider = buildAccount({ type: 'provider_expense', currency: 'BRL', openingDate: '2026-10-01' });

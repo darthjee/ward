@@ -1,14 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
-import { ALICE, ALICE_ORG, base, buildBankTestApp, createAccount, send } from './support/build-bank-test-app.js';
-import { ORG_MEMBERS, seedOrgRoles } from './support/owner-matrix.js';
 import { BankModule } from '../../src/bank/bank.module.js';
+import { ALICE, ALICE_ORG, base, buildBankTestApp, createAccount, send } from '../support/bank/build-bank-test-app.js';
+import { ORG_MEMBERS, seedOrgRoles } from '../support/bank/owner-matrix.js';
 
-jest.mock('../../src/bank/transactions/ledger.query.js', () => jest.requireActual('./support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('./support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('./support/in-memory/in-memory-reconciliation.query.js'));
-jest.mock('../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('./support/in-memory/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('./support/in-memory/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-reconciliation.query.js'));
+jest.mock('../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-transfer-counterpart.query.js'));
 
 describe('lazy BankModule (e2e)', () => {
   let app: INestApplication;

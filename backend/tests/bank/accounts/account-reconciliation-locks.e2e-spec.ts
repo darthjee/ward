@@ -1,15 +1,15 @@
 import type { INestApplication } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
-import { CONTEXTS } from '../support/bank-e2e.js';
-import { ALICE, buildBankTestApp, send } from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
-import { mysqlError } from '../support/in-memory/in-memory-where.js';
-import { reconciliationClient, type ReconciliationClient } from '../support/reconciliations/reconciliation-e2e.js';
+import { CONTEXTS } from '../../support/bank/bank-e2e.js';
+import { ALICE, buildBankTestApp, send } from '../../support/bank/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../../support/bank/in-memory/in-memory-bank-repos.js';
+import { mysqlError } from '../../support/bank/in-memory/in-memory-where.js';
+import { reconciliationClient, type ReconciliationClient } from '../../support/bank/reconciliations/reconciliation-e2e.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/in-memory/in-memory-reconciliation.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-reconciliation.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-provider-bills-summary.query.js'));
 
 // The opening-anchor and currency locks of `PATCH accounts/:id.json`, and the reconciliation fields
 // of the account detail (`api/existing-routes.md`, *Accounts*). The checks run once in

@@ -1,14 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
-import { itRejectsNestedBodies } from '../support/account-types/account-type-validation.js';
-import { providerExpenseSpec, SCHEDULE_FIELDS } from '../support/account-types/provider-expense-accounts.fixtures.js';
-import { type Body, CONTEXTS, uniqueName } from '../support/bank-e2e.js';
-import { ALICE, base, buildBankTestApp, createAccount, send } from '../support/build-bank-test-app.js';
-import type { InMemoryBankRepos } from '../support/in-memory/in-memory-bank-repos.js';
+import { itRejectsNestedBodies } from '../../support/bank/account-types/account-type-validation.js';
+import { providerExpenseSpec, SCHEDULE_FIELDS } from '../../support/bank/account-types/provider-expense-accounts.fixtures.js';
+import { type Body, CONTEXTS, uniqueName } from '../../support/bank/bank-e2e.js';
+import { ALICE, base, buildBankTestApp, createAccount, send } from '../../support/bank/build-bank-test-app.js';
+import type { InMemoryBankRepos } from '../../support/bank/in-memory/in-memory-bank-repos.js';
 
-jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/in-memory/in-memory-ledger.query.js'));
-jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../support/in-memory/in-memory-provider-bills-summary.query.js'));
-jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../support/in-memory/in-memory-transfer-counterpart.query.js'));
+jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/provider-bills/provider-bills-summary.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-provider-bills-summary.query.js'));
+jest.mock('../../../src/bank/transfers/transfer-counterpart.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-transfer-counterpart.query.js'));
 
 // Provider-expense accounts: the validation of the nested `provider_expense` object (and of the
 // nested objects of the other types next to it), on create and PATCH, in both owner contexts.

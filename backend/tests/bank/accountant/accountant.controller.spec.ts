@@ -4,8 +4,8 @@ import { AccountantController } from '../../../src/bank/accountant/accountant.co
 import type { AccountantChargesQueryDto } from '../../../src/bank/accountant/dto/accountant-charges-query.dto.js';
 import { CacheClass } from '../../../src/core/cache/cache-class.js';
 import { CACHE_CLASS_KEY } from '../../../src/core/cache/cache-policy.decorator.js';
-import { ORGANIZATION, PERSONAL } from '../account.test-support.js';
-import { fakeLoader } from '../bank-controllers.test-support.js';
+import { ORGANIZATION, PERSONAL } from '../../support/bank/account.js';
+import { fakeLoader } from '../../support/bank/bank-controllers.js';
 
 describe('AccountantController', () => {
   it('delegates the preview with the owner and the validated query', async () => {
