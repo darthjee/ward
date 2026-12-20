@@ -3,7 +3,7 @@ import type { DataSource, Repository } from 'typeorm';
 import { RefreshToken, RevokedReason } from '../../../../src/auth/entities/refresh-token.entity.js';
 import { User, UserStatus } from '../../../../src/auth/entities/user.entity.js';
 import { SessionService } from '../../../../src/auth/sessions/session.service.js';
-import { createTestDataSource, resetDatabase } from '../../../database/integration/test-data-source.js';
+import { createTestDataSource, resetDatabase } from '../../../support/database/integration/test-data-source.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 

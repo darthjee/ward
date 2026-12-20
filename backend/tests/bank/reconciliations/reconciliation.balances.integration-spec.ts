@@ -6,7 +6,7 @@ import type { Transaction } from '../../../src/bank/entities/transaction.entity.
 import { reconciliationDifference } from '../../../src/bank/reconciliations/reconciliation-balance.js';
 import { LedgerQuery } from '../../../src/bank/transactions/ledger.query.js';
 import type { OwnerScope } from '../../../src/core/owner/owner-context.js';
-import { useMigratedDataSource } from '../../database/integration/support/migrated-data-source.js';
+import { useMigratedDataSource } from '../../support/database/integration/migrated-data-source.js';
 import {
   finish,
   insertAccount,

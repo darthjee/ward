@@ -6,7 +6,7 @@ import { Transaction } from '../../../../src/bank/entities/transaction.entity.js
 import { Transfer } from '../../../../src/bank/entities/transfer.entity.js';
 import { TransferCounterpartQuery } from '../../../../src/bank/transfers/transfer-counterpart.query.js';
 import type { OwnerScope } from '../../../../src/core/owner/owner-context.js';
-import { createTestDataSource, resetDatabase } from '../../../database/integration/test-data-source.js';
+import { createTestDataSource, resetDatabase } from '../../../support/database/integration/test-data-source.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 const ALICE_ORG: OwnerScope = { kind: 'organization', organizationId: 1 };

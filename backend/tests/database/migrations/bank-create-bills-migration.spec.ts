@@ -1,6 +1,6 @@
 import type { Table } from 'typeorm';
 import { BankCreateBills20261108120023, BILL_PAYMENTS_DERIVED_KEY_SQL } from '../../../src/database/migrations/20261108120023-bank-create-bills.js';
-import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
+import { asQueryRunner, fakeQueryRunner } from '../../support/database/fake-query-runner.js';
 
 function createdTable(runner: ReturnType<typeof fakeQueryRunner>, index: number): Table {
   return runner.createTable.mock.calls[index][0] as Table;

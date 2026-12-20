@@ -1,5 +1,4 @@
 import type { DataSource } from 'typeorm';
-import { columnInfo, indexColumns } from './schema-inspection.js';
 import {
   ACCOUNTS,
   BILL_PAYMENTS,
@@ -9,8 +8,9 @@ import {
   insertPayment,
   insertTransaction,
   TRANSACTIONS,
-} from './support/bank-seed.js';
-import { useMigratedDataSource } from './support/migrated-data-source.js';
+} from '../../support/database/integration/bank-seed.js';
+import { useMigratedDataSource } from '../../support/database/integration/migrated-data-source.js';
+import { columnInfo, indexColumns } from '../../support/database/integration/schema-inspection.js';
 
 describe('bank schema (MySQL)', () => {
   const dataSource = useMigratedDataSource();

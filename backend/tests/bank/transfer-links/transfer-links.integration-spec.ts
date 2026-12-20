@@ -14,7 +14,7 @@ import { CounterpartTransactionResolver } from '../../../src/bank/transfer-links
 import { TransferLinkWriter } from '../../../src/bank/transfer-links/transfer-link.writer.js';
 import { TransferCounterpartQuery } from '../../../src/bank/transfers/transfer-counterpart.query.js';
 import { TransferPairWriter } from '../../../src/bank/transfers/transfer-pair.writer.js';
-import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
+import { createTestDataSource, resetDatabase } from '../../support/database/integration/test-data-source.js';
 
 const ALICE = { kind: 'user', userId: 1 } as const;
 const ROUNDS = 5;

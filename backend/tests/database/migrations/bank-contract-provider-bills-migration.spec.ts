@@ -5,7 +5,7 @@ import {
   DROP_SCHEDULE_SQL,
   SCHEDULE_COLUMNS,
 } from '../../../src/database/migrations/20261120120026-bank-contract-provider-bills.js';
-import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
+import { asQueryRunner, fakeQueryRunner } from '../../support/database/fake-query-runner.js';
 
 function sqls(runner: ReturnType<typeof fakeQueryRunner>): string[] {
   return runner.query.mock.calls.map(([sql]) => sql as string);
