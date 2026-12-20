@@ -1,6 +1,6 @@
 import type { DataSource } from 'typeorm';
-import { columnInfo, tableNames } from './schema-inspection.js';
-import { createTestDataSource, MIGRATIONS, resetDatabase } from './test-data-source.js';
+import { columnInfo, tableNames } from '../../support/database/integration/schema-inspection.js';
+import { createTestDataSource, MIGRATIONS, resetDatabase } from '../../support/database/integration/test-data-source.js';
 
 describe('migrations round trip (MySQL)', () => {
   let ds: DataSource;

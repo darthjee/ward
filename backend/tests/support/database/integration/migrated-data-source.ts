@@ -1,5 +1,5 @@
 import type { DataSource } from 'typeorm';
-import { createTestDataSource, resetDatabase } from '../test-data-source.js';
+import { createTestDataSource, resetDatabase } from './test-data-source.js';
 
 /**
  * Registers the standard migrated-database lifecycle on the enclosing `describe`: one data source

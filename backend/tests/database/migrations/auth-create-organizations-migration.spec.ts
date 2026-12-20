@@ -1,6 +1,6 @@
 import type { Table } from 'typeorm';
 import { AuthCreateOrganizations20261107120015 } from '../../../src/database/migrations/20261107120015-auth-create-organizations.js';
-import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
+import { asQueryRunner, fakeQueryRunner } from '../../support/database/fake-query-runner.js';
 
 function createdTables(runner: ReturnType<typeof fakeQueryRunner>): Table[] {
   return runner.createTable.mock.calls.map(([table]) => table as Table);

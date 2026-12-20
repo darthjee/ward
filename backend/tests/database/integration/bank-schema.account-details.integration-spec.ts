@@ -1,6 +1,5 @@
 import type { DataSource } from 'typeorm';
-import { columnInfo } from './schema-inspection.js';
-import { itBehavesLikeAnAccountDetailsTable } from './support/account-details-table.behavior.js';
+import { itBehavesLikeAnAccountDetailsTable } from '../../support/database/integration/account-details-table.behavior.js';
 import {
   DEBT_DETAILS,
   insertDebtDetails,
@@ -9,8 +8,9 @@ import {
   INVESTMENT_DETAILS,
   PROVIDER_EXPENSE_DETAILS,
   PROVIDER_SCHEDULE_COLUMNS,
-} from './support/bank-seed.js';
-import { useMigratedDataSource } from './support/migrated-data-source.js';
+} from '../../support/database/integration/bank-seed.js';
+import { useMigratedDataSource } from '../../support/database/integration/migrated-data-source.js';
+import { columnInfo } from '../../support/database/integration/schema-inspection.js';
 
 describe('bank schema (MySQL)', () => {
   const dataSource = useMigratedDataSource();

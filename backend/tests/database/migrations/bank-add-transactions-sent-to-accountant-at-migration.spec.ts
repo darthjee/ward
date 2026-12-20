@@ -1,6 +1,6 @@
 import type { TableColumn } from 'typeorm';
 import { BankAddTransactionsSentToAccountantAt20261108120021 } from '../../../src/database/migrations/20261108120021-bank-add-transactions-sent-to-accountant-at.js';
-import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
+import { asQueryRunner, fakeQueryRunner } from '../../support/database/fake-query-runner.js';
 
 describe('BankAddTransactionsSentToAccountantAt20261108120021', () => {
   const migration = new BankAddTransactionsSentToAccountantAt20261108120021();

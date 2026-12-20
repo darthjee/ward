@@ -1,7 +1,7 @@
 import type { DataSource } from 'typeorm';
-import { columnInfo, indexNames, tableNames } from './schema-inspection.js';
-import { createTestDataSource, resetDatabase, runMigrationsUpTo } from './test-data-source.js';
 import { AuthCreateOrganizations20261107120015 } from '../../../src/database/migrations/20261107120015-auth-create-organizations.js';
+import { columnInfo, indexNames, tableNames } from '../../support/database/integration/schema-inspection.js';
+import { createTestDataSource, resetDatabase, runMigrationsUpTo } from '../../support/database/integration/test-data-source.js';
 
 const ORGANIZATIONS = 'auth_organizations';
 const MEMBERSHIPS = 'auth_organization_memberships';

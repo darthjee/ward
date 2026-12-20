@@ -75,7 +75,7 @@ in-memory repositories.
 - `tests/auth/sessions/session.service/session.service.integration-spec.ts` and
   `tests/auth/sessions/token-rotation.integration-spec.ts` — the two MySQL-backed integration
   specs (`yarn test:integration`), which use the shared harness in
-  `tests/database/integration/`.
+  `tests/support/database/integration/`.
 - `tests/auth/admin/admin.service/admin.service.spec.ts` — unit specs, mocked repositories: `searchUsers`
   with/without a query, `generateRecoveryLink`/`sendRecoveryEmail` user-found/not-found paths,
   and the mail `sent`/`skipped`/throwing outcomes for `sendRecoveryEmail`.

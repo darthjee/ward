@@ -1,6 +1,6 @@
 import type { DataSource } from 'typeorm';
-import { columnInfo, insertUser } from './schema-inspection.js';
-import { createTestDataSource, resetDatabase, runMigrationsUpTo } from './test-data-source.js';
+import { columnInfo, insertUser } from '../../support/database/integration/schema-inspection.js';
+import { createTestDataSource, resetDatabase, runMigrationsUpTo } from '../../support/database/integration/test-data-source.js';
 
 const TABLE = 'auth_refresh_tokens';
 

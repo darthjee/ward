@@ -286,7 +286,7 @@ against a real MySQL:
   The connection comes only from `WARD_TEST_MYSQL_*` (never the dev
   `WARD_MYSQL_*` vars; the harness refuses to run without
   `WARD_TEST_MYSQL_NAME`, since it drops every table). The shared harness lives in
-  `tests/database/integration/`: `test-data-source.ts` (`createTestDataSource()` — retries for
+  `tests/support/database/integration/`: `test-data-source.ts` (`createTestDataSource()` — retries for
   up to ~60 s while MySQL boots —, `resetDatabase()`, `runMigrationsUpTo()`) and
   `schema-inspection.ts` (`INFORMATION_SCHEMA` helpers). Build the service under test directly
   with the real `Repository`s from the test `DataSource`. Write one for migrations (seed rows in
@@ -306,6 +306,6 @@ against a real MySQL:
   is the source name without its timestamp (for example `20261108120023-bank-create-bills.ts` is
   tested by `bank-create-bills-migration.spec.ts`). It is not split by module, because the source
   is not: the production glob `dist/database/migrations/[0-9]*.js` would skip sub-folders.
-- **`support/`:** `fake-query-runner.ts`, the `QueryRunner` double used by those specs.
-- **`integration/`:** the MySQL-backed schema and migration specs and the shared harness described
-  in the "Integration specs" bullet above.
+- **Support:** `tests/support/database/fake-query-runner.ts`, the `QueryRunner` double used by those specs.
+- **`integration/`:** the MySQL-backed schema and migration specs. The shared harness they use
+  lives in `tests/support/database/integration/` (see the "Integration specs" bullet above).
