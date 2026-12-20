@@ -2,7 +2,7 @@ import { BadRequestException, UnauthorizedException, UnprocessableEntityExceptio
 import { AccountService } from '../../../../src/auth/account/account.service.js';
 import { User, UserStatus } from '../../../../src/auth/entities/user.entity.js';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { AccountServiceSetup, setupAccountService } from '../../support/account-service-setup.js';
+import { AccountServiceSetup, setupAccountService } from '../../../support/auth/account-service-setup.js';
 
 describe('AccountService', () => {
   let userRepository: AccountServiceSetup['userRepository'];

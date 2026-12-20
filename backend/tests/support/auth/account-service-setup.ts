@@ -10,7 +10,7 @@ import { UserUpdateService } from '../../../src/auth/user-update.service.js';
 
 /**
  * The mocked `auth_users` repository: `save` echoes the entity and `update` reports one affected
- * row (unlike `repo-mock.test-support.ts`).
+ * row (unlike `repo-mock.ts`).
  */
 export type AccountUserRepoMock = {
   findOneBy: jest.Mock;

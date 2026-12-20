@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { expectValidationErrorBody } from '../../../support/auth/error-body.js';
 import {
   createOrganization,
   loginCookie,
@@ -6,8 +7,7 @@ import {
   SETUP_TIMEOUT_MS,
   registerUser,
   useOrganizationTestApp,
-} from '../../organization.controller.e2e-test-support.js';
-import { expectValidationErrorBody } from '../../support/error-body.js';
+} from '../../../support/auth/organization.controller.e2e.js';
 
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 

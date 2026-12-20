@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { loginCookie, registerUser } from './support/auth-requests.js';
-import { buildAuthTestApp, type BuildAuthTestAppResult } from './support/build-auth-test-app.js';
+import { loginCookie, registerUser } from './auth-requests.js';
+import { buildAuthTestApp, type BuildAuthTestAppResult } from './build-auth-test-app.js';
 
 export { loginCookie, registerUser };
 

@@ -10,7 +10,7 @@ import {
   fillCreateLimit,
   login,
   useTestApp,
-} from '../../authorization-request.controller.e2e-test-support.js';
+} from '../../../support/auth/authorization-request.controller.e2e.js';
 
 describe('AuthorizationRequestController (e2e)', () => {
   const ctx = useTestApp();

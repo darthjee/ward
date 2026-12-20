@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { expectValidationErrorBody } from '../../../support/auth/error-body.js';
 import {
   createOrganization,
   loginCookie,
@@ -8,8 +9,7 @@ import {
   renameOrganization,
   showOrganization,
   useOrganizationTestApp,
-} from '../../organization.controller.e2e-test-support.js';
-import { expectValidationErrorBody } from '../../support/error-body.js';
+} from '../../../support/auth/organization.controller.e2e.js';
 
 describe('OrganizationController (e2e) — reading and renaming', () => {
   // One app per file (bcrypt-heavy setup): darthjee owns Family (1) and Work (3), leia owns

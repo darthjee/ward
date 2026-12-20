@@ -3,7 +3,7 @@ import {
   expectBothCreateCountsComputed,
   sha256,
   useAuthorizationRequestServiceContext,
-} from '../../support/authorization-request.service.test-support.js';
+} from '../../../support/auth/authorization-request.service.js';
 
 describe('AuthorizationRequestService', () => {
   const ctx = useAuthorizationRequestServiceContext();

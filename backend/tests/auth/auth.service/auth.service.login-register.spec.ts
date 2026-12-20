@@ -8,7 +8,7 @@ import bcrypt from 'bcryptjs';
 import { USER_DENIED_MESSAGE } from '../../../src/auth/auth.service.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
-import { setupAuthService } from '../support/auth-service-setup.js';
+import { setupAuthService } from '../../support/auth/auth-service-setup.js';
 
 describe('AuthService', () => {
   let service: ReturnType<typeof setupAuthService>['service'];

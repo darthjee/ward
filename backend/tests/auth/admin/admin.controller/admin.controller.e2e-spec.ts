@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { ErrorCodes } from '../../../../src/core/http/error-codes.js';
-import { loginCookie, registerUser, useTestApp } from '../../auth.controller.e2e-test-support.js';
-import { expectErrorBody } from '../../support/error-body.js';
+import { loginCookie, registerUser, useTestApp } from '../../../support/auth/auth.controller.e2e.js';
+import { expectErrorBody } from '../../../support/auth/error-body.js';
 
 describe('AdminController (e2e)', () => {
   const ctx = useTestApp({ adminGuard: true, registerDefaultUser: false });

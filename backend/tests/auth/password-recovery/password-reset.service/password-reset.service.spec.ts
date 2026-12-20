@@ -3,8 +3,8 @@ import bcrypt from 'bcryptjs';
 import { PasswordResetToken } from '../../../../src/auth/entities/password-reset-token.entity.js';
 import { User, UserStatus } from '../../../../src/auth/entities/user.entity.js';
 import { PasswordResetService } from '../../../../src/auth/password-recovery/password-reset.service.js';
-import { RepoMock } from '../../repo-mock.test-support.js';
-import { setupPasswordResetService } from '../../support/password-reset-service-setup.js';
+import { setupPasswordResetService } from '../../../support/auth/password-reset-service-setup.js';
+import { RepoMock } from '../../../support/auth/repo-mock.js';
 
 describe('PasswordResetService', () => {
   let userRepository: RepoMock<User>;

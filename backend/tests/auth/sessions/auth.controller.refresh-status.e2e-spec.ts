@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { loginAs, useTestApp } from '../auth.controller.e2e-test-support.js';
+import { loginAs, useTestApp } from '../../support/auth/auth.controller.e2e.js';
 
 describe('AuthController (e2e)', () => {
   const ctx = useTestApp();

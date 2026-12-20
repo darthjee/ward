@@ -1,8 +1,8 @@
 import request from 'supertest';
 import { UserStatus } from '../../../../src/auth/entities/user.entity.js';
-import { loginCookie } from '../../auth.controller.e2e-test-support.js';
-import { useAdminReviewApp } from '../../support/admin-review-e2e.js';
-import { expectValidationErrorBody } from '../../support/error-body.js';
+import { useAdminReviewApp } from '../../../support/auth/admin-review-e2e.js';
+import { loginCookie } from '../../../support/auth/auth.controller.e2e.js';
+import { expectValidationErrorBody } from '../../../support/auth/error-body.js';
 
 describe('AdminController review (e2e)', () => {
   const ctx = useAdminReviewApp();
