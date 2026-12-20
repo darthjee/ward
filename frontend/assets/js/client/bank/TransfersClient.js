@@ -1,4 +1,4 @@
-import ApiClient from './ApiClient.js';
+import ApiClient from '../ApiClient.js';
 import { accountPath, whitelist } from './accountBodies.js';
 
 /** The only keys a transfer creation may send (the source account is in the path). */

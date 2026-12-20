@@ -2,7 +2,7 @@ import React from 'react';
 import useRecurringBills, {
   loadRecurringBills,
 } from '../../../../../../../../../assets/js/components/resources/bank/providers/common/hooks/useRecurringBills.js';
-import ProviderBillsClient from '../../../../../../../../../assets/js/client/ProviderBillsClient.js';
+import ProviderBillsClient from '../../../../../../../../../assets/js/client/bank/ProviderBillsClient.js';
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';

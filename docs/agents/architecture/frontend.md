@@ -51,7 +51,7 @@ frontend/assets/js/
                                #   currencies.js, CurrencySelect, BankPagination, pageQuery.js,
                                #   dates.js, bankErrors.js, BankErrorAlert, ConfirmModal
         common/reconciliation/ #   reconcile mode, statements history, cleared marker and
-                               #   warning badge (ReconciliationsClient in client/)
+                               #   warning badge (ReconciliationsClient in client/bank/)
         accounts/pages/        #   BankAccountList, BankAccountDetail (+ ledger),
                                #   BankAccountNew, BankAccountEdit (+ controllers/, helpers/,
                                #   hooks/)
@@ -60,8 +60,11 @@ frontend/assets/js/
       admin/pages/             # AdminUsers.jsx (search, status filter, approve/deny via
                                #   users/ApproveUserButton.jsx, users/DenyUserButton.jsx),
                                #   AdminUserEdit.jsx
-  client/                      # ApiClient, ApiError, BankClient, AccountantClient,
-                                #   BillsClient (the bank clients are context-aware),
+  client/                      # ApiClient, ApiError,
+                                #   bank/ (BankClient, accountBodies, TypedAccountsClient,
+                                #   TransfersClient, ReconciliationsClient, AccountantClient,
+                                #   BillsClient, ProviderBillsClient, CalendarClient; the
+                                #   bank clients are context-aware),
                                 #   auth/ (AccountsClient, AdminClient, AuthSession,
                                 #   AuthStatus, OrganizationsClient),
                                 #   events/ (AuthEvents, LoginModalEvents,

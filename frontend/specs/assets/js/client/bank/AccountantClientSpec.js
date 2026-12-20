@@ -1,5 +1,5 @@
-import AccountantClient from '../../../../assets/js/client/AccountantClient.js';
-import { fetchSequence } from '../../../support/fetchSequence.js';
+import AccountantClient from '../../../../../assets/js/client/bank/AccountantClient.js';
+import { fetchSequence } from '../../../../support/fetchSequence.js';
 
 const CONTEXTS = [
   ['Personal', { kind: 'personal' }, ''],

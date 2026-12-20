@@ -1,4 +1,4 @@
-import AccountantClient from '../../../../../../client/AccountantClient.js';
+import AccountantClient from '../../../../../../client/bank/AccountantClient.js';
 import { classifyError } from '../../../common/bankErrors.js';
 
 /**

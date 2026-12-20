@@ -1,6 +1,6 @@
-import TransfersClient from '../../../../assets/js/client/TransfersClient.js';
-import BankClient from '../../../../assets/js/client/BankClient.js';
-import { fetchSequence } from '../../../support/fetchSequence.js';
+import TransfersClient from '../../../../../assets/js/client/bank/TransfersClient.js';
+import BankClient from '../../../../../assets/js/client/bank/BankClient.js';
+import { fetchSequence } from '../../../../support/fetchSequence.js';
 
 const CONTEXTS = [
   ['Personal', { kind: 'personal' }, ''],

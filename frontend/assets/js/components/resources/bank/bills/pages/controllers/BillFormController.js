@@ -1,4 +1,4 @@
-import ProviderBillsClient from '../../../../../../client/ProviderBillsClient.js';
+import ProviderBillsClient from '../../../../../../client/bank/ProviderBillsClient.js';
 import { contextHash } from '../../../../../../utils/context/ownerContext.js';
 import { classifyError } from '../../../common/bankErrors.js';
 import { navigate } from '../../../common/currentHash.js';

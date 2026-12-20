@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import ProviderBillsClient from '../../../../../../client/ProviderBillsClient.js';
+import ProviderBillsClient from '../../../../../../client/bank/ProviderBillsClient.js';
 import { buildLoadEffect, runLoad } from '../../../common/runLoad.js';
 
 const ignore = () => undefined;

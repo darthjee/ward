@@ -1,8 +1,8 @@
 import BillHistoryController, {
   EMPTY_HISTORY,
 } from '../../../../../../../../../assets/js/components/resources/bank/common/bills/controllers/BillHistoryController.js';
-import BillsClient from '../../../../../../../../../assets/js/client/BillsClient.js';
-import ProviderBillsClient from '../../../../../../../../../assets/js/client/ProviderBillsClient.js';
+import BillsClient from '../../../../../../../../../assets/js/client/bank/BillsClient.js';
+import ProviderBillsClient from '../../../../../../../../../assets/js/client/bank/ProviderBillsClient.js';
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 

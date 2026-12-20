@@ -2,7 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ProviderShortcuts from '../../../../../../../../assets/js/components/resources/bank/providers/common/ProviderShortcuts.jsx';
 import AccountShortcuts from '../../../../../../../../assets/js/components/resources/bank/common/detail/AccountShortcuts.jsx';
-import ProviderBillsClient from '../../../../../../../../assets/js/client/ProviderBillsClient.js';
+import ProviderBillsClient from '../../../../../../../../assets/js/client/bank/ProviderBillsClient.js';
 import { renderedOutput } from '../../../../../../../support/renderedOutput.js';
 
 const CONTEXT = { kind: 'personal' };

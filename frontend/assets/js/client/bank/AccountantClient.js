@@ -1,5 +1,5 @@
-import ApiClient from './ApiClient.js';
-import { contextPath } from '../utils/context/ownerContext.js';
+import ApiClient from '../ApiClient.js';
+import { contextPath } from '../../utils/context/ownerContext.js';
 
 /**
  * Normalise the ids of a mark request into the only body key sent.

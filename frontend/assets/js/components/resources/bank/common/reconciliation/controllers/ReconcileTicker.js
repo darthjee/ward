@@ -1,4 +1,4 @@
-import BankClient from '../../../../../../client/BankClient.js';
+import BankClient from '../../../../../../client/bank/BankClient.js';
 import { eligibleIds, isTicked } from './eligibility.js';
 import { classifyReconciliationError } from './reconciliationErrors.js';
 

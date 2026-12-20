@@ -2,7 +2,7 @@ import AccountantHandoffController, {
   initialHandoff,
   rangeError,
 } from '../../../../../../../../../assets/js/components/resources/bank/providers/pages/controllers/AccountantHandoffController.js';
-import AccountantClient from '../../../../../../../../../assets/js/client/AccountantClient.js';
+import AccountantClient from '../../../../../../../../../assets/js/client/bank/AccountantClient.js';
 import Download from '../../../../../../../../../assets/js/components/resources/bank/common/download.js';
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';

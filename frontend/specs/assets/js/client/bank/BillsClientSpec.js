@@ -1,5 +1,5 @@
-import BillsClient, { BILL_FIELDS } from '../../../../assets/js/client/BillsClient.js';
-import { fetchSequence } from '../../../support/fetchSequence.js';
+import BillsClient, { BILL_FIELDS } from '../../../../../assets/js/client/bank/BillsClient.js';
+import { fetchSequence } from '../../../../support/fetchSequence.js';
 
 const CONTEXTS = [
   ['Personal', { kind: 'personal' }, ''],

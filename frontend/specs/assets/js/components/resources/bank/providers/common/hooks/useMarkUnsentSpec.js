@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import useMarkUnsent from '../../../../../../../../../assets/js/components/resources/bank/providers/common/hooks/useMarkUnsent.js';
-import AccountantClient from '../../../../../../../../../assets/js/client/AccountantClient.js';
+import AccountantClient from '../../../../../../../../../assets/js/client/bank/AccountantClient.js';
 
 function probe(deps) {
   let result;

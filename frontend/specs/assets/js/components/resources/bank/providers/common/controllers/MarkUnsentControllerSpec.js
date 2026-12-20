@@ -1,5 +1,5 @@
 import MarkUnsentController from '../../../../../../../../../assets/js/components/resources/bank/providers/common/controllers/MarkUnsentController.js';
-import AccountantClient from '../../../../../../../../../assets/js/client/AccountantClient.js';
+import AccountantClient from '../../../../../../../../../assets/js/client/bank/AccountantClient.js';
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 

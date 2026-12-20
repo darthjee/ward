@@ -1,5 +1,5 @@
-import BankClient from '../../../../assets/js/client/BankClient.js';
-import { fetchSequence } from '../../../support/fetchSequence.js';
+import BankClient from '../../../../../../assets/js/client/bank/BankClient.js';
+import { fetchSequence } from '../../../../../support/fetchSequence.js';
 
 const PERSONAL = { kind: 'personal' };
 const ORG = { kind: 'organization', orgId: 5 };

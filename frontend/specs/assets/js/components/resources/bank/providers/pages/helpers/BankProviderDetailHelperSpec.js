@@ -1,7 +1,7 @@
 import BankProviderDetailHelper from '../../../../../../../../../assets/js/components/resources/bank/providers/pages/helpers/BankProviderDetailHelper.jsx';
 import { initialLedgerForm } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/hooks/useLedgerForm.js';
 import { formatDate, localToday } from '../../../../../../../../../assets/js/components/resources/bank/common/dates.js';
-import ProviderBillsClient from '../../../../../../../../../assets/js/client/ProviderBillsClient.js';
+import ProviderBillsClient from '../../../../../../../../../assets/js/client/bank/ProviderBillsClient.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 
 const SENT_AT = '2026-03-02T15:00:00.000Z';

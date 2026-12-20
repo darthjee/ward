@@ -1,4 +1,4 @@
-import BankClient from '../../../../../../client/BankClient.js';
+import BankClient from '../../../../../../client/bank/BankClient.js';
 import { buildLoadEffect, runLoad } from '../../runLoad.js';
 
 /**
