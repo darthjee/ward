@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import BankClient from '../../../../../../client/BankClient.js';
+import BankClient from '../../../../../../client/bank/BankClient.js';
 import { classifyError } from '../../bankErrors.js';
 import { runLoad } from '../../runLoad.js';
 import { DESTINATION_GROUPS, eligibleDestinations, groupDestinations } from '../controllers/transferDestinations.js';

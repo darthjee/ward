@@ -1,7 +1,7 @@
 import StatementsHistoryController, {
   EMPTY_HISTORY,
 } from '../../../../../../../../../assets/js/components/resources/bank/common/reconciliation/controllers/StatementsHistoryController.js';
-import BankClient from '../../../../../../../../../assets/js/client/BankClient.js';
+import BankClient from '../../../../../../../../../assets/js/client/bank/BankClient.js';
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 

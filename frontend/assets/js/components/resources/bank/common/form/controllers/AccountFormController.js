@@ -1,4 +1,4 @@
-import BankClient from '../../../../../../client/BankClient.js';
+import BankClient from '../../../../../../client/bank/BankClient.js';
 import { contextHash } from '../../../../../../utils/context/ownerContext.js';
 import { classifyError } from '../../bankErrors.js';
 import { navigate } from '../../currentHash.js';

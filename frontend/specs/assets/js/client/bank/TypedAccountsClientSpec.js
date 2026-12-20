@@ -1,6 +1,6 @@
-import TypedAccountsClient from '../../../../assets/js/client/TypedAccountsClient.js';
-import BankClient from '../../../../assets/js/client/BankClient.js';
-import ApiClient from '../../../../assets/js/client/ApiClient.js';
+import TypedAccountsClient from '../../../../../assets/js/client/bank/TypedAccountsClient.js';
+import BankClient from '../../../../../assets/js/client/bank/BankClient.js';
+import ApiClient from '../../../../../assets/js/client/ApiClient.js';
 
 const CONTEXT = { kind: 'personal' };
 

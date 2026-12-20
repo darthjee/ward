@@ -1,6 +1,6 @@
-import ApiClient from './ApiClient.js';
+import ApiClient from '../ApiClient.js';
 import { accountPath, nestedBody } from './accountBodies.js';
-import { contextPath } from '../utils/context/ownerContext.js';
+import { contextPath } from '../../utils/context/ownerContext.js';
 
 const DEBT_FIELDS = [
   'interest_rate', 'interest_period', 'instalment_amount', 'instalment_frequency', 'due_day',

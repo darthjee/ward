@@ -1,6 +1,6 @@
-import BillsClient from '../../../../../../client/BillsClient.js';
-import ProviderBillsClient from '../../../../../../client/ProviderBillsClient.js';
-import CalendarClient, { SKIP_BODY, paymentBody } from '../../../../../../client/CalendarClient.js';
+import BillsClient from '../../../../../../client/bank/BillsClient.js';
+import ProviderBillsClient from '../../../../../../client/bank/ProviderBillsClient.js';
+import CalendarClient, { SKIP_BODY, paymentBody } from '../../../../../../client/bank/CalendarClient.js';
 import { classifyError } from '../../../common/bankErrors.js';
 import { payingAccountOptions } from '../../../common/form/controllers/scheduleFields.js';
 import { initialPayFields, validatePayFields } from '../payFields.js';

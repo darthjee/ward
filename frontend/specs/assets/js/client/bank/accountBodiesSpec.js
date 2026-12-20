@@ -1,6 +1,6 @@
 import {
   ACCOUNT_FIELDS, accountPath, nestedBody, whitelist,
-} from '../../../../assets/js/client/accountBodies.js';
+} from '../../../../../assets/js/client/bank/accountBodies.js';
 
 describe('accountBodies', () => {
   describe('whitelist', () => {

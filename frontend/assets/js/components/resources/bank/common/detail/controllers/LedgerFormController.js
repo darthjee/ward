@@ -1,4 +1,4 @@
-import BankClient from '../../../../../../client/BankClient.js';
+import BankClient from '../../../../../../client/bank/BankClient.js';
 import { classifyError } from '../../bankErrors.js';
 import { transferErrorFor } from '../../transfers/controllers/transferErrors.js';
 import { validateLedgerValues } from './ledgerFormFields.js';

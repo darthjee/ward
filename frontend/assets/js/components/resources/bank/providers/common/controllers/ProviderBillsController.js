@@ -1,4 +1,4 @@
-import ProviderBillsClient from '../../../../../../client/ProviderBillsClient.js';
+import ProviderBillsClient from '../../../../../../client/bank/ProviderBillsClient.js';
 import { classifyError } from '../../../common/bankErrors.js';
 import { runLoad } from '../../../common/runLoad.js';
 import { BILL_PAID_MESSAGE } from '../../../bills/pages/controllers/BillFormController.js';

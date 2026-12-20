@@ -1,5 +1,5 @@
-import BankClient from '../../../../../../client/BankClient.js';
-import ProviderBillsClient from '../../../../../../client/ProviderBillsClient.js';
+import BankClient from '../../../../../../client/bank/BankClient.js';
+import ProviderBillsClient from '../../../../../../client/bank/ProviderBillsClient.js';
 import { buildLoadEffect, runLoad } from '../../../common/runLoad.js';
 import { findProvider, billFieldsFromBill } from './billFormFields.js';
 

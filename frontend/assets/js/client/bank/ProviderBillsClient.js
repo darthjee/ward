@@ -1,7 +1,7 @@
-import ApiClient from './ApiClient.js';
+import ApiClient from '../ApiClient.js';
 import { PAYMENT_FIELDS } from './CalendarClient.js';
 import { whitelist } from './accountBodies.js';
-import { contextPath } from '../utils/context/ownerContext.js';
+import { contextPath } from '../../utils/context/ownerContext.js';
 
 /** The only keys a provider-bill create / update may send (owner fields are never sent). */
 export const PROVIDER_BILL_FIELDS = [

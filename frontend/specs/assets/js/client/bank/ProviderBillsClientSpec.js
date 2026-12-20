@@ -1,5 +1,5 @@
-import ProviderBillsClient, { PROVIDER_BILL_FIELDS } from '../../../../assets/js/client/ProviderBillsClient.js';
-import { fetchSequence } from '../../../support/fetchSequence.js';
+import ProviderBillsClient, { PROVIDER_BILL_FIELDS } from '../../../../../assets/js/client/bank/ProviderBillsClient.js';
+import { fetchSequence } from '../../../../support/fetchSequence.js';
 
 const CONTEXTS = [
   ['Personal', { kind: 'personal' }, ''],

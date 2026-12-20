@@ -2,7 +2,7 @@ import ProviderBillsController, {
   EMPTY_BILLS, RECURRING_PAID_MESSAGE,
 } from '../../../../../../../../../assets/js/components/resources/bank/providers/common/controllers/ProviderBillsController.js';
 import { BILL_PAID_MESSAGE } from '../../../../../../../../../assets/js/components/resources/bank/bills/pages/controllers/BillFormController.js';
-import ProviderBillsClient from '../../../../../../../../../assets/js/client/ProviderBillsClient.js';
+import ProviderBillsClient from '../../../../../../../../../assets/js/client/bank/ProviderBillsClient.js';
 import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 

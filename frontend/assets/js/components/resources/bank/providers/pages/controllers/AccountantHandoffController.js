@@ -1,4 +1,4 @@
-import AccountantClient from '../../../../../../client/AccountantClient.js';
+import AccountantClient from '../../../../../../client/bank/AccountantClient.js';
 import Download from '../../../common/download.js';
 import { isSessionExpired } from '../../../../../../client/isSessionExpired.js';
 import { classifyError } from '../../../common/bankErrors.js';

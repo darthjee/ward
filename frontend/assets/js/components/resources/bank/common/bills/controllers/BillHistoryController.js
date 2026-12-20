@@ -1,5 +1,5 @@
-import BillsClient from '../../../../../../client/BillsClient.js';
-import ProviderBillsClient from '../../../../../../client/ProviderBillsClient.js';
+import BillsClient from '../../../../../../client/bank/BillsClient.js';
+import ProviderBillsClient from '../../../../../../client/bank/ProviderBillsClient.js';
 import { classifyError } from '../../bankErrors.js';
 import { runLoad } from '../../runLoad.js';
 

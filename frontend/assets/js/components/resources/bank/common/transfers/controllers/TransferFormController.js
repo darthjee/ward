@@ -1,4 +1,4 @@
-import BankClient from '../../../../../../client/BankClient.js';
+import BankClient from '../../../../../../client/bank/BankClient.js';
 import { parseAmount } from '../../amounts.js';
 import { classifyError } from '../../bankErrors.js';
 import { isAfterLocalToday, localToday } from '../../dates.js';

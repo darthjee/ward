@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import useUpdateValueForm from '../../../../../../../../../assets/js/components/resources/bank/investments/common/hooks/useUpdateValueForm.js';
-import BankClient from '../../../../../../../../../assets/js/client/BankClient.js';
+import BankClient from '../../../../../../../../../assets/js/client/bank/BankClient.js';
 import { initialLedgerForm } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/hooks/useLedgerForm.js';
 import { flushMicrotasks } from '../../../../../../../../support/flushMicrotasks.js';
 

@@ -1,6 +1,6 @@
-import ApiClient from './ApiClient.js';
+import ApiClient from '../ApiClient.js';
 import { whitelist } from './accountBodies.js';
-import { contextPath } from '../utils/context/ownerContext.js';
+import { contextPath } from '../../utils/context/ownerContext.js';
 
 /** The only keys a payment body may send. */
 export const PAYMENT_FIELDS = ['status', 'paid_on', 'amount', 'paying_account_id', 'record_charge'];

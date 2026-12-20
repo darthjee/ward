@@ -1,6 +1,6 @@
-import ReconciliationsClient from '../../../../assets/js/client/ReconciliationsClient.js';
-import BankClient from '../../../../assets/js/client/BankClient.js';
-import { fetchSequence } from '../../../support/fetchSequence.js';
+import ReconciliationsClient from '../../../../../assets/js/client/bank/ReconciliationsClient.js';
+import BankClient from '../../../../../assets/js/client/bank/BankClient.js';
+import { fetchSequence } from '../../../../support/fetchSequence.js';
 
 const CONTEXTS = [
   ['Personal', { kind: 'personal' }, ''],

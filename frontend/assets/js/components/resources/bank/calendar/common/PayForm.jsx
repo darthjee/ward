@@ -2,7 +2,7 @@ import AccountFormCheckbox from '../../common/form/AccountFormCheckbox.jsx';
 import AccountFormInput from '../../common/form/AccountFormInput.jsx';
 import AccountFormSelect from '../../common/form/AccountFormSelect.jsx';
 import { payingAccountOptions } from '../../common/form/controllers/scheduleFields.js';
-import { CHARGE_KINDS } from '../../../../../client/CalendarClient.js';
+import { CHARGE_KINDS } from '../../../../../client/bank/CalendarClient.js';
 
 /**
  * The fields of the Pay dialog: amount, paid on, paying account and, for provider-bill / bill

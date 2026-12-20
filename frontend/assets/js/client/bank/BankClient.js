@@ -1,9 +1,9 @@
-import ApiClient from './ApiClient.js';
+import ApiClient from '../ApiClient.js';
 import ReconciliationsClient from './ReconciliationsClient.js';
 import TransfersClient from './TransfersClient.js';
 import TypedAccountsClient from './TypedAccountsClient.js';
 import { ACCOUNT_FIELDS, accountPath, whitelist } from './accountBodies.js';
-import { contextPath } from '../utils/context/ownerContext.js';
+import { contextPath } from '../../utils/context/ownerContext.js';
 
 const TRANSACTION_FIELDS = ['date', 'amount', 'description', 'notes'];
 
