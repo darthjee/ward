@@ -157,6 +157,13 @@ Test files are exempt and may run setup code freely.
 - **Class files are PascalCase:** files that export a class (clients, controllers, helpers)
   match the class name (e.g. `AccountsClient.js` for `class AccountsClient`), and their specs
   follow suit (`AccountsClientSpec.js`). Non-class utility modules use camelCase.
+- **`client/` layout:** `frontend/assets/js/client/` holds one folder per area — `api/` (HTTP
+  core: `ApiClient`, `ApiError`, `isSessionExpired`, `pickDefined`), `auth/`, `bank/`, `events/`,
+  and one folder per future domain module (`client/<module>/<Name>Client.js`). The specs mirror
+  them under `frontend/specs/assets/js/client/`.
+- **Spec folders:** a source file with two or more specs gets a spec folder named after it
+  (e.g. `specs/assets/js/client/api/ApiClient/`); spec file names do not change. A source file
+  with a single spec gets no folder. Spec folders are only applied to `client/` so far.
 - See `architecture/frontend.md` for the full component architecture and conventions.
 
 ## Dependency Injection

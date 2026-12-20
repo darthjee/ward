@@ -1,6 +1,6 @@
 import LoginModalController from '../../../../../../../assets/js/components/common/loginModal/controllers/LoginModalController.js';
 import { USER_DENIED_MESSAGE } from '../../../../../../../assets/js/components/common/loginModal/controllers/LoginErrorMessages.js';
-import ApiError from '../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../assets/js/client/api/ApiError.js';
 import AuthEvents from '../../../../../../../assets/js/client/events/AuthEvents.js';
 import AuthSession from '../../../../../../../assets/js/client/auth/AuthSession.js';
 import LoginModalEvents from '../../../../../../../assets/js/client/events/LoginModalEvents.js';

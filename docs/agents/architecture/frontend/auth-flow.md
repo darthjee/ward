@@ -25,7 +25,7 @@ thin `localStorage` wrapper (`get`/`set`/`clear`/`isLoggedIn`) around a single k
 token itself is never touched by the frontend at all, since the backend sets it as an `httpOnly`
 cookie (see `docs/agents/modules/auth/jwt-refresh.md`).
 
-`client/ApiClient.js` recovers from a `401` before surfacing it to callers: it
+`client/api/ApiClient.js` recovers from a `401` before surfacing it to callers: it
 reads the stored refresh token, calls `POST /auth/refresh.json` directly (a plain internal
 request, not through `AccountsClient`, to avoid a circular import), persists the renewed
 `refreshToken`, and retries the original request exactly once. If there is no stored refresh

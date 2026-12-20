@@ -1,7 +1,7 @@
 import BankAccountsLoader, {
   buildBankAccountsLoadEffect,
 } from '../../../../../../../../../assets/js/components/resources/bank/common/list/controllers/BankAccountsLoader.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import { fetchSequence } from '../../../../../../../../support/fetchSequence.js';
 import { flushMicrotasks } from '../../../../../../../../support/flushMicrotasks.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';

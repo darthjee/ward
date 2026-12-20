@@ -5,7 +5,7 @@
 | Path | Purpose |
 |---|---|
 | `backend/` | Node.js/NestJS app, TypeScript + TypeORM/MySQL. The Auth, Mail and Bank modules exist; each domain module (`bank`, `protocol`, `car-performance`, `links`, …) gets its own folder under `src/` — see `docs/agents/product.md` |
-| `frontend/` | React 19 + Vite app — the login modal, device-authorization flow, hash routing, and `client/` HTTP layer already exist; each domain module adds its own `client/<Name>Client.js` and pages under `components/resources/<area>/pages/` |
+| `frontend/` | React 19 + Vite app — the login modal, device-authorization flow, hash routing, and `client/` HTTP layer already exist; each domain module adds its own `client/<module>/<Name>Client.js` and pages under `components/resources/<area>/pages/` |
 | `proxy/` | PHP Tent proxy config (`dev_configuration/`, `prod_configuration/`, `extension/`), plus `extension.exclude` (patterns left out when `upload_extension` deploys `extension/`) |
 | `dockerfiles/` | `base/` (one shared Dockerfile for all four `*-base` images) plus one directory per leaf image |
 | `docker_volumes/` | Bind-mount targets for local dev (gitignored contents) |

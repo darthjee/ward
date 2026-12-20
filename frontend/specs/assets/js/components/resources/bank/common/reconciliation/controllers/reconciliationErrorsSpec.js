@@ -1,4 +1,4 @@
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import BankErrorAlert from '../../../../../../../../../assets/js/components/resources/bank/common/BankErrorAlert.jsx';
 import {
   RECONCILIATION_MESSAGES, classifyReconciliationError,

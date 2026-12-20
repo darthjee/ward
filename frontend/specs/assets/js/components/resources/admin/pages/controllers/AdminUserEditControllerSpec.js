@@ -1,5 +1,5 @@
 import AdminUserEditController from '../../../../../../../../assets/js/components/resources/admin/pages/controllers/AdminUserEditController.js';
-import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../assets/js/client/api/ApiError.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../../support/fakeWindow.js';
 import { itBehavesLikeAnAccountEditFormController } from '../../../../../../../support/accountEditFormControllerExamples.js';
 

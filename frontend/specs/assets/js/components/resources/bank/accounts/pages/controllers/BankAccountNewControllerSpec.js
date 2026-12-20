@@ -1,5 +1,5 @@
 import BankAccountNewController from '../../../../../../../../../assets/js/components/resources/bank/accounts/pages/controllers/BankAccountNewController.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 
 const FIELDS = {

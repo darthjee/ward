@@ -26,7 +26,7 @@ function storage() {
 /**
  * Thin wrapper around the single `localStorage` key holding the current refresh token. No
  * React/DOM dependency beyond `localStorage` itself — a plain object module, matching
- * {@link module:client/ApiClient}'s style.
+ * {@link module:client/api/ApiClient}'s style.
  */
 const AuthSession = {
   /**

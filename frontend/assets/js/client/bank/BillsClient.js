@@ -1,4 +1,4 @@
-import ApiClient from '../ApiClient.js';
+import ApiClient from '../api/ApiClient.js';
 import { whitelist } from './accountBodies.js';
 import { contextPath } from '../../utils/context/ownerContext.js';
 

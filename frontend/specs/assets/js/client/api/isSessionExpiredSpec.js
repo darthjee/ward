@@ -1,5 +1,5 @@
-import ApiError from '../../../../assets/js/client/ApiError.js';
-import isSessionExpired from '../../../../assets/js/client/isSessionExpired.js';
+import ApiError from '../../../../../assets/js/client/api/ApiError.js';
+import isSessionExpired from '../../../../../assets/js/client/api/isSessionExpired.js';
 
 describe('isSessionExpired', () => {
   it('is true for an ApiError marked as session expired', () => {

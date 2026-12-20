@@ -1,6 +1,6 @@
 import AccountantClient from '../../../../../../client/bank/AccountantClient.js';
 import Download from '../../../common/download.js';
-import { isSessionExpired } from '../../../../../../client/isSessionExpired.js';
+import { isSessionExpired } from '../../../../../../client/api/isSessionExpired.js';
 import { classifyError } from '../../../common/bankErrors.js';
 import { lastFullMonth } from '../../../common/dates.js';
 import { runLoad } from '../../../common/runLoad.js';

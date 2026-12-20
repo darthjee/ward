@@ -1,6 +1,6 @@
-import ApiClient from '../../../../assets/js/client/ApiClient.js';
-import PermissionEvents from '../../../../assets/js/client/events/PermissionEvents.js';
-import { fetchSequence } from '../../../support/fetchSequence.js';
+import ApiClient from '../../../../../../assets/js/client/api/ApiClient.js';
+import PermissionEvents from '../../../../../../assets/js/client/events/PermissionEvents.js';
+import { fetchSequence } from '../../../../../support/fetchSequence.js';
 
 describe('ApiClient error extras', () => {
   let originalFetch;

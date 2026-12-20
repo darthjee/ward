@@ -1,5 +1,5 @@
 import BankAccountDetailController from '../../../../../../../../../assets/js/components/resources/bank/common/detail/controllers/BankAccountDetailController.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import linkedRow from '../../../../../../../../support/linkedRow.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 

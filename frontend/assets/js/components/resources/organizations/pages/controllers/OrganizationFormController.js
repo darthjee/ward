@@ -1,4 +1,4 @@
-import { isSessionExpired } from '../../../../../client/isSessionExpired.js';
+import { isSessionExpired } from '../../../../../client/api/isSessionExpired.js';
 import OrganizationsClient from '../../../../../client/auth/OrganizationsClient.js';
 import { landingFor, organizationContext } from '../../../../../utils/context/ownerContext.js';
 import { validateOrganizationName } from '../../../../../utils/validation/fieldValidators.js';

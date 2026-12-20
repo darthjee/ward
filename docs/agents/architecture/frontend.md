@@ -3,7 +3,7 @@
 React 19 + Vite, built and tested the same way regardless of backend language. Hash-based
 routing, a `client/` HTTP layer, and a login/register/device-authorization modal already exist
 (see [Auth flow](frontend/auth-flow.md)). Each backend domain module gets a matching
-`client/<Name>Client.js` and its own pages under `components/resources/<area>/pages/`.
+`client/<module>/<Name>Client.js` and its own pages under `components/resources/<area>/pages/`.
 
 ## Stack
 
@@ -60,7 +60,8 @@ frontend/assets/js/
       admin/pages/             # AdminUsers.jsx (search, status filter, approve/deny via
                                #   users/ApproveUserButton.jsx, users/DenyUserButton.jsx),
                                #   AdminUserEdit.jsx
-  client/                      # ApiClient, ApiError,
+  client/                      # api/ (ApiClient, ApiError, isSessionExpired, pickDefined —
+                                #   drops undefined keys from request bodies),
                                 #   bank/ (BankClient, accountBodies, TypedAccountsClient,
                                 #   TransfersClient, ReconciliationsClient, AccountantClient,
                                 #   BillsClient, ProviderBillsClient, CalendarClient; the
@@ -68,8 +69,7 @@ frontend/assets/js/
                                 #   auth/ (AccountsClient, AdminClient, AuthSession,
                                 #   AuthStatus, OrganizationsClient),
                                 #   events/ (AuthEvents, LoginModalEvents,
-                                #   PermissionEvents (403 → role refresh)),
-                                #   pickDefined.js (drops undefined keys from request bodies)
+                                #   PermissionEvents (403 → role refresh))
   utils/
     routing/                   # Router, Route, HashRouteResolver, routes.js (route tables
                                #   + SECTIONS_CONTEXT), sectionTarget.js (switch target),
@@ -81,6 +81,8 @@ frontend/assets/js/
     validation/                # fieldValidators, formValidators (shared client-side form rules)
 
 frontend/specs/                # mirrors assets/js/ above, one spec per source file
+                               #   (a source file with 2+ specs gets a spec folder, see
+                               #   contributing.md)
   support/jsx-loader.mjs
 ```
 

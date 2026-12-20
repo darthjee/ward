@@ -1,4 +1,4 @@
-import pickDefined from '../../../../assets/js/client/pickDefined.js';
+import pickDefined from '../../../../../assets/js/client/api/pickDefined.js';
 
 describe('pickDefined', () => {
   it('omits keys whose value is undefined', () => {

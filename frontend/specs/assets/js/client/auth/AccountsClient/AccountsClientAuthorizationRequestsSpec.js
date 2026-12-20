@@ -1,5 +1,5 @@
 import AccountsClient from '../../../../../../assets/js/client/auth/AccountsClient.js';
-import ApiClient from '../../../../../../assets/js/client/ApiClient.js';
+import ApiClient from '../../../../../../assets/js/client/api/ApiClient.js';
 import AuthSession from '../../../../../../assets/js/client/auth/AuthSession.js';
 
 describe('AccountsClient authorization requests', () => {

@@ -1,5 +1,5 @@
-import ApiClient from '../ApiClient.js';
-import pickDefined from '../pickDefined.js';
+import ApiClient from '../api/ApiClient.js';
+import pickDefined from '../api/pickDefined.js';
 
 /**
  * HTTP client for admin-only requests (user lookup, approval review, recovery-link

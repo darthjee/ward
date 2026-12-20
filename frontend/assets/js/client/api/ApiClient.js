@@ -1,7 +1,7 @@
 import ApiError from './ApiError.js';
-import AuthSession from './auth/AuthSession.js';
-import LoginModalEvents from './events/LoginModalEvents.js';
-import PermissionEvents from './events/PermissionEvents.js';
+import AuthSession from '../auth/AuthSession.js';
+import LoginModalEvents from '../events/LoginModalEvents.js';
+import PermissionEvents from '../events/PermissionEvents.js';
 
 const REFRESH_PATH = '/auth/refresh.json';
 const FALLBACK_ERROR_MESSAGE = 'Request failed';

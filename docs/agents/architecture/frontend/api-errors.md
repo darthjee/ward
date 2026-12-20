@@ -4,7 +4,7 @@ Part of the [Frontend architecture](../frontend.md).
 
 ## API errors
 
-Any failure from `client/ApiClient.js` rejects with a `client/ApiError.js`, built from
+Any failure from `client/api/ApiClient.js` rejects with a `client/api/ApiError.js`, built from
 the backend's standard error body (`{ error: { code, message, details? }, statusCode, timestamp }`
 — see `architecture/backend.md`'s `## Error responses` section for the format and the
 status-to-code mapping):
@@ -18,7 +18,7 @@ status-to-code mapping):
 - `details` — `error.details`, the full list of validation messages; only present on validation
   failures, `undefined` otherwise.
 - `sessionExpired` — boolean, `false` by default; `true` only on the rejection `ApiClient` raises
-  after a failed session recovery (see [Auth flow](auth-flow.md)). The `client/isSessionExpired.js` helper
+  after a failed session recovery (see [Auth flow](auth-flow.md)). The `client/api/isSessionExpired.js` helper
   (`isSessionExpired(error)`) returns `true` only for an `ApiError` with this flag. Consumers
   use it, **not** `status === 401`, because a public-route `401` is a real error that must be
   shown.

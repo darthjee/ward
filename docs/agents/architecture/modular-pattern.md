@@ -201,7 +201,7 @@ Each module has a page at `docs/agents/modules/<name>.md` (sub-features or varia
    where they apply, and every route declares `@CachePolicy(...)` (see
    `architecture/caching.md`). Update `navi/` when a route is cacheable.
 8. **Tests.** Unit specs with `jest.fn()` doubles, e2e specs with overridden repository tokens.
-9. **Frontend.** `client/<Name>Client.js`, pages under `components/resources/<area>/pages/`,
+9. **Frontend.** `client/<module>/<Name>Client.js`, pages under `components/resources/<area>/pages/`,
    and mirrored specs under `frontend/specs/`.
 10. **Docs.** Module page (contract above), routes page + its entry in `backend/routes.md`, and
     updates to `architecture/backend.md`, this page's "Planned modules" table,

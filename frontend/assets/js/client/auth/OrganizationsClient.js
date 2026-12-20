@@ -1,4 +1,4 @@
-import ApiClient from '../ApiClient.js';
+import ApiClient from '../api/ApiClient.js';
 
 /**
  * HTTP client for the organization endpoints (`/orgs.json`, `/orgs/:orgId.json`).

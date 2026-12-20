@@ -23,7 +23,7 @@ URL is the frontend.
 
 2. **Opening a module.** The frontend's hash router renders the module's page
    (`components/resources/<area>/pages/`), whose controller calls the module's HTTP client
-   (`client/<Name>Client.js`, built on `ApiClient`).
+   (`client/<module>/<Name>Client.js`, built on `ApiClient`).
 
 3. **Request through Tent.** The client calls `/<module>/....json`. Tent either answers from
    its cache (cacheable `GET`s — see [API Caching](architecture/caching.md)) or forwards the

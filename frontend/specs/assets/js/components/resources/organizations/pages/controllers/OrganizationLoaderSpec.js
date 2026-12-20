@@ -2,7 +2,7 @@ import OrganizationLoader, {
   buildOrganizationLoadEffect,
 } from '../../../../../../../../assets/js/components/resources/organizations/pages/controllers/OrganizationLoader.js';
 import OrganizationsClient from '../../../../../../../../assets/js/client/auth/OrganizationsClient.js';
-import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../assets/js/client/api/ApiError.js';
 import sessionExpiredError from '../../../../../../../support/sessionExpiredError.js';
 
 const ORG = { id: 5, name: 'Acme', role: 'owner' };

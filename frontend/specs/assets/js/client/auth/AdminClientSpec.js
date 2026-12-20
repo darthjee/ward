@@ -1,5 +1,5 @@
 import AdminClient from '../../../../../assets/js/client/auth/AdminClient.js';
-import ApiClient from '../../../../../assets/js/client/ApiClient.js';
+import ApiClient from '../../../../../assets/js/client/api/ApiClient.js';
 
 describe('AdminClient', () => {
   describe('.searchUsers', () => {

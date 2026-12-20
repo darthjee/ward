@@ -1,5 +1,5 @@
 import CalendarClient, { paymentBody, SKIP_BODY } from '../../../../../assets/js/client/bank/CalendarClient.js';
-import ApiError from '../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../assets/js/client/api/ApiError.js';
 import { fetchSequence } from '../../../../support/fetchSequence.js';
 
 const CONTEXTS = [

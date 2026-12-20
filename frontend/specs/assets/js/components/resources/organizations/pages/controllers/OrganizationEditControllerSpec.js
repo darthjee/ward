@@ -1,5 +1,5 @@
 import OrganizationEditController from '../../../../../../../../assets/js/components/resources/organizations/pages/controllers/OrganizationEditController.js';
-import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../assets/js/client/api/ApiError.js';
 
 describe('OrganizationEditController', () => {
   let deps;
