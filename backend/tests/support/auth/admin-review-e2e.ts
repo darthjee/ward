@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { loginCookie, registerUser, useTestApp } from '../auth.controller.e2e-test-support.js';
+import { loginCookie, registerUser, useTestApp } from './auth.controller.e2e.js';
 
 // App, seeding and helpers shared by the `AdminController review (e2e)` specs
 // (`admin.controller.review`, `admin.controller.review.approve`, `admin.controller.review.deny`).

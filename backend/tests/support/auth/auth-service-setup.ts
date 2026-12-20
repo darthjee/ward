@@ -5,7 +5,7 @@ import { User } from '../../../src/auth/entities/user.entity.js';
 import { PasswordResetService } from '../../../src/auth/password-recovery/password-reset.service.js';
 import { TokenService } from '../../../src/auth/sessions/token.service.js';
 import { UserApprovalConfig } from '../../../src/auth/user-approval.config.js';
-import { repoMock } from '../repo-mock.test-support.js';
+import { repoMock } from './repo-mock.js';
 
 export interface AuthServiceSetupOptions {
   /** Whether new accounts need approval (default: `false`, so they are stored as approved). */
