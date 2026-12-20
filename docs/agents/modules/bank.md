@@ -177,8 +177,8 @@ for an e2e spec, the controller or route it drives.
   in-memory doubles go to `support/in-memory/`; the shared harness and cross-concern helpers
   stay at the `support/` root.
 - **Integration specs:** the MySQL-backed specs (`*.integration-spec.ts`) live in the concern
-  folders, or in the source file's folder when it has one, like any other spec. They use the shared harness in `tests/database/integration/`
-  (`test-data-source.ts`, `support/migrated-data-source.ts`), and keep their Bank-only helpers
+  folders, or in the source file's folder when it has one, like any other spec. They use the shared harness in `tests/support/database/integration/`
+  (`test-data-source.ts`, `migrated-data-source.ts`), and keep their Bank-only helpers
   in `support/`. Only the schema and migration integration specs stay in
   `tests/database/integration/`.
 - **New folders:** create one only when the concern has no folder yet and the spec cannot stay
