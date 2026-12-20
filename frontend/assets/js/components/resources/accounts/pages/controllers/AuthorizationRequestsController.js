@@ -1,4 +1,4 @@
-import AccountsClient from '../../../../../client/AccountsClient.js';
+import AccountsClient from '../../../../../client/auth/AccountsClient.js';
 import { isSessionExpired } from '../../../../../client/isSessionExpired.js';
 
 /**

@@ -60,10 +60,10 @@ frontend/assets/js/
       admin/pages/             # AdminUsers.jsx (search, status filter, approve/deny via
                                #   users/ApproveUserButton.jsx, users/DenyUserButton.jsx),
                                #   AdminUserEdit.jsx
-  client/                      # AccountsClient, AdminClient, ApiClient, ApiError,
-                                #   OrganizationsClient, BankClient, AccountantClient,
+  client/                      # ApiClient, ApiError, BankClient, AccountantClient,
                                 #   BillsClient (the bank clients are context-aware),
-                                #   AuthSession, AuthStatus,
+                                #   auth/ (AccountsClient, AdminClient, AuthSession,
+                                #   AuthStatus, OrganizationsClient),
                                 #   events/ (AuthEvents, LoginModalEvents,
                                 #   PermissionEvents (403 → role refresh)),
                                 #   pickDefined.js (drops undefined keys from request bodies)

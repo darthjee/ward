@@ -1,7 +1,7 @@
 import HeaderController from '../../../../../../../assets/js/components/common/header/controllers/HeaderController.js';
-import AuthSession from '../../../../../../../assets/js/client/AuthSession.js';
+import AuthSession from '../../../../../../../assets/js/client/auth/AuthSession.js';
 import AuthEvents from '../../../../../../../assets/js/client/events/AuthEvents.js';
-import AuthStatus from '../../../../../../../assets/js/client/AuthStatus.js';
+import AuthStatus from '../../../../../../../assets/js/client/auth/AuthStatus.js';
 import LoginModalEvents from '../../../../../../../assets/js/client/events/LoginModalEvents.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../support/fakeWindow.js';
 

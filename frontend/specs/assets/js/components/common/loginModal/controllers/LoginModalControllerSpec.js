@@ -1,5 +1,5 @@
 import LoginModalController from '../../../../../../../assets/js/components/common/loginModal/controllers/LoginModalController.js';
-import AuthStatus from '../../../../../../../assets/js/client/AuthStatus.js';
+import AuthStatus from '../../../../../../../assets/js/client/auth/AuthStatus.js';
 import LoginModalEvents from '../../../../../../../assets/js/client/events/LoginModalEvents.js';
 import AuthorizationRequestPoller from '../../../../../../../assets/js/utils/polling/AuthorizationRequestPoller.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../support/fakeWindow.js';

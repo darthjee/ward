@@ -1,5 +1,5 @@
 import { isSessionExpired } from '../../../../../client/isSessionExpired.js';
-import OrganizationsClient from '../../../../../client/OrganizationsClient.js';
+import OrganizationsClient from '../../../../../client/auth/OrganizationsClient.js';
 
 /**
  * Loads one organization for the overview and edit pages.

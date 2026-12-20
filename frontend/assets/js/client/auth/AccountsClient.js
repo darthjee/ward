@@ -1,6 +1,6 @@
-import ApiClient from './ApiClient.js';
+import ApiClient from '../ApiClient.js';
 import AuthSession from './AuthSession.js';
-import pickDefined from './pickDefined.js';
+import pickDefined from '../pickDefined.js';
 
 /**
  * `ApiClient` options for the backend's `@Public()` routes: a `401` there is a real error to

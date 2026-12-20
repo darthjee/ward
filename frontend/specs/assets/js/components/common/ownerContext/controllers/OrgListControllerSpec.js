@@ -3,7 +3,7 @@ import OrgListController, {
   buildOrgListEffect,
 } from '../../../../../../../assets/js/components/common/ownerContext/controllers/OrgListController.js';
 import AuthEvents from '../../../../../../../assets/js/client/events/AuthEvents.js';
-import OrganizationsClient from '../../../../../../../assets/js/client/OrganizationsClient.js';
+import OrganizationsClient from '../../../../../../../assets/js/client/auth/OrganizationsClient.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../support/fakeWindow.js';
 import sessionExpiredError from '../../../../../../support/sessionExpiredError.js';
 

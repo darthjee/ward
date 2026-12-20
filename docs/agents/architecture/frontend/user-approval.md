@@ -10,7 +10,7 @@ The frontend side of [User approval](../../modules/auth/user-approval.md):
   userId = null)`; the event `detail` carries `pending` and `userId` (set only when logged in). While pending, `loggedIn` and `isAdmin` are `false`, and
   the header (`HeaderHelper`) renders **no auth links at all** (neither Login nor the logged-in
   menu); Log out is reachable from the awaiting-approval view.
-- **`client/AuthStatus.js`**: `AuthStatus.refresh(client = AccountsClient)` is the single place
+- **`client/auth/AuthStatus.js`**: `AuthStatus.refresh(client = AccountsClient)` is the single place
   that reads the stored refresh token, calls `status.json` and emits the result. Every re-check
   (header mount, after login/register, the awaiting-approval view) goes through it:
 

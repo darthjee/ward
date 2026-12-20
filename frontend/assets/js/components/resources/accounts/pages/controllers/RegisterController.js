@@ -1,5 +1,5 @@
-import AccountsClient from '../../../../../client/AccountsClient.js';
-import AuthStatus from '../../../../../client/AuthStatus.js';
+import AccountsClient from '../../../../../client/auth/AccountsClient.js';
+import AuthStatus from '../../../../../client/auth/AuthStatus.js';
 import { validateRegistration } from '../../../../../utils/validation/formValidators.js';
 import { redirectHome } from '../../../../../utils/routing/redirects.js';
 

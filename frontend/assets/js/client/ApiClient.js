@@ -1,5 +1,5 @@
 import ApiError from './ApiError.js';
-import AuthSession from './AuthSession.js';
+import AuthSession from './auth/AuthSession.js';
 import LoginModalEvents from './events/LoginModalEvents.js';
 import PermissionEvents from './events/PermissionEvents.js';
 
