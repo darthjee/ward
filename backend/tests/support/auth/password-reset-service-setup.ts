@@ -1,9 +1,9 @@
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { repoMock } from './repo-mock.js';
 import { PasswordResetToken } from '../../../src/auth/entities/password-reset-token.entity.js';
 import { User } from '../../../src/auth/entities/user.entity.js';
 import { PasswordResetService } from '../../../src/auth/password-recovery/password-reset.service.js';
-import { repoMock } from './repo-mock.js';
 
 // Setup shared by the `PasswordResetService` unit specs (`password-reset.service`,
 // `password-reset.service.recover`).

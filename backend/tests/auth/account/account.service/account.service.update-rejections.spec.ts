@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, HttpException } from '@nestjs/common';
 import { AccountService } from '../../../../src/auth/account/account.service.js';
 import { LockedException } from '../../../../src/core/http/locked.exception.js';
-import { AccountServiceSetup, setupAccountService } from '../../support/account-service-setup.js';
+import { AccountServiceSetup, setupAccountService } from '../../../support/auth/account-service-setup.js';
 
 describe('AccountService', () => {
   let userRepository: AccountServiceSetup['userRepository'];

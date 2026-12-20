@@ -2,10 +2,10 @@ import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
 import { ErrorCodes } from '../../../src/core/http/error-codes.js';
-import { loginAs, registerUser, useTestApp } from '../auth.controller.e2e-test-support.js';
-import { createAuthorizationRequest } from '../authorization-request.controller.e2e-test-support.js';
-import { buildAuthTestApp } from '../support/build-auth-test-app.js';
-import { expectErrorBody } from '../support/error-body.js';
+import { loginAs, registerUser, useTestApp } from '../../support/auth/auth.controller.e2e.js';
+import { createAuthorizationRequest } from '../../support/auth/authorization-request.controller.e2e.js';
+import { buildAuthTestApp } from '../../support/auth/build-auth-test-app.js';
+import { expectErrorBody } from '../../support/auth/error-body.js';
 
 const INVALID = { status: 401, code: ErrorCodes.UNAUTHORIZED, message: 'Invalid or expired access token' };
 const USER_KEYS = ['email', 'id', 'isAdmin', 'username'];

@@ -2,7 +2,7 @@ import { UnauthorizedException } from '@nestjs/common';
 import { IsNull } from 'typeorm';
 import { RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { setupAuthService } from '../support/auth-service-setup.js';
+import { setupAuthService } from '../../support/auth/auth-service-setup.js';
 
 describe('AuthService', () => {
   let service: ReturnType<typeof setupAuthService>['service'];

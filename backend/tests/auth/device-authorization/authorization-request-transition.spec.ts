@@ -1,5 +1,5 @@
 import { transitionRequest } from '../../../src/auth/device-authorization/authorization-request-transition.js';
-import { queryBuilderMock } from '../support/authorization-request.service.test-support.js';
+import { queryBuilderMock } from '../../support/auth/authorization-request.service.js';
 
 describe('transitionRequest', () => {
   function repositoryReturning(executeResult: { affected?: number }): {
