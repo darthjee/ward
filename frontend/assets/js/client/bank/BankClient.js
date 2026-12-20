@@ -1,4 +1,4 @@
-import ApiClient from '../ApiClient.js';
+import ApiClient from '../api/ApiClient.js';
 import ReconciliationsClient from './ReconciliationsClient.js';
 import TransfersClient from './TransfersClient.js';
 import TypedAccountsClient from './TypedAccountsClient.js';

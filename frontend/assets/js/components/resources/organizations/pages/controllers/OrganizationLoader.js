@@ -1,4 +1,4 @@
-import { isSessionExpired } from '../../../../../client/isSessionExpired.js';
+import { isSessionExpired } from '../../../../../client/api/isSessionExpired.js';
 import OrganizationsClient from '../../../../../client/auth/OrganizationsClient.js';
 
 /**

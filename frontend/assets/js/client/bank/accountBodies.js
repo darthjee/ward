@@ -1,4 +1,4 @@
-import pickDefined from '../pickDefined.js';
+import pickDefined from '../api/pickDefined.js';
 import { contextPath } from '../../utils/context/ownerContext.js';
 
 /** The common account fields every account create / update may send. */

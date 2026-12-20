@@ -1,5 +1,5 @@
 import AccountsClient from '../../../../../client/auth/AccountsClient.js';
-import { isSessionExpired } from '../../../../../client/isSessionExpired.js';
+import { isSessionExpired } from '../../../../../client/api/isSessionExpired.js';
 import DisplayLocale from '../../../../../utils/locale/DisplayLocale.js';
 import AccountEditFormController from '../../../../common/forms/controllers/AccountEditFormController.js';
 

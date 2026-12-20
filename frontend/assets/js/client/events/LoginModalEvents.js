@@ -5,7 +5,7 @@ const LOGIN_MODAL_TOGGLE_EVENT = 'login-modal:toggle';
  * type so any component — the header, `ApiClient`'s session-expired handling, or otherwise,
  * present or future — can request the modal open or closed independently, with zero coupling
  * to whichever component/controller renders it. A plain object module, matching
- * {@link module:client/ApiClient}'s style.
+ * {@link module:client/api/ApiClient}'s style.
  */
 const LoginModalEvents = {
   /**

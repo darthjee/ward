@@ -4,7 +4,7 @@ const AUTH_CHANGED_EVENT = 'auth:changed';
  * Shared `window`-event bus for auth-state changes. Wraps a single `CustomEvent` type so any
  * component — the header or otherwise, present or future — can react to a login/logout
  * transition independently, with zero coupling to whichever component/controller triggered it.
- * A plain object module, matching {@link module:client/ApiClient}'s style.
+ * A plain object module, matching {@link module:client/api/ApiClient}'s style.
  */
 const AuthEvents = {
   /**

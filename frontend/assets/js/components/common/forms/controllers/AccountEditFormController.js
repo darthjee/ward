@@ -1,4 +1,4 @@
-import { isSessionExpired } from '../../../../client/isSessionExpired.js';
+import { isSessionExpired } from '../../../../client/api/isSessionExpired.js';
 import {
   validateEmail,
   validatePasswordLength,

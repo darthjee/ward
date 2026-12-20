@@ -1,4 +1,4 @@
-import ApiClient from '../ApiClient.js';
+import ApiClient from '../api/ApiClient.js';
 import { accountPath, whitelist } from './accountBodies.js';
 
 /** The only keys a statement start / edit may send (the account and status are never sent). */

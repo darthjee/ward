@@ -1,5 +1,5 @@
-import ApiError from '../../../../client/ApiError.js';
-import { isSessionExpired } from '../../../../client/isSessionExpired.js';
+import ApiError from '../../../../client/api/ApiError.js';
+import { isSessionExpired } from '../../../../client/api/isSessionExpired.js';
 import { PERMISSION_DENIED_MESSAGE } from '../../../common/PermissionDenied.jsx';
 
 /**

@@ -1,7 +1,7 @@
 const FORBIDDEN_EVENT = 'permission:forbidden';
 
 /**
- * Shared `window`-event bus for permission denials. {@link module:client/ApiClient} announces
+ * Shared `window`-event bus for permission denials. {@link module:client/api/ApiClient} announces
  * every `403 Forbidden` response here, so the owner context can refresh the caller's role
  * without any per-controller wiring. A plain object module, matching
  * {@link module:client/events/AuthEvents}'s style.

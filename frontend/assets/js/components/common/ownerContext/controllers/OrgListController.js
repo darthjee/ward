@@ -1,5 +1,5 @@
 import AuthEvents from '../../../../client/events/AuthEvents.js';
-import { isSessionExpired } from '../../../../client/isSessionExpired.js';
+import { isSessionExpired } from '../../../../client/api/isSessionExpired.js';
 import OrganizationsClient from '../../../../client/auth/OrganizationsClient.js';
 
 /** Org-list state of a logged-out session. */
