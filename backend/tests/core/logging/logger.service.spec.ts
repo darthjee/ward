@@ -3,7 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { LoggerService } from '../../../src/core/logging/logger.service.js';
 import { LoggingModule } from '../../../src/core/logging/logging.module.js';
-import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from '../support/console-spies.test-support.js';
+import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from '../../support/core/console-spies.js';
 
 /**
  * Builds a `ConfigService` double that returns `level` for

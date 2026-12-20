@@ -20,7 +20,7 @@ import { HttpExceptionFilter } from '../../../src/core/http/http-exception.filte
 import { LoggerService } from '../../../src/core/logging/logger.service.js';
 import { LoggingModule } from '../../../src/core/logging/logging.module.js';
 import { RequestContextMiddleware } from '../../../src/core/logging/request-context.middleware.js';
-import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from '../support/console-spies.test-support.js';
+import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from '../../support/core/console-spies.js';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
