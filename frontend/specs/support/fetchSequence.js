@@ -1,4 +1,4 @@
-import ApiError from '../../assets/js/client/ApiError.js';
+import ApiError from '../../assets/js/client/api/ApiError.js';
 import AuthSession from '../../assets/js/client/auth/AuthSession.js';
 import LoginModalEvents from '../../assets/js/client/events/LoginModalEvents.js';
 

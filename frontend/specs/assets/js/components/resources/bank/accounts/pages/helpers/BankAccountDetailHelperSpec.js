@@ -2,7 +2,7 @@ import BankAccountDetailHelper from '../../../../../../../../../assets/js/compon
 import { initialLedgerForm } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/hooks/useLedgerForm.js';
 import { classifyError } from '../../../../../../../../../assets/js/components/resources/bank/common/bankErrors.js';
 import ConfirmModal from '../../../../../../../../../assets/js/components/resources/bank/common/ConfirmModal.jsx';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 
 const ACCOUNT = {

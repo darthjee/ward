@@ -3,7 +3,7 @@ import BillHistoryController, {
 } from '../../../../../../../../../assets/js/components/resources/bank/common/bills/controllers/BillHistoryController.js';
 import BillsClient from '../../../../../../../../../assets/js/client/bank/BillsClient.js';
 import ProviderBillsClient from '../../../../../../../../../assets/js/client/bank/ProviderBillsClient.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 
 const CONTEXT = { kind: 'organization', orgId: 5 };

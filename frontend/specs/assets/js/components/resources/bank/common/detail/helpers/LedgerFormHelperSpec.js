@@ -1,7 +1,7 @@
 import LedgerFormHelper, { CLEARED_HINT } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/helpers/LedgerFormHelper.jsx';
 import { initialLedgerForm } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/hooks/useLedgerForm.js';
 import { classifyError } from '../../../../../../../../../assets/js/components/resources/bank/common/bankErrors.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import linkedRow from '../../../../../../../../support/linkedRow.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 

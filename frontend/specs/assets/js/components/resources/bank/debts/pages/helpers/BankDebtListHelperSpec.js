@@ -1,7 +1,7 @@
 import BankDebtListHelper from '../../../../../../../../../assets/js/components/resources/bank/debts/pages/helpers/BankDebtListHelper.jsx';
 import { formatMoney } from '../../../../../../../../../assets/js/components/resources/bank/common/amounts.js';
 import { classifyError } from '../../../../../../../../../assets/js/components/resources/bank/common/bankErrors.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 
 const PERSONAL = { kind: 'personal' };

@@ -4,7 +4,7 @@ import {
 } from '../../../../../../../../../assets/js/components/resources/bank/bills/pages/controllers/billFormLoad.js';
 import BankClient from '../../../../../../../../../assets/js/client/bank/BankClient.js';
 import ProviderBillsClient from '../../../../../../../../../assets/js/client/bank/ProviderBillsClient.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import { flushMicrotasks } from '../../../../../../../../support/flushMicrotasks.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 

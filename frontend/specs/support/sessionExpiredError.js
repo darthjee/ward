@@ -1,4 +1,4 @@
-import ApiError from '../../assets/js/client/ApiError.js';
+import ApiError from '../../assets/js/client/api/ApiError.js';
 
 /**
  * Build the error `ApiClient` rejects with when the session could not be recovered: the

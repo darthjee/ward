@@ -1,7 +1,7 @@
 import TransferLinkController, {
   GONE_MESSAGE, initialLinkPicker,
 } from '../../../../../../../../../assets/js/components/resources/bank/common/transfers/controllers/TransferLinkController.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 import linkedRow from '../../../../../../../../support/linkedRow.js';
 

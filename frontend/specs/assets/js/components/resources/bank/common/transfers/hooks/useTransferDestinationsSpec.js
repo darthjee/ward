@@ -3,7 +3,7 @@ import useTransferDestinations, {
   buildTransferDestinationsLoad, isEmpty,
 } from '../../../../../../../../../assets/js/components/resources/bank/common/transfers/hooks/useTransferDestinations.js';
 import BankClient from '../../../../../../../../../assets/js/client/bank/BankClient.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 import { flushMicrotasks } from '../../../../../../../../support/flushMicrotasks.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';

@@ -1,6 +1,6 @@
 import ReconcileTicker from '../../../../../../../../../assets/js/components/resources/bank/common/reconciliation/controllers/ReconcileTicker.js';
 import { INITIAL_RECONCILE } from '../../../../../../../../../assets/js/components/resources/bank/common/reconciliation/controllers/ReconcileController.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 
 const CONTEXT = { kind: 'organization', orgId: 5 };
 const ACCOUNT = {

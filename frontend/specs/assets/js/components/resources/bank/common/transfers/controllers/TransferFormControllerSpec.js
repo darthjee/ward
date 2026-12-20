@@ -2,7 +2,7 @@ import TransferFormController, {
   initialTransferForm, validateTransfer,
 } from '../../../../../../../../../assets/js/components/resources/bank/common/transfers/controllers/TransferFormController.js';
 import BankClient from '../../../../../../../../../assets/js/client/bank/BankClient.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import { PERMISSION_DENIED_MESSAGE } from '../../../../../../../../../assets/js/components/common/PermissionDenied.jsx';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 import { flushMicrotasks } from '../../../../../../../../support/flushMicrotasks.js';

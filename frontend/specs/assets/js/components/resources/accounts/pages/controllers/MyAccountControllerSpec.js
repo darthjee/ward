@@ -1,6 +1,6 @@
 import MyAccountController from '../../../../../../../../assets/js/components/resources/accounts/pages/controllers/MyAccountController.js';
 import DisplayLocale from '../../../../../../../../assets/js/utils/locale/DisplayLocale.js';
-import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../assets/js/client/api/ApiError.js';
 import sessionExpiredError from '../../../../../../../support/sessionExpiredError.js';
 import { itBehavesLikeAnAccountEditFormController } from '../../../../../../../support/accountEditFormControllerExamples.js';
 

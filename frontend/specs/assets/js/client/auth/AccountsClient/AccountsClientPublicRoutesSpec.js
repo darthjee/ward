@@ -1,6 +1,6 @@
 import AccountsClient from '../../../../../../assets/js/client/auth/AccountsClient.js';
-import ApiClient from '../../../../../../assets/js/client/ApiClient.js';
-import ApiError from '../../../../../../assets/js/client/ApiError.js';
+import ApiClient from '../../../../../../assets/js/client/api/ApiClient.js';
+import ApiError from '../../../../../../assets/js/client/api/ApiError.js';
 import AuthSession from '../../../../../../assets/js/client/auth/AuthSession.js';
 
 describe('AccountsClient public routes rejecting with a 401', () => {

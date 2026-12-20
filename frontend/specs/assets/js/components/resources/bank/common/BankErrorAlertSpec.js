@@ -1,7 +1,7 @@
 import React from 'react';
 import BankErrorAlert from '../../../../../../../assets/js/components/resources/bank/common/BankErrorAlert.jsx';
 import { classifyError } from '../../../../../../../assets/js/components/resources/bank/common/bankErrors.js';
-import ApiError from '../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../assets/js/client/api/ApiError.js';
 import { renderedOutput } from '../../../../../../support/renderedOutput.js';
 
 function render(props) {

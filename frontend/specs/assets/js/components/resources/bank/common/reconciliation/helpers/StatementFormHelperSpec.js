@@ -1,5 +1,5 @@
 import StatementFormHelper from '../../../../../../../../../assets/js/components/resources/bank/common/reconciliation/helpers/StatementFormHelper.jsx';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import { classifyReconciliationError } from '../../../../../../../../../assets/js/components/resources/bank/common/reconciliation/controllers/reconciliationErrors.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
 

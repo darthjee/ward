@@ -1,5 +1,5 @@
 import CalendarMonthController, { entriesByDay } from '../../../../../../../../../assets/js/components/resources/bank/calendar/pages/controllers/CalendarMonthController.js';
-import ApiError from '../../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 
 const CONTEXT = { kind: 'organization', orgId: 5 };
 

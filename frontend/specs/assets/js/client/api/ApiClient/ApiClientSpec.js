@@ -1,12 +1,12 @@
-import ApiClient from '../../../../assets/js/client/ApiClient.js';
-import ApiError from '../../../../assets/js/client/ApiError.js';
-import AuthSession from '../../../../assets/js/client/auth/AuthSession.js';
-import LoginModalEvents from '../../../../assets/js/client/events/LoginModalEvents.js';
-import PermissionEvents from '../../../../assets/js/client/events/PermissionEvents.js';
-import { installFakeWindow, uninstallFakeWindow } from '../../../support/fakeWindow.js';
+import ApiClient from '../../../../../../assets/js/client/api/ApiClient.js';
+import ApiError from '../../../../../../assets/js/client/api/ApiError.js';
+import AuthSession from '../../../../../../assets/js/client/auth/AuthSession.js';
+import LoginModalEvents from '../../../../../../assets/js/client/events/LoginModalEvents.js';
+import PermissionEvents from '../../../../../../assets/js/client/events/PermissionEvents.js';
+import { installFakeWindow, uninstallFakeWindow } from '../../../../../support/fakeWindow.js';
 import {
   expectSessionExpired, expectSessionExpiredRejection, fetchSequence, stubRefreshFlow,
-} from '../../../support/fetchSequence.js';
+} from '../../../../../support/fetchSequence.js';
 
 function errorBody(statusCode, code, message, details) {
   return { error: { code, message, details }, statusCode, timestamp: '2026-09-28T12:00:00.000Z' };
