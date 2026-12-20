@@ -1,5 +1,5 @@
-import { setupMailService } from '../support/mail-service-setup.js';
-import { enabledConfig, validParams } from '../support/mail.fixtures.js';
+import { setupMailService } from '../../support/mail/mail-service-setup.js';
+import { enabledConfig, validParams } from '../../support/mail/mail.fixtures.js';
 
 describe('MailService', () => {
   let deliver: jest.Mock;

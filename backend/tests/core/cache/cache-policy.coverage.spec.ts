@@ -12,7 +12,7 @@ import {
   routesOf,
   type ClassConstructor,
   type RouteEntry,
-} from '../support/route-discovery.js';
+} from '../../support/core/route-discovery.js';
 
 // Enforces `docs/agents/architecture/caching.md`: every route must declare a cache class via
 // `@CachePolicy()`, because under Tent's opt-in rule (`require_cache_header`) an undeclared
@@ -24,7 +24,7 @@ import {
 // invalidation (owner default, explicit paths, or none); owner-scoped routes keep the owner
 // default unless a handler overrides it, and no explicit declaration may emit `/` or `/orgs`.
 // The owner-scoped write-role check (`@MinOrgRole`) lives in `min-org-role.coverage.spec.ts`;
-// both share the route discovery in `support/route-discovery.ts`.
+// both share the route discovery in `support/core/route-discovery.ts`.
 
 // Controllers that are not owner-scoped but must still take bodies only through `@StrictBody()`.
 const STRICT_BODY_CONTROLLERS = ['OrganizationController'];

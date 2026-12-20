@@ -62,7 +62,8 @@ backend/src/
     └── templates/            # Filesystem email templates — subject.txt / body.txt / body.html per <name>/
 ```
 
-Specs and test support live in `backend/tests/<module>/`, mirroring the source tree — see
+Specs live in `backend/tests/<module>/`, mirroring the source tree, and test support lives in
+`backend/tests/support/<module>/` — see
 [Contributing](../contributing.md) for the placement rules. Jest only runs specs found under
 `tests/` (`testMatch`), while its `roots` still include `src` so that the coverage report lists
 source files no spec touches.

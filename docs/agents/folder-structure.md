@@ -35,7 +35,7 @@
 | `src/auth/` | Auth module, organizations included — see `docs/agents/modules/auth.md` |
 | `src/bank/` | Bank module (lazy): resident controllers and config, lazy `BankModule` services — see `docs/agents/modules/bank.md` |
 | `src/mail/` | Mail module — always-on, no routes/entities; filesystem email templates live under `mail/templates/` — see `docs/agents/modules/mail.md` |
-| `tests/` | Jest specs and test support, one folder per module (`tests/<module>/`), mirroring `src/`; not compiled into `dist/` nor shipped in the production image |
+| `tests/` | Jest specs, one folder per module (`tests/<module>/`), mirroring `src/`, and test support code in `tests/support/<module>/`; not compiled into `dist/` nor shipped in the production image |
 | `dist/` | Compiled build output (gitignored) |
 | `nest-cli.json`, `tsconfig.json`, `tsconfig.build.json`, `jest.config.mjs`, `jest.integration.config.mjs`, `package.json`, `eslint.config.mjs` | Tooling config |
 

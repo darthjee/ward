@@ -124,7 +124,7 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 The specs live in `backend/tests/mail/`. The three `mail.service*` specs live in
 `backend/tests/mail/mail.service/` (see the
 [contributing rule](../contributing.md#backend-backend)) and still share
-`backend/tests/mail/support/` (service setup + fixtures) and `new MailService(config,
+`backend/tests/support/mail/` (service setup + fixtures) and `new MailService(config,
 fakeMethods, fakeTemplates, logger)`.
 
 - `backend/tests/mail/mail.config.spec.ts` — unit specs for `buildMailConfig`: disabled/enabled

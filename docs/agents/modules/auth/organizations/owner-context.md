@@ -52,7 +52,7 @@ the check cannot be forgotten per route.
   every owner-scoped route that is not `GET` / `HEAD` must declare `@MinOrgRole` with a valid
   `OrgRole`, with no exemptions list. Discovery must find at least one such route and every
   known controller, and a fixture controller proves the check fails. The route discovery is
-  shared with `cache-policy.coverage.spec.ts` (`tests/core/support/route-discovery.ts`).
+  shared with `cache-policy.coverage.spec.ts` (`tests/support/core/route-discovery.ts`).
 - **Record-dependent check** — editing a **payment-generated transaction** (one referenced by a
   bill payment as its payment, withdrawal or charge transaction) needs `admin`, which a route
   decorator cannot express. `TransactionService#update` asks

@@ -8,7 +8,7 @@ import {
   READ_METHODS,
   routesOf,
   type RouteEntry,
-} from '../support/route-discovery.js';
+} from '../../support/core/route-discovery.js';
 
 // Keeps owner-scoped writes closed by default: every owner-scoped `POST`/`PATCH`/`PUT`/`DELETE`
 // handler must declare `@MinOrgRole(role)`, which `OwnerContextGuard` enforces right after the
