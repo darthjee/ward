@@ -1,6 +1,6 @@
 import type { DataSource } from 'typeorm';
-import { insertAccount, insertPayment } from './support/bank-seed.js';
-import { createTestDataSource, resetDatabase, runMigrationsUpTo } from './test-data-source.js';
+import { insertAccount, insertPayment } from '../../support/database/integration/bank-seed.js';
+import { createTestDataSource, resetDatabase, runMigrationsUpTo } from '../../support/database/integration/test-data-source.js';
 import { BankLinkBillPaymentTransfers20261205120029 } from '../../../src/database/migrations/20261205120029-bank-link-bill-payment-transfers.js';
 
 const OWNER = { userId: 1 };

@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { MIGRATIONS } from './test-data-source.js';
+import { MIGRATIONS } from '../../support/database/integration/test-data-source.js';
 
 describe('integration migration registry', () => {
   const migrationsDir = join(__dirname, '..', '..', '..', 'src', 'database', 'migrations');

@@ -3,7 +3,7 @@ import {
   BankCreateTransfers20261201120028,
   TRANSACTIONS_TRANSFER_SQL,
 } from '../../../src/database/migrations/20261201120028-bank-create-transfers.js';
-import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
+import { asQueryRunner, fakeQueryRunner } from '../../support/database/fake-query-runner.js';
 
 function sqls(runner: ReturnType<typeof fakeQueryRunner>): string[] {
   return runner.query.mock.calls.map((call) => call[0] as string);

@@ -5,7 +5,7 @@ import {
   LINK_PAIR_SQL,
   QUALIFYING_PAYMENTS_SQL,
 } from '../../../src/database/migrations/20261205120029-bank-link-bill-payment-transfers.js';
-import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
+import { asQueryRunner, fakeQueryRunner } from '../../support/database/fake-query-runner.js';
 
 describe('BankLinkBillPaymentTransfers20261205120029', () => {
   const migration = new BankLinkBillPaymentTransfers20261205120029();

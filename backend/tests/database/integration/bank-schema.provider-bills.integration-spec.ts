@@ -1,5 +1,5 @@
 import type { DataSource } from 'typeorm';
-import { columnInfo, indexColumns, tableNames } from './schema-inspection.js';
+import { columnInfo, indexColumns, tableNames } from '../../support/database/integration/schema-inspection.js';
 import {
   ACCOUNTS,
   BILL_PAYMENTS,
@@ -10,8 +10,8 @@ import {
   insertPayment,
   OLD_BILLS,
   PROVIDER_EXPENSE_DETAILS,
-} from './support/bank-seed.js';
-import { createTestDataSource, resetDatabase, runMigrationsUpTo } from './test-data-source.js';
+} from '../../support/database/integration/bank-seed.js';
+import { createTestDataSource, resetDatabase, runMigrationsUpTo } from '../../support/database/integration/test-data-source.js';
 import { ALTER_BILLS_SQL, BankExpandProviderBills20261117120025 } from '../../../src/database/migrations/20261117120025-bank-expand-provider-bills.js';
 import { BankContractProviderBills20261120120026 } from '../../../src/database/migrations/20261120120026-bank-contract-provider-bills.js';
 

@@ -1,5 +1,5 @@
 import type { DataSource } from 'typeorm';
-import { columnInfo, tableNames } from './schema-inspection.js';
+import { columnInfo, tableNames } from '../../support/database/integration/schema-inspection.js';
 import {
   ACCOUNTS,
   BILL_PAYMENTS,
@@ -12,8 +12,8 @@ import {
   RECONCILIATIONS,
   TRANSACTIONS,
   TRANSFERS,
-} from './support/bank-seed.js';
-import { useMigratedDataSource } from './support/migrated-data-source.js';
+} from '../../support/database/integration/bank-seed.js';
+import { useMigratedDataSource } from '../../support/database/integration/migrated-data-source.js';
 
 describe('bank schema (MySQL)', () => {
   const dataSource = useMigratedDataSource();

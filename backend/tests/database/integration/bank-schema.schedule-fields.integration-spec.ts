@@ -1,7 +1,7 @@
 import type { DataSource } from 'typeorm';
-import { columnInfo } from './schema-inspection.js';
-import { ACCOUNTS, DEBT_DETAILS, insertAccount } from './support/bank-seed.js';
-import { createTestDataSource, resetDatabase, runMigrationsUpTo } from './test-data-source.js';
+import { columnInfo } from '../../support/database/integration/schema-inspection.js';
+import { ACCOUNTS, DEBT_DETAILS, insertAccount } from '../../support/database/integration/bank-seed.js';
+import { createTestDataSource, resetDatabase, runMigrationsUpTo } from '../../support/database/integration/test-data-source.js';
 
 // The provider-level schedule was dropped by the contract migration: only debts keep these columns.
 const SCHEDULE_TABLES = [DEBT_DETAILS];

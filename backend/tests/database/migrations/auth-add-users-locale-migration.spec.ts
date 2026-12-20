@@ -1,6 +1,6 @@
 import type { TableColumn } from 'typeorm';
 import { AuthAddUsersLocale20261113120024 } from '../../../src/database/migrations/20261113120024-auth-add-users-locale.js';
-import { asQueryRunner, fakeQueryRunner } from '../support/fake-query-runner.js';
+import { asQueryRunner, fakeQueryRunner } from '../../support/database/fake-query-runner.js';
 
 describe('AuthAddUsersLocale20261113120024', () => {
   const migration = new AuthAddUsersLocale20261113120024();
