@@ -5,7 +5,7 @@ import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.j
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { LedgerQuery } from '../../../../src/bank/transactions/ledger.query.js';
 import type { OwnerScope } from '../../../../src/core/owner/owner-context.js';
-import { createTestDataSource, resetDatabase } from '../../../database/integration/test-data-source.js';
+import { createTestDataSource, resetDatabase } from '../../../support/database/integration/test-data-source.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
 const BOB: OwnerScope = { kind: 'user', userId: 2 };
