@@ -34,7 +34,7 @@ A provider holds N provider bills, each recurring or one-off.
 | [bank/ui/reconciliation.md](bank/ui/reconciliation.md) | The reconciliation UI: statement form, reconcile mode, history, markers and locks |
 | [bank/ui/providers-and-bills.md](bank/ui/providers-and-bills.md) | Providers, accountant hand-off, schedule fields and Bill history, Add / edit bill |
 | [bank/ui/calendar.md](bank/ui/calendar.md) | The Calendar page: list and month views, entries, Pay / Skip / Undo |
-| [Tests](#tests) | Layout of `backend/tests/bank/`: concern folders, placement rule, root, `support/` |
+| [Tests](#tests) | Layout of `backend/tests/bank/` (concern folders, placement rule, root) and `backend/tests/support/bank/` |
 
 The per-endpoint reference is [Routes — Bank](../backend/routes/bank.md).
 
@@ -165,21 +165,23 @@ for an e2e spec, the controller or route it drives.
   [general convention](../contributing.md#backend-backend).
 - **Root:** module-level and cross-concern specs stay at `backend/tests/bank/`: config, loader,
   lazy loading, settings, helpers, currency, ledger date, pagination, occurrences and org roles.
-  So do the shared fixtures `account.test-support.ts` and `bank-controllers.test-support.ts`.
-- **`support/`:** the shared e2e harness, fixtures and in-memory doubles, plus the helpers used
-  only by the MySQL-backed integration specs (`bill-payments-setup.ts`,
+  The shared fixtures `account.ts` and `bank-controllers.ts` are not specs: they live in
+  `backend/tests/support/bank/`.
+- **`tests/support/bank/`:** the shared e2e harness, fixtures and in-memory doubles, plus the
+  helpers used only by the MySQL-backed integration specs (`bill-payments-setup.ts`,
   `reconciliation-seed.ts`). It is split by concern into the sub-folders `account-types/`,
   `accountant/`, `accounts/`, `bills/`, `calendar/`, `provider-bills/`, `reconciliations/`,
   `transactions/`, `transfer-links/` and `transfers/`, plus `in-memory/` for the in-memory
-  doubles. Five files stay at the `support/` root: `bank-e2e.ts`, `build-bank-test-app.ts`,
-  `lock-states-e2e.ts`, `org-roles.fixtures.ts` and `owner-matrix.ts`. A helper that serves one
-  concern goes to `support/<concern>/`, even when another concern also imports it; the
-  in-memory doubles go to `support/in-memory/`; the shared harness and cross-concern helpers
-  stay at the `support/` root.
+  doubles. Seven files stay at its root: `account.ts`, `bank-controllers.ts`, `bank-e2e.ts`,
+  `build-bank-test-app.ts`, `lock-states-e2e.ts`, `org-roles.fixtures.ts` and
+  `owner-matrix.ts`. A helper that serves one concern goes to
+  `tests/support/bank/<concern>/`, even when another concern also imports it; the in-memory
+  doubles go to `tests/support/bank/in-memory/`; the shared harness and cross-concern helpers
+  stay at the root of `tests/support/bank/`.
 - **Integration specs:** the MySQL-backed specs (`*.integration-spec.ts`) live in the concern
   folders, or in the source file's folder when it has one, like any other spec. They use the shared harness in `tests/support/database/integration/`
   (`test-data-source.ts`, `migrated-data-source.ts`), and keep their Bank-only helpers
-  in `support/`. Only the schema and migration integration specs stay in
+  in `tests/support/bank/`. Only the schema and migration integration specs stay in
   `tests/database/integration/`.
 - **New folders:** create one only when the concern has no folder yet and the spec cannot stay
   at the root.
