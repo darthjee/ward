@@ -1,7 +1,7 @@
 import LoginModalController from '../../../../../../../assets/js/components/common/loginModal/controllers/LoginModalController.js';
-import AuthEvents from '../../../../../../../assets/js/client/AuthEvents.js';
+import AuthEvents from '../../../../../../../assets/js/client/events/AuthEvents.js';
 import AuthSession from '../../../../../../../assets/js/client/AuthSession.js';
-import LoginModalEvents from '../../../../../../../assets/js/client/LoginModalEvents.js';
+import LoginModalEvents from '../../../../../../../assets/js/client/events/LoginModalEvents.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../support/fakeWindow.js';
 import { flushMicrotasks as flush } from '../../../../../../support/flushMicrotasks.js';
 

@@ -1,5 +1,5 @@
 import { buildLoginModalEffect } from '../../../../../../../assets/js/components/common/loginModal/hooks/useLoginModal.js';
-import LoginModalEvents from '../../../../../../../assets/js/client/LoginModalEvents.js';
+import LoginModalEvents from '../../../../../../../assets/js/client/events/LoginModalEvents.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../support/fakeWindow.js';
 
 describe('useLoginModal', () => {

@@ -1,5 +1,5 @@
 import AuthSession from '../../assets/js/client/AuthSession.js';
-import LoginModalEvents from '../../assets/js/client/LoginModalEvents.js';
+import LoginModalEvents from '../../assets/js/client/events/LoginModalEvents.js';
 import { installFakeWindow, uninstallFakeWindow } from './fakeWindow.js';
 import {
   expectSessionExpired, fakeResponse, fetchSequence, stubRefreshFlow,

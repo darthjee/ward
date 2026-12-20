@@ -1,6 +1,6 @@
 import AuthStatus from '../../../../assets/js/client/AuthStatus.js';
 import AuthSession from '../../../../assets/js/client/AuthSession.js';
-import AuthEvents from '../../../../assets/js/client/AuthEvents.js';
+import AuthEvents from '../../../../assets/js/client/events/AuthEvents.js';
 
 describe('AuthStatus', () => {
   let client;

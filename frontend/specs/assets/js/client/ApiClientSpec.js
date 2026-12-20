@@ -1,8 +1,8 @@
 import ApiClient from '../../../../assets/js/client/ApiClient.js';
 import ApiError from '../../../../assets/js/client/ApiError.js';
 import AuthSession from '../../../../assets/js/client/AuthSession.js';
-import LoginModalEvents from '../../../../assets/js/client/LoginModalEvents.js';
-import PermissionEvents from '../../../../assets/js/client/PermissionEvents.js';
+import LoginModalEvents from '../../../../assets/js/client/events/LoginModalEvents.js';
+import PermissionEvents from '../../../../assets/js/client/events/PermissionEvents.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../support/fakeWindow.js';
 import {
   expectSessionExpired, expectSessionExpiredRejection, fetchSequence, stubRefreshFlow,

@@ -1,5 +1,5 @@
-import AuthEvents from '../../../../assets/js/client/AuthEvents.js';
-import { installFakeWindow, uninstallFakeWindow } from '../../../support/fakeWindow.js';
+import AuthEvents from '../../../../../assets/js/client/events/AuthEvents.js';
+import { installFakeWindow, uninstallFakeWindow } from '../../../../support/fakeWindow.js';
 
 describe('AuthEvents', () => {
 

@@ -1,5 +1,5 @@
 import AccountsClient from '../../../../../assets/js/client/AccountsClient.js';
-import AuthEvents from '../../../../../assets/js/client/AuthEvents.js';
+import AuthEvents from '../../../../../assets/js/client/events/AuthEvents.js';
 import DisplayLocale from '../../../../../assets/js/utils/locale/DisplayLocale.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../support/fakeWindow.js';
 import DisplayLocaleLoader from '../../../../../assets/js/utils/locale/DisplayLocaleLoader.js';

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import LoginModalEvents from '../../../../client/LoginModalEvents.js';
+import LoginModalEvents from '../../../../client/events/LoginModalEvents.js';
 import { redirectHome } from '../../../../utils/routing/redirects.js';
 
 /**

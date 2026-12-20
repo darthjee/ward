@@ -63,8 +63,9 @@ frontend/assets/js/
   client/                      # AccountsClient, AdminClient, ApiClient, ApiError,
                                 #   OrganizationsClient, BankClient, AccountantClient,
                                 #   BillsClient (the bank clients are context-aware),
-                                #   AuthSession, AuthEvents, AuthStatus, LoginModalEvents,
-                                #   PermissionEvents (403 → role refresh),
+                                #   AuthSession, AuthStatus,
+                                #   events/ (AuthEvents, LoginModalEvents,
+                                #   PermissionEvents (403 → role refresh)),
                                 #   pickDefined.js (drops undefined keys from request bodies)
   utils/
     routing/                   # Router, Route, HashRouteResolver, routes.js (route tables

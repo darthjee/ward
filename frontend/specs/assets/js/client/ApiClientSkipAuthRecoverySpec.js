@@ -1,7 +1,7 @@
 import ApiClient from '../../../../assets/js/client/ApiClient.js';
 import ApiError from '../../../../assets/js/client/ApiError.js';
 import AuthSession from '../../../../assets/js/client/AuthSession.js';
-import LoginModalEvents from '../../../../assets/js/client/LoginModalEvents.js';
+import LoginModalEvents from '../../../../assets/js/client/events/LoginModalEvents.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../support/fakeWindow.js';
 import { stubRefreshFlow } from '../../../support/fetchSequence.js';
 

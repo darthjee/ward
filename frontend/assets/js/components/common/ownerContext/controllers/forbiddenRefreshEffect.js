@@ -1,4 +1,4 @@
-import PermissionEvents from '../../../../client/PermissionEvents.js';
+import PermissionEvents from '../../../../client/events/PermissionEvents.js';
 
 /**
  * Build the forbidden-refresh effect: refreshes the caller's role whenever the API answers

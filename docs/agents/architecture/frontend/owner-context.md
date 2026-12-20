@@ -80,7 +80,7 @@ The backend is the authority; the frontend only hides what the role cannot do.
   active context. `useManageAccountsGate()` (`bank/common/form/hooks/`) returns
   `{ forbidden, allowed }` for the account forms; `forbidden` is set only once the role is
   known.
-- **Role refresh on 403** — `client/PermissionEvents.js` (window event
+- **Role refresh on 403** — `client/events/PermissionEvents.js` (window event
   `permission:forbidden`; `emitForbidden()`, `onForbidden(listener)` returning an unsubscribe).
   `ApiClient` emits it on any 403, before throwing the `ApiError`. The provider mounts
   `forbiddenRefreshEffect` with `refreshOrgs`, and an in-flight flag collapses a burst of 403s
