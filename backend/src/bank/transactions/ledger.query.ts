@@ -24,6 +24,7 @@ export interface LedgerRow {
   amount: bigint;
   description: string;
   notes: string | null;
+  counterparty: string | null;
   /** The hand-off mark; the serializer decides whether it is shown. */
   sentToAccountantAt: Date | null;
   /** Whether one of the owner's bill payments references the transaction. */
@@ -41,6 +42,7 @@ interface RawLedgerRow {
   amount: string | number;
   description: string;
   notes: string | null;
+  counterparty: string | null;
   sent_to_accountant_at: Date | string | null;
   payment_generated: number | string;
   reconciliation_id: number | string | null;
@@ -61,13 +63,14 @@ interface RawLedgerRow {
 // 50) rows of the page, and is scoped to the row's own account (`r.account_id = ledger.account_id`).
 // `DATE_FORMAT` keeps the `DATE` a plain string, never a timezone-shifted `Date`.
 function ledgerPageSql(paymentGeneratedSql: string): string {
-  return `SELECT ledger.id, ledger.date, ledger.amount, ledger.description, ledger.notes, ledger.sent_to_accountant_at,
+  return `SELECT ledger.id, ledger.date, ledger.amount, ledger.description, ledger.notes, ledger.counterparty,
+         ledger.sent_to_accountant_at,
          ledger.payment_generated, ledger.transfer_id, ledger.cumulative, ledger.before_anchor,
          r.id AS reconciliation_id, r.reconciled_at AS reconciliation_reconciled_at,
          DATE_FORMAT(r.statement_date, '%Y-%m-%d') AS reconciliation_statement_date
   FROM (
     SELECT t.id, DATE_FORMAT(t.date, '%Y-%m-%d') AS date, t.date AS sort_date, t.amount, t.description, t.notes,
-           t.sent_to_accountant_at, t.reconciliation_id, t.account_id, t.transfer_id,
+           t.counterparty, t.sent_to_accountant_at, t.reconciliation_id, t.account_id, t.transfer_id,
            ${paymentGeneratedSql} AS payment_generated,
            SUM(t.amount) OVER (ORDER BY t.date, t.id ROWS UNBOUNDED PRECEDING) AS cumulative,
            SUM(IF(t.date < ?, t.amount, 0)) OVER () AS before_anchor
@@ -160,6 +163,7 @@ export class LedgerQuery {
       amount: BigInt(row.amount),
       description: row.description,
       notes: row.notes,
+      counterparty: row.counterparty,
       sentToAccountantAt: row.sent_to_accountant_at === null ? null : new Date(row.sent_to_accountant_at),
       paymentGenerated: Number(row.payment_generated) === 1,
       reconciliation: toReconciliation(row),

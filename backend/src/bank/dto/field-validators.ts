@@ -10,6 +10,8 @@ export const ACCOUNT_SHORT_FIELD_MAX_LENGTH = 64;
 export const DESCRIPTION_MAX_LENGTH = 255;
 /** Longest accepted `notes`, on accounts and transactions. */
 export const NOTES_MAX_LENGTH = 2000;
+/** Longest accepted transaction counterparty (`VARCHAR(255)`). */
+export const COUNTERPARTY_MAX_LENGTH = 255;
 /** Longest accepted `provider_tax_id` (`VARCHAR(32)`). */
 export const PROVIDER_TAX_ID_MAX_LENGTH = 32;
 /** Longest accepted `type` value (`VARCHAR(32)`). */

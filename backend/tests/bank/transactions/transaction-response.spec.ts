@@ -16,6 +16,7 @@ function buildTransaction(fields: Partial<Transaction> = {}): Transaction {
     amount: 500n,
     description: 'Sushi',
     notes: 'n',
+    counterparty: 'Jane Doe',
     sentToAccountantAt: null,
     createdAt: new Date(0),
     updatedAt: new Date(1),
@@ -53,11 +54,18 @@ describe('serializeTransaction', () => {
       amount: '500',
       description: 'Sushi',
       notes: 'n',
+      counterparty: 'Jane Doe',
       payment_generated: false,
       reconciliation: null,
       transfer: null,
       created_at: new Date(0),
       updated_at: new Date(1),
+    });
+  });
+
+  it('carries a null counterparty as null', () => {
+    expect(serializeTransaction(buildTransaction({ counterparty: null }), buildAccount(), false, null)).toMatchObject({
+      counterparty: null,
     });
   });
 
@@ -130,7 +138,7 @@ describe('serializeTransaction transfer', () => {
 
 describe('serializeLedger transfer', () => {
   const account = buildAccount({ currency: 'BRL' });
-  const base = { date: '2026-11-01', amount: -1n, description: 'x', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n };
+  const base = { date: '2026-11-01', amount: -1n, description: 'x', notes: null, counterparty: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n };
   const rows = [{ ...base, id: 3, transferId: 5 }, { ...base, id: 2, transferId: 6 }, { ...base, id: 1, transferId: null }];
 
   it('looks each row up in the counterpart map, null for an orphan leg and an unlinked row', () => {
@@ -170,11 +178,11 @@ describe('serializeTransaction reconciliation', () => {
 
 describe('serializeLedger', () => {
   const account = buildAccount({ currency: 'BRL', openingDate: '2026-10-01' });
-  const rows = [{ id: 7, date: '2026-11-01', amount: -1250n, description: 'x', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 98750n }];
+  const rows = [{ id: 7, date: '2026-11-01', amount: -1250n, description: 'x', notes: null, counterparty: 'Jane Doe', sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 98750n }];
 
   it('builds the envelope with the opening row', () => {
     expect(serializeLedger(account, rows, 100000n, buildPagination(1, 50, 1), '2026-10-31')).toEqual({
-      transactions: [{ id: 7, date: '2026-11-01', amount: '-12.50', description: 'x', notes: null, payment_generated: false, reconciliation: null, transfer: null, balance: '987.50' }],
+      transactions: [{ id: 7, date: '2026-11-01', amount: '-12.50', description: 'x', notes: null, counterparty: 'Jane Doe', payment_generated: false, reconciliation: null, transfer: null, balance: '987.50' }],
       opening: { date: '2026-10-01', amount: '1000.00', balance: '1000.00' },
       pagination: { page: 1, per_page: 50, total_pages: 1, total_count: 1 },
       last_reconciled_date: '2026-10-31',
@@ -216,9 +224,9 @@ describe('serializeLedger', () => {
 
   it('marks only the charges of a provider-expense account, never the opening row', () => {
     const providerRows = [
-      { id: 8, date: '2026-11-02', amount: 5000n, description: 'Payment', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n },
-      { id: 7, date: '2026-11-01', amount: -1250n, description: 'Charge', notes: null, sentToAccountantAt: SENT_AT, paymentGenerated: false, reconciliation: null, transferId: null, balance: 2n },
-      { id: 6, date: '2026-10-30', amount: -100n, description: 'Charge', notes: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 3n },
+      { id: 8, date: '2026-11-02', amount: 5000n, description: 'Payment', notes: null, counterparty: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n },
+      { id: 7, date: '2026-11-01', amount: -1250n, description: 'Charge', notes: null, counterparty: null, sentToAccountantAt: SENT_AT, paymentGenerated: false, reconciliation: null, transferId: null, balance: 2n },
+      { id: 6, date: '2026-10-30', amount: -100n, description: 'Charge', notes: null, counterparty: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 3n },
     ];
 
     const response = serializeLedger(provider, providerRows, 0n, buildPagination(1, 50, 3), null);

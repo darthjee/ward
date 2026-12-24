@@ -118,6 +118,7 @@ export class TransactionService {
       amount: parseAmountInput('amount', dto.amount, account.currency, AMOUNT_RULES),
       description: dto.description,
       notes: dto.notes ?? null,
+      counterparty: dto.counterparty ?? null,
       sentToAccountantAt: null,
     });
 
@@ -212,7 +213,7 @@ export class TransactionService {
 }
 
 function editOf(dto: UpdateTransactionDto, amount: bigint | undefined): TransactionEdit {
-  return { amount, date: dto.date, description: dto.description, notes: dto.notes };
+  return { amount, date: dto.date, description: dto.description, notes: dto.notes, counterparty: dto.counterparty };
 }
 
 function plainEdit(account: Account, dto: UpdateTransactionDto): TransactionEdit {

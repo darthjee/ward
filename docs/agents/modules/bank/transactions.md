@@ -93,6 +93,7 @@ future-dated transactions later needs no data migration.
 | `amount` | yes | yes | Signed: positive = money in, negative = money out; zero rejected |
 | `description` | yes | yes | Trimmed, non-blank, at most 255 characters |
 | `notes` | no | yes | At most 2000 characters |
+| `counterparty` | no | yes | Trimmed, blank → `null`, at most 255 characters |
 | `reconciliationId` | no | no | Nullable FK to `bank_reconciliations`: `NULL` is uncleared, an open statement means ticked, a finished one means cleared. Set only by the [reconciliation](reconciliation/model.md#reconciliation-entity) routes, never by a transaction body |
 | `sentToAccountantAt` | no | no | Nullable `DATETIME`, provider-expense charges only, set and cleared by the [accountant hand-off](provider-expense.md#accountant-hand-off); the `sent_to_accountant_at` key is absent, not `null`, on every other transaction and ledger row |
 | `createdAt` / `updatedAt` | — | — | |
@@ -117,9 +118,8 @@ A row can be one side of a **linked transfer** (`transfer_id`, exposed as the `t
 responses and ledger rows): its amount is then mirrored, deleting it deletes both sides, and the
 pair rule extends the lock matrix. See [Transfers](transfers.md).
 
-Deferred: *Counterparty / payee*
-([#87](https://github.com/darthjee/ward/issues/87)). Receipts on transactions are the
-*Receipts / attachments* epic ([#96](https://github.com/darthjee/ward/issues/96)).
+Receipts on transactions are the *Receipts / attachments* epic
+([#96](https://github.com/darthjee/ward/issues/96)).
 
 ## Currency
 
@@ -170,7 +170,7 @@ contract with no exception. It reads the resident config and does not load the l
 
 - Statement import (reconciliation): [#175](https://github.com/darthjee/ward/issues/175)
 - Recurring / scheduled transfers: [#228](https://github.com/darthjee/ward/issues/228)
-- Counterparty / payee: [#87](https://github.com/darthjee/ward/issues/87)
+- Payee catalogue, search and analytics by counterparty: [#87](https://github.com/darthjee/ward/issues/87)
 - Currency conversion: [#88](https://github.com/darthjee/ward/issues/88)
 - Transaction categories: [#89](https://github.com/darthjee/ward/issues/89)
 - Ledger filters: [#90](https://github.com/darthjee/ward/issues/90)

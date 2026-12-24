@@ -19,6 +19,7 @@ export interface TransactionEdit {
   amount?: bigint;
   description?: string;
   notes?: string | null;
+  counterparty?: string | null;
 }
 
 /**
@@ -95,7 +96,10 @@ export function applyEdit(
     clearMarkOnPayment(account, transaction);
   }
 
-  Object.assign(transaction, definedFields({ date: edit.date, description: edit.description, notes: edit.notes }));
+  Object.assign(
+    transaction,
+    definedFields({ date: edit.date, description: edit.description, notes: edit.notes, counterparty: edit.counterparty }),
+  );
 
   if (open && ticked(locked, open) && edit.date !== undefined && shouldAutoUntick(edit.date, open, account)) {
     transaction.reconciliationId = null;

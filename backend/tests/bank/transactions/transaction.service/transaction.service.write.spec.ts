@@ -27,6 +27,7 @@ describe('TransactionService', () => {
         amount: -1250n,
         description: 'Coffee',
         notes: null,
+        counterparty: null,
         sentToAccountantAt: null,
       });
       expect(result).toEqual({
@@ -35,12 +36,22 @@ describe('TransactionService', () => {
         amount: '-12.50',
         description: 'Coffee',
         notes: null,
+        counterparty: null,
         payment_generated: false,
         reconciliation: null,
         transfer: null,
         created_at: expect.any(Date),
         updated_at: expect.any(Date),
       });
+    });
+
+    it('stores and returns a sent counterparty, defaulting to null when omitted', async () => {
+      const { service, transactionRepository } = setupTransactionService();
+
+      const result = await service.create(PERSONAL, 1, createDto({ counterparty: 'Jane Doe' }));
+
+      expect(transactionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ counterparty: 'Jane Doe' }));
+      expect(result).toMatchObject({ counterparty: 'Jane Doe' });
     });
 
     it('answers transfer: null without the counterpart lookup', async () => {

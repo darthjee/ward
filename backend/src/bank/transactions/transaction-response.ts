@@ -25,6 +25,7 @@ export interface TransactionResponse extends HandOffMark {
   amount: string;
   description: string;
   notes: string | null;
+  counterparty: string | null;
   /** Whether a bill payment of the same owner generated the transaction. */
   payment_generated: boolean;
   /** The statement the transaction is ticked on or cleared by, or `null` when it is on none. */
@@ -50,6 +51,7 @@ export interface LedgerRowResponse extends HandOffMark {
   amount: string;
   description: string;
   notes: string | null;
+  counterparty: string | null;
   /** Whether a bill payment of the same owner generated the transaction. */
   payment_generated: boolean;
   /** The statement the row is ticked on or cleared by, or `null` when it is on none. */
@@ -113,6 +115,7 @@ export function serializeTransaction(
     amount: formatAmount(transaction.amount, account.currency),
     description: transaction.description,
     notes: transaction.notes,
+    counterparty: transaction.counterparty,
     ...handOffMark(account, transaction.amount, transaction.sentToAccountantAt),
     payment_generated: paymentGenerated,
     reconciliation: statement
@@ -154,6 +157,7 @@ export function serializeLedger(
       amount: format(row.amount),
       description: row.description,
       notes: row.notes,
+      counterparty: row.counterparty,
       ...handOffMark(account, row.amount, row.sentToAccountantAt),
       payment_generated: row.paymentGenerated,
       reconciliation: row.reconciliation

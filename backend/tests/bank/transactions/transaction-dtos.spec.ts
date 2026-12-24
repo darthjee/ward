@@ -18,8 +18,17 @@ function update(body: Record<string, unknown>): Promise<UpdateTransactionDto> {
 
 describe('CreateTransactionDto', () => {
   it('accepts a valid body and trims the description', async () => {
-    await expect(create({ ...valid, description: '  Coffee ', notes: 'n'.repeat(2000) })).resolves.toMatchObject({
+    await expect(
+      create({ ...valid, description: '  Coffee ', notes: 'n'.repeat(2000), counterparty: '  ' }),
+    ).resolves.toMatchObject({
       description: 'Coffee',
+      counterparty: null,
+    });
+  });
+
+  it('trims a non-blank counterparty', async () => {
+    await expect(create({ ...valid, counterparty: '  Jane Doe  ' })).resolves.toMatchObject({
+      counterparty: 'Jane Doe',
     });
   });
 
@@ -37,6 +46,7 @@ describe('CreateTransactionDto', () => {
     ['blank description', { description: '   ' }],
     ['256-character description', { description: 'd'.repeat(256) }],
     ['2001-character notes', { notes: 'n'.repeat(2001) }],
+    ['256-character counterparty', { counterparty: 'c'.repeat(256) }],
     ['account_id', { account_id: 2 }],
     ['accountId', { accountId: 2 }],
     ['userId', { userId: 2 }],
@@ -60,11 +70,16 @@ describe('UpdateTransactionDto', () => {
     await expect(update({ amount: '1' })).resolves.toMatchObject({ amount: '1' });
   });
 
+  it('accepts a null counterparty', async () => {
+    await expect(update({ counterparty: null })).resolves.toMatchObject({ counterparty: null });
+  });
+
   it.each([
     ['null amount', { amount: null }],
     ['null date', { date: null }],
     ['future date', { date: isoDay(2) }],
     ['blank description', { description: '' }],
+    ['256-character counterparty', { counterparty: 'c'.repeat(256) }],
     ['accountId', { accountId: 3 }],
     ['sent_to_accountant_at', { sent_to_accountant_at: '2026-01-01T00:00:00Z' }],
     ['sentToAccountantAt', { sentToAccountantAt: null }],
