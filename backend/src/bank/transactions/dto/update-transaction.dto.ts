@@ -1,7 +1,14 @@
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { MaxCodePoints, trimString } from '../../../core/validation/string-validators.js';
-import { DESCRIPTION_MAX_LENGTH, IsLedgerDate, IsOptionalNonNull, NOTES_MAX_LENGTH } from '../../dto/field-validators.js';
+import {
+  COUNTERPARTY_MAX_LENGTH,
+  DESCRIPTION_MAX_LENGTH,
+  IsLedgerDate,
+  IsOptionalNonNull,
+  NOTES_MAX_LENGTH,
+  trimToNull,
+} from '../../dto/field-validators.js';
 
 /**
  * Request body for `PATCH <base>/accounts/:accountId/transactions/:transactionId.json`:
@@ -29,4 +36,10 @@ export class UpdateTransactionDto {
   @IsString()
   @MaxCodePoints(NOTES_MAX_LENGTH)
     notes?: string | null;
+
+  @Transform(trimToNull)
+  @IsOptional()
+  @IsString()
+  @MaxCodePoints(COUNTERPARTY_MAX_LENGTH)
+    counterparty?: string | null;
 }
