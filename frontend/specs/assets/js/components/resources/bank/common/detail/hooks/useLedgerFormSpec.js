@@ -20,10 +20,11 @@ describe('useLedgerForm', () => {
     expect(form).toEqual({
       editing: null,
       values: {
-        date: '2026-05-10', direction: 'out', amount: '', description: '', notes: '',
+        date: '2026-05-10', direction: 'out', amount: '', description: '', notes: '', counterparty: '',
       },
       baseline: form.values,
       notesOpen: false,
+      counterpartyOpen: false,
       fieldErrors: {},
       error: null,
       pending: false,
@@ -49,6 +50,12 @@ describe('useLedgerForm', () => {
     expect(form.notesOpen).toBeTrue();
   });
 
+  it('toggles the counterparty', () => {
+    actions.toggleCounterparty();
+
+    expect(form.counterpartyOpen).toBeTrue();
+  });
+
   it('loads a transaction, opening Notes when present', () => {
     const transaction = {
       id: 3, date: '2026-05-01', amount: '-2.00', description: 'Coffee', notes: 'beans',
@@ -71,6 +78,24 @@ describe('useLedgerForm', () => {
     expect(form.values.direction).toBe('in');
   });
 
+  it('loads a transaction, opening Counterparty when present', () => {
+    const transaction = {
+      id: 3, date: '2026-05-01', amount: '-2.00', description: 'Coffee', counterparty: 'Shop',
+    };
+
+    actions.startEdit(transaction);
+
+    expect(form.counterpartyOpen).toBeTrue();
+  });
+
+  it('keeps Counterparty closed for a transaction without counterparty', () => {
+    actions.startEdit({
+      id: 3, date: '2026-05-01', amount: '2.00', description: 'Pay', counterparty: null,
+    });
+
+    expect(form.counterpartyOpen).toBeFalse();
+  });
+
   it('starts a new transaction from a preset, clean and not editing', () => {
     actions.startEdit({
       id: 3, date: '2026-05-01', amount: '2.00', description: 'Pay', notes: 'x',
@@ -80,12 +105,13 @@ describe('useLedgerForm', () => {
 
     expect(form.editing).toBeNull();
     expect(form.values).toEqual({
-      date: '2026-05-10', direction: 'in', amount: '500.00', description: 'Payment', notes: '',
+      date: '2026-05-10', direction: 'in', amount: '500.00', description: 'Payment', notes: '', counterparty: '',
     });
     expect(form.baseline).toBe(form.values);
     expect(form.fieldErrors).toEqual({});
     expect(form.error).toBeNull();
     expect(form.notesOpen).toBeFalse();
+    expect(form.counterpartyOpen).toBeFalse();
   });
 
   it('starts a new empty transaction without a preset', () => {
