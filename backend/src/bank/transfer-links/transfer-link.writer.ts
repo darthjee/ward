@@ -34,7 +34,7 @@ interface LinkSide {
  * a link inserts it) → the **transaction rows in ascending transaction id**. Every lookup that
  * picks what to lock is an unlocked pre-read made before (outside) the write transaction, and every
  * rule is re-checked under the locks. Only `transfer_id` (and the `bank_transfers` row) is written:
- * amounts, dates, descriptions, notes and statement ticks stay untouched. A rejected request writes
+ * amounts, dates, descriptions, notes, counterparties and statement ticks stay untouched. A rejected request writes
  * nothing.
  */
 @Injectable()

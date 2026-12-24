@@ -25,7 +25,7 @@ Part of [Reconciliation](../reconciliation.md). The statement lifecycle, the loc
 
 ## Lock matrix
 
-| Row state | PATCH `amount` / `date` | PATCH `description` / `notes` | DELETE | Undo of the generating bill payment (the three payment DELETEs) |
+| Row state | PATCH `amount` / `date` | PATCH `description` / `notes` / `counterparty` | DELETE | Undo of the generating bill payment (the three payment DELETEs) |
 |---|---|---|---|---|
 | Uncleared | Allowed | Allowed | Allowed | Allowed |
 | Open-ticked | Allowed | Allowed | Allowed (the tick is dropped) | Allowed (the tick is dropped) |
@@ -49,6 +49,6 @@ The matrix above is per row. A row that is one side of a linked
 [transfer](../transfers/model.md#pair-rule) adds the **pair rule**: an operation that touches both sides
 checks both. A mirrored `amount` edit or a delete-both answers `409 TRANSFER_COUNTERPART_CLEARED`
 when the **other** side is cleared (`TRANSACTION_CLEARED` when the edited row itself is), and
-`date` / `description` / `notes` edits check only the edited side. Ticking, unticking, finishing
+`date` / `description` / `notes` / `counterparty` edits check only the edited side. Ticking, unticking, finishing
 and undoing a statement are unaffected: each side reconciles against its own account's statement.
 No role bypasses it.
