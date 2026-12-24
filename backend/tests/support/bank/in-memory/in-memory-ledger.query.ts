@@ -60,6 +60,7 @@ export class LedgerQuery {
         amount: row.amount,
         description: row.description,
         notes: row.notes,
+        counterparty: row.counterparty ?? null,
         sentToAccountantAt: row.sentToAccountantAt ?? null,
         paymentGenerated: generated.has(row.id),
         reconciliation: this.#reconciliationOf(row),

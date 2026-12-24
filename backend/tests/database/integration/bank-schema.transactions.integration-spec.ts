@@ -67,7 +67,7 @@ describe('bank schema (MySQL)', () => {
 
     it('creates counterparty as a nullable varchar(255) with no default', async () => {
       expect(await columnInfo(ds, TRANSACTIONS, 'counterparty')).toMatchObject({
-        type: 'varchar',
+        type: 'varchar(255)',
         nullable: true,
         default: null,
       });

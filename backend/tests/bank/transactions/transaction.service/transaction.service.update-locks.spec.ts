@@ -84,8 +84,11 @@ describe('TransactionService', () => {
     it('accepts a cleared row with the same value (12.5 vs 12.50) and a new description, with its statement', async () => {
       const { service } = setupTransactionService({ account: buildAccount(), stored: clearedRow(), statements: [FINISHED] });
 
-      await expect(service.update(PERSONAL, 1, 5, { amount: '-12.5', date: '2026-01-10', description: 'Tea', notes: 'n' })).resolves.toMatchObject({
+      await expect(
+        service.update(PERSONAL, 1, 5, { amount: '-12.5', date: '2026-01-10', description: 'Tea', notes: 'n', counterparty: 'Jane Doe' }),
+      ).resolves.toMatchObject({
         description: 'Tea',
+        counterparty: 'Jane Doe',
         reconciliation: { id: 8, status: 'finished', statement_date: '2025-12-31' },
       });
     });

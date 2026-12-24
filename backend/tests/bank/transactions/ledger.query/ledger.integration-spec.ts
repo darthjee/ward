@@ -117,6 +117,19 @@ describe('bank ledger SQL (MySQL)', () => {
     expect(rows[1].sentToAccountantAt).toBeNull();
   });
 
+  it('maps counterparty through the raw SQL, or null when unset', async () => {
+    const account = await insertAccount();
+    const withCounterparty = await transactions.save(
+      transactions.create({ accountId: account.id, date: '2026-11-02', amount: -1n, description: 'x', counterparty: 'Jane Doe' }),
+    );
+    await insertTransaction(account.id, '2026-11-01', -2n);
+
+    const rows = await ledger.page(ALICE, account, 1, 50);
+
+    expect(rows.find((row) => row.id === withCounterparty.id)?.counterparty).toBe('Jane Doe');
+    expect(rows.find((row) => row.id !== withCounterparty.id)?.counterparty).toBeNull();
+  });
+
   it('flags the rows referenced by a payment, withdrawal or charge id of an owned bill payment', async () => {
     const account = await insertAccount();
     const paid = await insertTransaction(account.id, '2026-11-04', -1n);

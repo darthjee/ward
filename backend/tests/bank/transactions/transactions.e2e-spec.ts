@@ -30,7 +30,7 @@ describe('bank transaction routes (e2e)', () => {
       const prefix = base(orgId);
 
       const created = await send(app, 'post', transactionPath(prefix, accountId), ALICE, {
-        date: '2026-01-10', amount: '-1234.56', description: '  Rent  ', notes: 'January',
+        date: '2026-01-10', amount: '-1234.56', description: '  Rent  ', notes: 'January', counterparty: '  Landlord  ',
       }).expect(201);
 
       expect(created.headers['x-cache-invalidate']).toBe(prefix);
@@ -40,6 +40,7 @@ describe('bank transaction routes (e2e)', () => {
         amount: '-1234.56',
         description: 'Rent',
         notes: 'January',
+        counterparty: 'Landlord',
         payment_generated: false,
         reconciliation: null,
         transfer: null,
@@ -49,9 +50,9 @@ describe('bank transaction routes (e2e)', () => {
       expect(repos.transactions.rows.find((row) => row.id === created.body.id)?.amount).toBe(-123456n);
 
       const edited = await send(app, 'patch', transactionPath(prefix, accountId, created.body.id), ALICE, {
-        amount: '10', notes: null,
+        amount: '10', notes: null, counterparty: '  ',
       }).expect(200);
-      expect(edited.body).toMatchObject({ amount: '10.00', notes: null, description: 'Rent', payment_generated: false });
+      expect(edited.body).toMatchObject({ amount: '10.00', notes: null, counterparty: null, description: 'Rent', payment_generated: false });
 
       await send(app, 'delete', transactionPath(prefix, accountId, created.body.id), ALICE).expect(204);
       expect(repos.transactions.rows.some((row) => row.id === created.body.id)).toBe(false);
@@ -70,6 +71,16 @@ describe('bank transaction routes (e2e)', () => {
       }).expect(201);
 
       expect(response.body.amount).toBe(expected);
+    });
+
+    it('defaults counterparty to null when omitted', async () => {
+      const accountId = await newAccount();
+
+      const response = await send(app, 'post', transactionPath('/bank', accountId), ALICE, {
+        date: '2026-01-02', amount: '1', description: 'ok',
+      }).expect(201);
+
+      expect(response.body.counterparty).toBeNull();
     });
 
     it('accepts UTC today + 1 day and a 255-character description', async () => {
@@ -91,6 +102,7 @@ describe('bank transaction routes (e2e)', () => {
       ['a blank description', 'BRL', { description: '  ' }],
       ['a 256-character description', 'BRL', { description: 'd'.repeat(256) }],
       ['2001-character notes', 'BRL', { notes: 'n'.repeat(2001) }],
+      ['a 256-character counterparty', 'BRL', { counterparty: 'c'.repeat(256) }],
       ['an unknown field', 'BRL', { color: 'red' }],
       ['accountId', 'BRL', { accountId: 1 }],
       ['account_id', 'BRL', { account_id: 1 }],

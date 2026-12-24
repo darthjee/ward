@@ -34,6 +34,23 @@ describe('TransactionService', () => {
       );
     });
 
+    it('edits the counterparty', async () => {
+      const { service, transactionRepository } = setupTransactionService();
+
+      const result = await service.update(PERSONAL, 1, 5, { counterparty: 'Jane Doe' });
+
+      expect(transactionRepository.save).toHaveBeenCalledWith(expect.objectContaining({ counterparty: 'Jane Doe' }));
+      expect(result).toMatchObject({ counterparty: 'Jane Doe' });
+    });
+
+    it('clears the counterparty', async () => {
+      const { service, transactionRepository } = setupTransactionService({ stored: buildTransaction({ counterparty: 'Jane Doe' }) });
+
+      await service.update(PERSONAL, 1, 5, { counterparty: null });
+
+      expect(transactionRepository.save).toHaveBeenCalledWith(expect.objectContaining({ counterparty: null }));
+    });
+
     it('answers 404 for a transaction of another account', async () => {
       const { service } = setupTransactionService({ account: buildAccount(), stored: null });
 

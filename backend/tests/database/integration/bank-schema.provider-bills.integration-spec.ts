@@ -268,6 +268,7 @@ describe('bank schema (MySQL)', () => {
       const provider = await seedProvider('Nullish');
       await seedRecurring(provider, 'Rent', { charge_frequency: null, show_in_calendar: null });
 
+      await ds.undoLastMigration(); // counterparty
       await ds.undoLastMigration(); // bill payment transfers link (data only)
 
       await ds.undoLastMigration(); // transfers

@@ -96,7 +96,13 @@ describe('TransactionService', () => {
 
       await service.update(PERSONAL, 1, 5, { amount: '12' });
 
-      expect(single).toHaveBeenCalledWith(PERSONAL, 1, 5, { amount: 1200n, date: undefined, description: undefined, notes: undefined });
+      expect(single).toHaveBeenCalledWith(PERSONAL, 1, 5, {
+        amount: 1200n,
+        date: undefined,
+        description: undefined,
+        notes: undefined,
+        counterparty: undefined,
+      });
       expect(delegate).not.toHaveBeenCalled();
       expect(transactionRepository.findOneBy).toHaveBeenCalledTimes(2);
     });
