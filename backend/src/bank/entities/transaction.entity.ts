@@ -29,6 +29,10 @@ export class Transaction {
   @Column({ type: 'text', nullable: true })
     notes!: string | null;
 
+  /** Free-text payee; `null` when unset. */
+  @Column({ type: 'varchar', length: 255, nullable: true })
+    counterparty!: string | null;
+
   /**
    * Accountant hand-off mark of a provider-expense charge: set only by Mark as sent, cleared by
    * Mark as unsent (or by a PATCH that turns the charge into a payment). `null` when unsent.

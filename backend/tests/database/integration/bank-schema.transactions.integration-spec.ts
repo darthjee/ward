@@ -64,6 +64,21 @@ describe('bank schema (MySQL)', () => {
     it('rejects a transaction of an unknown account', async () => {
       await expect(insertTransaction(ds, 999999)).rejects.toThrow(/foreign key constraint fails/);
     });
+
+    it('creates counterparty as a nullable varchar(255) with no default', async () => {
+      expect(await columnInfo(ds, TRANSACTIONS, 'counterparty')).toMatchObject({
+        type: 'varchar',
+        nullable: true,
+        default: null,
+      });
+    });
+
+    it('leaves counterparty NULL on a new transaction', async () => {
+      const accountId = await insertAccount(ds, { userId: 1 }, 'Nubank');
+      await insertTransaction(ds, accountId);
+
+      expect(await ds.query(`SELECT counterparty FROM ${TRANSACTIONS}`)).toEqual([{ counterparty: null }]);
+    });
   });
 
   describe('bank_transfers', () => {
