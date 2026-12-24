@@ -135,10 +135,29 @@ function renderNotes(state, onChange) {
 }
 
 /**
+ * Render the counterparty field, revealed by the Counterparty toggle.
+ *
+ * @param {object} state - Form state.
+ * @param {Function} onChange - Change handler.
+ * @returns {React.ReactElement|null} The counterparty field, or `null` while hidden.
+ */
+function renderCounterparty(state, onChange) {
+  if (!state.form.counterpartyOpen) {
+    return null;
+  }
+
+  return (
+    <div className="row mt-2">
+      {renderControl({ name: 'counterparty', label: 'Counterparty', type: 'text' }, state, onChange)}
+    </div>
+  );
+}
+
+/**
  * Render the Save / Add and Cancel buttons.
  *
  * @param {object} form - The form state.
- * @param {object} handlers - `onToggleNotes` / `onCancelEdit`.
+ * @param {object} handlers - `onToggleNotes` / `onToggleCounterparty` / `onCancelEdit`.
  * @returns {React.ReactElement} The buttons.
  */
 function renderButtons(form, handlers) {
@@ -150,6 +169,9 @@ function renderButtons(form, handlers) {
       {form.editing && <Button size="sm" variant="outline-secondary" onClick={handlers.onCancelEdit}>Cancel</Button>}
       <Button size="sm" variant="link" aria-expanded={form.notesOpen} onClick={handlers.onToggleNotes}>
         {form.notesOpen ? 'Hide notes' : 'Notes'}
+      </Button>
+      <Button size="sm" variant="link" aria-expanded={form.counterpartyOpen} onClick={handlers.onToggleCounterparty}>
+        {form.counterpartyOpen ? 'Hide counterparty' : 'Counterparty'}
       </Button>
     </div>
   );
@@ -169,7 +191,7 @@ const LedgerFormHelper = {
    * @param {{form: object, today: string, idPrefix: string}} state - The form state, local
    *   today and the id prefix.
    * @param {object} handlers - `onSubmit`, `onFieldChange`, `onDirectionChange`,
-   *   `onToggleNotes`, `onCancelEdit`.
+   *   `onToggleNotes`, `onToggleCounterparty`, `onCancelEdit`.
    * @returns {React.ReactElement} The rendered form.
    */
   render(state, handlers) {
@@ -193,6 +215,7 @@ const LedgerFormHelper = {
           {renderControl({ name: 'description', label: 'Description' }, state, handlers.onFieldChange)}
         </div>
         {renderNotes(state, handlers.onFieldChange)}
+        {renderCounterparty(state, handlers.onFieldChange)}
         {renderButtons(form, handlers)}
       </form>
     );

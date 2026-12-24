@@ -26,7 +26,7 @@ describe('LedgerFormHelper', () => {
   let handlers;
 
   beforeEach(() => {
-    handlers = jasmine.createSpyObj('handlers', ['onSubmit', 'onFieldChange', 'onDirectionChange', 'onToggleNotes', 'onCancelEdit']);
+    handlers = jasmine.createSpyObj('handlers', ['onSubmit', 'onFieldChange', 'onDirectionChange', 'onToggleNotes', 'onToggleCounterparty', 'onCancelEdit']);
   });
 
   function state(form = {}) {
@@ -50,6 +50,11 @@ describe('LedgerFormHelper', () => {
   it('hides the notes field until toggled', () => {
     expect(output().contains('ledger-notes')).toBeFalse();
     expect(output({ notesOpen: true }).contains('id="ledger-notes"')).toBeTrue();
+  });
+
+  it('hides the counterparty field until toggled', () => {
+    expect(output().contains('ledger-counterparty')).toBeFalse();
+    expect(output({ counterpartyOpen: true }).contains('id="ledger-counterparty"')).toBeTrue();
   });
 
   it('renders the editing title with Save and Cancel', () => {
@@ -88,6 +93,7 @@ describe('LedgerFormHelper', () => {
     expect(handlers.onDirectionChange).toHaveBeenCalledWith('in');
     expect(handlers.onCancelEdit).toHaveBeenCalled();
     expect(handlers.onToggleNotes).toHaveBeenCalled();
+    expect(handlers.onToggleCounterparty).toHaveBeenCalled();
   });
 
   function controls(form) {
@@ -119,13 +125,14 @@ describe('LedgerFormHelper', () => {
     [['cleared', { cleared: true }], ['archived', { account_archived: true }]].forEach(([label, counterpart]) => {
       it(`locks only the amount when the counterpart is ${label}`, () => {
         const editing = linkedRow(counterpart);
-        const { named } = controls({ editing, notesOpen: true });
+        const { named } = controls({ editing, notesOpen: true, counterpartyOpen: true });
         const page = output({ editing });
 
         expect(named('amount').props.readOnly).toBeTrue();
         expect(named('date').props.readOnly).toBeFalse();
         expect(named('description').props.readOnly).toBeUndefined();
         expect(named('notes').props.readOnly).toBeUndefined();
+        expect(named('counterparty').props.readOnly).toBeUndefined();
         expect(page.contains(`Locked — the other side, in Savings, is ${label}.`)).toBeTrue();
         expect(page.contains('Also updates')).toBeFalse();
       });
@@ -169,10 +176,11 @@ describe('LedgerFormHelper', () => {
     });
 
     it('keeps description and notes editable', () => {
-      const { named } = controls({ editing: cleared, notesOpen: true });
+      const { named } = controls({ editing: cleared, notesOpen: true, counterpartyOpen: true });
 
       expect(named('description').props.readOnly).toBeUndefined();
       expect(named('notes').props.readOnly).toBeUndefined();
+      expect(named('counterparty').props.readOnly).toBeUndefined();
     });
 
     it('shows the hint', () => {
