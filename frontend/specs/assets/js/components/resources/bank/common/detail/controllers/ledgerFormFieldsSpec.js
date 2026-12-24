@@ -11,13 +11,18 @@ import { installFakeWindow, uninstallFakeWindow } from '../../../../../../../../
 
 const NOW = new Date(2026, 4, 10, 12);
 const VALUES = {
-  date: '2026-05-10', direction: 'out', amount: '12,50', description: ' Coffee ', notes: '',
+  date: '2026-05-10',
+  direction: 'out',
+  amount: '12,50',
+  description: ' Coffee ',
+  notes: '',
+  counterparty: '',
 };
 
 describe('ledgerFormFields', () => {
   it('starts empty, on local today, as Out', () => {
     expect(emptyLedgerValues('2026-05-10')).toEqual({
-      date: '2026-05-10', direction: 'out', amount: '', description: '', notes: '',
+      date: '2026-05-10', direction: 'out', amount: '', description: '', notes: '', counterparty: '',
     });
     expect(emptyLedgerValues().date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
@@ -25,16 +30,18 @@ describe('ledgerFormFields', () => {
   describe('valuesFromTransaction', () => {
     it('sets Out and the absolute value for a negative amount', () => {
       expect(valuesFromTransaction({
-        date: '2026-05-01', amount: '-12.50', description: 'Coffee', notes: 'beans',
+        date: '2026-05-01', amount: '-12.50', description: 'Coffee', notes: 'beans', counterparty: 'Shop',
       })).toEqual({
-        date: '2026-05-01', direction: 'out', amount: '12.50', description: 'Coffee', notes: 'beans',
+        date: '2026-05-01', direction: 'out', amount: '12.50', description: 'Coffee', notes: 'beans', counterparty: 'Shop',
       });
     });
 
     it('sets In for a positive amount and blank notes', () => {
-      expect(valuesFromTransaction({ date: '2026-05-01', amount: '500', description: null, notes: null }))
+      expect(valuesFromTransaction({
+        date: '2026-05-01', amount: '500', description: null, notes: null, counterparty: null,
+      }))
         .toEqual({
-          date: '2026-05-01', direction: 'in', amount: '500', description: '', notes: '',
+          date: '2026-05-01', direction: 'in', amount: '500', description: '', notes: '', counterparty: '',
         });
     });
   });
@@ -62,6 +69,22 @@ describe('ledgerFormFields', () => {
 
     it('clears blank notes on edit', () => {
       expect(validateLedgerValues(VALUES, { currency: 'BRL', editing: true, now: NOW }).body.notes).toBeNull();
+    });
+
+    it('sends trimmed counterparty when present', () => {
+      expect(
+        validateLedgerValues({ ...VALUES, counterparty: ' c ' }, { currency: 'BRL', now: NOW }).body.counterparty,
+      ).toBe('c');
+    });
+
+    it('omits blank counterparty on create', () => {
+      expect('counterparty' in validateLedgerValues(VALUES, { currency: 'BRL', now: NOW }).body).toBeFalse();
+    });
+
+    it('clears blank counterparty on edit', () => {
+      expect(
+        validateLedgerValues(VALUES, { currency: 'BRL', editing: true, now: NOW }).body.counterparty,
+      ).toBeNull();
     });
 
     it('rejects a zero amount', () => {
