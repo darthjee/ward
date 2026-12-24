@@ -5,7 +5,7 @@ import TypedAccountsClient from './TypedAccountsClient.js';
 import { ACCOUNT_FIELDS, accountPath, whitelist } from './accountBodies.js';
 import { contextPath } from '../../utils/context/ownerContext.js';
 
-const TRANSACTION_FIELDS = ['date', 'amount', 'description', 'notes'];
+const TRANSACTION_FIELDS = ['date', 'amount', 'description', 'notes', 'counterparty'];
 
 /**
  * HTTP client for the bank endpoints (accounts, transactions and settings), in both owner
@@ -141,7 +141,8 @@ const BankClient = {
    *
    * @param {object} context - The owner context.
    * @param {number|string} accountId - The account id.
-   * @param {object} attrs - `date`, `amount` (signed decimal string), `description`, `notes`.
+   * @param {object} attrs - `date`, `amount` (signed decimal string), `description`, `notes`,
+   *   `counterparty`.
    * @returns {Promise<object|undefined>} The created transaction.
    */
   async createTransaction(context, accountId, attrs) {
@@ -157,7 +158,8 @@ const BankClient = {
    * @param {object} context - The owner context.
    * @param {number|string} accountId - The account id.
    * @param {number|string} id - The transaction id.
-   * @param {object} attrs - The fields to change (`notes: null` clears the notes).
+   * @param {object} attrs - The fields to change (`notes: null` clears the notes,
+   *   `counterparty: null` clears the counterparty).
    * @returns {Promise<object|undefined>} The updated transaction.
    */
   async updateTransaction(context, accountId, id, attrs) {

@@ -4,7 +4,7 @@ import linkedRow from '../../../../../../../../support/linkedRow.js';
 import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 
 const VALUES = {
-  date: '2000-01-01', direction: 'out', amount: '12,50', description: 'Coffee', notes: '',
+  date: '2000-01-01', direction: 'out', amount: '12,50', description: 'Coffee', notes: '', counterparty: '',
 };
 const TRANSACTION = { id: 3, description: 'Old', amount: '-1.00' };
 
@@ -56,7 +56,7 @@ describe('LedgerFormController', () => {
     await controller.submit({ editing: TRANSACTION, values: { ...VALUES, direction: 'in' } }, { currency: 'BRL', page: 3 });
 
     expect(deps.client.updateTransaction).toHaveBeenCalledWith(deps.context, '12', 3, {
-      date: '2000-01-01', amount: '12.50', description: 'Coffee', notes: null,
+      date: '2000-01-01', amount: '12.50', description: 'Coffee', notes: null, counterparty: null,
     });
     expect(deps.reload).toHaveBeenCalled();
     expect(deps.goToFirstPage).not.toHaveBeenCalled();

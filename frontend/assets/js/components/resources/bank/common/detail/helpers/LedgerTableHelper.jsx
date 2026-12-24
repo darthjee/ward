@@ -27,6 +27,25 @@ function renderNotes(notes) {
 }
 
 /**
+ * Render a transaction's counterparty, read-only, beneath its description.
+ *
+ * @param {string|null} counterparty - The counterparty.
+ * @returns {React.ReactElement|null} The counterparty, or `null`.
+ */
+function renderCounterparty(counterparty) {
+  if (!counterparty) {
+    return null;
+  }
+
+  return (
+    <div className="small text-muted text-break" style={{ whiteSpace: 'pre-wrap' }}>
+      {'Counterparty: '}
+      {counterparty}
+    </div>
+  );
+}
+
+/**
  * Render a row's Delete button, offered only to a role that may delete, and never on a
  * pair-locked row (cleared, or linked to a cleared or archived counterpart). A linked
  * bill-payment row gets the "Undo the payment from the bill" hint instead, locked or not.
@@ -165,6 +184,7 @@ function renderRow(transaction, state, handlers) {
       <td className="text-nowrap">{formatDate(transaction.date)}</td>
       <td className="text-break">
         {transaction.description}
+        {renderCounterparty(transaction.counterparty)}
         {renderNotes(transaction.notes)}
         <ClearedMarker transaction={transaction} />
         <TransferMarker transaction={transaction} context={state.context} />

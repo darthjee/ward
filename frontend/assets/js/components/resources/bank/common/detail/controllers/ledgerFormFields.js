@@ -15,7 +15,7 @@ export const DISCARD_QUESTION = 'Discard the unsaved transaction changes?';
  */
 export function emptyLedgerValues(today = localToday()) {
   return {
-    date: today, direction: 'out', amount: '', description: '', notes: '',
+    date: today, direction: 'out', amount: '', description: '', notes: '', counterparty: '',
   };
 }
 
@@ -35,6 +35,7 @@ export function valuesFromTransaction(transaction) {
     amount: value,
     description: transaction.description ?? '',
     notes: transaction.notes ?? '',
+    counterparty: transaction.counterparty ?? '',
   };
 }
 
@@ -90,6 +91,24 @@ function notesValue(notes, editing) {
 }
 
 /**
+ * Build the counterparty entry of the body: on edit a blank clears the counterparty (`null`); on
+ * create a blank is simply not sent.
+ *
+ * @param {string} counterparty - The raw counterparty.
+ * @param {boolean} editing - Whether a transaction is being edited.
+ * @returns {string|null|undefined} The counterparty value.
+ */
+function counterpartyValue(counterparty, editing) {
+  const trimmed = String(counterparty ?? '').trim();
+
+  if (trimmed) {
+    return trimmed;
+  }
+
+  return editing ? null : undefined;
+}
+
+/**
  * Validate the inline form and build the transaction body.
  *
  * @description Client checks before submit (the backend's 400 stays the authority): the
@@ -119,8 +138,17 @@ export function validateLedgerValues(values, { currency, editing = false, now = 
     description: values.description.trim(),
   };
   const notes = notesValue(values.notes, editing);
+  const counterparty = counterpartyValue(values.counterparty, editing);
+  let result = body;
 
-  return { errors, body: notes === undefined ? body : { ...body, notes } };
+  if (notes !== undefined) {
+    result = { ...result, notes };
+  }
+  if (counterparty !== undefined) {
+    result = { ...result, counterparty };
+  }
+
+  return { errors, body: result };
 }
 
 /**

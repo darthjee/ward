@@ -16,6 +16,7 @@ function formHandlers(deps) {
     onFieldChange: (event) => actions.changeValue(event.target.name, event.target.value),
     onDirectionChange: (direction) => actions.changeValue('direction', direction),
     onToggleNotes: () => actions.toggleNotes(),
+    onToggleCounterparty: () => actions.toggleCounterparty(),
     onSubmit: (event) => {
       event.preventDefault();
 

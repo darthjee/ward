@@ -6,10 +6,10 @@ import { renderedOutput } from '../../../../../../../../support/renderedOutput.j
 
 const ROWS = [
   {
-    id: 2, date: '2026-05-02', amount: '-12.50', description: 'Coffee', notes: 'beans', balance: '87.50', payment_generated: false,
+    id: 2, date: '2026-05-02', amount: '-12.50', description: 'Coffee', notes: 'beans', counterparty: 'Cafe', balance: '87.50', payment_generated: false,
   },
   {
-    id: 1, date: '2026-05-01', amount: '100.00', description: 'Salary', notes: null, balance: '100.00', payment_generated: true,
+    id: 1, date: '2026-05-01', amount: '100.00', description: 'Salary', notes: null, counterparty: null, balance: '100.00', payment_generated: true,
   },
 ];
 const OPENING = { date: '2026-04-01', amount: '0.00', balance: '0.00' };
@@ -63,8 +63,13 @@ describe('LedgerTableHelper', () => {
 
   it('renders rows newest first, as returned, with formatted amounts and running balances', () => {
     expect(output().containsInOrder(
-      formatDate('2026-05-02'), 'Coffee', 'beans', formatMoney('-12.50', 'BRL'), formatMoney('87.50', 'BRL'), formatDate('2026-05-01'), 'Salary',
+      formatDate('2026-05-02'), 'Coffee', 'Counterparty: Cafe', 'beans', formatMoney('-12.50', 'BRL'), formatMoney('87.50', 'BRL'), formatDate('2026-05-01'), 'Salary',
     )).toBeTrue();
+  });
+
+  it('renders the counterparty between the description and the notes, and nothing when absent', () => {
+    expect(output().containsInOrder('Coffee', 'Counterparty: Cafe', 'beans')).toBeTrue();
+    expect(output({ ledger: { transactions: [ROWS[1]], opening: null } }).contains('Counterparty:')).toBeFalse();
   });
 
   it('renders the opening row last, without actions, only when present', () => {
@@ -162,12 +167,16 @@ describe('LedgerTableHelper', () => {
     expect(output({ busy: true }).contains('disabled=""')).toBeTrue();
   });
 
-  it('escapes descriptions and notes', () => {
-    const page = output({ ledger: { transactions: [{ ...ROWS[0], description: '<b>x</b>', notes: '<i>y</i>' }], opening: null } });
+  it('escapes descriptions, notes and counterparty', () => {
+    const page = output({
+      ledger: { transactions: [{ ...ROWS[0], description: '<b>x</b>', notes: '<i>y</i>', counterparty: '<i>z</i>' }], opening: null },
+    });
 
     expect(page.contains('<b>x</b>')).toBeFalse();
     expect(page.contains('<i>y</i>')).toBeFalse();
+    expect(page.contains('<i>z</i>')).toBeFalse();
     expect(page.contains('&lt;b&gt;x&lt;/b&gt;')).toBeTrue();
+    expect(page.contains('&lt;i&gt;z&lt;/i&gt;')).toBeTrue();
   });
 
   it('renders dates in the display locale', () => {

@@ -31,7 +31,7 @@ const DEBT_ATTRS = {
 };
 
 const TRANSACTION_ATTRS = {
-  date: '2026-01-02', amount: '-12.50', description: 'Coffee', notes: null,
+  date: '2026-01-02', amount: '-12.50', description: 'Coffee', notes: null, counterparty: 'Cafe',
 };
 
 const FORBIDDEN = { user_id: 1, organization_id: 5, type: 'debt', id: 9, balance: '1' };
@@ -226,6 +226,15 @@ describe('BankClient', () => {
 
         expect(lastCall()).toEqual({
           path: `${prefix}/bank/accounts/12/transactions/3.json`, method: 'PATCH', body: { notes: null },
+        });
+      });
+
+      it('updates a transaction, keeping counterparty: null', async () => {
+        stub({ id: 3 });
+        await BankClient.updateTransaction(context, 12, 3, { counterparty: null, ...FORBIDDEN });
+
+        expect(lastCall()).toEqual({
+          path: `${prefix}/bank/accounts/12/transactions/3.json`, method: 'PATCH', body: { counterparty: null },
         });
       });
 
