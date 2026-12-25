@@ -48,6 +48,10 @@ export class Transaction {
   @Column({ name: 'transfer_id', type: 'int', nullable: true })
     transferId!: number | null;
 
+  /** Nullable FK to `bank_categories` (`ON DELETE RESTRICT`, declared in the migration only). Not exposed by the API yet. */
+  @Column({ name: 'category_id', type: 'int', nullable: true })
+    categoryId!: number | null;
+
   @CreateDateColumn({ name: 'created_at' })
     createdAt!: Date;
 
