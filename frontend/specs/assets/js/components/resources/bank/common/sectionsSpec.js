@@ -1,5 +1,5 @@
 import {
-  ACCOUNTS_BASE, BILLS_BASE, DEBTS_BASE, INVESTMENTS_BASE, PROVIDERS_BASE, SECTION_BY_TYPE, TYPE_BY_SECTION,
+  ACCOUNTS_BASE, BILLS_BASE, CATEGORIES_BASE, DEBTS_BASE, INVESTMENTS_BASE, PROVIDERS_BASE, SECTION_BY_TYPE, TYPE_BY_SECTION,
 } from '../../../../../../../assets/js/components/resources/bank/common/sections.js';
 
 describe('bank sections', () => {
@@ -9,6 +9,7 @@ describe('bank sections', () => {
     expect(INVESTMENTS_BASE).toBe('/bank/investments');
     expect(PROVIDERS_BASE).toBe('/bank/providers');
     expect(BILLS_BASE).toBe('/bank/bills');
+    expect(CATEGORIES_BASE).toBe('/bank/categories');
   });
 
   it('maps each account type to its section and back', () => {
@@ -21,5 +22,6 @@ describe('bank sections', () => {
     expect(SECTION_BY_TYPE.get('provider_expense')).toBe('/bank/providers');
     expect(TYPE_BY_SECTION.get('/bank/providers')).toBe('provider_expense');
     expect(SECTION_BY_TYPE.has('unknown')).toBeFalse();
+    expect(TYPE_BY_SECTION.has('/bank/categories')).toBeFalse();
   });
 });
