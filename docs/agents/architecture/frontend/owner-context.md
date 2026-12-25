@@ -44,9 +44,9 @@ themselves are described in [Bank — UI](../../modules/bank/ui.md).
   string is dropped, and each switcher item's `href` uses the same target. Each module adds its
   own rows: `bank` registers `/bank/accounts`, `/bank/debts`, `/bank/investments` and
   `/bank/providers` (each mapping to its own list; the Providers prefix also covers the
-  accountant hand-off page) and `/bank/calendar` (which also covers the month view and maps to
-  the Calendar list), and maps `/bank/bills` to the Providers list, since the one-off bill
-  pages have no list of their own.
+  accountant hand-off page), `/bank/categories` (its own list) and `/bank/calendar` (which also
+  covers the month view and maps to the Calendar list), and maps `/bank/bills` to the Providers
+  list, since the one-off bill pages have no list of their own.
 - **Hash query** (`utils/routing/hashQuery.js`): `hashQuery` / `withHashQuery` read and write
   the `?...` part of the hash (e.g. the ledger's `?page=`, the list's `?archived=true`).
 - **Pages**: `#/orgs/new`, `#/orgs/:orgId` (overview: name, role, Rename link) and
@@ -91,8 +91,10 @@ The backend is the authority; the frontend only hides what the role cannot do.
   on payment-generated rows (`EDIT_PAYMENT_TRANSACTION`, read from each row's
   `payment_generated`; Edit stays on ordinary rows); the bill-history Undo and its column;
   provider-bill Delete; the bill form's Delete; the calendar's Undo on settled entries (Pay
-  and Skip stay); the organization overview's Rename.
+  and Skip stay); the category list's New button, empty-list call to action and row actions
+  (Edit and Archive / Unarchive follow `MANAGE_ACCOUNTS`, Delete follows `DELETE`); the
+  organization overview's Rename.
 - **`PermissionDenied`** (`components/common/PermissionDenied.jsx`, a warning alert) — shown
   when a `user` opens by URL an admin-only page: the New and Edit pages of accounts, debts,
-  investments and providers (the Edit page skips its load), and `#/orgs/:orgId/edit`. It
-  renders nothing while `role` is `null`.
+  investments, providers and categories (the Edit page skips its load), and
+  `#/orgs/:orgId/edit`. It renders nothing while `role` is `null`.

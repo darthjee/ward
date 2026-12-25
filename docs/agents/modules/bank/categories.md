@@ -8,9 +8,9 @@ organization): it is not scoped to an account or an account type, has no hierarc
 icon, no seeded defaults and no limit on its size.
 
 A transaction has at most one category, assignable on any account type (see
-[Assignment](#assignment)). The frontend is not built
-([#388](https://github.com/darthjee/ward/issues/388),
-[#389](https://github.com/darthjee/ward/issues/389)).
+[Assignment](#assignment)). Categories are managed on the
+[Categories pages](ui.md#categories); the transaction category picker and the categories on
+ledger rows are not built ([#389](https://github.com/darthjee/ward/issues/389)).
 
 ## Entity
 

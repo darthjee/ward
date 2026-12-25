@@ -1,8 +1,8 @@
 # Bank — UI
 
 Index of the bank pages: the Bank menu, one submenu per account type, the provider bills,
-Add / edit bill, Bill history, the accountant hand-off and the Calendar. Part of the
-[Bank module](../bank.md). The cross-cutting
+Add / edit bill, Bill history, the accountant hand-off, the Calendar and
+Categories. Part of the [Bank module](../bank.md). The cross-cutting
 frontend mechanics (context in the URL, router tables, section registry, remembered context)
 are in [Frontend → Owner context](../../architecture/frontend/owner-context.md).
 Code: `frontend/assets/js/components/resources/bank/` and
@@ -23,8 +23,8 @@ Code: `frontend/assets/js/components/resources/bank/` and
   `#/orgs/:orgId/bank` (organization). Links and API calls are built from the active context,
   so every page works in both; with zero organizations the whole module works in Personal.
 - **Switching context** from a bank page lands on the **same section's list** in the new
-  context (Accounts, Debts, Investments or Providers), never on the same record id, which would
-  404. The one-off bill pages (`<ui>/bills/...`) have no list of their own and land on
+  context (Accounts, Debts, Investments, Providers, Calendar or Categories), never on the same
+  record id, which would 404. The one-off bill pages (`<ui>/bills/...`) have no list of their own and land on
   Providers.
 - **Wrong-type deep links** redirect to the account's own section (a debt opened under
   `<ui>/accounts/:id` goes to `<ui>/debts/:id`, and so on); `GET /accounts/:id.json` returns any
@@ -35,9 +35,9 @@ Code: `frontend/assets/js/components/resources/bank/` and
 - User input (names, notes, descriptions) is always rendered escaped, and no owner field is
   shown or sent.
 - **Role-gated controls** — in an organization, a `user` does not see the admin-only controls
-  (account New / Edit / Archive / Unarchive / Delete, transaction and bill Delete, payment
-  Undo, organization Rename), and admin-only pages opened by URL show a permission message
-  instead. The list and the mechanics are in
+  (account and category New / Edit / Archive / Unarchive / Delete, transaction and bill
+  Delete, payment Undo, organization Rename), and admin-only pages opened by URL show a
+  permission message instead. The list and the mechanics are in
   [Frontend → Owner context](../../architecture/frontend/owner-context.md); the
   rules are in [Organizations → Roles](../auth/organizations.md#roles).
 
@@ -50,7 +50,8 @@ values and the accountant CSV do not change. See the Display locale section of
 
 ## Bank menu
 
-The header's **Bank** dropdown has **Accounts**, **Debts**, **Investments**, **Providers** and **Calendar** (see [Calendar](ui/calendar.md)).
+The header's **Bank** dropdown has **Accounts**, **Debts**, **Investments**, **Providers**,
+**Calendar** (see [Calendar](ui/calendar.md)) and [**Categories**](#categories), in that order.
 
 ## Shared pages
 
@@ -109,3 +110,28 @@ account number, currency, balance.
   on an archived investment.
 - Create / Edit: "Bank" is **Institution**, the opening date **Start date**; **no
   opening-balance field** (always 0). The yield period appears once a rate is entered.
+
+## Categories
+
+`<ui>/categories`, `<ui>/categories/new` and `<ui>/categories/:categoryId/edit`: the
+[transaction categories](categories.md) of the active context. Code:
+`components/resources/bank/categories/` and `client/bank/CategoriesClient.js`.
+
+- **List** — name and kind (*Income* / *Expense*) in the server's order (by name), no
+  pagination. *Show archived* (`?archived=true`) also reveals archived rows, marked as such. A
+  **New category** button and an empty state with a create button.
+- **Row actions** — there is no detail page and rows are not links. Each row has **Edit**,
+  **Archive** or **Unarchive**, and **Delete**; all are disabled while an action is in flight.
+  Archive / Unarchive act without confirmation and reload the list. Delete is offered on every
+  row, archived or not, behind a confirmation dialog.
+- **Errors on a row action** — `409 CATEGORY_HAS_TRANSACTIONS` (delete) and
+  `409 CATEGORY_NAME_TAKEN` (unarchive) show the server's message in the page alert, as does a
+  403. A 404 reloads the list. A network or 5xx failure shows a dismissible alert whose Retry
+  repeats the action. A list 404 (not a member) renders `NotFound`.
+- **Create / Edit** — `name` (required, trimmed, at most 255 characters) and `kind` (required,
+  nothing preselected on create), both editable at any time, archived categories included.
+  Saving or **Cancel** returns to the list. Edit sends only changed fields, and no request when
+  nothing changed. `409 CATEGORY_NAME_TAKEN` is a field error on `name`, values kept.
+- **Edit load** — there is no single-category route, so the page reads
+  `categories.json?archived=true`; an unknown or malformed id renders `NotFound`.
+
