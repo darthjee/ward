@@ -30,17 +30,26 @@ function leg(fields: Partial<TransferLegRow> = {}): TransferLegRow {
 
 describe('handOffMark', () => {
   it('is the mark on a provider-expense charge', () => {
-    expect(handOffMark(provider, -1n, SENT_AT)).toEqual({ sent_to_accountant_at: SENT_AT });
-    expect(handOffMark(provider, -1n, null)).toEqual({ sent_to_accountant_at: null });
-    expect(handOffMark(provider, -1n, undefined)).toEqual({ sent_to_accountant_at: null });
+    expect(handOffMark(provider, -1n, SENT_AT, null)).toEqual({ sent_to_accountant_at: SENT_AT });
+    expect(handOffMark(provider, -1n, null, null)).toEqual({ sent_to_accountant_at: null });
+    expect(handOffMark(provider, -1n, undefined, null)).toEqual({ sent_to_accountant_at: null });
   });
 
-  it('is empty on a provider-expense payment', () => {
-    expect(handOffMark(provider, 1n, SENT_AT)).toEqual({});
+  it.each([null, 'income' as const])('is empty on an unmarked provider-expense payment (category kind %p)', (kind) => {
+    expect(handOffMark(provider, 1n, null, kind)).toEqual({});
+  });
+
+  it('is the mark on a provider-expense refund, sent or not', () => {
+    expect(handOffMark(provider, 1n, null, 'expense')).toEqual({ sent_to_accountant_at: null });
+    expect(handOffMark(provider, 1n, SENT_AT, 'expense')).toEqual({ sent_to_accountant_at: SENT_AT });
+  });
+
+  it('keeps showing the mark of a row that stopped being a refund', () => {
+    expect(handOffMark(provider, 1n, SENT_AT, 'income')).toEqual({ sent_to_accountant_at: SENT_AT });
   });
 
   it.each(['regular', 'debt', 'investment'])('is empty on a %s account, even for a charge', (type) => {
-    expect(handOffMark(buildAccount({ type }), -1n, SENT_AT)).toEqual({});
+    expect(handOffMark(buildAccount({ type }), -1n, SENT_AT, null)).toEqual({});
   });
 });
 
@@ -48,13 +57,14 @@ describe('serializeTransaction', () => {
   it('returns the public fields with the amount in the currency exponent', () => {
     const transaction = buildTransaction();
 
-    expect(serializeTransaction(transaction, buildAccount({ currency: 'JPY' }), false, null)).toEqual({
+    expect(serializeTransaction(transaction, buildAccount({ currency: 'JPY' }), false, null, null)).toEqual({
       id: 3,
       date: '2026-01-02',
       amount: '500',
       description: 'Sushi',
       notes: 'n',
       counterparty: 'Jane Doe',
+      category_id: null,
       payment_generated: false,
       reconciliation: null,
       transfer: null,
@@ -64,28 +74,28 @@ describe('serializeTransaction', () => {
   });
 
   it('carries a null counterparty as null', () => {
-    expect(serializeTransaction(buildTransaction({ counterparty: null }), buildAccount(), false, null)).toMatchObject({
+    expect(serializeTransaction(buildTransaction({ counterparty: null }), buildAccount(), false, null, null)).toMatchObject({
       counterparty: null,
     });
   });
 
   it('carries payment_generated: true for a payment-generated transaction', () => {
-    expect(serializeTransaction(buildTransaction(), buildAccount(), true, null)).toMatchObject({ payment_generated: true });
+    expect(serializeTransaction(buildTransaction(), buildAccount(), true, null, null)).toMatchObject({ payment_generated: true });
   });
 
   it('carries sent_to_accountant_at on a provider-expense charge (sent or unsent)', () => {
-    expect(serializeTransaction(buildTransaction({ amount: -500n, sentToAccountantAt: SENT_AT }), provider, false, null))
+    expect(serializeTransaction(buildTransaction({ amount: -500n, sentToAccountantAt: SENT_AT }), provider, false, null, null))
       .toMatchObject({ amount: '-5.00', sent_to_accountant_at: SENT_AT });
-    expect(serializeTransaction(buildTransaction({ amount: -500n }), provider, false, null))
+    expect(serializeTransaction(buildTransaction({ amount: -500n }), provider, false, null, null))
       .toMatchObject({ sent_to_accountant_at: null });
   });
 
   it('omits the key on a provider-expense payment', () => {
-    expect(serializeTransaction(buildTransaction({ amount: 500n }), provider, false, null)).not.toHaveProperty('sent_to_accountant_at');
+    expect(serializeTransaction(buildTransaction({ amount: 500n }), provider, false, null, null)).not.toHaveProperty('sent_to_accountant_at');
   });
 
   it('omits the key on a charge of another account type', () => {
-    expect(serializeTransaction(buildTransaction({ amount: -500n }), buildAccount({ type: 'regular' }), false, null))
+    expect(serializeTransaction(buildTransaction({ amount: -500n }), buildAccount({ type: 'regular' }), false, null, null))
       .not.toHaveProperty('sent_to_accountant_at');
   });
 });
@@ -97,10 +107,10 @@ describe('serializeTransaction transfer', () => {
     leg({ id: 4, accountId: 2, accountName: 'Savings', accountType: 'investment', ...transferRow }),
   ]);
   const serialize = (transfer: ReturnType<typeof pairCounterparts>) =>
-    serializeTransaction(linked, buildAccount(), false, null, transfer.get(linked.id));
+    serializeTransaction(linked, buildAccount(), false, null, null, transfer.get(linked.id));
 
   it('is null on an unlinked row, never leaking the raw transfer id', () => {
-    const response = serializeTransaction(buildTransaction(), buildAccount(), false, null);
+    const response = serializeTransaction(buildTransaction(), buildAccount(), false, null, null);
 
     expect(response.transfer).toBeNull();
     expect(response).not.toHaveProperty('transfer_id');
@@ -138,7 +148,7 @@ describe('serializeTransaction transfer', () => {
 
 describe('serializeLedger transfer', () => {
   const account = buildAccount({ currency: 'BRL' });
-  const base = { date: '2026-11-01', amount: -1n, description: 'x', notes: null, counterparty: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n };
+  const base = { date: '2026-11-01', amount: -1n, description: 'x', notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n };
   const rows = [{ ...base, id: 3, transferId: 5 }, { ...base, id: 2, transferId: 6 }, { ...base, id: 1, transferId: null }];
 
   it('looks each row up in the counterpart map, null for an orphan leg and an unlinked row', () => {
@@ -166,23 +176,23 @@ describe('serializeTransaction reconciliation', () => {
     Object.assign(new Reconciliation(), { id: 4, accountId: 1, statementDate: '2026-01-31', reconciledAt });
 
   it('maps the statement of a ticked transaction as open', () => {
-    expect(serializeTransaction(buildTransaction(), buildAccount(), false, statement(null)).reconciliation)
+    expect(serializeTransaction(buildTransaction(), buildAccount(), false, statement(null), null).reconciliation)
       .toEqual({ id: 4, status: 'open', statement_date: '2026-01-31' });
   });
 
   it('maps the statement of a cleared transaction as finished', () => {
-    expect(serializeTransaction(buildTransaction(), buildAccount(), false, statement(new Date(5))).reconciliation)
+    expect(serializeTransaction(buildTransaction(), buildAccount(), false, statement(new Date(5)), null).reconciliation)
       .toEqual({ id: 4, status: 'finished', statement_date: '2026-01-31' });
   });
 });
 
 describe('serializeLedger', () => {
   const account = buildAccount({ currency: 'BRL', openingDate: '2026-10-01' });
-  const rows = [{ id: 7, date: '2026-11-01', amount: -1250n, description: 'x', notes: null, counterparty: 'Jane Doe', sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 98750n }];
+  const rows = [{ id: 7, date: '2026-11-01', amount: -1250n, description: 'x', notes: null, counterparty: 'Jane Doe', categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 98750n }];
 
   it('builds the envelope with the opening row', () => {
     expect(serializeLedger(account, rows, 100000n, buildPagination(1, 50, 1), '2026-10-31')).toEqual({
-      transactions: [{ id: 7, date: '2026-11-01', amount: '-12.50', description: 'x', notes: null, counterparty: 'Jane Doe', payment_generated: false, reconciliation: null, transfer: null, balance: '987.50' }],
+      transactions: [{ id: 7, date: '2026-11-01', amount: '-12.50', description: 'x', notes: null, counterparty: 'Jane Doe', category_id: null, payment_generated: false, reconciliation: null, transfer: null, balance: '987.50' }],
       opening: { date: '2026-10-01', amount: '1000.00', balance: '1000.00' },
       pagination: { page: 1, per_page: 50, total_pages: 1, total_count: 1 },
       last_reconciled_date: '2026-10-31',
@@ -224,9 +234,9 @@ describe('serializeLedger', () => {
 
   it('marks only the charges of a provider-expense account, never the opening row', () => {
     const providerRows = [
-      { id: 8, date: '2026-11-02', amount: 5000n, description: 'Payment', notes: null, counterparty: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n },
-      { id: 7, date: '2026-11-01', amount: -1250n, description: 'Charge', notes: null, counterparty: null, sentToAccountantAt: SENT_AT, paymentGenerated: false, reconciliation: null, transferId: null, balance: 2n },
-      { id: 6, date: '2026-10-30', amount: -100n, description: 'Charge', notes: null, counterparty: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 3n },
+      { id: 8, date: '2026-11-02', amount: 5000n, description: 'Payment', notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n },
+      { id: 7, date: '2026-11-01', amount: -1250n, description: 'Charge', notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: SENT_AT, paymentGenerated: false, reconciliation: null, transferId: null, balance: 2n },
+      { id: 6, date: '2026-10-30', amount: -100n, description: 'Charge', notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 3n },
     ];
 
     const response = serializeLedger(provider, providerRows, 0n, buildPagination(1, 50, 3), null);
@@ -241,5 +251,25 @@ describe('serializeLedger', () => {
     const response = serializeLedger(account, [{ ...rows[0], sentToAccountantAt: SENT_AT }], 100000n, buildPagination(1, 50, 1), null);
 
     expect(response.transactions[0]).not.toHaveProperty('sent_to_accountant_at');
+  });
+});
+
+describe('category_id', () => {
+  it('is the category of a transaction, with the mark of a refund', () => {
+    const refund = buildTransaction({ categoryId: 9 });
+
+    expect(serializeTransaction(refund, provider, false, null, 'expense'))
+      .toMatchObject({ category_id: 9, sent_to_accountant_at: null });
+  });
+
+  it('is the category of a ledger row, with the mark of a refund', () => {
+    const row = {
+      id: 7, date: '2026-11-01', amount: 100n, description: 'Refund', notes: null, counterparty: null, categoryId: 9,
+      categoryKind: 'expense' as const, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n,
+    };
+
+    const response = serializeLedger(provider, [row], null, buildPagination(1, 50, 1), null);
+
+    expect(response.transactions[0]).toMatchObject({ category_id: 9, sent_to_accountant_at: null });
   });
 });

@@ -4,6 +4,7 @@ import { AccountantChargesQuery, PREVIEW_MAX_ROWS } from '../../../../src/bank/a
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import type { OwnerScope } from '../../../../src/core/owner/owner-context.js';
+import { insertCategory } from '../../../support/database/integration/bank-seed.js';
 import { createTestDataSource, resetDatabase } from '../../../support/database/integration/test-data-source.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
@@ -125,6 +126,29 @@ describe('accountant hand-off SQL (MySQL)', () => {
       expect(all[0].sentToAccountantAt).toBeInstanceOf(Date);
     });
 
+    it('includes refunds (positive, expense category, archived or not) as positive amounts', async () => {
+      const account = await insertAccount();
+      const expense = await insertCategory(ds, { userId: 1 }, 'Utilities');
+      const archived = await insertCategory(ds, { userId: 1 }, 'Old', true);
+      const income = await insertCategory(ds, { userId: 1 }, 'Salary', false, 'income');
+      const tag = async (id: number, categoryId: number) => transactions.update({ id }, { categoryId });
+
+      const charge = await insertTransaction(account, '2026-10-01', -100n);
+      await tag(charge, income);
+      await insertTransaction(account, '2026-10-02', 10n);
+      await tag(await insertTransaction(account, '2026-10-03', 20n), income);
+      const refund = await insertTransaction(account, '2026-10-04', 30n);
+      await tag(refund, expense);
+      const archivedRefund = await insertTransaction(account, '2026-10-05', 40n);
+      await tag(archivedRefund, archived);
+
+      const rows = await query.preview(ALICE, '2026-10-01', '2026-10-31', false);
+
+      expect(rows.map((row) => [row.id, row.amount])).toEqual([[charge, -100n], [refund, 30n], [archivedRefund, 40n]]);
+      const resolved = await ds.transaction((manager) => query.resolveForUpdate(manager, ALICE, [charge, refund]));
+      expect(resolved.sort((a, b) => a.id - b.id).map((row) => row.categoryKind)).toEqual(['income', 'expense']);
+    });
+
     it(`reads at most ${PREVIEW_MAX_ROWS + 1} rows`, async () => {
       const account = await insertAccount();
       const values = Array.from({ length: PREVIEW_MAX_ROWS + 5 }, () => '(?, \'2026-10-05\', -1, \'Bulk\')').join(', ');
@@ -151,9 +175,9 @@ describe('accountant hand-off SQL (MySQL)', () => {
       const rows = await ds.transaction((manager) => query.resolveForUpdate(manager, ALICE, [charge, off, plain, foreign]));
 
       expect(rows.sort((a, b) => a.id - b.id)).toEqual([
-        { id: charge, amount: -1n, sentToAccountantAt: null, type: 'provider_expense', forAccountant: true },
-        { id: off, amount: -2n, sentToAccountantAt: null, type: 'provider_expense', forAccountant: false },
-        { id: plain, amount: 3n, sentToAccountantAt: null, type: 'regular', forAccountant: null },
+        { id: charge, amount: -1n, sentToAccountantAt: null, type: 'provider_expense', categoryKind: null, forAccountant: true },
+        { id: off, amount: -2n, sentToAccountantAt: null, type: 'provider_expense', categoryKind: null, forAccountant: false },
+        { id: plain, amount: 3n, sentToAccountantAt: null, type: 'regular', categoryKind: null, forAccountant: null },
       ]);
     });
 

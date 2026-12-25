@@ -173,8 +173,7 @@ describe('bank category routes (e2e)', () => {
 
       expect(response.body.error).toEqual({ code: 'CATEGORY_HAS_TRANSACTIONS', message: expect.stringContaining('archive') });
       expect(repos.categories.rows).toHaveLength(1);
-      expect(created.body).not.toHaveProperty('category_id');
-      await send(app, 'patch', `/bank/accounts/${account.id}/transactions/${created.body.id}.json`, ALICE, { category_id: id }).expect(400);
+      expect(created.body.category_id).toBeNull();
     });
   });
 

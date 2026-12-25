@@ -4,6 +4,7 @@ import type { InMemoryBankRepo } from './in-memory-bank-repos.js';
 import { paymentGeneratedIds } from './in-memory-payment-generated.query.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import { Category } from '../../../../src/bank/entities/category.entity.js';
 import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { clearedBalance, reconciliationStatus } from '../../../../src/bank/reconciliations/reconciliation-balance.js';
@@ -31,13 +32,16 @@ export class LedgerQuery {
   private readonly billPayments: InMemoryBankRepo<BillPayment>;
   private readonly accounts: InMemoryBankRepo<Account>;
   private readonly reconciliations: InMemoryBankRepo<Reconciliation>;
+  private readonly categories: InMemoryBankRepo<Category>;
 
   constructor(
     @InjectRepository(Transaction) repo: TransactionRepo,
     @InjectRepository(BillPayment) billPayments: InMemoryBankRepo<BillPayment>,
     @InjectRepository(Account) accounts: InMemoryBankRepo<Account>,
     @InjectRepository(Reconciliation) reconciliations: InMemoryBankRepo<Reconciliation>,
+    @InjectRepository(Category) categories: InMemoryBankRepo<Category>,
   ) {
+    this.categories = categories;
     this.repo = repo;
     this.billPayments = billPayments;
     this.accounts = accounts;
@@ -61,6 +65,8 @@ export class LedgerQuery {
         description: row.description,
         notes: row.notes,
         counterparty: row.counterparty ?? null,
+        categoryId: row.categoryId ?? null,
+        categoryKind: this.categories.rows.find((category) => category.id === row.categoryId)?.kind ?? null,
         sentToAccountantAt: row.sentToAccountantAt ?? null,
         paymentGenerated: generated.has(row.id),
         reconciliation: this.#reconciliationOf(row),

@@ -92,3 +92,20 @@ describe('UpdateTransactionDto', () => {
     await expect(update(body)).rejects.toThrow(BadRequestException);
   });
 });
+
+describe.each([
+  ['CreateTransactionDto', (fields: Record<string, unknown>) => create({ ...valid, ...fields })],
+  ['UpdateTransactionDto', update],
+])('category_id of %s', (_name, parse) => {
+  it.each([1, null])('accepts %p', async (value) => {
+    await expect(parse({ category_id: value })).resolves.toMatchObject({ category_id: value });
+  });
+
+  it.each([0, -1, 1.5, '1', 2 ** 53, {}])('rejects %p with a 400', async (value) => {
+    await expect(parse({ category_id: value })).rejects.toThrow(BadRequestException);
+  });
+
+  it('rejects categoryId with a 400', async () => {
+    await expect(parse({ categoryId: 1 })).rejects.toThrow(BadRequestException);
+  });
+});

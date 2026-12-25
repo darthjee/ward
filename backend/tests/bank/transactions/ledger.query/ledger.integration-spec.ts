@@ -5,6 +5,7 @@ import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.j
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { LedgerQuery } from '../../../../src/bank/transactions/ledger.query.js';
 import type { OwnerScope } from '../../../../src/core/owner/owner-context.js';
+import { insertCategory } from '../../../support/database/integration/bank-seed.js';
 import { createTestDataSource, resetDatabase } from '../../../support/database/integration/test-data-source.js';
 
 const ALICE: OwnerScope = { kind: 'user', userId: 1 };
@@ -72,6 +73,18 @@ describe('bank ledger SQL (MySQL)', () => {
 
   afterAll(async () => {
     await ds.destroy();
+  });
+
+  it('returns the category id and kind of each row, null when uncategorised', async () => {
+    const account = await insertAccount();
+    const categoryId = await insertCategory(ds, { userId: 1 }, 'Salary', false, 'income');
+    await insertTransaction(account.id, '2026-11-02', 1n);
+    const tagged = await insertTransaction(account.id, '2026-11-03', 2n);
+    await transactions.update({ id: tagged.id }, { categoryId });
+
+    const rows = await ledger.page(ALICE, account, 1, 50);
+
+    expect(rows.map((row) => [row.categoryId, row.categoryKind])).toEqual([[categoryId, 'income'], [null, null]]);
   });
 
   it('round-trips BIGINT amounts as bigint and DATE as a string', async () => {

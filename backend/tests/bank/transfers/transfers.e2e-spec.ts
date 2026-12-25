@@ -48,6 +48,7 @@ describe('bank transfer routes (e2e)', () => {
         amount,
         description: 'Top-up',
         notes: 'n',
+        category_id: null,
         payment_generated: false,
         reconciliation: null,
         transfer: {

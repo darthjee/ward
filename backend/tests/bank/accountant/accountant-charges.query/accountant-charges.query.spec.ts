@@ -23,7 +23,8 @@ describe('AccountantChargesQuery', () => {
       expect(sql).toContain('a.user_id = ? AND a.organization_id IS NULL');
       expect(sql).toContain("a.type = 'provider_expense'");
       expect(sql).toContain('d.for_accountant = 1');
-      expect(sql).toContain('t.amount < 0');
+      expect(sql).toContain("(t.amount < 0 OR (t.amount > 0 AND c.kind = 'expense'))");
+      expect(sql).toContain('LEFT JOIN bank_categories c ON c.id = t.category_id');
       expect(sql).toContain('t.date BETWEEN ? AND ?');
       expect(sql).toContain('t.sent_to_accountant_at IS NULL');
       expect(sql).toContain('ORDER BY t.date, t.id');
@@ -107,15 +108,15 @@ describe('AccountantChargesQuery', () => {
 
     it('maps the flag of provider accounts and null for other types', async () => {
       const { query, asManager } = setup([
-        { id: '7', amount: '-100', sent_to_accountant_at: null, type: 'provider_expense', for_accountant: 1 },
-        { id: 8, amount: -5, sent_to_accountant_at: '2026-11-09T12:00:00Z', type: 'provider_expense', for_accountant: '0' },
-        { id: 9, amount: '100', sent_to_accountant_at: null, type: 'regular', for_accountant: null },
+        { id: '7', amount: '-100', sent_to_accountant_at: null, type: 'provider_expense', category_kind: 'expense', for_accountant: 1 },
+        { id: 8, amount: -5, sent_to_accountant_at: '2026-11-09T12:00:00Z', type: 'provider_expense', category_kind: null, for_accountant: '0' },
+        { id: 9, amount: '100', sent_to_accountant_at: null, type: 'regular', category_kind: null, for_accountant: null },
       ]);
 
       await expect(query.resolveForUpdate(asManager, PERSONAL, [7, 8, 9])).resolves.toEqual([
-        { id: 7, amount: -100n, sentToAccountantAt: null, type: 'provider_expense', forAccountant: true },
-        { id: 8, amount: -5n, sentToAccountantAt: SENT_AT, type: 'provider_expense', forAccountant: false },
-        { id: 9, amount: 100n, sentToAccountantAt: null, type: 'regular', forAccountant: null },
+        { id: 7, amount: -100n, sentToAccountantAt: null, type: 'provider_expense', categoryKind: 'expense', forAccountant: true },
+        { id: 8, amount: -5n, sentToAccountantAt: SENT_AT, type: 'provider_expense', categoryKind: null, forAccountant: false },
+        { id: 9, amount: 100n, sentToAccountantAt: null, type: 'regular', categoryKind: null, forAccountant: null },
       ]);
     });
   });

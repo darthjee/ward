@@ -1,5 +1,6 @@
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import { Category } from '../../../../src/bank/entities/category.entity.js';
 import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../../src/bank/entities/transfer.entity.js';
@@ -41,7 +42,7 @@ export function buildReconciliationServices() {
   };
 
   const repositoryFor = (entity: unknown): Record<string, unknown> => {
-    const byEntity = new Map<unknown, unknown>([[Account, repos.accounts], [Transaction, repos.transactions], [Transfer, repos.transfers], [BillPayment, repos.billPayments]]);
+    const byEntity = new Map<unknown, unknown>([[Account, repos.accounts], [Transaction, repos.transactions], [Transfer, repos.transfers], [BillPayment, repos.billPayments], [Category, repos.categories]]);
     const repo = (byEntity.get(entity) ?? repos.reconciliations) as Record<string, (...args: unknown[]) => unknown>;
 
     return {

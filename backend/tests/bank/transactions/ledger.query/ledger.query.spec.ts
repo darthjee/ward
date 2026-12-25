@@ -13,6 +13,8 @@ const RAW_ROW = {
   amount: '-1250',
   description: 'x',
   notes: null,
+  category_id: null,
+  category_kind: null,
   sent_to_accountant_at: null,
   payment_generated: '1',
   reconciliation_id: null,

@@ -3,8 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import type { InMemoryBankRepo, InMemoryProviderExpenseDetailsRepo } from './in-memory-bank-repos.js';
 import type { AccountantChargeRow, ResolvedMarkRow } from '../../../../src/bank/accountant/accountant-charges.query.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
+import { Category, type CategoryKind } from '../../../../src/bank/entities/category.entity.js';
 import { ProviderExpenseDetails } from '../../../../src/bank/entities/provider-expense-details.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import { isHandOffRow } from '../../../../src/bank/hand-off.js';
 import type { OwnerContext } from '../../../../src/core/owner/owner-context.js';
 
 // TypeScript stand-in for the raw SQL of `AccountantChargesQuery`, which the in-memory
@@ -32,12 +34,15 @@ export class AccountantChargesQuery {
   private readonly transactions: InMemoryBankRepo<Transaction>;
   private readonly accounts: InMemoryBankRepo<Account>;
   private readonly details: InMemoryProviderExpenseDetailsRepo;
+  private readonly categories: InMemoryBankRepo<Category>;
 
   constructor(
     @InjectRepository(Transaction) transactions: InMemoryBankRepo<Transaction>,
     @InjectRepository(Account) accounts: InMemoryBankRepo<Account>,
     @InjectRepository(ProviderExpenseDetails) details: InMemoryProviderExpenseDetailsRepo,
+    @InjectRepository(Category) categories: InMemoryBankRepo<Category>,
   ) {
+    this.categories = categories;
     this.transactions = transactions;
     this.accounts = accounts;
     this.details = details;
@@ -46,7 +51,7 @@ export class AccountantChargesQuery {
   async preview(owner: OwnerContext, from: string, to: string, includeSent: boolean): Promise<AccountantChargeRow[]> {
     const rows: AccountantChargeRow[] = [];
     const charges = this.transactions.rows
-      .filter((row) => row.amount < 0n && row.date >= from && row.date <= to)
+      .filter((row) => isHandOffRow(row.amount, this.#kindOf(row)) && row.date >= from && row.date <= to)
       .filter((row) => includeSent || !row.sentToAccountantAt)
       .sort(byDateThenId);
 
@@ -88,6 +93,7 @@ export class AccountantChargesQuery {
           amount: row.amount,
           sentToAccountantAt: row.sentToAccountantAt ?? null,
           type: account.type,
+          categoryKind: this.#kindOf(row),
           forAccountant: details ? details.forAccountant : null,
         }];
       });
@@ -107,6 +113,10 @@ export class AccountantChargesQuery {
 
   #account(id: number): Account | undefined {
     return this.accounts.rows.find((account) => account.id === id);
+  }
+
+  #kindOf(row: Transaction): CategoryKind | null {
+    return this.categories.rows.find((category) => category.id === row.categoryId)?.kind ?? null;
   }
 
   #details(accountId: number): ProviderExpenseDetails | undefined {
