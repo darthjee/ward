@@ -12,7 +12,9 @@ import CategoryRowActions from '../../common/CategoryRowActions.jsx';
 /**
  * Whether the caller's role offers any row action (the actions column is omitted otherwise).
  *
- * @param {object} state - Page state.
+ * @param {{canManageAccounts: boolean, canDelete: boolean}} state - The caller's permissions.
+ * @param {boolean} state.canManageAccounts - Whether Edit and Archive / Unarchive are offered.
+ * @param {boolean} state.canDelete - Whether Delete is offered.
  * @returns {boolean} `true` when rows carry actions.
  */
 function hasActions({ canManageAccounts, canDelete }) {
@@ -103,7 +105,9 @@ function renderBody(state, handlers) {
 /**
  * Render the delete confirmation, open while a category awaits it.
  *
- * @param {object} state - Page state.
+ * @param {{confirm: (object|null), pending: boolean}} state - Page state.
+ * @param {object|null} state.confirm - The category awaiting confirmation.
+ * @param {boolean} state.pending - Whether the delete is in flight.
  * @param {object} handlers - `onConfirmDelete` / `onCancelDelete`.
  * @returns {React.ReactElement} The modal.
  */
