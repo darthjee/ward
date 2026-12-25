@@ -3,8 +3,10 @@ import { PROVIDER_EXPENSE_TYPE } from './transaction-response.js';
 import { hasMinRole, OrgRole, orgRoleForbidden } from '../../core/owner/org-role.js';
 import { ownerRole, type OwnerContext } from '../../core/owner/owner-context.js';
 import type { Account } from '../entities/account.entity.js';
+import { Category, type CategoryKind } from '../entities/category.entity.js';
 import { Reconciliation } from '../entities/reconciliation.entity.js';
 import type { Transaction } from '../entities/transaction.entity.js';
+import { isHandOffRow } from '../hand-off.js';
 import { transactionCleared } from '../reconciliations/reconciliation-conflicts.js';
 import { shouldAutoUntick } from '../reconciliations/reconciliation-eligibility.js';
 import type { LockedTransaction } from '../reconciliations/reconciliation.query.js';
@@ -20,6 +22,8 @@ export interface TransactionEdit {
   description?: string;
   notes?: string | null;
   counterparty?: string | null;
+  /** `null` clears the category. */
+  categoryId?: number | null;
 }
 
 /**
@@ -75,35 +79,52 @@ export function assertMayEdit(owner: OwnerContext, paymentGenerated: boolean): v
 }
 
 /**
- * Applies the sent fields to the row, and unticks it when a date edit moves it out of the open
- * statement's range.
+ * Applies the sent fields to the row, unticks it when a date edit moves it out of the open
+ * statement's range, and drops a hand-off mark the edit made stale.
+ * @param {EntityManager} manager - The write transaction's manager (for the category kind).
  * @param {Account} account - The row's account.
  * @param {Transaction} transaction - The row, mutated in place.
  * @param {LockedTransaction} locked - The row as locked, before the edit.
  * @param {Reconciliation | null} open - The open statement of the account.
  * @param {TransactionEdit} edit - The validated fields.
- * @returns {void}
+ * @returns {Promise<CategoryKind | null>} The kind of the edited row's category, or `null`.
  */
-export function applyEdit(
+export async function applyEdit(
+  manager: EntityManager,
   account: Account,
   transaction: Transaction,
   locked: LockedTransaction,
   open: Reconciliation | null,
   edit: TransactionEdit,
-): void {
-  if (edit.amount !== undefined) {
-    transaction.amount = edit.amount;
-    clearMarkOnPayment(account, transaction);
-  }
+): Promise<CategoryKind | null> {
+  const before = { amount: transaction.amount, categoryId: transaction.categoryId ?? null };
 
-  Object.assign(
-    transaction,
-    definedFields({ date: edit.date, description: edit.description, notes: edit.notes, counterparty: edit.counterparty }),
-  );
+  Object.assign(transaction, definedFields({ ...edit }));
 
   if (open && ticked(locked, open) && edit.date !== undefined && shouldAutoUntick(edit.date, open, account)) {
     transaction.reconciliationId = null;
   }
+
+  const categoryKind = await categoryKindOf(manager, transaction);
+
+  clearStaleMark(account, before, transaction, categoryKind);
+
+  return categoryKind;
+}
+
+/**
+ * @param {EntityManager} manager - The write transaction's manager.
+ * @param {Transaction} transaction - The row.
+ * @returns {Promise<CategoryKind | null>} The kind of its category, or `null` when it has none.
+ */
+export async function categoryKindOf(manager: EntityManager, transaction: Transaction): Promise<CategoryKind | null> {
+  const id = transaction.categoryId ?? null;
+
+  if (id === null) {
+    return null;
+  }
+
+  return (await manager.getRepository(Category).findOneBy({ id }))?.kind ?? null;
 }
 
 /**
@@ -129,14 +150,31 @@ function definedFields(fields: Record<string, unknown>): Record<string, unknown>
 }
 
 /**
- * A sent charge edited into a payment (positive amount) loses its hand-off mark, so a payment
- * is never marked; flipping it back yields an unsent charge. Other edits keep the mark.
+ * A sent row of a provider-expense account loses its hand-off mark when the edit flips the
+ * amount's sign, or changes the amount or category and leaves it neither a charge nor a refund.
+ * Values are compared, not presence: a resend of unchanged fields keeps the mark, even when the
+ * category's kind changed since.
  * @param {Account} account - The transaction's account.
- * @param {Transaction} transaction - The transaction, with its new amount.
+ * @param {Pick<Transaction, 'amount' | 'categoryId'>} before - The values before the edit.
+ * @param {Transaction} transaction - The edited row, mutated in place.
+ * @param {CategoryKind | null} categoryKind - The kind of its category after the edit.
  * @returns {void}
  */
-function clearMarkOnPayment(account: Account, transaction: Transaction): void {
-  if (account.type === PROVIDER_EXPENSE_TYPE && transaction.amount > 0n) {
+function clearStaleMark(
+  account: Account,
+  before: Pick<Transaction, 'amount' | 'categoryId'>,
+  transaction: Transaction,
+  categoryKind: CategoryKind | null,
+): void {
+  const changed = transaction.amount !== before.amount || (transaction.categoryId ?? null) !== before.categoryId;
+
+  if (account.type !== PROVIDER_EXPENSE_TYPE || !changed) {
+    return;
+  }
+
+  const flipped = (transaction.amount > 0n) !== (before.amount > 0n);
+
+  if (flipped || !isHandOffRow(transaction.amount, categoryKind)) {
     transaction.sentToAccountantAt = null;
   }
 }
