@@ -13,7 +13,7 @@ const CATEGORIES = [
 ];
 
 const handlers = {
-  onRetry: () => undefined, onDismiss: () => undefined, onDismissAction: () => undefined,
+  onRetry: () => undefined, onDismiss: () => undefined, onDismissAction: () => undefined, onRetryAction: () => undefined,
 };
 
 function findConfirm(state) {
