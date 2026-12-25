@@ -10,6 +10,7 @@ export const TRANSACTIONS = 'bank_transactions';
 export const INVESTMENT_DETAILS = 'bank_investment_details';
 export const RECONCILIATIONS = 'bank_reconciliations';
 export const TRANSFERS = 'bank_transfers';
+export const CATEGORIES = 'bank_categories';
 
 /** The provider-level schedule columns moved off `bank_provider_expense_details` onto the provider bills. */
 export const PROVIDER_SCHEDULE_COLUMNS = [
@@ -157,5 +158,22 @@ export async function insertReconciliation(ds: DataSource, accountId: number, re
  */
 export async function insertTransfer(ds: DataSource): Promise<number> {
   const result: { insertId: number } = await ds.query(`INSERT INTO ${TRANSFERS} () VALUES ()`);
+  return result.insertId;
+}
+
+/**
+ * Inserts an expense category.
+ *
+ * @param ds - an initialized test data source.
+ * @param owner - the user or organization that owns the category.
+ * @param name - the category name.
+ * @param archived - whether the category is archived (defaults to false).
+ * @returns the inserted category's id.
+ */
+export async function insertCategory(ds: DataSource, owner: Owner, name: string, archived = false): Promise<number> {
+  const result: { insertId: number } = await ds.query(
+    `INSERT INTO ${CATEGORIES} (user_id, organization_id, name, kind, archived_at) VALUES (?, ?, ?, 'expense', ?)`,
+    [owner.userId ?? null, owner.organizationId ?? null, name, archived ? new Date() : null],
+  );
   return result.insertId;
 }

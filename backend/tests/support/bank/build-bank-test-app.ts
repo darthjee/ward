@@ -8,6 +8,7 @@ import { createInMemoryBankRepos, type InMemoryBankRepos } from './in-memory/in-
 import { BankRoutesModule } from '../../../src/bank/bank-routes.module.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { Category } from '../../../src/bank/entities/category.entity.js';
 import { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
 import { InvestmentDetails } from '../../../src/bank/entities/investment-details.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
@@ -82,6 +83,7 @@ function fakeDataSource(repos: InMemoryBankRepos) {
     [BillPayment, repos.billPayments],
     [Reconciliation, repos.reconciliations],
     [Transfer, repos.transfers],
+    [Category, repos.categories],
   ]);
   const bare = new Map<unknown, object>([
     [DebtDetails, repos.debtDetails],

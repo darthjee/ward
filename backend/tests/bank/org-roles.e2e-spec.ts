@@ -36,7 +36,7 @@ describe('organization roles on bank writes (e2e)', () => {
   });
 
   it('covers every owner-scoped bank write route', () => {
-    expect(ROUTES).toHaveLength(28);
+    expect(ROUTES).toHaveLength(33);
   });
 
   describe.each(ROUTES)('$label (min $minRole)', ({ method, minRole, setup }) => {

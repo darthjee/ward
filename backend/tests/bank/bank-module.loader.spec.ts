@@ -6,6 +6,7 @@ import { BillHistoryService } from '../../src/bank/bills/bill-history.service.js
 import { BillPaymentService } from '../../src/bank/bills/bill-payment.service.js';
 import { BillService } from '../../src/bank/bills/bill.service.js';
 import { CalendarService } from '../../src/bank/calendar/calendar.service.js';
+import { CategoryService } from '../../src/bank/categories/category.service.js';
 import { ReconciliationService } from '../../src/bank/reconciliations/reconciliation.service.js';
 import { TransactionService } from '../../src/bank/transactions/transaction.service.js';
 import { TransferService } from '../../src/bank/transfers/transfer.service.js';
@@ -18,6 +19,7 @@ describe('BankModuleLoader', () => {
     const billPayments = { name: 'billPayments' };
     const bills = { name: 'bills' };
     const calendar = { name: 'calendar' };
+    const categories = { name: 'categories' };
     const reconciliations = { name: 'reconciliations' };
     const transactions = { name: 'transactions' };
     const transfers = { name: 'transfers' };
@@ -28,6 +30,7 @@ describe('BankModuleLoader', () => {
       [BillPaymentService, billPayments],
       [BillService, bills],
       [CalendarService, calendar],
+      [CategoryService, categories],
       [ReconciliationService, reconciliations],
       [TransactionService, transactions],
       [TransferService, transfers],
@@ -48,8 +51,9 @@ describe('BankModuleLoader', () => {
     expect(moduleRef.get).toHaveBeenCalledWith(TransferService);
     expect(moduleRef.get).toHaveBeenCalledWith(CalendarService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillService);
+    expect(moduleRef.get).toHaveBeenCalledWith(CategoryService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillPaymentService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillHistoryService);
-    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, reconciliations, transactions, transfers });
+    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, categories, reconciliations, transactions, transfers });
   });
 });

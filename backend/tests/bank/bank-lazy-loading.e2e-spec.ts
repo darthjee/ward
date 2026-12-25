@@ -51,6 +51,17 @@ describe('lazy BankModule (e2e)', () => {
     expect(bankModuleCount()).toBe(1);
   });
 
+  it('is loaded by a first category request', async () => {
+    const built = await buildBankTestApp();
+    const count = (): number =>
+      [...built.app.get(ModulesContainer).values()].filter((moduleRef) => moduleRef.metatype === BankModule).length;
+
+    await send(built.app, 'get', '/bank/categories.json', ALICE).expect(200);
+
+    expect(count()).toBe(1);
+    await built.app.close();
+  }, 30_000);
+
   describe('reconciliation routes', () => {
     // Runs in its own fresh app: the module count of the shared app above is already 1.
     let fresh: INestApplication;

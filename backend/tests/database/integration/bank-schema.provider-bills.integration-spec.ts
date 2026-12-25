@@ -155,13 +155,13 @@ describe('bank schema (MySQL)', () => {
         await seedPayment(provider, '2026-01-05');
         await ds.runMigrations();
 
+        await ds.undoLastMigration(); // categories
+        await ds.undoLastMigration(); // counterparty
         await ds.undoLastMigration(); // bill payment transfers link (data only)
-
         await ds.undoLastMigration(); // transfers
         await ds.undoLastMigration(); // reconciliations
-        await ds.undoLastMigration();
-        await ds.undoLastMigration();
-        await ds.undoLastMigration();
+        await ds.undoLastMigration(); // provider-bills contract
+        await ds.undoLastMigration(); // provider-bills expand
 
         expect(await tableNames(ds)).toContain(OLD_BILLS);
         expect(await tableNames(ds)).not.toContain(BILLS);
@@ -249,11 +249,11 @@ describe('bank schema (MySQL)', () => {
       await seedRecurring(several, 'Rent', { expected_amount: 100 });
       await seedRecurring(several, 'Fee', { expected_amount: 200 });
 
+      await ds.undoLastMigration(); // categories
+      await ds.undoLastMigration(); // counterparty
       await ds.undoLastMigration(); // bill payment transfers link (data only)
-
       await ds.undoLastMigration(); // transfers
       await ds.undoLastMigration(); // reconciliations
-      await ds.undoLastMigration();
       await runDown();
 
       const empty = { expected: null, frequency: 'monthly', dueDay: null, dueMonth: null, billsFrom: null, shown: 1, paying: null };
@@ -268,12 +268,12 @@ describe('bank schema (MySQL)', () => {
       const provider = await seedProvider('Nullish');
       await seedRecurring(provider, 'Rent', { charge_frequency: null, show_in_calendar: null });
 
+      await ds.undoLastMigration(); // categories
       await ds.undoLastMigration(); // counterparty
       await ds.undoLastMigration(); // bill payment transfers link (data only)
-
       await ds.undoLastMigration(); // transfers
       await ds.undoLastMigration(); // reconciliations
-      await ds.undoLastMigration();
+      await ds.undoLastMigration(); // provider-bills contract
 
       expect(await schedules()).toEqual([
         { id: provider, expected: null, frequency: 'monthly', dueDay: 5, dueMonth: null, billsFrom: null, shown: 1, paying: null },
