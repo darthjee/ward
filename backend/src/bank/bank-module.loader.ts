@@ -5,6 +5,7 @@ import type { BillHistoryService } from './bills/bill-history.service.js';
 import type { BillPaymentService } from './bills/bill-payment.service.js';
 import type { BillService } from './bills/bill.service.js';
 import type { CalendarService } from './calendar/calendar.service.js';
+import type { CategoryService } from './categories/category.service.js';
 import type { ProviderBillPaymentService } from './provider-bills/provider-bill-payment.service.js';
 import type { ProviderBillService } from './provider-bills/provider-bill.service.js';
 import type { ReconciliationService } from './reconciliations/reconciliation.service.js';
@@ -22,6 +23,7 @@ export interface BankServices {
   billPayments: BillPaymentService;
   bills: BillService;
   calendar: CalendarService;
+  categories: CategoryService;
   providerBillPayments: ProviderBillPaymentService;
   providerBills: ProviderBillService;
   reconciliations: ReconciliationService;
@@ -62,6 +64,7 @@ export class BankModuleLoader {
       billPayments: moduleRef.get(bank.BillPaymentService),
       bills: moduleRef.get(bank.BillService),
       calendar: moduleRef.get(bank.CalendarService),
+      categories: moduleRef.get(bank.CategoryService),
       providerBillPayments: moduleRef.get(bank.ProviderBillPaymentService),
       providerBills: moduleRef.get(bank.ProviderBillService),
       reconciliations: moduleRef.get(bank.ReconciliationService),

@@ -30,7 +30,7 @@ export const ROLES = [OrgRole.OWNER, OrgRole.ADMIN, OrgRole.USER];
 /**
  * Builds the route table and the fixture helpers the org-roles spec also uses directly.
  * @param {() => INestApplication} getApp - The spec's app (read lazily: it is assigned in `beforeAll`).
- * @returns {object} `ROUTES` (28 route cases) and the `expectOk`, `regular`, `debt` and `occurrencePath` helpers.
+ * @returns {object} `ROUTES` (33 route cases) and the `expectOk`, `regular`, `debt` and `occurrencePath` helpers.
  */
 export function orgRoleRoutes(getApp: () => INestApplication) {
   // A setup request as Alice that must succeed; the failure shows the request and the answer.
@@ -86,6 +86,8 @@ export function orgRoleRoutes(getApp: () => INestApplication) {
 
     return { accountId, path: `${base(orgId)}/accounts/${accountId}/reconciliations/${created.id as number}` };
   };
+  const category = async (orgId: number | null): Promise<number> =>
+    (await expectOk('post', `${base(orgId)}/categories.json`, { name: uniqueName('Food'), kind: 'expense' })).id as number;
   const skip = { status: 'skipped' };
   const occurrencePath = (orgId: number | null, accountId: number) =>
     `${base(orgId)}/accounts/${accountId}/occurrences/2026-01-10/payment.json`;
@@ -212,6 +214,24 @@ export function orgRoleRoutes(getApp: () => INestApplication) {
       await expectOk('post', `${path}/finish.json`, {});
 
       return { path: `${path}/undo.json`, body: {} };
+    } },
+    { label: 'POST categories.json', method: 'post', minRole: OrgRole.ADMIN, setup: async (orgId) => ({
+      path: `${base(orgId)}/categories.json`, body: { name: uniqueName('New'), kind: 'income' },
+    }) },
+    { label: 'PATCH categories/:categoryId.json', method: 'patch', minRole: OrgRole.ADMIN, setup: async (orgId) => ({
+      path: `${base(orgId)}/categories/${await category(orgId)}.json`, body: { name: uniqueName('Renamed') },
+    }) },
+    { label: 'DELETE categories/:categoryId.json', method: 'delete', minRole: OrgRole.ADMIN, setup: async (orgId) => ({
+      path: `${base(orgId)}/categories/${await category(orgId)}.json`,
+    }) },
+    { label: 'POST categories/:categoryId/archive.json', method: 'post', minRole: OrgRole.ADMIN, setup: async (orgId) => ({
+      path: `${base(orgId)}/categories/${await category(orgId)}/archive.json`,
+    }) },
+    { label: 'POST categories/:categoryId/unarchive.json', method: 'post', minRole: OrgRole.ADMIN, setup: async (orgId) => {
+      const id = await category(orgId);
+      await expectOk('post', `${base(orgId)}/categories/${id}/archive.json`);
+
+      return { path: `${base(orgId)}/categories/${id}/unarchive.json` };
     } },
   ];
 

@@ -1,10 +1,11 @@
 # Routes — Bank
 
-Routes of the lazy `bank` module (`backend/src/bank/`), served by twelve thin resident
+Routes of the lazy `bank` module (`backend/src/bank/`), served by thirteen thin resident
 controllers: `AccountsController`, `TransactionsController`, `TransfersController`,
 `TransferLinksController`, `SettingsController`,
 `AccountantController`, `CalendarController`, `BillsController`, `BillPaymentsController`,
-`ProviderBillsController`, `ProviderBillPaymentsController` and `ReconciliationsController`. Each is
+`ProviderBillsController`, `ProviderBillPaymentsController`, `ReconciliationsController` and
+`CategoriesController`. Each is
 declared with `@OwnerScopedController('bank')`, so every route is mounted under **both** base
 paths (the external `/api` prefix is added by the proxy):
 
@@ -15,7 +16,7 @@ The controllers parse the ids, load the lazy `BankModule` on the first bank requ
 (`BankModuleLoader` → `LazyModuleLoaderService#loadOnFirstRequest()`) and delegate to its
 `AccountService` / `TransactionService` / `TransferService` / `AccountantService` / `CalendarService` /
 `BillService` / `BillPaymentService` / `BillHistoryService` / `ProviderBillService` /
-`ProviderBillPaymentService` / `ReconciliationService` (provider bills resolve owner-scoped through
+`ProviderBillPaymentService` / `ReconciliationService` / `CategoryService` (provider bills resolve owner-scoped through
 `ProviderBillResolver`; default paying accounts go through `PayingAccountResolver`). `settings.json` reads the
 resident `BANK_CONFIG` and does not load the module. The rules behind these routes (ownership,
 ledger, currency, account types, the accountant hand-off, bills) are in the
@@ -57,6 +58,8 @@ passes every check. Every `GET` is open to every member, and nothing needs `owne
 | Method | Path (after `<base>/`) | Min role |
 |---|---|---|
 | POST | `accounts.json` | `admin` |
+| POST | `categories.json`, `categories/:categoryId/archive.json`, `categories/:categoryId/unarchive.json` | `admin` |
+| PATCH / DELETE | `categories/:categoryId.json` | `admin` |
 | PATCH / DELETE | `accounts/:accountId.json` | `admin` |
 | POST | `accounts/:accountId/archive.json`, `accounts/:accountId/unarchive.json` | `admin` |
 | POST | `accounts/:accountId/transactions.json` | `user` |
@@ -80,7 +83,8 @@ passes every check. Every `GET` is open to every member, and nothing needs `owne
 | POST | `accounts/:accountId/reconciliations/:id/undo.json` | `admin` |
 
 The pattern: everyday writes (transactions, bills, pay / skip, accountant marks) need `user`;
-every `DELETE` (undoing a payment included) and every account-structure write need `admin`.
+every `DELETE` (undoing a payment included), every account-structure write and every category
+write need `admin`.
 
 **Payment-generated transactions** — a `PATCH` on a transaction referenced by a bill payment
 (its payment, withdrawal or charge transaction) needs `admin`. This depends on the record, so it
@@ -100,6 +104,7 @@ stays the enforcement.
 Each part holds the endpoints of one controller (or a tightly coupled pair) and the response material that belongs to it. `settings.json` (`SettingsController`) stays here, under [Settings](#settings).
 
 - [Accounts](bank/accounts.md) — `AccountsController`
+- [Categories](bank/categories.md) — `CategoriesController`
 - [Transactions](bank/transactions.md) — `TransactionsController`
 - [Transfers](bank/transfers.md) — `TransfersController` (create) and `TransferLinksController` (link / unlink existing transactions)
 - [Accountant hand-off](bank/accountant.md) — `AccountantController`

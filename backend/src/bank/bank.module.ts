@@ -20,8 +20,10 @@ import { BillSourceResolver } from './bills/bill-source.resolver.js';
 import { BillService } from './bills/bill.service.js';
 import { CalendarQuery } from './calendar/calendar.query.js';
 import { CalendarService } from './calendar/calendar.service.js';
+import { CategoryService } from './categories/category.service.js';
 import { Account } from './entities/account.entity.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
+import { Category } from './entities/category.entity.js';
 import { DebtDetails } from './entities/debt-details.entity.js';
 import { InvestmentDetails } from './entities/investment-details.entity.js';
 import { ProviderBill } from './entities/provider-bill.entity.js';
@@ -58,6 +60,7 @@ export { BillHistoryService } from './bills/bill-history.service.js';
 export { BillPaymentService } from './bills/bill-payment.service.js';
 export { BillService } from './bills/bill.service.js';
 export { CalendarService } from './calendar/calendar.service.js';
+export { CategoryService } from './categories/category.service.js';
 export { ProviderBillPaymentService } from './provider-bills/provider-bill-payment.service.js';
 export { ProviderBillService } from './provider-bills/provider-bill.service.js';
 export { ReconciliationService } from './reconciliations/reconciliation.service.js';
@@ -87,6 +90,7 @@ export { TransferService } from './transfers/transfer.service.js';
     Reconciliation,
     Transfer,
     Transaction,
+    Category,
   ]), BankConfigModule],
   providers: [
     RegularAccountHandler,
@@ -115,6 +119,7 @@ export { TransferService } from './transfers/transfer.service.js';
     BillSourceResolver,
     CalendarQuery,
     CalendarService,
+    CategoryService,
     CounterpartTransactionResolver,
     LedgerQuery,
     PaymentGeneratedQuery,
@@ -140,6 +145,7 @@ export { TransferService } from './transfers/transfer.service.js';
     BillPaymentService,
     BillService,
     CalendarService,
+    CategoryService,
     ProviderBillPaymentService,
     ProviderBillResolver,
     ProviderBillService,

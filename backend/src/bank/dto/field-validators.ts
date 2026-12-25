@@ -4,6 +4,8 @@ import { isAllowedLedgerDate, isIsoDate } from '../ledger-date.js';
 
 /** Longest accepted account name, in code points (`VARCHAR(255)`). */
 export const ACCOUNT_NAME_MAX_LENGTH = 255;
+/** Longest accepted category name, in code points (`VARCHAR(255)`). */
+export const CATEGORY_NAME_MAX_LENGTH = 255;
 /** Longest accepted `bank_name` / `branch` / `account_number` (`VARCHAR(64)`). */
 export const ACCOUNT_SHORT_FIELD_MAX_LENGTH = 64;
 /** Longest accepted transaction description (`VARCHAR(255)`). */

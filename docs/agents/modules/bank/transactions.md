@@ -145,9 +145,11 @@ Receipts on transactions are the *Receipts / attachments* epic
 
 ## Categories
 
-Not built. `Transaction` has no `categoryId`; adding a nullable one later needs no backfill.
-Categorising transactions (and telling a provider refund apart from a payment) is the
-*Transaction categories* epic ([#89](https://github.com/darthjee/ward/issues/89)).
+The [`Category` entity](categories.md) and the nullable `bank_transactions.category_id` column
+exist, but the API neither accepts nor returns the field yet. Categorising transactions (and
+telling a provider refund apart from a payment) is pending
+([#387](https://github.com/darthjee/ward/issues/387), part of the *Transaction categories* epic,
+[#89](https://github.com/darthjee/ward/issues/89)).
 
 ## Settings
 

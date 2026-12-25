@@ -1,3 +1,4 @@
+import { createInMemoryCategoryRepo, type InMemoryCategoryRepo } from './in-memory-category-repo.js';
 import { checkOpenKey, wireReconciliationDeletes } from './in-memory-reconciliation-repos.js';
 import { matches, mysqlError, type Where } from './in-memory-where.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
@@ -154,6 +155,7 @@ export interface InMemoryBankRepos {
   providerExpenseDetails: InMemoryProviderExpenseDetailsRepo;
   reconciliations: InMemoryBankRepo<Reconciliation>;
   transfers: InMemoryBankRepo<Transfer>;
+  categories: InMemoryCategoryRepo;
 }
 
 function checkActiveName(account: Account, others: Account[]): void {
@@ -210,7 +212,7 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
   const createTransaction = transactions.create;
   // Like the nullable column with no default: a new transaction starts unsent.
   transactions.create = (fields: Partial<Transaction>): Transaction =>
-    createTransaction({ sentToAccountantAt: null, reconciliationId: null, transferId: null, ...fields });
+    createTransaction({ sentToAccountantAt: null, reconciliationId: null, transferId: null, categoryId: null, ...fields });
   const reconciliations = createInMemoryBankRepo(Reconciliation, checkOpenKey);
   wireReconciliationDeletes(reconciliations, transactions);
   const debtDetails = createInMemoryDetailsRepo(DebtDetails);
@@ -294,5 +296,5 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
     return deleteTransfer(where);
   };
 
-  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, reconciliations, transfers };
+  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions) };
 }

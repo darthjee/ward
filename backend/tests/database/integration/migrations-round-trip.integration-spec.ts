@@ -53,6 +53,7 @@ describe('migrations round trip (MySQL)', () => {
     expect((await tableNames(ds)).filter((name) => name.startsWith('bank_'))).toEqual([
       'bank_accounts',
       'bank_bill_payments',
+      'bank_categories',
       'bank_debt_details',
       'bank_investment_details',
       'bank_provider_bills',
