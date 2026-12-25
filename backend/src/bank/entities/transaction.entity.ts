@@ -34,8 +34,9 @@ export class Transaction {
     counterparty!: string | null;
 
   /**
-   * Accountant hand-off mark of a provider-expense charge: set only by Mark as sent, cleared by
-   * Mark as unsent (or by a PATCH that turns the charge into a payment). `null` when unsent.
+   * Accountant hand-off mark of a provider-expense charge or refund: set only by Mark as sent,
+   * cleared by Mark as unsent (or by a PATCH that flips the amount's sign, or leaves the row
+   * neither a charge nor a refund). `null` when unsent.
    */
   @Column({ name: 'sent_to_accountant_at', type: 'datetime', nullable: true })
     sentToAccountantAt!: Date | null;
@@ -48,7 +49,7 @@ export class Transaction {
   @Column({ name: 'transfer_id', type: 'int', nullable: true })
     transferId!: number | null;
 
-  /** Nullable FK to `bank_categories` (`ON DELETE RESTRICT`, declared in the migration only). Not exposed by the API yet. */
+  /** Nullable FK to `bank_categories` (`ON DELETE RESTRICT`, declared in the migration only); `null` when uncategorised. */
   @Column({ name: 'category_id', type: 'int', nullable: true })
     categoryId!: number | null;
 
