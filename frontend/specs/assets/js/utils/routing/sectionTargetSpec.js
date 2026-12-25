@@ -26,6 +26,10 @@ describe('sectionTarget', () => {
       expect(SECTIONS_CONTEXT).toContain(['/bank/calendar', '/bank/calendar']);
     });
 
+    it('registers the bank categories section', () => {
+      expect(SECTIONS_CONTEXT).toContain(['/bank/categories', '/bank/categories']);
+    });
+
     it('lands the one-off bill pages on the providers list', () => {
       expect(SECTIONS_CONTEXT).toContain(['/bank/bills', '/bank/providers']);
     });
@@ -146,6 +150,12 @@ describe('sectionTarget', () => {
       expect(switchTargetFor('#/bank/calendar')(ORG_5)).toBe('#/orgs/5/bank/calendar');
       expect(switchTargetFor('#/bank/calendar/month?m=2026-12')(ORG_5)).toBe('#/orgs/5/bank/calendar');
       expect(switchTargetFor('#/orgs/5/bank/calendar/month')(PERSONAL)).toBe('#/bank/calendar');
+    });
+
+    it('lands on the categories list from any category page, in both directions', () => {
+      expect(switchTargetFor('#/bank/categories/new')(ORG_5)).toBe('#/orgs/5/bank/categories');
+      expect(switchTargetFor('#/bank/categories?archived=true')(ORG_5)).toBe('#/orgs/5/bank/categories');
+      expect(switchTargetFor('#/orgs/5/bank/categories/3/edit')(PERSONAL)).toBe('#/bank/categories');
     });
 
     it('lands on the landing page outside a section', () => {

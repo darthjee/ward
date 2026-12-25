@@ -22,6 +22,9 @@ import BankInvestmentEdit from '../../../../../assets/js/components/resources/ba
 import BankInvestmentDetail from '../../../../../assets/js/components/resources/bank/investments/pages/BankInvestmentDetail.jsx';
 import BankCalendarList from '../../../../../assets/js/components/resources/bank/calendar/pages/BankCalendarList.jsx';
 import BankCalendarMonth from '../../../../../assets/js/components/resources/bank/calendar/pages/BankCalendarMonth.jsx';
+import BankCategoryList from '../../../../../assets/js/components/resources/bank/categories/pages/BankCategoryList.jsx';
+import BankCategoryNew from '../../../../../assets/js/components/resources/bank/categories/pages/BankCategoryNew.jsx';
+import BankCategoryEdit from '../../../../../assets/js/components/resources/bank/categories/pages/BankCategoryEdit.jsx';
 import BankProviderList from '../../../../../assets/js/components/resources/bank/providers/pages/BankProviderList.jsx';
 import BankProviderNew from '../../../../../assets/js/components/resources/bank/providers/pages/BankProviderNew.jsx';
 import BankProviderEdit from '../../../../../assets/js/components/resources/bank/providers/pages/BankProviderEdit.jsx';
@@ -103,6 +106,9 @@ describe('AppHelper', () => {
     ['bank-providers', BankProviderList],
     ['bank-calendar', BankCalendarList],
     ['bank-calendar-month', BankCalendarMonth],
+    ['bank-categories', BankCategoryList],
+    ['bank-category-new', BankCategoryNew],
+    ['bank-category-edit', BankCategoryEdit],
     ['bank-provider-new', BankProviderNew],
     ['bank-provider-edit', BankProviderEdit],
     ['bank-provider', BankProviderDetail],

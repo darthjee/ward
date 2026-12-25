@@ -162,6 +162,10 @@ describe('HashRouteResolver', () => {
       ['/bank/calendar', 'bank-calendar'],
       ['/bank/calendar/month', 'bank-calendar-month'],
       ['/bank/calendar/month?m=2026-12', 'bank-calendar-month'],
+      ['/bank/categories', 'bank-categories'],
+      ['/bank/categories?archived=true', 'bank-categories'],
+      ['/bank/categories/new', 'bank-category-new'],
+      ['/bank/categories/3/edit', 'bank-category-edit'],
     ].forEach(([path, page]) => {
       it(`resolves #${path} to ${page} in the Personal context`, () => {
         expect(resolve(`#${path}`)).toEqual({ page, context: PERSONAL });
