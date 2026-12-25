@@ -2,7 +2,7 @@ import CategoryActionsController, {
   buildCategoryActionHandlers,
 } from '../../../../../../../../../assets/js/components/resources/bank/categories/pages/controllers/CategoryActionsController.js';
 import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
-import { sessionExpiredError } from '../../../../../../../../support/sessionExpiredError.js';
+import sessionExpiredError from '../../../../../../../../support/sessionExpiredError.js';
 
 const ORG = { kind: 'organization', orgId: 5 };
 const CATEGORY = { id: 7 };
