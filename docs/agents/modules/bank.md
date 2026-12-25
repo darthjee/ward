@@ -19,6 +19,7 @@ A provider holds N provider bills, each recurring or one-off.
 | Page | Concern |
 |---|---|
 | [bank/accounts.md](bank/accounts.md) | Common account fields, name uniqueness, archive vs delete, regular accounts, data sensitivity |
+| [bank/categories.md](bank/categories.md) | The `Category` entity, name uniqueness, archive vs delete, roles |
 | [bank/transactions.md](bank/transactions.md) | Ledger, opening anchor, computed balances, `Transaction`, currency, categories, settings |
 | [bank/transfers.md](bank/transfers.md) | Linked transfers: scope, link model and pair rule, operations, concurrency, roles, caching, alternatives (index plus `transfers/` sub-docs: model, operations, cross-cutting) |
 | [bank/debt.md](bank/debt.md) | Debt accounts: fields, sign rules, payments and interest, instalments as bills |
@@ -42,8 +43,9 @@ The per-endpoint reference is [Routes — Bank](../backend/routes/bank.md).
 
 | Entity | Table | Notes |
 |---|---|---|
-| `Account` | `bank_accounts` | Every kind of account, with a `type`; the only table that stores the owner |
-| `Transaction` | `bank_transactions` | The ledger rows of an account; FK `account_id` `ON DELETE RESTRICT` |
+| `Account` | `bank_accounts` | Every kind of account, with a `type`; stores the owner |
+| `Transaction` | `bank_transactions` | The ledger rows of an account; FK `account_id` `ON DELETE RESTRICT`; nullable FK `category_id` `ON DELETE RESTRICT` (not exposed by the API yet) |
+| `Category` | `bank_categories` | A flat per-owner list to classify transactions; stores the owner |
 | `DebtDetails` | `bank_debt_details` | 1:1 with a `debt` account (`account_id` PK and FK, `ON DELETE CASCADE`) |
 | `InvestmentDetails` | `bank_investment_details` | 1:1 with an `investment` account, same pattern |
 | `ProviderExpenseDetails` | `bank_provider_expense_details` | 1:1 with a `provider_expense` account, same pattern |
@@ -71,12 +73,13 @@ Every FK between these tables is real (same module). Column detail lives in each
 
 ## Bank ownership contract
 
-- **Only `bank_accounts` stores the owner**: `user_id` and `organization_id` (entity properties
+- **Only `bank_accounts` and `bank_categories` store the owner** (a category belongs to no
+  account): `user_id` and `organization_id` (entity properties
   `userId` / `organizationId`), both nullable, **logical** references to `auth` (no physical
   FK). A DB **check constraint** requires exactly one of them to be set.
 - **Owner lookup indexes** — the two unique active-name indexes
-  `(user_id, active_name_key)` and `(organization_id, active_name_key)` double as the owner
-  indexes (see [accounts.md](bank/accounts.md#name-uniqueness)).
+  `(user_id, active_name_key)` and `(organization_id, active_name_key)` of both tables double
+  as the owner indexes (see [accounts.md](bank/accounts.md#name-uniqueness)).
 - **Child records** (transactions, the three details tables, `bank_provider_bills`,
   `bank_bill_payments`) **inherit the owner through their account** and never store a copy.
 - **Route prefixes** — every bank controller is declared with
@@ -100,7 +103,8 @@ Every FK between these tables is real (same module). Column detail lives in each
   - **everyday writes** (transactions, bills, provider bills, pay / skip, accountant marks) need
     `user`;
   - **deletes, undoing a payment and the account structure** (create, edit, archive, unarchive,
-    delete accounts), and editing a payment-generated transaction, need `admin`;
+    delete accounts), category management (create, edit, archive, unarchive, delete), and
+    editing a payment-generated transaction, need `admin`;
   - nothing is owner-only.
 
   The per-route table is [Routes — Bank → Minimum role](../backend/routes/bank.md#minimum-role).
@@ -111,11 +115,12 @@ organization ([#94](https://github.com/darthjee/ward/issues/94)).
 
 ## Routes
 
-See [Routes — Bank](../backend/routes/bank.md). Twelve thin resident controllers
+See [Routes — Bank](../backend/routes/bank.md). Thirteen thin resident controllers
 (`AccountsController`, `TransactionsController`, `TransfersController`,
 `TransferLinksController`, `SettingsController`,
 `AccountantController`, `CalendarController`, `BillsController`, `BillPaymentsController`,
-`ProviderBillsController`, `ProviderBillPaymentsController`, `ReconciliationsController`)
+`ProviderBillsController`, `ProviderBillPaymentsController`, `ReconciliationsController`,
+`CategoriesController`)
 load the lazy `BankModule` on the first bank request and delegate to its services.
 `settings.json` reads the resident `BANK_CONFIG` and does not load the module. The most used
 parts are [Accounts](../backend/routes/bank/accounts.md),

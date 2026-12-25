@@ -24,6 +24,7 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
   - [Mail](modules/mail.md)
   - [Bank](modules/bank.md)
     - [Accounts](modules/bank/accounts.md)
+    - [Categories](modules/bank/categories.md)
     - [Transactions](modules/bank/transactions.md)
     - [Debt accounts](modules/bank/debt.md)
     - [Investment accounts](modules/bank/investment.md)
