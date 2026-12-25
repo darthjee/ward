@@ -6,6 +6,8 @@ import { accountArchived } from '../accounts/account-conflicts.js';
 import { AccountService } from '../accounts/account.service.js';
 import { parseAmountInput } from '../amount-input.js';
 import { billPaymentTransaction } from '../bills/bill-conflicts.js';
+import { mapMissingCategory } from '../categories/category-conflicts.js';
+import { CategoryService } from '../categories/category.service.js';
 import { buildPagination, LEDGER_PER_PAGE } from '../pagination.js';
 import type { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import type { UpdateTransactionDto } from './dto/update-transaction.dto.js';
@@ -49,6 +51,7 @@ export class TransactionService {
   private readonly counterpartQuery: TransferCounterpartQuery;
   private readonly pairWriter: TransferPairWriter;
   private readonly paymentGenerated: PaymentGeneratedQuery;
+  private readonly categories: CategoryService;
 
   /**
    * @param {Repository<Transaction>} transactionRepository - The transaction repository.
@@ -59,6 +62,7 @@ export class TransactionService {
    * @param {TransferCounterpartQuery} counterpartQuery - The batched transfer counterpart lookup.
    * @param {TransferPairWriter} pairWriter - The locked writes of linked transfer rows.
    * @param {PaymentGeneratedQuery} paymentGenerated - The owner-scoped payment-generated lookup (pre-checks).
+   * @param {CategoryService} categories - The owner-scoped category check.
    */
   constructor(
     @InjectRepository(Transaction) transactionRepository: Repository<Transaction>,
@@ -69,6 +73,7 @@ export class TransactionService {
       counterpartQuery: TransferCounterpartQuery,
       pairWriter: TransferPairWriter,
       paymentGenerated: PaymentGeneratedQuery,
+      categories: CategoryService,
   ) {
     this.transactionRepository = transactionRepository;
     this.accounts = accounts;
@@ -78,6 +83,7 @@ export class TransactionService {
     this.counterpartQuery = counterpartQuery;
     this.pairWriter = pairWriter;
     this.paymentGenerated = paymentGenerated;
+    this.categories = categories;
   }
 
   /**
@@ -109,22 +115,34 @@ export class TransactionService {
    * @throws {NotFoundException} The uniform 404 when the account is not owned.
    * @throws {ConflictException} 409 when the account is archived.
    * @throws {BadRequestException} For an invalid amount in the account's currency.
+   * @throws {UnprocessableEntityException} 422 `CATEGORY_NOT_FOUND`.
    */
   async create(owner: OwnerContext, accountId: number, dto: CreateTransactionDto): Promise<TransactionResponse> {
-    const account = await this.#writableAccount(owner, accountId);
+    const account = await this.#ledgerAccount(owner, accountId);
+    const amount = parseAmountInput('amount', dto.amount, account.currency, AMOUNT_RULES);
+    const categoryId = dto.category_id ?? null;
+    // The 400 first, then the 422, then the archived 409.
+    const categoryKind = categoryId === null ? null : await this.categories.assertAssignable(owner, categoryId);
+
+    if (account.archivedAt) {
+      throw accountArchived();
+    }
+
     const transaction = this.transactionRepository.create({
       accountId: account.id,
       date: dto.date,
-      amount: parseAmountInput('amount', dto.amount, account.currency, AMOUNT_RULES),
+      amount,
       description: dto.description,
       notes: dto.notes ?? null,
       counterparty: dto.counterparty ?? null,
+      categoryId,
       sentToAccountantAt: null,
     });
+    const saved = await mapMissingCategory(categoryId, () => this.transactionRepository.save(transaction));
 
     // A just-created transaction is on no statement (even dated inside a finished period), cannot
     // be referenced by a bill payment yet and is not part of a transfer.
-    return serializeTransaction(await this.transactionRepository.save(transaction), account, false, null, null);
+    return serializeTransaction(saved, account, false, null, categoryKind);
   }
 
   /**
@@ -139,6 +157,7 @@ export class TransactionService {
    *   payment-generated transaction.
    * @throws {BadRequestException} For an invalid amount in the account's currency; on a linked
    *   transfer row also for a zero amount or a flipped sign (`TRANSFER_DIRECTION_FIXED`).
+   * @throws {UnprocessableEntityException} 422 `CATEGORY_NOT_FOUND`.
    */
   async update(
     owner: OwnerContext,
@@ -150,14 +169,18 @@ export class TransactionService {
 
     const row = await this.#findTransaction(account, transactionId);
     const linked = row.transferId !== null && row.transferId !== undefined;
-    // The 400s first, then the 403, then the writers' 409s: the check order of the route.
+    // The 400s first, then the 403, the category 422, then the writers' 409s: the check order of the route.
     const edit = linked ? linkedEdit(account, row, dto) : plainEdit(account, dto);
 
     assertMayEdit(owner, await this.paymentGenerated.isPaymentGenerated(owner, row.id));
 
-    return linked
+    if (typeof edit.categoryId === 'number') {
+      await this.categories.assertAssignable(owner, edit.categoryId, row.categoryId);
+    }
+
+    return mapMissingCategory(edit.categoryId, () => (linked
       ? this.pairWriter.update(owner, accountId, row, edit)
-      : this.writer.update(owner, accountId, transactionId, edit);
+      : this.writer.update(owner, accountId, transactionId, edit)));
   }
 
   /**
@@ -191,16 +214,6 @@ export class TransactionService {
     return account;
   }
 
-  async #writableAccount(owner: OwnerContext, accountId: number): Promise<Account> {
-    const account = await this.#ledgerAccount(owner, accountId);
-
-    if (account.archivedAt) {
-      throw accountArchived();
-    }
-
-    return account;
-  }
-
   async #findTransaction(account: Account, transactionId: number): Promise<Transaction> {
     const transaction = await this.transactionRepository.findOneBy({ id: transactionId, accountId: account.id });
 
@@ -213,7 +226,14 @@ export class TransactionService {
 }
 
 function editOf(dto: UpdateTransactionDto, amount: bigint | undefined): TransactionEdit {
-  return { amount, date: dto.date, description: dto.description, notes: dto.notes, counterparty: dto.counterparty };
+  return {
+    amount,
+    date: dto.date,
+    description: dto.description,
+    notes: dto.notes,
+    counterparty: dto.counterparty,
+    categoryId: dto.category_id,
+  };
 }
 
 function plainEdit(account: Account, dto: UpdateTransactionDto): TransactionEdit {

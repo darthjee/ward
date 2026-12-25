@@ -269,13 +269,13 @@ export class TransferPairWriter {
       await this.#mirror(manager, edited.locked, counterpart, edit.amount as bigint);
     }
 
-    applyEdit(edited.account, edited.transaction, edited.locked, edited.open, edit);
+    const kind = await applyEdit(manager, edited.account, edited.transaction, edited.locked, edited.open, edit);
 
     const saved = await manager.getRepository(Transaction).save(edited.transaction);
     const statement = await statementOf(manager, saved);
     const counterparts = await this.counterpartQuery.counterparts(owner, [saved], manager);
 
-    return serializeTransaction(saved, edited.account, paymentGenerated, statement, counterparts.get(saved.id) ?? null);
+    return serializeTransaction(saved, edited.account, paymentGenerated, statement, kind, counterparts.get(saved.id) ?? null);
   }
 
   // Decided on the amount re-read under the locks: an unchanged one writes nothing (even a cleared counterpart).

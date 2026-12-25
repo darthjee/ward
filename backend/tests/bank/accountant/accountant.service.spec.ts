@@ -10,7 +10,7 @@ const NOW = new Date('2026-11-09T12:00:00.789Z');
 const NOW_SECOND = new Date('2026-11-09T12:00:00.000Z');
 
 function charge(overrides: Partial<ResolvedMarkRow> = {}): ResolvedMarkRow {
-  return { id: 7, amount: -100n, sentToAccountantAt: null, type: 'provider_expense', forAccountant: true, ...overrides };
+  return { id: 7, amount: -100n, sentToAccountantAt: null, type: 'provider_expense', categoryKind: null, forAccountant: true, ...overrides };
 }
 
 function previewRow(overrides: Partial<AccountantChargeRow> = {}): AccountantChargeRow {
@@ -215,6 +215,41 @@ describe('AccountantService', () => {
       const { body } = await rejection(service.markSent(PERSONAL, { transaction_ids: [9, 5, 7] }));
 
       expect(body.message).toBe('transactions 7, 9 are not hand-off charges');
+    });
+  });
+
+  describe('refunds', () => {
+    const refund = (overrides: Partial<ResolvedMarkRow> = {}) => charge({ amount: 100n, categoryKind: 'expense', ...overrides });
+
+    it('marks a refund as sent', async () => {
+      const { service, chargesQuery } = setup([refund()]);
+
+      await service.markSent(PERSONAL, { transaction_ids: [7] });
+
+      expect(chargesQuery.stamp).toHaveBeenCalled();
+    });
+
+    it.each([
+      ['an income-category payment', charge({ amount: 100n, categoryKind: 'income' })],
+      ['a refund of an unflagged account', refund({ forAccountant: false })],
+      ['a marked row that stopped being a refund', charge({ amount: 100n, categoryKind: 'income', sentToAccountantAt: SENT_AT })],
+      ['a refund-like row of a regular account', refund({ type: 'regular', forAccountant: null })],
+    ])('does not mark %s as sent', async (_label, rejected) => {
+      const { service, chargesQuery } = setup([rejected]);
+
+      await expect(service.markSent(PERSONAL, { transaction_ids: [7] })).rejects.toThrow(BadRequestException);
+      expect(chargesQuery.stamp).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['a refund', refund()],
+      ['a marked row that stopped being a refund', charge({ amount: 100n, categoryKind: 'income', sentToAccountantAt: SENT_AT })],
+    ])('un-marks %s', async (_label, row) => {
+      const { service, chargesQuery } = setup([row]);
+
+      await service.markUnsent(PERSONAL, { transaction_ids: [7] });
+
+      expect(chargesQuery.clear).toHaveBeenCalled();
     });
   });
 

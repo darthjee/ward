@@ -8,7 +8,8 @@ import type { UpdateCategoryDto } from './dto/update-category.dto.js';
 import { ownerWhere, type OwnerContext } from '../../core/owner/owner-context.js';
 import { ownerNotFound } from '../../core/validation/parse-id.js';
 import { ownerColumns } from '../account-fields.js';
-import { Category } from '../entities/category.entity.js';
+import { categoryNotFoundInBody } from '../body-reference-errors.js';
+import { Category, type CategoryKind } from '../entities/category.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
 import { isMysqlError, MYSQL_ROW_IS_REFERENCED } from '../mysql-errors.js';
 
@@ -151,6 +152,31 @@ export class CategoryService {
 
       throw error;
     }
+  }
+
+  /**
+   * Checks that a category id sent in a transaction body can be assigned: the FK does not check
+   * ownership.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {number} categoryId - The category id sent.
+   * @param {number | null} [currentCategoryId] - The category the transaction already has, which
+   *   is accepted even when archived.
+   * @returns {Promise<CategoryKind>} The category's kind.
+   * @throws {UnprocessableEntityException} 422 `CATEGORY_NOT_FOUND` when unknown, of another
+   *   owner or context, or archived and not already assigned.
+   */
+  async assertAssignable(
+    owner: OwnerContext,
+    categoryId: number,
+    currentCategoryId: number | null = null,
+  ): Promise<CategoryKind> {
+    const category = await this.categoryRepository.findOneBy({ ...this.#ownerScope(owner), id: categoryId });
+
+    if (!category || (category.archivedAt && category.id !== currentCategoryId)) {
+      throw categoryNotFoundInBody();
+    }
+
+    return category.kind;
   }
 
   async #findOwned(owner: OwnerContext, id: number): Promise<Category> {

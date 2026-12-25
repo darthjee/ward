@@ -44,7 +44,7 @@ The per-endpoint reference is [Routes — Bank](../backend/routes/bank.md).
 | Entity | Table | Notes |
 |---|---|---|
 | `Account` | `bank_accounts` | Every kind of account, with a `type`; stores the owner |
-| `Transaction` | `bank_transactions` | The ledger rows of an account; FK `account_id` `ON DELETE RESTRICT`; nullable FK `category_id` `ON DELETE RESTRICT` (not exposed by the API yet) |
+| `Transaction` | `bank_transactions` | The ledger rows of an account; FK `account_id` `ON DELETE RESTRICT`; nullable FK `category_id` `ON DELETE RESTRICT` (`category_id` in the API) |
 | `Category` | `bank_categories` | A flat per-owner list to classify transactions; stores the owner |
 | `DebtDetails` | `bank_debt_details` | 1:1 with a `debt` account (`account_id` PK and FK, `ON DELETE CASCADE`) |
 | `InvestmentDetails` | `bank_investment_details` | 1:1 with an `investment` account, same pattern |

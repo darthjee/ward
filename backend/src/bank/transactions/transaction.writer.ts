@@ -86,14 +86,14 @@ export class TransactionWriter {
 
       assertMayEdit(owner, paymentGenerated);
       assertEditAllowed(locked, open, edit);
-      applyEdit(account, transaction, locked, open, edit);
+      const categoryKind = await applyEdit(manager, account, transaction, locked, open, edit);
 
       const saved = await repository.save(transaction);
 
       const statement = await statementOf(manager, saved);
       const counterparts = await this.counterpartQuery.counterparts(owner, [saved], manager);
 
-      return serializeTransaction(saved, account, paymentGenerated, statement, counterparts.get(saved.id) ?? null);
+      return serializeTransaction(saved, account, paymentGenerated, statement, categoryKind, counterparts.get(saved.id) ?? null);
     }));
   }
 

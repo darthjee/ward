@@ -3,8 +3,10 @@ import { buildTransactionWriters } from './build-transaction-writers.js';
 import { AccountTypeRegistry } from '../../../../src/bank/account-types/account-type.registry.js';
 import { ProviderExpenseAccountHandler } from '../../../../src/bank/account-types/provider-expense-account.handler.js';
 import { RegularAccountHandler } from '../../../../src/bank/account-types/regular-account.handler.js';
+import { CategoryService } from '../../../../src/bank/categories/category.service.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import { Category } from '../../../../src/bank/entities/category.entity.js';
 import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import type { LedgerRow } from '../../../../src/bank/transactions/ledger.query.js';
@@ -12,6 +14,7 @@ import { TransactionService } from '../../../../src/bank/transactions/transactio
 import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
 import { buildAccount, NO_BILLS_SUMMARY } from '../account.js';
 import { createInMemoryBankRepo } from '../in-memory/in-memory-bank-repos.js';
+import { createInMemoryCategoryRepo } from '../in-memory/in-memory-category-repo.js';
 import { PaymentGeneratedQuery } from '../in-memory/in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from '../in-memory/in-memory-transfer-counterpart.query.js';
 
@@ -43,7 +46,7 @@ export function buildTransaction(overrides: Partial<Transaction> = {}): Transact
  * @returns {LedgerRow} The ledger row.
  */
 export function row(id: number, balance: bigint): LedgerRow {
-  return { id, date: '2026-01-10', amount: -100n, description: `t${id}`, notes: null, counterparty: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance };
+  return { id, date: '2026-01-10', amount: -100n, description: `t${id}`, notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance };
 }
 
 /**
@@ -69,6 +72,8 @@ export interface TransactionServiceSetupOptions {
   stored?: Transaction | null;
   /** The statements of the account (open when `reconciledAt` is `null`). */
   statements?: Reconciliation[];
+  /** The seeded categories (default: none). */
+  categories?: Category[];
 }
 
 /**
@@ -83,6 +88,8 @@ export function setupTransactionService(options: TransactionServiceSetupOptions 
   const statements = options.statements ?? [];
   const accountLocks: string[] = [];
   const statementLocks: string[] = [];
+  const categoryRepository = createInMemoryCategoryRepo({ rows: [] });
+  categoryRepository.rows.push(...(options.categories ?? []));
   const transactionRepository = {
     create: jest.fn((fields: Partial<Transaction>) => buildTransaction({ id: undefined, ...fields })),
     save: jest.fn(async (transaction: Transaction) => ({ ...transaction, id: transaction.id ?? 42 })),
@@ -113,6 +120,7 @@ export function setupTransactionService(options: TransactionServiceSetupOptions 
           }),
         };
       }
+      if (entity === Category) return categoryRepository;
       return transactionRepository;
     },
   };
@@ -167,11 +175,12 @@ export function setupTransactionService(options: TransactionServiceSetupOptions 
     counterpartQuery as never,
     pairWriter,
     paymentGenerated as never,
+    new CategoryService(categoryRepository as never, transactionRepository as never),
   );
 
   return {
     service, transactionRepository, billPaymentRepository, paymentGenerated, accounts, ledgerQuery, manager, accountLocks, statementLocks, reconciliationQuery,
-    accountRepository, legRepository, counterpartQuery, writer, pairWriter,
+    accountRepository, legRepository, counterpartQuery, writer, pairWriter, categoryRepository,
   };
 }
 
@@ -187,4 +196,15 @@ export async function conflictCode(promise: Promise<unknown>): Promise<unknown> 
     return ((error as ConflictException).getResponse() as { code?: string }).code;
   }
   throw new Error('expected a rejection');
+}
+
+/**
+ * Builds a stored category of user 7 (the `PERSONAL` owner).
+ * @param {Partial<Category>} [overrides] - The fields to override.
+ * @returns {Category} The category.
+ */
+export function buildCategory(overrides: Partial<Category> = {}): Category {
+  return Object.assign(new Category(), {
+    id: 20, userId: 7, organizationId: null, name: 'Utilities', kind: 'expense', archivedAt: null, ...overrides,
+  });
 }

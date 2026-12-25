@@ -85,6 +85,7 @@ describe('in-memory reconciliation queries', () => {
     const balances = new AccountBalancesQuery(repos.transactions as never, repos.reconciliations as never);
     const ledger = new LedgerQuery(
       repos.transactions as never, repos.billPayments as never, repos.accounts as never, repos.reconciliations as never,
+      repos.categories as never,
     );
 
     return { repos, account, statement, finished, balances, ledger };

@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { paymentGeneratedExistsSql } from './payment-generated.query.js';
 import type { OwnerScope } from '../../core/owner/owner-context.js';
 import type { Account } from '../entities/account.entity.js';
+import type { CategoryKind } from '../entities/category.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
 import { reconciliationStatus, type ReconciliationStatus } from '../reconciliations/reconciliation-balance.js';
 
@@ -25,6 +26,10 @@ export interface LedgerRow {
   description: string;
   notes: string | null;
   counterparty: string | null;
+  /** The row's category, or `null` when it has none. */
+  categoryId: number | null;
+  /** The kind of that category; only used to decide whether the hand-off mark is shown. */
+  categoryKind: CategoryKind | null;
   /** The hand-off mark; the serializer decides whether it is shown. */
   sentToAccountantAt: Date | null;
   /** Whether one of the owner's bill payments references the transaction. */
@@ -43,6 +48,8 @@ interface RawLedgerRow {
   description: string;
   notes: string | null;
   counterparty: string | null;
+  category_id: number | string | null;
+  category_kind: CategoryKind | null;
   sent_to_accountant_at: Date | string | null;
   payment_generated: number | string;
   reconciliation_id: number | string | null;
@@ -61,16 +68,17 @@ interface RawLedgerRow {
 // query per row); its owner placeholders come first in the params.
 // The reconciliation `LEFT JOIN` sits outside the window subquery, so it only touches the (at most
 // 50) rows of the page, and is scoped to the row's own account (`r.account_id = ledger.account_id`).
+// The category `LEFT JOIN` sits outside the window subquery too, by primary key.
 // `DATE_FORMAT` keeps the `DATE` a plain string, never a timezone-shifted `Date`.
 function ledgerPageSql(paymentGeneratedSql: string): string {
   return `SELECT ledger.id, ledger.date, ledger.amount, ledger.description, ledger.notes, ledger.counterparty,
-         ledger.sent_to_accountant_at,
+         ledger.category_id, c.kind AS category_kind, ledger.sent_to_accountant_at,
          ledger.payment_generated, ledger.transfer_id, ledger.cumulative, ledger.before_anchor,
          r.id AS reconciliation_id, r.reconciled_at AS reconciliation_reconciled_at,
          DATE_FORMAT(r.statement_date, '%Y-%m-%d') AS reconciliation_statement_date
   FROM (
     SELECT t.id, DATE_FORMAT(t.date, '%Y-%m-%d') AS date, t.date AS sort_date, t.amount, t.description, t.notes,
-           t.counterparty, t.sent_to_accountant_at, t.reconciliation_id, t.account_id, t.transfer_id,
+           t.counterparty, t.category_id, t.sent_to_accountant_at, t.reconciliation_id, t.account_id, t.transfer_id,
            ${paymentGeneratedSql} AS payment_generated,
            SUM(t.amount) OVER (ORDER BY t.date, t.id ROWS UNBOUNDED PRECEDING) AS cumulative,
            SUM(IF(t.date < ?, t.amount, 0)) OVER () AS before_anchor
@@ -78,6 +86,7 @@ function ledgerPageSql(paymentGeneratedSql: string): string {
      WHERE t.account_id = ?
   ) ledger
   LEFT JOIN bank_reconciliations r ON r.id = ledger.reconciliation_id AND r.account_id = ledger.account_id
+  LEFT JOIN bank_categories c ON c.id = ledger.category_id
  ORDER BY ledger.sort_date DESC, ledger.id DESC
  LIMIT ? OFFSET ?`;
 }
@@ -164,6 +173,8 @@ export class LedgerQuery {
       description: row.description,
       notes: row.notes,
       counterparty: row.counterparty,
+      categoryId: row.category_id === null ? null : Number(row.category_id),
+      categoryKind: row.category_kind,
       sentToAccountantAt: row.sent_to_accountant_at === null ? null : new Date(row.sent_to_accountant_at),
       paymentGenerated: Number(row.payment_generated) === 1,
       reconciliation: toReconciliation(row),

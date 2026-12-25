@@ -124,7 +124,7 @@ export class TransferWriter {
 // and both accounts were re-checked as active under the locks.
 function side(transferId: number, own: TransferLeg, other: TransferLeg): TransferSideResponse {
   return {
-    ...serializeTransaction(own.transaction, own.account, false, null),
+    ...serializeTransaction(own.transaction, own.account, false, null, null),
     transfer: {
       id: transferId,
       counterpart: {

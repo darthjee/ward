@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
+import { MAX_ID } from '../../../core/validation/parse-id.js';
 import { MaxCodePoints, trimString } from '../../../core/validation/string-validators.js';
 import {
   COUNTERPARTY_MAX_LENGTH,
@@ -39,4 +40,11 @@ export class CreateTransactionDto {
   @IsString()
   @MaxCodePoints(COUNTERPARTY_MAX_LENGTH)
     counterparty?: string | null;
+
+  /** A category of the active owner; `null` clears it, omitted leaves it unchanged. */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(MAX_ID)
+    category_id?: number | null;
 }

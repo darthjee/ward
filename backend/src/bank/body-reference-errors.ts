@@ -13,6 +13,17 @@ export function accountNotFoundInBody(): UnprocessableEntityException {
 }
 
 /**
+ * The generic 422 of a `category_id` sent in a request body that is unknown,
+ * of another owner or context, or an archived category the row does not
+ * already have. The body is identical for every reason, so nothing can be
+ * probed.
+ * @returns {UnprocessableEntityException} 422 "category not found".
+ */
+export function categoryNotFoundInBody(): UnprocessableEntityException {
+  return new UnprocessableEntityException({ code: ErrorCodes.CATEGORY_NOT_FOUND, message: 'category not found' });
+}
+
+/**
  * The 422 of a visible, same-owner account whose currency differs from the
  * one required (a payment writes the same amount to both accounts).
  * @returns {UnprocessableEntityException} 422 "currency mismatch".

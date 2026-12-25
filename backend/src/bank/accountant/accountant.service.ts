@@ -17,9 +17,10 @@ import type { MarkChargesDto } from './dto/mark-charges.dto.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
 import { ownerNotFound } from '../../core/validation/parse-id.js';
 import { Transaction } from '../entities/transaction.entity.js';
+import { isHandOffRow } from '../hand-off.js';
 import { PROVIDER_EXPENSE_TYPE } from '../transactions/transaction-response.js';
 
-/** One preview row: the charge's own fields, its provider under `account`. */
+/** One preview row: the charge's or refund's own fields, its provider under `account`. */
 export interface AccountantChargeResponse {
   id: number;
   date: string;
@@ -49,10 +50,10 @@ type MarkMode = 'sent' | 'unsent';
 
 /**
  * The accountant hand-off (lazy `BankModule`): the preview of the active
- * owner's business charges, and Mark as sent / unsent. The mark routes are
+ * owner's business charges and refunds (positive, expense-kind category), and Mark as sent / unsent. The mark routes are
  * all-or-nothing: the posted ids are resolved and locked in one owner-scoped
  * query inside a DB transaction, any unresolved id answers the uniform 404
- * (checked first), any id that is not a hand-off charge answers 400, and only
+ * (checked first), any id that is not a hand-off row answers 400, and only
  * then one `UPDATE` runs. Archived accounts are allowed (hand-off metadata,
  * not a ledger edit).
  */
@@ -76,8 +77,8 @@ export class AccountantService {
   /**
    * @param {OwnerContext} owner - The active owner.
    * @param {AccountantChargesQueryDto} query - The validated query.
-   * @returns {Promise<AccountantChargesResponse>} The charges, ordered by date then id.
-   * @throws {BadRequestException} 400 for an invalid range or more than 1000 charges.
+   * @returns {Promise<AccountantChargesResponse>} The charges and refunds, ordered by date then id.
+   * @throws {BadRequestException} 400 for an invalid range or more than 1000 rows.
    */
   async preview(owner: OwnerContext, query: AccountantChargesQueryDto): Promise<AccountantChargesResponse> {
     assertHandOffRange(query.from, query.to);
@@ -91,24 +92,24 @@ export class AccountantService {
   }
 
   /**
-   * Stamps the posted charges; an already-sent charge keeps its original timestamp.
+   * Stamps the posted charges and refunds; an already-sent one keeps its original timestamp.
    * @param {OwnerContext} owner - The active owner.
    * @param {MarkChargesDto} dto - The validated body.
    * @returns {Promise<MarkChargesResponse>} Every posted id with its resulting mark.
    * @throws {NotFoundException} The uniform 404 when any id is not the owner's.
-   * @throws {BadRequestException} 400 when any id is a payment, an unflagged or a non-provider charge.
+   * @throws {BadRequestException} 400 when any id is a payment, of an unflagged account or not on a provider account.
    */
   async markSent(owner: OwnerContext, dto: MarkChargesDto): Promise<MarkChargesResponse> {
     return this.#mark(owner, dto, 'sent');
   }
 
   /**
-   * Clears the mark of the posted charges (an unsent one is a no-op).
+   * Clears the mark of the posted rows (an unsent one is a no-op).
    * @param {OwnerContext} owner - The active owner.
    * @param {MarkChargesDto} dto - The validated body.
    * @returns {Promise<MarkChargesResponse>} Every posted id with a `null` mark.
    * @throws {NotFoundException} The uniform 404 when any id is not the owner's.
-   * @throws {BadRequestException} 400 when any id is a payment or a non-provider transaction.
+   * @throws {BadRequestException} 400 when any id is an unmarked payment or a non-provider transaction.
    */
   async markUnsent(owner: OwnerContext, dto: MarkChargesDto): Promise<MarkChargesResponse> {
     return this.#mark(owner, dto, 'unsent');
@@ -159,16 +160,18 @@ function serializeCharge(row: AccountantChargeRow): AccountantChargeResponse {
 /**
  * @param {ResolvedMarkRow} row - A resolved transaction.
  * @param {MarkMode} mode - The mark route.
- * @returns {boolean} Whether the route accepts it: a provider-expense charge,
- *   whose account is `for_accountant` on `mark-sent` (un-marking stays possible
- *   once the flag is off).
+ * @returns {boolean} Whether the route accepts it: on a provider-expense account, a charge or
+ *   refund of a `for_accountant` account on `mark-sent`; on `mark-unsent` a charge, a refund or
+ *   any already-marked row (un-marking stays possible once the flag is off).
  */
-function isHandOffCharge(row: ResolvedMarkRow, mode: MarkMode): boolean {
-  if (row.type !== PROVIDER_EXPENSE_TYPE || row.amount >= 0n) {
+function isMarkable(row: ResolvedMarkRow, mode: MarkMode): boolean {
+  if (row.type !== PROVIDER_EXPENSE_TYPE) {
     return false;
   }
 
-  return mode === 'unsent' || row.forAccountant === true;
+  const handOff = isHandOffRow(row.amount, row.categoryKind);
+
+  return mode === 'unsent' ? handOff || row.sentToAccountantAt !== null : handOff && row.forAccountant === true;
 }
 
 /**
@@ -180,7 +183,7 @@ function isHandOffCharge(row: ResolvedMarkRow, mode: MarkMode): boolean {
  * @param {MarkMode} mode - The mark route.
  * @returns {void}
  * @throws {NotFoundException} The uniform 404 when any id is unresolved.
- * @throws {BadRequestException} 400 `VALIDATION_FAILED` when any id is not a hand-off charge.
+ * @throws {BadRequestException} 400 `VALIDATION_FAILED` when any id is not a hand-off row.
  */
 function assertMarkable(ids: number[], rows: ResolvedMarkRow[], mode: MarkMode): void {
   if (rows.length !== ids.length) {
@@ -188,7 +191,7 @@ function assertMarkable(ids: number[], rows: ResolvedMarkRow[], mode: MarkMode):
   }
 
   const rejected = rows
-    .filter((row) => !isHandOffCharge(row, mode))
+    .filter((row) => !isMarkable(row, mode))
     .map((row) => row.id)
     .sort((a, b) => a - b);
 

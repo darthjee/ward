@@ -1,18 +1,20 @@
 import { formatAmount } from '../currency.js';
 import type { LedgerRow } from './ledger.query.js';
 import type { Account } from '../entities/account.entity.js';
+import type { CategoryKind } from '../entities/category.entity.js';
 import type { Reconciliation } from '../entities/reconciliation.entity.js';
 import type { Transaction } from '../entities/transaction.entity.js';
+import { isHandOffRow } from '../hand-off.js';
 import type { Pagination } from '../pagination.js';
 import { reconciliationStatus } from '../reconciliations/reconciliation-balance.js';
 import type { TransferResponse } from '../transfers/transfer-response.js';
 
-/** The account type whose charges carry the accountant hand-off mark. */
+/** The account type whose charges and refunds carry the accountant hand-off mark. */
 export const PROVIDER_EXPENSE_TYPE = 'provider_expense';
 
 /**
- * The hand-off mark, present only on a charge of a provider-expense account: the ISO timestamp,
- * or `null` when unsent. Absent everywhere else, so other responses stay unchanged.
+ * The hand-off mark, present only on a charge, a refund or an already-marked row of a
+ * provider-expense account: the ISO timestamp, or `null` when unsent. Absent everywhere else.
  */
 export interface HandOffMark {
   sent_to_accountant_at?: Date | null;
@@ -26,6 +28,8 @@ export interface TransactionResponse extends HandOffMark {
   description: string;
   notes: string | null;
   counterparty: string | null;
+  /** The category of the row, or `null` when it has none. */
+  category_id: number | null;
   /** Whether a bill payment of the same owner generated the transaction. */
   payment_generated: boolean;
   /** The statement the transaction is ticked on or cleared by, or `null` when it is on none. */
@@ -52,6 +56,8 @@ export interface LedgerRowResponse extends HandOffMark {
   description: string;
   notes: string | null;
   counterparty: string | null;
+  /** The category of the row, or `null` when it has none. */
+  category_id: number | null;
   /** Whether a bill payment of the same owner generated the transaction. */
   payment_generated: boolean;
   /** The statement the row is ticked on or cleared by, or `null` when it is on none. */
@@ -81,11 +87,17 @@ export interface LedgerResponse {
  * @param {Account} account - The transaction's account (its type and currency).
  * @param {bigint} amount - The signed amount, in minor units.
  * @param {Date | null | undefined} sentAt - The stored hand-off mark.
- * @returns {HandOffMark} `{ sent_to_accountant_at }` for a charge of a provider-expense
- *   account, `{}` otherwise (the key is absent, not `null`).
+ * @param {CategoryKind | null} categoryKind - The kind of the row's category, or `null`.
+ * @returns {HandOffMark} `{ sent_to_accountant_at }` for a charge, a refund or an already-marked
+ *   row of a provider-expense account, `{}` otherwise (the key is absent, not `null`).
  */
-export function handOffMark(account: Account, amount: bigint, sentAt: Date | null | undefined): HandOffMark {
-  if (account.type !== PROVIDER_EXPENSE_TYPE || amount >= 0n) {
+export function handOffMark(
+  account: Account,
+  amount: bigint,
+  sentAt: Date | null | undefined,
+  categoryKind: CategoryKind | null,
+): HandOffMark {
+  if (account.type !== PROVIDER_EXPENSE_TYPE || (!isHandOffRow(amount, categoryKind) && !sentAt)) {
     return {};
   }
 
@@ -98,6 +110,7 @@ export function handOffMark(account: Account, amount: bigint, sentAt: Date | nul
  * @param {boolean} paymentGenerated - Whether a bill payment of the same owner references it.
  * @param {Reconciliation | null} statement - The statement it is linked to (looked up within its own
  *   account), or `null` when it is on none.
+ * @param {CategoryKind | null} categoryKind - The kind of its category, or `null` when it has none.
  * @param {TransferResponse | null} [transfer] - Its transfer link with the counterpart, or `null`
  *   (the default) when it is not linked.
  * @returns {TransactionResponse} Its public view, `amount` as a decimal string.
@@ -107,6 +120,7 @@ export function serializeTransaction(
   account: Account,
   paymentGenerated: boolean,
   statement: Reconciliation | null,
+  categoryKind: CategoryKind | null,
   transfer: TransferResponse | null = null,
 ): TransactionResponse {
   return {
@@ -116,7 +130,8 @@ export function serializeTransaction(
     description: transaction.description,
     notes: transaction.notes,
     counterparty: transaction.counterparty,
-    ...handOffMark(account, transaction.amount, transaction.sentToAccountantAt),
+    category_id: transaction.categoryId ?? null,
+    ...handOffMark(account, transaction.amount, transaction.sentToAccountantAt, categoryKind),
     payment_generated: paymentGenerated,
     reconciliation: statement
       ? { id: statement.id, status: reconciliationStatus(statement.reconciledAt), statement_date: statement.statementDate }
@@ -158,7 +173,8 @@ export function serializeLedger(
       description: row.description,
       notes: row.notes,
       counterparty: row.counterparty,
-      ...handOffMark(account, row.amount, row.sentToAccountantAt),
+      category_id: row.categoryId,
+      ...handOffMark(account, row.amount, row.sentToAccountantAt, row.categoryKind),
       payment_generated: row.paymentGenerated,
       reconciliation: row.reconciliation
         ? { id: row.reconciliation.id, status: row.reconciliation.status, statement_date: row.reconciliation.statementDate }

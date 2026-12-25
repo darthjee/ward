@@ -41,6 +41,7 @@ describe('bank transaction routes (e2e)', () => {
         description: 'Rent',
         notes: 'January',
         counterparty: 'Landlord',
+        category_id: null,
         payment_generated: false,
         reconciliation: null,
         transfer: null,

@@ -13,16 +13,17 @@ Served by `AccountantController`, delegating to the lazy `AccountantService`; th
 
 ## Preview
 
-Lists the **charges** (negative amounts, never payments) of every `for_accountant`
-provider-expense account of the active owner (archived accounts included, charges dated before
+Lists the **charges** (negative amounts) and **refunds** (positive amounts with an
+`expense`-kind category, archived or not; never payments) of every `for_accountant`
+provider-expense account of the active owner (archived accounts included, rows dated before
 `opening_date` included) dated in `[from, to]`, ordered by date then id.
 
 - **`from` / `to`** — required `YYYY-MM-DD` dates, each not after UTC today + 1 day; `from`
   after `to` → `400`; `from == to` (one day) is allowed; `to − from` at most **366** days.
-- **`include_sent`** — optional `true` / `false` (default `false`: unsent charges only); any
+- **`include_sent`** — optional `true` / `false` (default `false`: unsent rows only); any
   other value → `400`.
 - A repeated parameter → `400`; unknown parameters are ignored.
-- **Cap** — more than **1000** charges → `400` ("narrow the range"), never a partial list. An
+- **Cap** — more than **1000** rows (refunds included) → `400` ("narrow the range"), never a partial list. An
   empty range answers `{ "charges": [] }`.
 
 ```json
@@ -38,6 +39,8 @@ provider-expense account of the active owner (archived accounts included, charge
 }
 ```
 
+The envelope key is `charges` for refunds too; a refund's `amount` is positive.
+
 `amount` is in the row's own currency exponent (currencies may be mixed); `account` carries only
 those five fields (no owner fields, no `account_number`, no balance).
 
@@ -50,11 +53,11 @@ those five fields (no owner fields, no `account_number`, no balance).
   `bank_transactions` rows (`SELECT … FOR UPDATE OF t`) inside one DB transaction:
   - any unknown, other owner's or wrong-context id → the uniform `404` (checked first, so a
     request mixing `404` and `400` ids answers `404`);
-  - `mark-sent`: a payment, a charge of a `for_accountant`-off account or any transaction of
-    another account type → `400 VALIDATION_FAILED` naming the rejected ids
+  - `mark-sent`: accepts charges and refunds; a payment, a row of a `for_accountant`-off account
+    or any transaction of another account type → `400 VALIDATION_FAILED` naming the rejected ids
     (e.g. "transactions 7, 9 are not hand-off charges");
-  - `mark-unsent`: a payment or another account type → `400`; charges of a
-    `for_accountant`-off account can still be un-marked;
+  - `mark-unsent`: accepts charges, refunds and any already-marked row; an unmarked payment or
+    another account type → `400`; rows of a `for_accountant`-off account can still be un-marked;
   - nothing is stamped or cleared on any error.
 - **Archived accounts** — marking is allowed (hand-off metadata, not a ledger edit), while
   transaction create / edit / delete there stay `409 ACCOUNT_ARCHIVED`.

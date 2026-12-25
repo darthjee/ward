@@ -95,7 +95,7 @@ future-dated transactions later needs no data migration.
 | `notes` | no | yes | At most 2000 characters |
 | `counterparty` | no | yes | Trimmed, blank → `null`, at most 255 characters |
 | `reconciliationId` | no | no | Nullable FK to `bank_reconciliations`: `NULL` is uncleared, an open statement means ticked, a finished one means cleared. Set only by the [reconciliation](reconciliation/model.md#reconciliation-entity) routes, never by a transaction body |
-| `sentToAccountantAt` | no | no | Nullable `DATETIME`, provider-expense charges only, set and cleared by the [accountant hand-off](provider-expense.md#accountant-hand-off); the `sent_to_accountant_at` key is absent, not `null`, on every other transaction and ledger row |
+| `sentToAccountantAt` | no | no | Nullable `DATETIME`, provider-expense charges and refunds only, set and cleared by the [accountant hand-off](provider-expense.md#accountant-hand-off); the `sent_to_accountant_at` key is absent, not `null`, on every other transaction and ledger row without a mark |
 | `createdAt` / `updatedAt` | — | — | |
 
 - **Cleared rows are locked** — a row linked to a finished [reconciliation](reconciliation.md)
@@ -145,11 +145,11 @@ Receipts on transactions are the *Receipts / attachments* epic
 
 ## Categories
 
-The [`Category` entity](categories.md) and the nullable `bank_transactions.category_id` column
-exist, but the API neither accepts nor returns the field yet. Categorising transactions (and
-telling a provider refund apart from a payment) is pending
-([#387](https://github.com/darthjee/ward/issues/387), part of the *Transaction categories* epic,
-[#89](https://github.com/darthjee/ward/issues/89)).
+A transaction has at most one [category](categories.md), in the nullable
+`bank_transactions.category_id` column, assignable on any account type and never backfilled. The
+API accepts and returns it as `category_id`; the rules are in
+[Categories → Assignment](categories.md#assignment). On a provider-expense account the category's
+kind tells a [refund](provider-expense.md#refunds) apart from a payment.
 
 ## Settings
 

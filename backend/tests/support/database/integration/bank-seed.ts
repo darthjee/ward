@@ -162,18 +162,25 @@ export async function insertTransfer(ds: DataSource): Promise<number> {
 }
 
 /**
- * Inserts an expense category.
+ * Inserts a category.
  *
  * @param ds - an initialized test data source.
  * @param owner - the user or organization that owns the category.
  * @param name - the category name.
  * @param archived - whether the category is archived (defaults to false).
+ * @param kind - the category kind (defaults to expense).
  * @returns the inserted category's id.
  */
-export async function insertCategory(ds: DataSource, owner: Owner, name: string, archived = false): Promise<number> {
+export async function insertCategory(
+  ds: DataSource,
+  owner: Owner,
+  name: string,
+  archived = false,
+  kind: 'income' | 'expense' = 'expense',
+): Promise<number> {
   const result: { insertId: number } = await ds.query(
-    `INSERT INTO ${CATEGORIES} (user_id, organization_id, name, kind, archived_at) VALUES (?, ?, ?, 'expense', ?)`,
-    [owner.userId ?? null, owner.organizationId ?? null, name, archived ? new Date() : null],
+    `INSERT INTO ${CATEGORIES} (user_id, organization_id, name, kind, archived_at) VALUES (?, ?, ?, ?, ?)`,
+    [owner.userId ?? null, owner.organizationId ?? null, name, kind, archived ? new Date() : null],
   );
   return result.insertId;
 }

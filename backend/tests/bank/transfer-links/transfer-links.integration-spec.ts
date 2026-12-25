@@ -1,8 +1,10 @@
 import type { DataSource, Repository } from 'typeorm';
 import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
+import { CategoryService } from '../../../src/bank/categories/category.service.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
+import { Category } from '../../../src/bank/entities/category.entity.js';
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
@@ -88,7 +90,8 @@ describe('linking and unlinking existing transactions as transfers (MySQL)', () 
     const owned = { findOwned: async (_owner: unknown, id: number) => accounts.findOneByOrFail({ id, userId: 1 }) };
 
     linkWriter = new TransferLinkWriter(transactions, new CounterpartTransactionResolver(transactions), paymentGenerated, query, counterpartQuery);
-    service = new TransactionService(transactions, owned as never, registry, {} as never, writer, counterpartQuery, pairWriter, paymentGenerated);
+    service = new TransactionService(transactions, owned as never, registry, {} as never, writer, counterpartQuery, pairWriter, paymentGenerated,
+      new CategoryService(ds.getRepository(Category), transactions));
   });
 
   beforeEach(async () => {

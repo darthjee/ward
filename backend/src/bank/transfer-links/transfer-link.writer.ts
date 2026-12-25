@@ -13,7 +13,7 @@ import { concurrentUpdate, mapDeadlock } from '../reconciliations/reconciliation
 import { assertNotArchived } from '../reconciliations/reconciliation-guards.js';
 import { ReconciliationQuery, type LockedTransaction } from '../reconciliations/reconciliation.query.js';
 import { PaymentGeneratedQuery } from '../transactions/payment-generated.query.js';
-import { statementOf } from '../transactions/transaction-edit-rules.js';
+import { categoryKindOf, statementOf } from '../transactions/transaction-edit-rules.js';
 import { PROVIDER_EXPENSE_TYPE, serializeTransaction } from '../transactions/transaction-response.js';
 import { transactionNotLinkable, transactionNotLinked } from '../transfers/transfer-conflicts.js';
 import { TransferCounterpartQuery } from '../transfers/transfer-counterpart.query.js';
@@ -287,5 +287,7 @@ async function serializeSide(
   const statement = await statementOf(manager, side.transaction);
   const transfer = counterparts.get(side.transaction.id) as TransferResponse;
 
-  return serializeTransaction(side.transaction, side.account, false, statement, transfer) as TransferSideResponse;
+  const kind = await categoryKindOf(manager, side.transaction);
+
+  return serializeTransaction(side.transaction, side.account, false, statement, kind, transfer) as TransferSideResponse;
 }
