@@ -95,7 +95,7 @@ future-dated transactions later needs no data migration.
 | `notes` | no | yes | At most 2000 characters |
 | `counterparty` | no | yes | Trimmed, blank → `null`, at most 255 characters |
 | `reconciliationId` | no | no | Nullable FK to `bank_reconciliations`: `NULL` is uncleared, an open statement means ticked, a finished one means cleared. Set only by the [reconciliation](reconciliation/model.md#reconciliation-entity) routes, never by a transaction body |
-| `sentToAccountantAt` | no | no | Nullable `DATETIME`, provider-expense charges only, set and cleared by the [accountant hand-off](provider-expense.md#accountant-hand-off); the `sent_to_accountant_at` key is absent, not `null`, on every other transaction and ledger row |
+| `sentToAccountantAt` | no | no | Nullable `DATETIME`, provider-expense charges and refunds only, set and cleared by the [accountant hand-off](provider-expense.md#accountant-hand-off); the `sent_to_accountant_at` key is absent, not `null`, on every other transaction and ledger row without a mark |
 | `createdAt` / `updatedAt` | — | — | |
 
 - **Cleared rows are locked** — a row linked to a finished [reconciliation](reconciliation.md)
