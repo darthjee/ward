@@ -2,12 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
 import { ownerSqlWhere, type OwnerScope, type OwnerSqlWhere } from '../../core/owner/owner-context.js';
+import type { CategoryKind } from '../entities/category.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
 
-/** Most charges one preview returns; one more row is read to detect an overflow. */
+/** Most rows (charges and refunds) one preview returns; one more row is read to detect an overflow. */
 export const PREVIEW_MAX_ROWS = 1000;
 
-/** One preview row: a charge and its provider account, amounts in minor units. */
+/** One preview row: a charge or refund and its provider account, amounts in minor units. */
 export interface AccountantChargeRow {
   id: number;
   date: string;
@@ -27,6 +28,8 @@ export interface ResolvedMarkRow {
   amount: bigint;
   sentToAccountantAt: Date | null;
   type: string;
+  /** `null` when the transaction has no category. */
+  categoryKind: CategoryKind | null;
   /** `null` when the account has no provider details (another account type). */
   forAccountant: boolean | null;
 }
@@ -49,6 +52,7 @@ interface RawResolvedRow {
   amount: string | number;
   sent_to_accountant_at: Date | string | null;
   type: string;
+  category_kind: CategoryKind | null;
   for_accountant: number | string | boolean | null;
 }
 
@@ -60,19 +64,21 @@ function toDate(value: Date | string | null): Date | null {
   return value === null ? null : new Date(value);
 }
 
-// Charges (negative amounts) of the owner's `for_accountant` provider accounts, archived
-// included, in the range; walks the owner's accounts, then their charges through the
-// `(account_id, date, id)` index. `DATE_FORMAT` keeps the `DATE` a plain string.
+// Charges (negative amounts) and refunds (positive amounts with an expense-kind category, archived
+// or not) of the owner's `for_accountant` provider accounts, archived included, in the range; walks
+// the owner's accounts, then their rows through the `(account_id, date, id)` index, joining the
+// category by primary key. `DATE_FORMAT` keeps the `DATE` a plain string.
 function previewSql(owner: OwnerSqlWhere, includeSent: boolean): string {
   return `SELECT t.id, DATE_FORMAT(t.date, '%Y-%m-%d') AS date, t.description, t.amount, t.sent_to_accountant_at,
          a.id AS account_id, a.name AS account_name, a.bank_name, d.provider_tax_id, a.currency
     FROM bank_accounts a
     JOIN bank_provider_expense_details d ON d.account_id = a.id
     JOIN bank_transactions t ON t.account_id = a.id
+    LEFT JOIN bank_categories c ON c.id = t.category_id
    WHERE ${owner.sql}
      AND a.type = 'provider_expense'
      AND d.for_accountant = 1
-     AND t.amount < 0
+     AND (t.amount < 0 OR (t.amount > 0 AND c.kind = 'expense'))
      AND t.date BETWEEN ? AND ?${includeSent ? '' : '\n     AND t.sent_to_accountant_at IS NULL'}
    ORDER BY t.date, t.id
    LIMIT ${PREVIEW_MAX_ROWS + 1}`;
@@ -101,8 +107,8 @@ export class AccountantChargesQuery {
    * @param {OwnerScope} owner - The active owner.
    * @param {string} from - The first day (`YYYY-MM-DD`, inclusive).
    * @param {string} to - The last day (`YYYY-MM-DD`, inclusive).
-   * @param {boolean} includeSent - Whether sent charges are listed too.
-   * @returns {Promise<AccountantChargeRow[]>} The charges.
+   * @param {boolean} includeSent - Whether sent rows are listed too.
+   * @returns {Promise<AccountantChargeRow[]>} The charges and refunds.
    */
   async preview(owner: OwnerScope, from: string, to: string, includeSent: boolean): Promise<AccountantChargeRow[]> {
     const ownerFilter = ownerSqlWhere(owner, 'a');
@@ -139,10 +145,11 @@ export class AccountantChargesQuery {
   async resolveForUpdate(manager: EntityManager, owner: OwnerScope, ids: number[]): Promise<ResolvedMarkRow[]> {
     const ownerFilter = ownerSqlWhere(owner, 'a');
     const rows: RawResolvedRow[] = await manager.query(
-      `SELECT t.id, t.amount, t.sent_to_accountant_at, a.type, d.for_accountant
+      `SELECT t.id, t.amount, t.sent_to_accountant_at, a.type, d.for_accountant, c.kind AS category_kind
          FROM bank_transactions t
          JOIN bank_accounts a ON a.id = t.account_id
          LEFT JOIN bank_provider_expense_details d ON d.account_id = a.id
+         LEFT JOIN bank_categories c ON c.id = t.category_id
         WHERE t.id IN (${placeholders(ids)}) AND ${ownerFilter.sql}
           FOR UPDATE OF t`,
       [...ids, ...ownerFilter.params],
@@ -153,6 +160,7 @@ export class AccountantChargesQuery {
       amount: BigInt(row.amount),
       sentToAccountantAt: toDate(row.sent_to_accountant_at),
       type: row.type,
+      categoryKind: row.category_kind,
       forAccountant: row.for_accountant === null ? null : Boolean(Number(row.for_accountant)),
     }));
   }
