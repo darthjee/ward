@@ -5,16 +5,22 @@
 | Method | Route | Body | Success | Errors | Cache class |
 |---|---|---|---|---|---|
 | GET | `<base>/accounts/:accountId/transactions.json?page=N` | — | `200` ledger envelope | `400` invalid `page`; `404` | `user-scoped` |
-| POST | `<base>/accounts/:accountId/transactions.json` | `CreateTransactionDto` | `201` transaction | `400`; `404`; `409 ACCOUNT_ARCHIVED` | `never` |
-| PATCH | `<base>/accounts/:accountId/transactions/:transactionId.json` | `UpdateTransactionDto` | `200` transaction | `400` (`TRANSFER_DIRECTION_FIXED` on a linked row); `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE` (see [Pair-aware errors](#pair-aware-errors)) | `never` |
+| POST | `<base>/accounts/:accountId/transactions.json` | `CreateTransactionDto` | `201` transaction | `400`; `404`; `422 CATEGORY_NOT_FOUND`; `409 ACCOUNT_ARCHIVED` | `never` |
+| PATCH | `<base>/accounts/:accountId/transactions/:transactionId.json` | `UpdateTransactionDto` | `200` transaction | `400` (`TRANSFER_DIRECTION_FIXED` on a linked row); `404`; `403`; `422 CATEGORY_NOT_FOUND`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE` (see [Pair-aware errors](#pair-aware-errors)) | `never` |
 | DELETE | `<base>/accounts/:accountId/transactions/:transactionId.json` | — | `204` (hard delete) | `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE`, `BILL_PAYMENT_TRANSACTION` | `never` |
 
 `CreateTransactionDto`: `date` (required), `amount` (required signed decimal string, non-zero,
 validated against the **account's** currency), `description` (required, trimmed, non-blank, at
-most 255 characters), `notes` (optional, at most 2000 characters). `UpdateTransactionDto`: the
-same fields, all optional. A transaction never moves between accounts.
+most 255 characters), `notes` (optional, at most 2000 characters), `counterparty` (optional, at
+most 255 characters), `category_id` (optional positive integer or `null`). `UpdateTransactionDto`:
+the same fields, all optional. A transaction never moves between accounts.
 
-Transaction response: `{ id, date, amount, description, notes, payment_generated, reconciliation, transfer, created_at, updated_at }`.
+- **`category_id`** — `null` clears the category, omitted leaves it unchanged. It must be a
+  category of the active owner, otherwise `422 CATEGORY_NOT_FOUND` (also for an archived one,
+  unless the transaction already has it). Order of checks: `400`, `404`, `403`, this `422`, then
+  any `409`. See [Categories → Assignment](../../../modules/bank/categories.md#assignment).
+
+Transaction response: `{ id, date, amount, description, notes, counterparty, category_id, payment_generated, reconciliation, transfer, created_at, updated_at }`.
 
 - **`payment_generated`** — boolean, never `null`: `true` when a bill payment of the same owner
   (joined through its source account, filtered by the owner) references the transaction as its
@@ -24,15 +30,15 @@ Transaction response: `{ id, date, amount, description, notes, payment_generated
 - **`transfer`** — `null` for an unlinked row, otherwise `{ id, counterpart: {...} }`; see
   [Transfers → The `transfer` field](transfers.md#the-transfer-field). Always `null` on a plain
   create.
-- **`sent_to_accountant_at`** — present **only** on a charge (negative amount) of a
-  `provider_expense` account: the ISO timestamp of the accountant hand-off mark, or `null` when
-  unsent. On payments of provider-expense accounts and on every transaction of other account
-  types the key is **absent** (not `null`), so those responses are unchanged. The same rule
-  applies to the ledger rows (never on the virtual opening row).
+- **`sent_to_accountant_at`** — present **only** on a charge (negative amount), a refund
+  (positive, `expense`-kind category) or an already-marked row of a `provider_expense` account:
+  the ISO timestamp of the accountant hand-off mark, or `null` when unsent. On every other row
+  and on every transaction of other account types the key is **absent** (not `null`). The same
+  rule applies to the ledger rows (never on the virtual opening row).
 - The body never accepts `sent_to_accountant_at` / `sentToAccountantAt` (`400`); the mark is
-  set and cleared only by the [hand-off routes](accountant.md). A PATCH keeps the mark,
-  except one that turns a sent charge positive (a payment), which clears it; flipping it back
-  yields an unsent charge.
+  set and cleared only by the [hand-off routes](accountant.md). A PATCH keeps the mark, except
+  one that flips the amount's sign, or changes the amount or category and leaves the row neither
+  a charge nor a refund, which clears it.
 
 ## Ledger envelope and pagination
 
@@ -41,7 +47,8 @@ The project's first paginated route; the `pagination` block is the convention fo
 ```json
 {
   "transactions": [ { "id": 7, "date": "2026-11-01", "amount": "-12.50",
-                      "description": "…", "notes": null, "payment_generated": false,
+                      "description": "…", "notes": null, "counterparty": null,
+                      "category_id": null, "payment_generated": false,
                       "reconciliation": null, "transfer": null, "balance": "987.50" } ],
   "opening": { "date": "2026-10-01", "amount": "1000.00", "balance": "1000.00" },
   "last_reconciled_date": null,
@@ -50,9 +57,9 @@ The project's first paginated route; the `pagination` block is the convention fo
 ```
 
 - 50 rows per page, newest first (within a day, by `id`, newest first).
-- Rows of provider-expense **charges** also carry `sent_to_accountant_at` (ISO timestamp or
-  `null`); the key is absent on every other row and on `opening` (see
-  [Transactions](transactions.md)).
+- Every row carries `category_id` (`null` when unset). Provider-expense charges, refunds and
+  already-marked rows also carry `sent_to_accountant_at` (ISO timestamp or `null`); the key is
+  absent on every other row and on `opening` (see [Transactions](transactions.md)).
 - `payment_generated` (boolean, never `null`) is computed per row inside the ledger query with
   a correlated, owner-scoped `EXISTS` over `bank_bill_payments` (no query per row), with the same
   rule as the transaction response.

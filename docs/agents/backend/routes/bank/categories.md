@@ -25,6 +25,8 @@ Owner fields are never returned.
 | POST | `<base>/categories/:categoryId/archive.json` | — | `200` category (idempotent) | `404` | `never` |
 | POST | `<base>/categories/:categoryId/unarchive.json` | — | `200` category (idempotent) | `404`; `409 CATEGORY_NAME_TAKEN` | `never` |
 
+- A category is assigned through the `category_id` field of the
+  [transaction routes](transactions.md), where a bad id answers `422 CATEGORY_NOT_FOUND`.
 - There is no `GET <base>/categories/:categoryId.json`: clients read from the list.
 - `name` is trimmed, non-blank and at most 255 characters; `kind` is `income` or `expense`.
 - `null` and unknown fields (owner fields, ids, `archived_at`) answer `400`.

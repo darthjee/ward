@@ -14,7 +14,8 @@ and [Accountant hand-off](../../backend/routes/bank/accountant.md).
 ## Payable ledger
 
 - A **charge** (what the provider bills) is a **negative** transaction; a **payment** to the
-  provider is **positive**.
+  provider is **positive**. A **refund** from the provider is also positive, told apart by an
+  `expense`-kind [category](categories.md).
 - The **balance** is what is still owed: `0` = settled, negative = owed, positive = credit with
   the provider (allowed, no warning).
 - **Opening anchor** = the amount outstanding when recording starts, usually `0`; any sign is
@@ -76,18 +77,24 @@ provider bills (see [bills.md § Provider bills](bills/provider-bills.md#provide
 
 ### What counts
 
-- Every **charge** (negative transaction) of a `forAccountant` account is a business expense;
-  **payments never are**.
+- Every **charge** (negative transaction) of a `forAccountant` account is a business expense,
+  whatever its category.
+- Every **refund** (positive transaction with an `expense`-kind category, archived or not) of a
+  `forAccountant` account is in the hand-off too.
+- Any other positive transaction (no category, or `income` kind) is a **payment** and stays out.
+- Amounts are exported **as stored**, with no sign flipped: a refund is a positive (negative
+  expense) row, so a charge of `-100.00` and a refund of `30.00` net to `-70.00`.
 - The hand-off works in Personal and in organizations; each covers only the **active owner**.
-- Archived accounts are included, and so are charges dated before the account's
+- Archived accounts are included, and so are rows dated before the account's
   `opening_date`.
 
 ### Preview and CSV
 
-- The **preview** lists the charges of every `forAccountant` account of the active owner in a
-  date range, ordered by date then id. By default only **unsent** charges; `include_sent=true`
-  adds the sent ones.
-- Each row carries the charge (`id`, `date`, `description`, `amount`,
+- The **preview** lists the charges and refunds of every `forAccountant` account of the active owner in a
+  date range, ordered by date then id. By default only **unsent** rows; `include_sent=true`
+  adds the sent ones. A sent row that stopped being a refund is not listed; its mark stays
+  visible in the ledger.
+- Each row carries the transaction (`id`, `date`, `description`, `amount`,
   `sent_to_accountant_at`) and a nested `account` with only `id`, `name`, `bank_name`,
   `provider_tax_id` and `currency` (no owner fields, no account number, no balance).
 - The **CSV is built client-side** from exactly the previewed rows: no CSV route, no backend
@@ -114,15 +121,20 @@ provider bills (see [bills.md § Provider bills](bills/provider-bills.md#provide
   transaction rows (`SELECT … FOR UPDATE OF t`) inside one DB transaction:
   - any unknown, foreign or wrong-context id → 404, checked first, so nothing is revealed about
     ids the owner can't see;
-  - `mark-sent`: a payment, a charge of a `forAccountant`-off account or another account type
-    → 400 naming the rejected ids;
-  - `mark-unsent`: only payments and other account types → 400, so marks kept after
-    `forAccountant` was turned off stay undoable;
+  - `mark-sent`: accepts charges and refunds of `forAccountant` accounts; a payment, a row of a
+    `forAccountant`-off account or of another account type → 400 naming the rejected ids;
+  - `mark-unsent`: accepts charges, refunds and any row that already has a mark; unmarked
+    payments and other account types → 400, so marks kept after `forAccountant` was turned off
+    or a category changed stay undoable;
   - nothing changes on any error.
 - **Archived accounts** — marking is allowed (hand-off metadata, not a ledger edit); this is
   the one exception to the archived read-only rule.
-- **Editing or deleting a sent charge** is allowed with a warning in the UI; an edit keeps the
-  mark, and a PATCH that turns the charge positive clears it (a payment is never marked).
+- **Editing or deleting a sent row** is allowed with a warning in the UI. A PATCH clears the
+  mark when it flips the amount's sign, or when it changes the amount or the category and leaves
+  the row neither a charge nor a refund. Every other edit keeps it, including a resend of
+  unchanged values.
+- Changing a category's `kind`, or archiving it, never touches stored marks: it only changes
+  what later previews compute.
   The hand-off mark and the [cleared marker](reconciliation.md) are independent: a sent charge
   stays editable unless it is cleared by a finished statement, and then the
   [lock matrix](reconciliation/lifecycle-and-locks.md#lock-matrix) applies.
@@ -132,15 +144,17 @@ provider bills (see [bills.md § Provider bills](bills/provider-bills.md#provide
 
 Checked in this order by the preview: the dates (`from` / `to` required, `from` ≤ `to`, neither
 after UTC today + 1 day), then the range (`to − from` ≤ **366** days), then the rows (more than
-**1000** charges → 400 "narrow the range", never a partial list). The mark routes take 1 to
+**1000** rows (refunds included) → 400 "narrow the range", never a partial list). The mark routes take 1 to
 **1000** ids. There is no rate limit (authenticated users in their own context).
 
 ### Refunds
 
-**Not exported.** A refund and a payment are both positive transactions and nothing tells them
-apart, so the hand-off exports charges only. Until the *Transaction categories* epic
-([#89](https://github.com/darthjee/ward/issues/89)) can mark a refund, the user reports it to
-the accountant outside Ward.
+A refund and a payment are both positive transactions; the **category** tells them apart. A
+positive transaction with an `expense`-kind category on a provider-expense account is a refund
+and is exported as stored (positive), netting against the charges. No `isRefund` flag exists.
+
+**Accepted trade-off:** a positive payment tagged with an expense-kind category for personal
+tracking, including one created by a bill payment, is treated as a refund.
 
 ### Receipts and attachments
 
@@ -181,7 +195,6 @@ prefills its amount from the provider's single recurring bill (empty with zero o
 
 - Receipts / attachments: [#96](https://github.com/darthjee/ward/issues/96)
 - PDF accountant export: [#97](https://github.com/darthjee/ward/issues/97)
-- Refunds via categories: [#89](https://github.com/darthjee/ward/issues/89)
 - Linked transfers: [transfers.md](transfers.md) (manual transfers exclude provider-expense
   accounts; bill payments are the way money reaches a provider)
 - Per-transaction bill link: [#140](https://github.com/darthjee/ward/issues/140)

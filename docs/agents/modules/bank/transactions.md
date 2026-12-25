@@ -145,11 +145,11 @@ Receipts on transactions are the *Receipts / attachments* epic
 
 ## Categories
 
-The [`Category` entity](categories.md) and the nullable `bank_transactions.category_id` column
-exist, but the API neither accepts nor returns the field yet. Categorising transactions (and
-telling a provider refund apart from a payment) is pending
-([#387](https://github.com/darthjee/ward/issues/387), part of the *Transaction categories* epic,
-[#89](https://github.com/darthjee/ward/issues/89)).
+A transaction has at most one [category](categories.md), in the nullable
+`bank_transactions.category_id` column, assignable on any account type and never backfilled. The
+API accepts and returns it as `category_id`; the rules are in
+[Categories → Assignment](categories.md#assignment). On a provider-expense account the category's
+kind tells a [refund](provider-expense.md#refunds) apart from a payment.
 
 ## Settings
 
