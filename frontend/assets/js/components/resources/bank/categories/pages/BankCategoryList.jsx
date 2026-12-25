@@ -11,7 +11,8 @@ import BankCategoryListHelper from './helpers/BankCategoryListHelper.jsx';
  */
 export default function BankCategoryList() {
   const {
-    context, categories, loadError, actionError, archived, notFound, canManageAccounts, handlers,
+    context, categories, loadError, actionError, archived, notFound, canManageAccounts,
+    canDelete, pending, confirm, handlers,
   } = useCategoryList();
 
   if (notFound) {
@@ -19,6 +20,7 @@ export default function BankCategoryList() {
   }
 
   return BankCategoryListHelper.render({
-    categories, loadError, actionError, archived, context, canManageAccounts,
+    categories, loadError, actionError, archived, context, canManageAccounts, canDelete,
+    pending, confirm,
   }, handlers);
 }

@@ -40,6 +40,9 @@ describe('BankCategoryList', () => {
       archived: false,
       context: ORG,
       canManageAccounts: true,
+      canDelete: true,
+      pending: false,
+      confirm: null,
     });
   });
 });

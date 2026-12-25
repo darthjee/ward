@@ -41,6 +41,11 @@ describe('useCategoryList', () => {
     expect(probe(ORG, 'user').canManageAccounts).toBeFalse();
   });
 
+  it('lets an owner or admin delete, but not a user', () => {
+    expect(probe(ORG, 'admin').canDelete).toBeTrue();
+    expect(probe(ORG, 'user').canDelete).toBeFalse();
+  });
+
   it('reads ?archived=true from the hash', () => {
     installFakeWindow({ location: { hash: '#/bank/categories?archived=true' } });
 
@@ -54,5 +59,8 @@ describe('useCategoryList', () => {
     expect(() => handlers.onRetry()).not.toThrow();
     expect(() => handlers.onDismiss()).not.toThrow();
     expect(() => handlers.onDismissAction()).not.toThrow();
+    expect(() => handlers.onRetryAction()).not.toThrow();
+    expect(() => handlers.onDelete({ id: 1 })).not.toThrow();
+    expect(() => handlers.onCancelDelete()).not.toThrow();
   });
 });

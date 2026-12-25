@@ -1,4 +1,5 @@
 import BankCategoryListHelper from '../../../../../../../../../assets/js/components/resources/bank/categories/pages/helpers/BankCategoryListHelper.jsx';
+import ConfirmModal from '../../../../../../../../../assets/js/components/resources/bank/common/ConfirmModal.jsx';
 import { classifyError } from '../../../../../../../../../assets/js/components/resources/bank/common/bankErrors.js';
 import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
 import { renderedOutput } from '../../../../../../../../support/renderedOutput.js';
@@ -15,6 +16,14 @@ const handlers = {
   onRetry: () => undefined, onDismiss: () => undefined, onDismissAction: () => undefined,
 };
 
+function findConfirm(state) {
+  const tree = BankCategoryListHelper.render({
+    categories: [], context: PERSONAL, pending: false, confirm: null, ...state,
+  }, handlers);
+
+  return tree.props.children.find((child) => child?.type === ConfirmModal);
+}
+
 function output(state = {}) {
   return renderedOutput(BankCategoryListHelper.render({
     categories: CATEGORIES,
@@ -23,6 +32,9 @@ function output(state = {}) {
     archived: false,
     context: PERSONAL,
     canManageAccounts: true,
+    canDelete: true,
+    pending: false,
+    confirm: null,
     ...state,
   }, handlers));
 }
@@ -81,5 +93,38 @@ describe('BankCategoryListHelper', () => {
     const page = output({ actionError: classifyError(new ApiError(409, 'In use', 'CATEGORY_HAS_TRANSACTIONS')) });
 
     expect(page.containsInOrder('In use', 'Food')).toBeTrue();
+  });
+
+  it('offers the row actions on each row', () => {
+    const page = output();
+
+    expect(page.containsInOrder('Actions', 'Food', 'Edit', 'Archive', 'Delete', 'Salary', 'Unarchive', 'Delete'))
+      .toBeTrue();
+  });
+
+  it('shows no row actions to a user', () => {
+    const page = output({ canManageAccounts: false, canDelete: false });
+
+    expect(page.contains('Actions')).toBeFalse();
+    expect(page.contains('Edit')).toBeFalse();
+    expect(page.contains('Delete')).toBeFalse();
+  });
+
+  it('keeps the delete confirmation closed by default', () => {
+    expect(findConfirm({}).props.show).toBeFalse();
+  });
+
+  it('names the category to delete and passes the pending flag', () => {
+    const { props } = findConfirm({ confirm: CATEGORIES[0], pending: true });
+
+    expect(props.show).toBeTrue();
+    expect(props.pending).toBeTrue();
+    expect(props.children).toContain('Food');
+  });
+
+  it('offers Retry on a transient action error', () => {
+    const error = { ...classifyError(new TypeError('x')), retry: () => undefined };
+
+    expect(output({ actionError: error }).contains('Retry')).toBeTrue();
   });
 });
