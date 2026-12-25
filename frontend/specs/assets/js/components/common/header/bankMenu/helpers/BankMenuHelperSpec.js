@@ -4,17 +4,18 @@ import BankMenuHelper, {
 import { renderedOutput } from '../../../../../../../support/renderedOutput.js';
 
 describe('BankMenuHelper', () => {
-  it('lists the Accounts, Debts, Investments Providers then Calendar entry', () => {
+  it('lists the Accounts, Debts, Investments, Providers, Calendar then Categories entries', () => {
     expect(BANK_MENU_ENTRIES).toEqual([
       ['Accounts', '/bank/accounts'], ['Debts', '/bank/debts'], ['Investments', '/bank/investments'],
       ['Providers', '/bank/providers'], ['Calendar', '/bank/calendar'],
+      ['Categories', '/bank/categories'],
     ]);
   });
 
   it('builds every entry from the Personal context', () => {
     const page = renderedOutput(BankMenuHelper.render({ context: { kind: 'personal' } }));
 
-    expect(page.containsInOrder('href="#/bank/accounts"', 'Accounts', 'href="#/bank/debts"', 'Debts', 'href="#/bank/investments"', 'Investments', 'href="#/bank/providers"', 'Providers', 'href="#/bank/calendar"', 'Calendar'))
+    expect(page.containsInOrder('href="#/bank/accounts"', 'Accounts', 'href="#/bank/debts"', 'Debts', 'href="#/bank/investments"', 'Investments', 'href="#/bank/providers"', 'Providers', 'href="#/bank/calendar"', 'Calendar', 'href="#/bank/categories"', 'Categories'))
       .toBeTrue();
   });
 
