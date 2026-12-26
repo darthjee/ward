@@ -15,7 +15,7 @@ describe('buildDetailHandlers', () => {
   beforeEach(() => {
     deps = {
       form: { editing: null, values: CLEAN, baseline: CLEAN },
-      actions: jasmine.createSpyObj('actions', ['changeValue', 'toggleNotes', 'toggleCounterparty', 'reset', 'startEdit', 'startNew']),
+      actions: jasmine.createSpyObj('actions', ['changeValue', 'toggleNotes', 'toggleCounterparty', 'toggleCategory', 'reset', 'startEdit', 'startNew']),
       ledgerController: jasmine.createSpyObj('ledgerController', ['submit']),
       detailController: jasmine.createSpyObj('detailController', ['archive', 'unarchive', 'deleteAccount', 'deleteTransaction']),
       currency: 'BRL',
@@ -53,6 +53,12 @@ describe('buildDetailHandlers', () => {
       build().onToggleCounterparty();
 
       expect(deps.actions.toggleCounterparty).toHaveBeenCalled();
+    });
+
+    it('toggles the category', () => {
+      build().onToggleCategory();
+
+      expect(deps.actions.toggleCategory).toHaveBeenCalled();
     });
 
     it('submits with the currency and the page', () => {

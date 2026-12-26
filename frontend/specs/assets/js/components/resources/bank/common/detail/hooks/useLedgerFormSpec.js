@@ -25,6 +25,7 @@ describe('useLedgerForm', () => {
       baseline: form.values,
       notesOpen: false,
       counterpartyOpen: false,
+      categoryOpen: false,
       fieldErrors: {},
       error: null,
       pending: false,
@@ -54,6 +55,29 @@ describe('useLedgerForm', () => {
     actions.toggleCounterparty();
 
     expect(form.counterpartyOpen).toBeTrue();
+  });
+
+  it('toggles the category', () => {
+    actions.toggleCategory();
+
+    expect(form.categoryOpen).toBeTrue();
+  });
+
+  it('loads a transaction, opening Category when present', () => {
+    actions.startEdit({
+      id: 3, date: '2026-05-01', amount: '-2.00', description: 'Coffee', category_id: 7,
+    });
+
+    expect(form.categoryOpen).toBeTrue();
+    expect(form.values.categoryId).toBe('7');
+  });
+
+  it('keeps Category closed for a transaction without category', () => {
+    actions.startEdit({
+      id: 3, date: '2026-05-01', amount: '2.00', description: 'Pay', category_id: null,
+    });
+
+    expect(form.categoryOpen).toBeFalse();
   });
 
   it('loads a transaction, opening Notes when present', () => {

@@ -17,6 +17,7 @@ function formHandlers(deps) {
     onDirectionChange: (direction) => actions.changeValue('direction', direction),
     onToggleNotes: () => actions.toggleNotes(),
     onToggleCounterparty: () => actions.toggleCounterparty(),
+    onToggleCategory: () => actions.toggleCategory(),
     onSubmit: (event) => {
       event.preventDefault();
 

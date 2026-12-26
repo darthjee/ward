@@ -1,4 +1,5 @@
 import LedgerFormHelper, { CLEARED_HINT } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/helpers/LedgerFormHelper.jsx';
+import { CATEGORIES_UNAVAILABLE_HINT } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/helpers/CategoryFieldHelper.jsx';
 import { initialLedgerForm } from '../../../../../../../../../assets/js/components/resources/bank/common/detail/hooks/useLedgerForm.js';
 import { classifyError } from '../../../../../../../../../assets/js/components/resources/bank/common/bankErrors.js';
 import ApiError from '../../../../../../../../../assets/js/client/api/ApiError.js';
@@ -26,7 +27,7 @@ describe('LedgerFormHelper', () => {
   let handlers;
 
   beforeEach(() => {
-    handlers = jasmine.createSpyObj('handlers', ['onSubmit', 'onFieldChange', 'onDirectionChange', 'onToggleNotes', 'onToggleCounterparty', 'onCancelEdit']);
+    handlers = jasmine.createSpyObj('handlers', ['onSubmit', 'onFieldChange', 'onDirectionChange', 'onToggleNotes', 'onToggleCounterparty', 'onToggleCategory', 'onCancelEdit']);
   });
 
   function state(form = {}) {
@@ -94,6 +95,77 @@ describe('LedgerFormHelper', () => {
     expect(handlers.onCancelEdit).toHaveBeenCalled();
     expect(handlers.onToggleNotes).toHaveBeenCalled();
     expect(handlers.onToggleCounterparty).toHaveBeenCalled();
+    expect(handlers.onToggleCategory).toHaveBeenCalled();
+  });
+
+  describe('category picker', () => {
+    const categories = [
+      { id: 1, name: 'Food', kind: 'expense', archived_at: null },
+      { id: 2, name: 'Old', kind: 'expense', archived_at: '2026-01-01T00:00:00Z' },
+      { id: 3, name: 'Salary', kind: 'income', archived_at: null },
+    ];
+    const editing = { id: 9, description: 'Coffee', category_id: 2 };
+
+    function picker(form = {}, list = categories) {
+      const values = { ...initialLedgerForm('2026-05-10').values, ...form.values };
+      const tree = LedgerFormHelper.render(
+        { ...state({ categoryOpen: true, ...form, values }), categories: list }, handlers,
+      );
+
+      return renderedOutput(tree);
+    }
+
+    it('is hidden until toggled, under a Category link', () => {
+      const page = output();
+
+      expect(page.contains('ledger-categoryId')).toBeFalse();
+      expect(page.contains('>Category<')).toBeTrue();
+      expect(picker().contains('>Hide category<')).toBeTrue();
+    });
+
+    it('groups the non-archived categories by kind, after No category', () => {
+      const page = picker();
+
+      expect(page.containsInOrder('id="ledger-categoryId"', 'No category', 'label="Expense"', 'Food', 'label="Income"', 'Salary')).toBeTrue();
+      expect(page.contains('Old')).toBeFalse();
+    });
+
+    it('keeps the archived category already assigned', () => {
+      const page = picker({ editing, values: { categoryId: '2' } });
+
+      expect(page.contains('Old (archived)')).toBeTrue();
+      expect(page.containsInOrder('value="2"', 'selected=""', 'Old (archived)')).toBeTrue();
+    });
+
+    it('shows No category for a pick no longer offered', () => {
+      const page = picker({ values: { categoryId: '2' } });
+
+      expect(page.containsInOrder('value=""', 'selected=""', 'No category')).toBeTrue();
+    });
+
+    it('offers only No category without categories', () => {
+      const page = picker({}, []);
+
+      expect(page.contains('No category')).toBeTrue();
+      expect(page.contains('optgroup')).toBeFalse();
+      expect(page.contains(CATEGORIES_UNAVAILABLE_HINT)).toBeFalse();
+    });
+
+    it('is disabled with a hint while the list is unavailable', () => {
+      const page = picker({}, null);
+
+      expect(page.containsInOrder('id="ledger-categoryId"', 'disabled=""', CATEGORIES_UNAVAILABLE_HINT)).toBeTrue();
+    });
+
+    it('stays enabled on a cleared row', () => {
+      const cleared = { id: 3, description: 'x', reconciliation: { id: 2, status: 'finished', statement_date: '2026-03-31' } };
+      const tree = LedgerFormHelper.render(
+        { ...state({ editing: cleared, categoryOpen: true }), categories }, handlers,
+      );
+      const page = renderedOutput(tree);
+
+      expect(page.contains('<select id="ledger-categoryId" name="categoryId" class="form-select form-select-sm">')).toBeTrue();
+    });
   });
 
   function controls(form) {
