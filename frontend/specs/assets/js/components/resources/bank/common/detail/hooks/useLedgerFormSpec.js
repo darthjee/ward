@@ -20,7 +20,7 @@ describe('useLedgerForm', () => {
     expect(form).toEqual({
       editing: null,
       values: {
-        date: '2026-05-10', direction: 'out', amount: '', description: '', notes: '', counterparty: '',
+        date: '2026-05-10', direction: 'out', amount: '', description: '', notes: '', counterparty: '', categoryId: '',
       },
       baseline: form.values,
       notesOpen: false,
@@ -105,7 +105,7 @@ describe('useLedgerForm', () => {
 
     expect(form.editing).toBeNull();
     expect(form.values).toEqual({
-      date: '2026-05-10', direction: 'in', amount: '500.00', description: 'Payment', notes: '', counterparty: '',
+      date: '2026-05-10', direction: 'in', amount: '500.00', description: 'Payment', notes: '', counterparty: '', categoryId: '',
     });
     expect(form.baseline).toBe(form.values);
     expect(form.fieldErrors).toEqual({});
