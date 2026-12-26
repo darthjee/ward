@@ -9,8 +9,8 @@ icon, no seeded defaults and no limit on its size.
 
 A transaction has at most one category, assignable on any account type (see
 [Assignment](#assignment)). Categories are managed on the
-[Categories pages](ui.md#categories); the transaction category picker and the categories on
-ledger rows are not built ([#389](https://github.com/darthjee/ward/issues/389)).
+[Categories pages](ui.md#categories). A transaction's category is picked on the ledger's inline
+form and shown on its ledger row (see [Transaction category](ui.md#transaction-category)).
 
 ## Entity
 
