@@ -12,7 +12,9 @@ describe('useAccountLedger', () => {
 
     renderToStaticMarkup(React.createElement(Probe));
 
-    expect(result).toEqual(jasmine.objectContaining({ data: null, loadError: null, notFound: false }));
+    expect(result).toEqual(jasmine.objectContaining({
+      data: null, loadError: null, notFound: false, attempt: 0,
+    }));
     expect(() => result.reload()).not.toThrow();
   });
 });

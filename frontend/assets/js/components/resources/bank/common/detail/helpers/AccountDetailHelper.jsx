@@ -33,14 +33,17 @@ function renderSlot(slot, account, handlers, state) {
  * @param {boolean} readOnly - Whether the account is archived.
  * @param {object} form - The form state.
  * @param {object} handlers - Form handlers.
+ * @param {Array<object>|null} categories - The context's categories (`null` while unavailable).
  * @returns {React.ReactElement|null} The form, or `null`.
  */
-function renderForm(readOnly, form, handlers) {
+function renderForm(readOnly, form, handlers, categories) {
   if (readOnly) {
     return null;
   }
 
-  return LedgerFormHelper.render({ form, today: localToday(), idPrefix: 'ledger-' }, handlers);
+  return LedgerFormHelper.render({
+    form, categories, today: localToday(), idPrefix: 'ledger-',
+  }, handlers);
 }
 
 /**
@@ -100,9 +103,10 @@ function renderLoaded(state, handlers, options) {
       <h2 className="h4 mt-4">Ledger</h2>
       {renderSlot(options.renderShortcuts, account, handlers, state)}
       {canTransfer(account, state) && <TransferForm context={state.context} account={account} reload={handlers.onRetryLoad} />}
-      {renderForm(readOnly, state.form, handlers)}
+      {renderForm(readOnly, state.form, handlers, state.categories)}
       {LedgerTableHelper.render({
         ledger,
+        categories: state.categories,
         context: state.context,
         currency: account.currency,
         editingId: state.form.editing?.id ?? null,
@@ -171,7 +175,8 @@ const AccountDetailHelper = {
    * @param {{context: object, accountId: (number|string), page: number,
    *   data: ({account: object, ledger: object}|null), loadError: (object|null),
    *   error: (object|null), form: object, actionPending: (string|null),
-   *   confirmation: (object|null), linkRow: (object|null), canManageAccounts: boolean, canDelete: boolean,
+   *   confirmation: (object|null), linkRow: (object|null),
+   *   categories: (Array<object>|null|undefined), canManageAccounts: boolean, canDelete: boolean,
    *   canWrite: boolean, canEditPaymentTransactions: boolean, reconcile: object}} state -
    *   Page state, including the caller's permissions.
    * @param {object} handlers - Page handlers (see `buildDetailHandlers`).

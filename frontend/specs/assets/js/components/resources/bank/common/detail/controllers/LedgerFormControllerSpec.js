@@ -21,6 +21,7 @@ describe('LedgerFormController', () => {
       setError: jasmine.createSpy('setError'),
       reload: jasmine.createSpy('reload'),
       goToFirstPage: jasmine.createSpy('goToFirstPage'),
+      reloadCategories: jasmine.createSpy('reloadCategories'),
       client: jasmine.createSpyObj('client', ['createTransaction', 'updateTransaction']),
     };
     deps.client.createTransaction.and.resolveTo({ id: 9 });
@@ -36,6 +37,66 @@ describe('LedgerFormController', () => {
     });
     expect(deps.update).toHaveBeenCalledWith({ pending: true });
     expect(deps.reset).toHaveBeenCalled();
+  });
+
+  describe('category', () => {
+    const categories = [{ id: 1, name: 'Food', kind: 'expense', archived_at: null }];
+    const form = { editing: null, values: { ...VALUES, categoryId: '1' } };
+    const notFound = () => new ApiError(422, 'Category not found', 'CATEGORY_NOT_FOUND');
+
+    it('sends the picked category', async () => {
+      await controller.submit(form, { currency: 'BRL', page: 1, categories });
+
+      expect(deps.client.createTransaction.calls.mostRecent().args[2].category_id).toBe(1);
+    });
+
+    it('omits it while the list is unavailable', async () => {
+      await controller.submit(
+        { editing: { ...TRANSACTION, category_id: 1 }, values: { ...VALUES, categoryId: '1' } },
+        { currency: 'BRL', page: 1, categories: null },
+      );
+
+      expect('category_id' in deps.client.updateTransaction.calls.mostRecent().args[3]).toBeFalse();
+    });
+
+    it('resends the edited row\'s archived category', async () => {
+      const archived = [{ ...categories[0], archived_at: '2026-01-01T00:00:00Z' }];
+
+      await controller.submit(
+        { editing: { ...TRANSACTION, category_id: 1 }, values: { ...VALUES, categoryId: '1' } },
+        { currency: 'BRL', page: 1, categories: archived },
+      );
+
+      expect(deps.client.updateTransaction.calls.mostRecent().args[3].category_id).toBe(1);
+    });
+
+    it('shows CATEGORY_NOT_FOUND on the form and refetches the categories', async () => {
+      deps.client.createTransaction.and.rejectWith(notFound());
+
+      await controller.submit(form, { currency: 'BRL', page: 1, categories });
+
+      expect(deps.update).toHaveBeenCalledWith({ error: jasmine.objectContaining({ kind: 'validation', messages: ['Category not found'] }) });
+      expect(deps.reloadCategories).toHaveBeenCalled();
+      expect(deps.reset).not.toHaveBeenCalled();
+      expect(deps.reload).not.toHaveBeenCalled();
+    });
+
+    it('does not refetch them on another validation error', async () => {
+      deps.client.createTransaction.and.rejectWith(new ApiError(400, 'Bad', 'BAD_REQUEST'));
+
+      await controller.submit(form, { currency: 'BRL', page: 1, categories });
+
+      expect(deps.reloadCategories).not.toHaveBeenCalled();
+    });
+
+    it('works without a categories refetch', async () => {
+      deps.client.createTransaction.and.rejectWith(notFound());
+      delete deps.reloadCategories;
+
+      await new LedgerFormController(deps).submit(form, { currency: 'BRL', page: 1, categories });
+
+      expect(deps.update).toHaveBeenCalledWith({ error: jasmine.objectContaining({ code: 'CATEGORY_NOT_FOUND' }) });
+    });
   });
 
   it('reloads after a create on page 1', async () => {

@@ -69,6 +69,12 @@ describe('useAccountDetail', () => {
     expect(state.canEditPaymentTransactions).toBeFalse();
   });
 
+  it('starts with the categories unavailable', () => {
+    installFakeWindow({ location: { hash: '#/bank/accounts/7' } });
+
+    expect(probe('/bank/accounts').state.categories).toBeNull();
+  });
+
   it('starts with the link picker closed, with its handlers', () => {
     installFakeWindow({ location: { hash: '#/bank/accounts/7' } });
 

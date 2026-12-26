@@ -64,10 +64,12 @@ describe('buildDetailHandlers', () => {
     it('submits with the currency and the page', () => {
       const event = { preventDefault: jasmine.createSpy('preventDefault') };
 
-      build().onSubmit(event);
+      build({ categories: [{ id: 1 }] }).onSubmit(event);
 
       expect(event.preventDefault).toHaveBeenCalled();
-      expect(deps.ledgerController.submit).toHaveBeenCalledWith(deps.form, { currency: 'BRL', page: 2 });
+      expect(deps.ledgerController.submit).toHaveBeenCalledWith(
+        deps.form, { currency: 'BRL', page: 2, categories: [{ id: 1 }] },
+      );
     });
 
     it('asks before saving an edit of a charge already sent to the accountant', () => {
@@ -213,9 +215,11 @@ describe('buildDetailHandlers', () => {
       const form = { editing: { id: 3, sent_to_accountant_at: '2026-05-01T10:00:00Z' }, values: CLEAN, baseline: CLEAN };
       deps.ledgerController.submit.and.resolveTo();
 
-      await build({ form, confirmation: { kind: 'sentEdit' } }).onConfirm();
+      await build({ form, confirmation: { kind: 'sentEdit' }, categories: [{ id: 1 }] }).onConfirm();
 
-      expect(deps.ledgerController.submit).toHaveBeenCalledWith(form, { currency: 'BRL', page: 2 });
+      expect(deps.ledgerController.submit).toHaveBeenCalledWith(
+        form, { currency: 'BRL', page: 2, categories: [{ id: 1 }] },
+      );
       expect(deps.setConfirmation).toHaveBeenCalledWith(null);
       expect(deps.detailController.deleteAccount).not.toHaveBeenCalled();
     });
