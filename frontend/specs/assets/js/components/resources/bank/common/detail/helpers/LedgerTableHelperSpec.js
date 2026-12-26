@@ -72,6 +72,30 @@ describe('LedgerTableHelper', () => {
     expect(output({ ledger: { transactions: [ROWS[1]], opening: null } }).contains('Counterparty:')).toBeFalse();
   });
 
+  describe('category line', () => {
+    const categories = [
+      { id: 1, name: 'Food', archived_at: null },
+      { id: 2, name: 'Old', archived_at: '2026-01-01T00:00:00Z' },
+    ];
+    const ledger = (categoryId) => ({ transactions: [{ ...ROWS[0], category_id: categoryId }], opening: null });
+
+    it('shows the category under the description, above the counterparty', () => {
+      expect(output({ ledger: ledger(1), categories })
+        .containsInOrder('Coffee', 'Category: Food', 'Counterparty: Cafe')).toBeTrue();
+    });
+
+    it('marks an archived category, also on an archived account', () => {
+      expect(output({ ledger: ledger(2), categories, readOnly: true }).contains('Category: Old (archived)')).toBeTrue();
+    });
+
+    [['no category', null, categories], ['an unknown id', 9, categories], ['an unavailable list', 1, null]]
+      .forEach(([label, categoryId, list]) => {
+        it(`renders nothing with ${label}`, () => {
+          expect(output({ ledger: ledger(categoryId), categories: list }).contains('Category:')).toBeFalse();
+        });
+      });
+  });
+
   it('renders the opening row last, without actions, only when present', () => {
     const withOpening = output({ ledger: { transactions: ROWS, opening: OPENING } });
 

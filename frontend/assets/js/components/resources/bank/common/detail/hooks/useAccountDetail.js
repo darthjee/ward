@@ -5,6 +5,7 @@ import { ACTIONS } from '../../../../../../utils/permissions/orgPermissions.js';
 import useAccountLedger from './useAccountLedger.js';
 import useReconcile from '../../reconciliation/hooks/useReconcile.js';
 import useLedgerForm from './useLedgerForm.js';
+import useLedgerCategories from './useLedgerCategories.js';
 import BankAccountDetailController from '../controllers/BankAccountDetailController.js';
 import LedgerFormController from '../controllers/LedgerFormController.js';
 import { buildDetailHandlers } from '../controllers/detailHandlers.js';
@@ -24,13 +25,15 @@ import { pageFromHash } from '../../pageQuery.js';
  * redirected to its own section (see `guardAccountType`). `reload` and `ledgerForm` let a
  * section add its own page pieces (e.g. Investments' Update value form, which posts directly,
  * asks before discarding the inline form's unsaved changes and reloads); `setError` lets them
- * report into the page alert (e.g. Providers' Mark as unsent).
+ * report into the page alert (e.g. Providers' Mark as unsent). The context's categories are
+ * loaded alongside the ledger (see `useLedgerCategories`) without ever blocking it.
  * @param {string} base - The section base path (e.g. `'/bank/accounts'`, `'/bank/debts'`).
  * @returns {{context: object, notFound: boolean, state: object, handlers: object,
  *   reload: Function, setError: Function, ledgerForm: {form: object, actions: object}}} The
  *   owner context, whether to show Not-found, the helper state (`context`, `accountId`,
  *   `page`, `data`, `loadError`, `error`, `form`, `actionPending`, `confirmation`, the row
- *   being linked as a transfer (`linkRow`, `null` while the picker is closed), and the
+ *   being linked as a transfer (`linkRow`, `null` while the picker is closed), the
+ *   `categories` (`null` while unavailable), and the
  *   caller's `canManageAccounts` / `canDelete` / `canWrite` / `canEditPaymentTransactions`
  *   permissions), every handler (see `buildDetailHandlers`), the account + ledger reload, the page alert's error
  *   setter and the inline form's state and actions.
@@ -43,6 +46,7 @@ export default function useAccountDetail(base) {
   const ledger = useAccountLedger(context, accountId, page, base);
   const { reload, setNotFound } = ledger;
   const { form, actions } = useLedgerForm();
+  const { categories, reload: reloadCategories } = useLedgerCategories(context, page, ledger.attempt);
   const [actionPending, setActionPending] = useState(null);
   const [error, setError] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
@@ -68,8 +72,9 @@ export default function useAccountDetail(base) {
     reset: actions.reset,
     setError,
     reload,
+    reloadCategories,
     goToFirstPage: () => navigate(ledgerPageHref(context, base, accountId, 1)),
-  }), [context, accountId, actions, reload, base]);
+  }), [context, accountId, actions, reload, reloadCategories, base]);
 
   const { reconcile, reconcileHandlers } = useReconcile({
     context, accountId, account: ledger.data?.account, reload,
@@ -83,6 +88,7 @@ export default function useAccountDetail(base) {
     currency: ledger.data?.account.currency,
     accountName: ledger.data?.account.name,
     page,
+    categories,
     confirmation,
     setConfirmation,
     setLinkRow,
@@ -105,6 +111,7 @@ export default function useAccountDetail(base) {
       actionPending,
       confirmation,
       linkRow,
+      categories,
       canManageAccounts,
       canDelete,
       canWrite,

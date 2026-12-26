@@ -17,12 +17,17 @@ const VALUES = {
   description: ' Coffee ',
   notes: '',
   counterparty: '',
+  categoryId: '',
 };
+const CATEGORIES = [
+  { id: 1, name: 'Food', kind: 'expense', archived_at: null },
+  { id: 2, name: 'Old', kind: 'expense', archived_at: '2026-01-01T00:00:00Z' },
+];
 
 describe('ledgerFormFields', () => {
   it('starts empty, on local today, as Out', () => {
     expect(emptyLedgerValues('2026-05-10')).toEqual({
-      date: '2026-05-10', direction: 'out', amount: '', description: '', notes: '', counterparty: '',
+      date: '2026-05-10', direction: 'out', amount: '', description: '', notes: '', counterparty: '', categoryId: '',
     });
     expect(emptyLedgerValues().date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
@@ -32,8 +37,12 @@ describe('ledgerFormFields', () => {
       expect(valuesFromTransaction({
         date: '2026-05-01', amount: '-12.50', description: 'Coffee', notes: 'beans', counterparty: 'Shop',
       })).toEqual({
-        date: '2026-05-01', direction: 'out', amount: '12.50', description: 'Coffee', notes: 'beans', counterparty: 'Shop',
+        date: '2026-05-01', direction: 'out', amount: '12.50', description: 'Coffee', notes: 'beans', counterparty: 'Shop', categoryId: '',
       });
+    });
+
+    it('loads the category id as a string', () => {
+      expect(valuesFromTransaction({ date: '2026-05-01', amount: '1', category_id: 2 }).categoryId).toBe('2');
     });
 
     it('sets In for a positive amount and blank notes', () => {
@@ -41,7 +50,7 @@ describe('ledgerFormFields', () => {
         date: '2026-05-01', amount: '500', description: null, notes: null, counterparty: null,
       }))
         .toEqual({
-          date: '2026-05-01', direction: 'in', amount: '500', description: '', notes: '', counterparty: '',
+          date: '2026-05-01', direction: 'in', amount: '500', description: '', notes: '', counterparty: '', categoryId: '',
         });
     });
   });
@@ -133,6 +142,39 @@ describe('ledgerFormFields', () => {
     });
   });
 
+  describe('validateLedgerValues category_id', () => {
+    const body = (categoryId, options) => validateLedgerValues(
+      { ...VALUES, categoryId }, { currency: 'BRL', now: NOW, ...options },
+    ).body;
+
+    it('is omitted while the list is unavailable', () => {
+      expect('category_id' in body('1')).toBeFalse();
+      expect('category_id' in body('', { editing: { category_id: 1 } })).toBeFalse();
+    });
+
+    it('sends the picked id on create and on edit', () => {
+      expect(body('1', { categories: CATEGORIES }).category_id).toBe(1);
+      expect(body('1', { categories: CATEGORIES, editing: { category_id: null } }).category_id).toBe(1);
+    });
+
+    it('is omitted on create with none picked', () => {
+      expect('category_id' in body('', { categories: CATEGORIES })).toBeFalse();
+    });
+
+    it('clears it on edit with none picked', () => {
+      expect(body('', { categories: CATEGORIES, editing: { category_id: 1 } }).category_id).toBeNull();
+    });
+
+    it('resends the edited row\'s archived category', () => {
+      expect(body('2', { categories: CATEGORIES, editing: { category_id: 2 } }).category_id).toBe(2);
+    });
+
+    it('drops a category that is not offered', () => {
+      expect('category_id' in body('2', { categories: CATEGORIES })).toBeFalse();
+      expect(body('9', { categories: CATEGORIES, editing: { category_id: 9 } }).category_id).toBeNull();
+    });
+  });
+
   describe('isDirty', () => {
     it('is false for unchanged values', () => {
       expect(isDirty(VALUES, { ...VALUES })).toBeFalse();
@@ -140,6 +182,10 @@ describe('ledgerFormFields', () => {
 
     it('is true when a value changed', () => {
       expect(isDirty({ ...VALUES, amount: '1' }, VALUES)).toBeTrue();
+    });
+
+    it('is true when only the category changed', () => {
+      expect(isDirty({ ...VALUES, categoryId: '1' }, VALUES)).toBeTrue();
     });
 
     it('tolerates missing values', () => {

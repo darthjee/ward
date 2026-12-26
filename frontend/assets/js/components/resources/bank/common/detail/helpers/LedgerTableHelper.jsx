@@ -11,39 +11,7 @@ import BillPaymentUndoHint from '../../transfers/BillPaymentUndoHint.jsx';
 import { isBillPaymentPair, isPairLocked } from '../../transfers/controllers/transferRow.js';
 import { canUnlinkRow } from '../../transfers/controllers/linkCandidates.js';
 import TransferRowActionsHelper from '../../transfers/helpers/TransferRowActionsHelper.jsx';
-
-/**
- * Render a transaction's notes, read-only, beneath its description.
- *
- * @param {string|null} notes - The notes.
- * @returns {React.ReactElement|null} The notes, or `null`.
- */
-function renderNotes(notes) {
-  if (!notes) {
-    return null;
-  }
-
-  return <div className="small text-muted text-break" style={{ whiteSpace: 'pre-wrap' }}>{notes}</div>;
-}
-
-/**
- * Render a transaction's counterparty, read-only, beneath its description.
- *
- * @param {string|null} counterparty - The counterparty.
- * @returns {React.ReactElement|null} The counterparty, or `null`.
- */
-function renderCounterparty(counterparty) {
-  if (!counterparty) {
-    return null;
-  }
-
-  return (
-    <div className="small text-muted text-break" style={{ whiteSpace: 'pre-wrap' }}>
-      {'Counterparty: '}
-      {counterparty}
-    </div>
-  );
-}
+import RowDetailsHelper from './RowDetailsHelper.jsx';
 
 /**
  * Render a row's Delete button, offered only to a role that may delete, and never on a
@@ -184,8 +152,9 @@ function renderRow(transaction, state, handlers) {
       <td className="text-nowrap">{formatDate(transaction.date)}</td>
       <td className="text-break">
         {transaction.description}
-        {renderCounterparty(transaction.counterparty)}
-        {renderNotes(transaction.notes)}
+        {RowDetailsHelper.renderCategory(transaction, state.categories)}
+        {RowDetailsHelper.renderCounterparty(transaction.counterparty)}
+        {RowDetailsHelper.renderNotes(transaction.notes)}
         <ClearedMarker transaction={transaction} />
         <TransferMarker transaction={transaction} context={state.context} />
         <UnreconciledWarningBadge transaction={transaction} lastReconciledDate={state.ledger.last_reconciled_date} />
@@ -227,18 +196,19 @@ function renderOpening(opening, state) {
  */
 const LedgerTableHelper = {
   /**
-   * Render the ledger: date, description (notes beneath), amount and running balance, newest
+   * Render the ledger: date, description (category, counterparty and notes beneath), amount and running balance, newest
    * first as returned, with the opening row last on the last page. A page past the end shows
    * "No transactions on this page" with a link to page 1.
    *
    * @param {{ledger: object, context: object, currency: string, editingId: (number|null), readOnly: boolean,
    *   canWrite: boolean, busy: boolean, canDelete: boolean, canEditPaymentTransactions: boolean, page: number,
-   *   firstPageHref: string, renderRowExtra: Function, reconcile: object}} state - Table state (`canDelete`:
+   *   firstPageHref: string, renderRowExtra: Function, reconcile: object,
+   *   categories: (Array<object>|null|undefined)}} state - Table state (`canDelete`:
    *   whether the caller's role may delete transactions; `canEditPaymentTransactions`: whether
    *   it may edit payment-generated ones; `canWrite`: whether it may link / unlink transfers, Unlink
    *   being offered also on an archived account); the optional `renderRowExtra(transaction)` adds content under a row's
    *   description (also on an archived account). A linked row shows the transfer marker, whose link
-   *   keeps the owner `context`.
+   *   keeps the owner `context`. A row's category name is looked up in `categories`.
    * @param {{onEdit: Function, onDeleteTransaction: Function, onLinkTransfer: Function,
    *   onUnlinkTransfer: Function, reconcile: object}} handlers -
    *   Row handlers (`reconcile.onToggle` ticks a row). With `state.reconcile` (reconcile mode:

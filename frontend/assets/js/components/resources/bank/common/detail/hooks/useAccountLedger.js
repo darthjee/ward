@@ -14,8 +14,9 @@ import { guardAccountType } from '../accountTypeGuard.js';
  * @param {number} page - The ledger page (from the hash query).
  * @param {string} [base] - The section base the page lives under (e.g. `'/bank/debts'`).
  * @returns {{data: ({account: object, ledger: object}|null), loadError: (object|null),
- *   notFound: boolean, setNotFound: Function, reload: Function}} The load state; `reload`
- *   re-fetches the account and the current page.
+ *   notFound: boolean, setNotFound: Function, reload: Function, attempt: number}} The load
+ *   state; `reload` re-fetches the account and the current page, and `attempt` counts the
+ *   reloads.
  */
 export default function useAccountLedger(context, accountId, page, base) {
   const [data, setData] = useState(null);
@@ -35,6 +36,6 @@ export default function useAccountLedger(context, accountId, page, base) {
   }, { base, context }))(), [loader, context, accountId, page, attempt, base]);
 
   return {
-    data, loadError, notFound, setNotFound, reload,
+    data, loadError, notFound, setNotFound, reload, attempt,
   };
 }

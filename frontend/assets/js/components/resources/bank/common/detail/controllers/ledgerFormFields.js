@@ -1,5 +1,6 @@
 import { fromSignedAmount, parseAmount, toSignedAmount } from '../../amounts.js';
 import { isAfterLocalToday, localToday } from '../../dates.js';
+import { pickedCategoryId } from './categoryOptions.js';
 
 /** Largest transaction description accepted (mirrors the backend). */
 export const DESCRIPTION_MAX_LENGTH = 255;
@@ -15,7 +16,13 @@ export const DISCARD_QUESTION = 'Discard the unsaved transaction changes?';
  */
 export function emptyLedgerValues(today = localToday()) {
   return {
-    date: today, direction: 'out', amount: '', description: '', notes: '', counterparty: '',
+    date: today,
+    direction: 'out',
+    amount: '',
+    description: '',
+    notes: '',
+    counterparty: '',
+    categoryId: '',
   };
 }
 
@@ -36,6 +43,7 @@ export function valuesFromTransaction(transaction) {
     description: transaction.description ?? '',
     notes: transaction.notes ?? '',
     counterparty: transaction.counterparty ?? '',
+    categoryId: String(transaction.category_id ?? ''),
   };
 }
 
@@ -109,18 +117,46 @@ function counterpartyValue(counterparty, editing) {
 }
 
 /**
+ * Build the category entry of the body. While the list is unavailable nothing is sent, so an
+ * existing assignment is never cleared by accident; with no offered category picked, on edit
+ * the category is cleared (`null`) and on create nothing is sent.
+ *
+ * @param {string} value - The picker's value.
+ * @param {Array<object>|null} categories - All the context's categories, or `null`.
+ * @param {object|boolean} editing - The edited transaction, or a falsy value on a create.
+ * @returns {number|null|undefined} The category id.
+ */
+function categoryValue(value, categories, editing) {
+  if (!categories) {
+    return undefined;
+  }
+
+  const picked = pickedCategoryId(categories, editing || null, value);
+
+  if (picked !== null) {
+    return picked;
+  }
+
+  return editing ? null : undefined;
+}
+
+/**
  * Validate the inline form and build the transaction body.
  *
  * @description Client checks before submit (the backend's 400 stays the authority): the
  * description is required, the date must not be after local today, and the amount is positive,
  * non-zero, within the currency's decimals and the 10¹³ minor-unit cap. The sent amount is
- * signed by the Out / In toggle.
+ * signed by the Out / In toggle. `category_id` is left out while `categories` is `null`.
  * @param {object} values - The form values.
- * @param {{currency: string, editing: boolean, now: Date}} options - The account currency,
- *   whether a transaction is being edited, and the current instant.
+ * @param {{currency: string, editing: (object|boolean), categories: (Array<object>|null),
+ *   now: Date}} options - The account currency, the edited transaction (falsy on a create),
+ *   the context's categories (`null` while unavailable) and the current instant.
  * @returns {{errors: object, body: (object|null)}} The field errors and, when valid, the body.
  */
-export function validateLedgerValues(values, { currency, editing = false, now = new Date() }) {
+export function validateLedgerValues(
+  values,
+  { currency, editing = false, categories = null, now = new Date() },
+) {
   const amount = parseAmount(values.amount, { currency, allowNegative: false, allowZero: false });
   const errors = Object.fromEntries([
     ['date', dateError(values.date, now)],
@@ -139,6 +175,7 @@ export function validateLedgerValues(values, { currency, editing = false, now = 
   };
   const notes = notesValue(values.notes, editing);
   const counterparty = counterpartyValue(values.counterparty, editing);
+  const categoryId = categoryValue(values.categoryId, categories, editing);
   let result = body;
 
   if (notes !== undefined) {
@@ -146,6 +183,9 @@ export function validateLedgerValues(values, { currency, editing = false, now = 
   }
   if (counterparty !== undefined) {
     result = { ...result, counterparty };
+  }
+  if (categoryId !== undefined) {
+    result = { ...result, category_id: categoryId };
   }
 
   return { errors, body: result };

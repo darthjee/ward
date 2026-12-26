@@ -4,6 +4,7 @@ import { isCleared } from '../../reconciliation/controllers/eligibility.js';
 import {
   counterpartAmountHint, counterpartLockHint, isCounterpartLocked, isLinked,
 } from '../../transfers/controllers/transferRow.js';
+import CategoryFieldHelper from './CategoryFieldHelper.jsx';
 
 export const CLEARED_HINT = 'Cleared on a reconciled statement — undo the statement to change amount or date.';
 
@@ -157,7 +158,8 @@ function renderCounterparty(state, onChange) {
  * Render the Save / Add and Cancel buttons.
  *
  * @param {object} form - The form state.
- * @param {object} handlers - `onToggleNotes` / `onToggleCounterparty` / `onCancelEdit`.
+ * @param {object} handlers - `onToggleNotes` / `onToggleCounterparty` / `onToggleCategory` /
+ *   `onCancelEdit`.
  * @returns {React.ReactElement} The buttons.
  */
 function renderButtons(form, handlers) {
@@ -173,6 +175,9 @@ function renderButtons(form, handlers) {
       <Button size="sm" variant="link" aria-expanded={form.counterpartyOpen} onClick={handlers.onToggleCounterparty}>
         {form.counterpartyOpen ? 'Hide counterparty' : 'Counterparty'}
       </Button>
+      <Button size="sm" variant="link" aria-expanded={form.categoryOpen} onClick={handlers.onToggleCategory}>
+        {form.categoryOpen ? 'Hide category' : 'Category'}
+      </Button>
     </div>
   );
 }
@@ -183,15 +188,16 @@ function renderButtons(form, handlers) {
 const LedgerFormHelper = {
   /**
    * Render the inline form: date (capped at local today), Out / In toggle, amount,
-   * description and the Notes toggle. Editing shows "Editing …" with Save / Cancel. Row errors
+   * description and the Notes, Counterparty and Category toggles. Editing shows "Editing …" with Save / Cancel. Row errors
    * (client checks or a backend 400) are shown on the form, which keeps its values.
    * Editing a cleared row locks date, direction and amount. On a linked row the direction is
    * always disabled, and the amount is locked while the counterpart is cleared or archived.
    *
-   * @param {{form: object, today: string, idPrefix: string}} state - The form state, local
-   *   today and the id prefix.
+   * @param {{form: object, today: string, idPrefix: string,
+   *   categories: (Array<object>|null|undefined)}} state - The form state, local today, the id
+   *   prefix and the context's categories (`null` while unavailable).
    * @param {object} handlers - `onSubmit`, `onFieldChange`, `onDirectionChange`,
-   *   `onToggleNotes`, `onToggleCounterparty`, `onCancelEdit`.
+   *   `onToggleNotes`, `onToggleCounterparty`, `onToggleCategory`, `onCancelEdit`.
    * @returns {React.ReactElement} The rendered form.
    */
   render(state, handlers) {
@@ -216,6 +222,7 @@ const LedgerFormHelper = {
         </div>
         {renderNotes(state, handlers.onFieldChange)}
         {renderCounterparty(state, handlers.onFieldChange)}
+        {CategoryFieldHelper.render(state, handlers.onFieldChange)}
         {renderButtons(form, handlers)}
       </form>
     );

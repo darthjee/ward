@@ -13,7 +13,8 @@ import { validateLedgerValues } from './ledgerFormFields.js';
  * and `404` → the message in the page alert, then a reload (an account `404` then shows
  * Not-found); network / 5xx → the page alert with Retry; a session-expired failure shows nothing (the
  * login modal is already open) and only resets `pending`. Editing a linked row, the pair errors
- * and a refused sign flip show a transfer-specific message (see `transferErrorFor`).
+ * and a refused sign flip show a transfer-specific message (see `transferErrorFor`). A 422
+ * `CATEGORY_NOT_FOUND` also refetches the categories.
  */
 export default class LedgerFormController {
   /**
@@ -27,10 +28,12 @@ export default class LedgerFormController {
    * @param {Function} options.setError - Sets the page alert's classified error.
    * @param {Function} options.reload - Reloads the account and the current ledger page.
    * @param {Function} options.goToFirstPage - Navigates to ledger page 1.
+   * @param {Function} [options.reloadCategories] - Refetches the categories.
    * @param {typeof BankClient} [options.client] - HTTP client override.
    */
   constructor({
-    context, accountId, update, reset, setError, reload, goToFirstPage, client = BankClient,
+    context, accountId, update, reset, setError, reload, goToFirstPage,
+    reloadCategories = () => undefined, client = BankClient,
   }) {
     this.context = context;
     this.accountId = accountId;
@@ -39,6 +42,7 @@ export default class LedgerFormController {
     this.setError = setError;
     this.reload = reload;
     this.goToFirstPage = goToFirstPage;
+    this.reloadCategories = reloadCategories;
     this.client = client;
   }
 
@@ -61,13 +65,14 @@ export default class LedgerFormController {
    * Validate and save the form.
    *
    * @param {{editing: (object|null), values: object}} form - The form state.
-   * @param {{currency: string, page: number}} options - The account currency and the current
-   *   ledger page.
+   * @param {{currency: string, page: number, categories: (Array<object>|null)}} options - The
+   *   account currency, the current ledger page and the context's categories (`null` while
+   *   unavailable).
    * @returns {Promise<void>} Resolves once submission handling finishes.
    */
-  async submit(form, { currency, page }) {
+  async submit(form, { currency, page, categories }) {
     const { editing, values } = form;
-    const { errors, body } = validateLedgerValues(values, { currency, editing: Boolean(editing) });
+    const { errors, body } = validateLedgerValues(values, { currency, editing, categories });
 
     this.update({ fieldErrors: errors, error: null });
 
@@ -84,7 +89,7 @@ export default class LedgerFormController {
       this.reset();
       this.afterSave(editing, page);
     } catch (error) {
-      this.handleError(error, () => this.submit(form, { currency, page }), editing);
+      this.handleError(error, () => this.submit(form, { currency, page, categories }), editing);
     }
   }
 
@@ -102,6 +107,18 @@ export default class LedgerFormController {
     }
 
     this.goToFirstPage();
+  }
+
+  /**
+   * Refetch the categories when the picked one is no longer assignable.
+   *
+   * @param {{code: (string|undefined)}} classified - The validation error.
+   * @returns {void} Nothing.
+   */
+  afterValidationError(classified) {
+    if (classified.code === 'CATEGORY_NOT_FOUND') {
+      this.reloadCategories();
+    }
   }
 
   /**
@@ -123,6 +140,7 @@ export default class LedgerFormController {
 
     if (classified.kind === 'validation') {
       this.update({ error: classified });
+      this.afterValidationError(classified);
       return;
     }
 

@@ -8,7 +8,7 @@ import { confirmDiscard, isDirty } from './ledgerFormFields.js';
  */
 function formHandlers(deps) {
   const {
-    form, actions, ledgerController, currency, page, confirm, setConfirmation,
+    form, actions, ledgerController, currency, page, categories, confirm, setConfirmation,
   } = deps;
   const canDiscard = () => confirmDiscard(isDirty(form.values, form.baseline), confirm);
 
@@ -17,6 +17,7 @@ function formHandlers(deps) {
     onDirectionChange: (direction) => actions.changeValue('direction', direction),
     onToggleNotes: () => actions.toggleNotes(),
     onToggleCounterparty: () => actions.toggleCounterparty(),
+    onToggleCategory: () => actions.toggleCategory(),
     onSubmit: (event) => {
       event.preventDefault();
 
@@ -25,7 +26,7 @@ function formHandlers(deps) {
         return undefined;
       }
 
-      return ledgerController.submit(form, { currency, page });
+      return ledgerController.submit(form, { currency, page, categories });
     },
     onCancelEdit: () => {
       if (canDiscard()) {
@@ -61,10 +62,10 @@ function formHandlers(deps) {
  */
 async function saveSentEdit(deps) {
   const {
-    ledgerController, form, currency, page,
+    ledgerController, form, currency, page, categories,
   } = deps;
 
-  await ledgerController.submit(form, { currency, page });
+  await ledgerController.submit(form, { currency, page, categories });
   deps.setConfirmation(null);
 }
 
@@ -152,6 +153,8 @@ function transferHandlers(deps) {
  * @param {string} deps.currency - The account currency.
  * @param {string} deps.accountName - The account name (shown when deleting a transfer).
  * @param {number} deps.page - The current ledger page.
+ * @param {Array<object>|null} deps.categories - The context's categories (`null` while
+ *   unavailable).
  * @param {object|null} deps.confirmation - The open confirmation
  *   (`{ kind, transaction, accountName }`).
  * @param {Function} deps.setConfirmation - Opens / closes the confirmation.

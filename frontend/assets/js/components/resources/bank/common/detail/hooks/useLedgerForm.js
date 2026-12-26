@@ -16,6 +16,7 @@ export function initialLedgerForm(today) {
     baseline: values,
     notesOpen: false,
     counterpartyOpen: false,
+    categoryOpen: false,
     fieldErrors: {},
     error: null,
     pending: false,
@@ -30,7 +31,8 @@ export function initialLedgerForm(today) {
  * (e.g. a debt shortcut's direction / description / amount); the preset becomes the baseline,
  * so the form is clean right after it.
  * @returns {{update: Function, reset: Function, startEdit: Function, startNew: Function,
- *   changeValue: Function, toggleNotes: Function, toggleCounterparty: Function}} The actions.
+ *   changeValue: Function, toggleNotes: Function, toggleCounterparty: Function,
+ *   toggleCategory: Function}} The actions.
  */
 export function ledgerFormActions(setForm) {
   return {
@@ -46,6 +48,7 @@ export function ledgerFormActions(setForm) {
         baseline: values,
         notesOpen: Boolean(transaction.notes),
         counterpartyOpen: Boolean(transaction.counterparty),
+        categoryOpen: Boolean(transaction.category_id),
       });
     },
     startNew: (preset = {}, today = undefined) => {
@@ -58,6 +61,7 @@ export function ledgerFormActions(setForm) {
     })),
     toggleNotes: () => setForm((form) => ({ ...form, notesOpen: !form.notesOpen })),
     toggleCounterparty: () => setForm((form) => ({ ...form, counterpartyOpen: !form.counterpartyOpen })),
+    toggleCategory: () => setForm((form) => ({ ...form, categoryOpen: !form.categoryOpen })),
   };
 }
 

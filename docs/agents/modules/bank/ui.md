@@ -71,6 +71,7 @@ modal, error alert, schedule fields), parameterised per type, never copied.
   last; 50 rows per page through `?page=`. Transactions are added and edited **inline**, in a
   form row at the top of the ledger, with an **In / Out** toggle; deleting asks for
   confirmation; writes are hidden on an archived account. Dates after today are not offered.
+  Notes, counterparty and [category](#transaction-category) are optional, behind toggles.
 - **Create / Edit** — common fields (name, bank, branch, account number, currency, opening date,
   opening balance, notes). The currency is a searchable ISO select defaulting to
   `default_currency` from `settings.json`, locked once the account has transactions. Opening
@@ -110,6 +111,29 @@ account number, currency, balance.
   on an archived investment.
 - Create / Edit: "Bank" is **Institution**, the opening date **Start date**; **no
   opening-balance field** (always 0). The yield period appears once a rate is entered.
+
+## Transaction category
+
+Part of the ledger shared by every account detail page. Code:
+`components/resources/bank/common/detail/`.
+
+- **Picker** — a **Category** / **Hide category** toggle next to Notes and Counterparty reveals
+  an optional select; editing a row that has a category opens it. Ledger shortcuts preselect
+  none, and no role or lock rule applies beyond those of editing the row.
+- **Options** — **No category**, then *Expense* and *Income* groups sorted by name. Both kinds
+  are offered whatever the Out / In direction. Only non-archived categories are listed, plus the
+  edited row's own one when archived, as `<name> (archived)`.
+- **Loading** — `categories.json?archived=true`, fetched with every account and ledger load. It
+  never blocks the ledger and fails silently; a failed refetch keeps the last list. While no
+  list is available the select is disabled with a hint and rows show no category.
+- **Request body** — `category_id` is the picked id; with none picked it is omitted on create
+  and `null` on edit. It is omitted on both while the list is unavailable, so an assignment is
+  never cleared by accident.
+- **`422 CATEGORY_NOT_FOUND`** — the server's message shows on the form, the typed values are
+  kept and the categories are refetched. A pick no longer offered falls back to **No category**.
+- **Ledger line** — a muted `Category: <name>` under the description, above the counterparty,
+  with ` (archived)` when archived; also on archived accounts and in reconcile mode. Nothing
+  shows without a category or for an id missing from the list.
 
 ## Categories
 
