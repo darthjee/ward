@@ -23,6 +23,6 @@ export const CACHE_ALLOW_HEADER = 'X-Cache-Allow';
 // "Cache bypass" section.
 export const SKIP_CACHE_HEADER = 'X-Skip-Cache';
 
-// Mirrors Tent's `CacheStalenessMiddleware` `maxAgeSeconds`, so browsers never hold a `public`
-// response longer than the proxy considers it fresh.
+// How long a browser may reuse a `public` response (`Cache-Control: public, max-age=…`). It only
+// bounds browser caching: Tent enforces no age limit on a cache hit.
 export const PUBLIC_MAX_AGE_SECONDS = 10;
