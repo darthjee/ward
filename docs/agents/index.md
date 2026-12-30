@@ -22,6 +22,7 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
       - [Owner context](modules/auth/organizations/owner-context.md)
       - [Security](modules/auth/organizations/security.md)
   - [Mail](modules/mail.md)
+  - [Pidgey](modules/pidgey.md)
   - [Bank](modules/bank.md)
     - [Accounts](modules/bank/accounts.md)
     - [Categories](modules/bank/categories.md)

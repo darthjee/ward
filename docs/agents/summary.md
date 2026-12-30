@@ -50,6 +50,8 @@ full file before loading it. For a bare link-only table of contents instead, see
     disabled by default (log-and-skip). Templated sends via `sendEmailTemplate`, backed by
     filesystem templates under `mail/templates/` read once at boot. First consumer: the auth
     module's password-recovery email.
+  - **[Pidgey](modules/pidgey.md)** — Always-on `pidgey` email method registered into the Mail
+    module; `WARD_PIDGEY_*` config read only when selected.
   - **[Bank](modules/bank.md)** — The lazy `bank` module: entities, account types, the bank
     ownership contract, cache classes and module shape, with one page per concern under
     `modules/bank/` (accounts, transactions and currency, debt, investment, provider expense and
