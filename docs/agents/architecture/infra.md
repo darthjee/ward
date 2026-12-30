@@ -27,6 +27,7 @@ release-circleci_ward-base(-arm64) ─┬─ backend_tests ──┐
                                           jasmine ─────────┼─ build-and-release ─────────────────┐
                                     frontend-checks ───────┤                                      │
                               proxy_extension_tests ───────┤                                      │
+                                      scripts_tests ───────┤                                      │
                                                             │                                      │
         release-production_ward-base(-arm64) ───────────┘                                      │
                                                             ├─ upload_proxy_files ─┬─ upload_extension ──────┐
@@ -40,9 +41,9 @@ jasmine ───────┘
 release-ward-base(-arm64)  — published for local/dev use; nothing in this workflow requires it
 ```
 
-The eight boxes feeding `build-and-release`/`upload_proxy_files`/`upload_fe_files`
+The nine boxes feeding `build-and-release`/`upload_proxy_files`/`upload_fe_files`
 (`backend_tests`, `backend_integration`, `backend_checks`, `backend_build`, `backend_typecheck`,
-`jasmine`, `frontend-checks`, `proxy_extension_tests`) are
+`jasmine`, `frontend-checks`, `proxy_extension_tests`, `scripts_tests`) are
 each required directly by all three of those jobs — the diagram only draws the edges once to
 stay readable. `coverage-final` requires only `backend_tests` and `jasmine` (the two jobs that
 upload partial Codacy coverage) and isn't required by anything else — it doesn't gate the release
@@ -123,6 +124,7 @@ builds, so a pin to an unpublished tag fails to pull. Move them to `0.2.0` once 
 | `jasmine` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: coverage`, `upload_coverage: true`): frontend test suite + coverage; uploads a partial Codacy coverage report afterward (best-effort, non-blocking) |
 | `frontend-checks` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: lint`): frontend ESLint |
 | `proxy_extension_tests` | `darthjee/tent-test:2.0.0` | every push | PHPUnit tests for `proxy/extension/` |
+| `scripts_tests` | `darthjee/circleci_node:0.2.1` | every push | Plain bash tests of the release and version bump scripts (`scripts/tests/release_test.sh`) |
 | `coverage-final` | `darthjee/circleci_ward-base:0.1.0` | every push | Finalizes the aggregated Codacy coverage report once `backend_tests`/`jasmine`'s partial uploads land (best-effort, non-blocking) |
 | `release-image` | machine (multi-arch: amd64 + arm64) | every push (no-op unless tag) | Publishes one of the 4 base images to Docker Hub via `bin/image.sh`; instantiated through a single workflow `matrix` (4 images × 2 archs = 8 jobs) — see below |
 | `build-and-release` | `machine: image: ubuntu-2204:current` | tag only | Triggers the Render deploy of the backend (`scripts/deploy.sh`), blocks until it reports "live" |
@@ -256,7 +258,9 @@ docker-compose run --rm circleci config process .circleci/config.yml   # expande
 |--------|---------|
 | `scripts/deploy.sh` | Trigger and monitor a Render.com deployment (`update_deploy_branch`, `deploy`) |
 | `scripts/render.sh` | Render.com API helpers (sourced by `deploy.sh`) |
-| `scripts/bump_version.sh` | Bump the version string across the repo |
+| `scripts/release.sh` | Release the application: bump, PR, CI waits, merge and tag (parts in `scripts/release/`, see [Releasing](../deployment/releasing.md)) |
+| `scripts/bump_version.sh` | Bump the version in the README and both `package.json` files |
+| `scripts/tests/release_test.sh` | Tests of the release and bump scripts (`scripts_tests` service and job) |
 | `scripts/wake_navi.sh` / `scripts/warm_navi_cache.sh` | Navi cache-warmer scripts — not yet wired into CircleCI, see `docs/agents/cache-warmer.md` |
 | `bin/image.sh` | Builds/pushes a `release-image` instance; `skip_if_not_tag`/`skip_if_unchanged` guards, `qemu`/`push` subcommands |
 | `deploy_frontend.sh` (image-provided) | SSH-based build/upload/release/cleanup helpers from `darthjee/scripts:0.12.0`, on `PATH` in `vite_ward-base` (`/usr/local/sbin/`) and `darthjee/tent:2.0.0` (`/usr/sbin/`); no repo copy. Used by `upload_proxy_files`, `upload_fe_files`, `upload_extension`, `copy_proxy_configuration`, `release`. Every SSH job starts with the `setup_ssh` command, which fails when `SSH_KNOWN_HOSTS` is empty and then runs `deploy_frontend.sh generate_key_file` (host-key pinning, `StrictHostKeyChecking=yes`). See [Deployment](../deployment/ssh-host.md) |

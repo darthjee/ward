@@ -19,7 +19,8 @@ This page matches `.circleci/config.yml` and `bin/image.sh`. Change it in the sa
 ```
 tests + lint (backend_tests, backend_integration, backend_checks,
               backend_build, backend_typecheck,
-              jasmine, frontend-checks, proxy_extension_tests)
+              jasmine, frontend-checks, proxy_extension_tests,
+              scripts_tests)
   |
   |-- build-and-release          (+ release-production_ward-base(-arm64); Render, waits until live)
   |-- upload_proxy_files         (SSH)
@@ -33,7 +34,7 @@ release  <- build-and-release, upload_proxy_files, upload_extension,
             (swap, then cleanup)
 ```
 
-- `build-and-release`, `upload_proxy_files` and `upload_fe_files` each require all eight test, lint, build and
+- `build-and-release`, `upload_proxy_files` and `upload_fe_files` each require all nine test, lint, build and
   typecheck jobs. A failing one blocks the whole deploy.
 - `upload_extension` and `copy_proxy_configuration` require `upload_proxy_files`, so they also
   wait for the tests.
