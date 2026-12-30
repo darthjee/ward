@@ -22,6 +22,7 @@ import { buildMysqlSslOptions } from './database/mysql-ssl.js';
 import { HealthController } from './health/health.controller.js';
 import { HealthService } from './health/health.service.js';
 import { MailModule } from './mail/mail.module.js';
+import { PidgeyModule } from './pidgey/pidgey.module.js';
 
 // Default access-token lifetime (15 minutes, in milliseconds) used when
 // `WARD_ACCESS_TOKEN_TTL_MS` is unset — must match
@@ -87,6 +88,7 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
     BankRoutesModule,
     LoggingModule,
     MailModule,
+    PidgeyModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

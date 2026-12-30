@@ -22,6 +22,7 @@ added one at a time, so Ward grows as new needs show up.
 |---|---|---|---|
 | [Auth](modules/auth.md) | Always-on | Accounts, login, sessions, device authorization, user approval, admin user tooling | Implemented |
 | [Mail](modules/mail.md) | Always-on (service-only) | Transactional email (e.g. password recovery) | Implemented |
+| [Pidgey](modules/pidgey.md) | Always-on (service-only) | Optional email delivery through the Pidgey service | Implemented |
 | [Bank](modules/bank.md) | Lazy | Bank accounts, business expenses to send to the accountant, bills to pay | Implemented |
 | `protocol` | Lazy | Protocol numbers of requests made to companies (support tickets, complaints, service calls) | Planned |
 | `car-performance` | Lazy | Fuel consumption and cost per car | Planned |

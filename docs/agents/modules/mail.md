@@ -11,25 +11,27 @@ direct DI. First consumer: the password-recovery email, an
 
 ## Configuration
 
-All configuration comes from the `WARD_EMAIL_*` env vars (see
+All of this module's configuration comes from the `WARD_EMAIL_*` env vars (see
 [`environment-variables.md`](../environment-variables.md)), read **once at boot** by
 `mail.config.ts`'s `buildMailConfig` — no class reads `process.env`. `mail.module.ts` is the only
 file that imports `nodemailer`; it turns the resolved config into a `nodemailer.Transporter`
 (or `null`) and, from that, builds the `EmailMethod` registry (see **Send methods** below)
 injected into `MailService` alongside the frozen `MailConfig`.
 
-Three boot states:
+Boot states (the SMTP variables apply to the `native` method only):
 
 - **Disabled** — `WARD_EMAILS_ENABLED` is anything other than `'true'` (the default). No
   transporter is created; `MailService.sendEmail` logs and skips. `WARD_EMAIL_METHOD` is still
   resolved and validated on this path (see **Send methods**).
-- **Enabled** — `WARD_EMAILS_ENABLED='true'` with a valid `WARD_EMAIL_HOST` and
+- **Enabled, `native`** — `WARD_EMAILS_ENABLED='true'` with a valid `WARD_EMAIL_HOST` and
   `WARD_EMAIL_FROM`. The transporter is built: `465` ⇒ implicit TLS (`secure`), other ports ⇒
   STARTTLS forced when `WARD_EMAIL_USE_TLS` (default `true`); `auth` is sent only when both
   `WARD_EMAIL_USER` and `WARD_EMAIL_PASSWORD` are set; connection/greeting/socket timeouts
   are bounded by `WARD_EMAIL_TIMEOUT_MS` (default `10000`). When SMTP credentials are
   configured, `WARD_EMAIL_USE_TLS=false` is ignored on non-465 ports — STARTTLS stays
   required so the credentials are never offered over a plaintext fallback.
+- **Enabled, another method** — the SMTP variables are not read and no transporter is created;
+  that method owns its configuration (see [`pidgey.md`](pidgey.md)).
 - **Enabled but misconfigured** — enabled with a missing/invalid required var, or an unknown
   `WARD_EMAIL_METHOD`. `buildMailConfig` throws at boot, naming every offending var.
 
@@ -67,11 +69,17 @@ Three boot states:
 Delivery is abstracted behind the `EmailMethod` interface (`mail.method.ts`): one async
 `deliver({ from, to, subject, text, html })` resolving to `{ messageId? }` or rejecting.
 `mail.module.ts` builds a registry — a plain object keyed by method name — from the boot-time
-transporter, and injects it into `MailService` as `MAIL_METHODS`.
+transporter, and injects it into `MailService` as `MAIL_METHODS`. Other modules add methods with
+`MailService.registerMethod(name, method)` from their `onModuleInit`; registering a name twice
+throws. On application bootstrap, `MailService` fails boot when the configured method is not
+registered. The module also exports the frozen config (`MAIL_CONFIG`) for such modules.
 
-- **`native`** (`NativeEmailMethod`) — the only registered method today. Delivers through the
+- **`native`** (`NativeEmailMethod`) — the default. Delivers through the
   injected nodemailer `Transporter`; a `sendMail` result with an empty `accepted` and a non-empty
-  `rejected` throws `mail: recipient rejected: <addrs>`.
+  `rejected` throws `mail: recipient rejected: <addrs>`. Without a transporter (email disabled or
+  another method configured), `deliver` throws `mail: native method is not configured`.
+- **`pidgey`** — delivers through the Pidgey HTTP service; registered by the
+  [Pidgey module](pidgey.md).
 - **`WARD_EMAIL_METHOD`** selects the default method (`native` when unset/blank); `mail.config.ts`
   validates it against the same known-method-names list the registry is built from
   (`MAIL_METHOD_NAMES` in `mail.tokens.ts`), so the two can't drift. An unknown configured value
@@ -80,7 +88,6 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   resolves `method = params.method ?? config.method` and validates it against the registry
   **before** the disabled short-circuit and before any transport work — an unknown method always
   throws `mail: unknown method: <name>`, disabled or not.
-- No other method is registered yet — no real provider beyond `native`.
 
 ## Templates
 
@@ -111,7 +118,8 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 
 ## Logging
 
-- Boot: one `log` line stating `enabled` (with the host) or `disabled` — never the whole config
+- Boot: one `log` line stating `enabled` (with the method, plus the SMTP host for `native`) or
+  `disabled` — never the whole config
   object, which holds the SMTP password.
 - Per call, when disabled: one `debug` line with the recipient, resolved `method`, and either the
   `subject` (`sendEmail`) or the `template` name (`sendEmailTemplate`, which skips before

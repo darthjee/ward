@@ -35,7 +35,8 @@ The Auth, Mail and Bank modules exist; the other domain modules above are planne
 [Product Definitions](docs/agents/product.md)). Module pages live under
 [`docs/agents/modules/`](docs/agents/modules/): [Auth](docs/agents/modules/auth.md) (with its
 `modules/auth/` concern pages, including
-[Organizations](docs/agents/modules/auth/organizations.md)), [Mail](docs/agents/modules/mail.md)
+[Organizations](docs/agents/modules/auth/organizations.md)), [Mail](docs/agents/modules/mail.md),
+[Pidgey](docs/agents/modules/pidgey.md)
 and [Bank](docs/agents/modules/bank.md) (with its `modules/bank/` concern pages). See
 [Backend Architecture](docs/agents/architecture/backend.md) for the module classification
 (Core/Always-on/Lazy) and inter-module communication guidelines. A new module must follow them

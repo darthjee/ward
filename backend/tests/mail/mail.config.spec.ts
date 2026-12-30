@@ -29,6 +29,12 @@ describe('buildMailConfig', () => {
       expect(config.method).toBe('native');
     });
 
+    it('resolves pidgey as a known method', () => {
+      const config = buildMailConfig(fakeConfigService({ WARD_EMAIL_METHOD: 'pidgey' }));
+
+      expect(config.method).toBe('pidgey');
+    });
+
     it('throws naming WARD_EMAIL_METHOD when it is set to an unknown value', () => {
       const config = fakeConfigService({ WARD_EMAIL_METHOD: 'carrier-pigeon' });
 
@@ -68,6 +74,28 @@ describe('buildMailConfig', () => {
       const config = fakeConfigService({ ...base, WARD_EMAIL_METHOD: 'carrier-pigeon' });
 
       expect(() => buildMailConfig(config)).toThrow('WARD_EMAIL_METHOD');
+    });
+
+    it('accepts pidgey without any SMTP variable', () => {
+      const config = buildMailConfig(
+        fakeConfigService({
+          WARD_EMAILS_ENABLED: 'true',
+          WARD_EMAIL_METHOD: 'pidgey',
+        }),
+      );
+
+      expect(config).toEqual({ enabled: true, from: '', transport: null, method: 'pidgey' });
+    });
+
+    it('names the method alongside the missing SMTP variables when the method is unknown', () => {
+      const config = fakeConfigService({
+        WARD_EMAILS_ENABLED: 'true',
+        WARD_EMAIL_METHOD: 'carrier-pigeon',
+      });
+
+      expect(() => buildMailConfig(config)).toThrow(
+        'WARD_EMAIL_HOST, WARD_EMAIL_FROM, WARD_EMAIL_METHOD',
+      );
     });
 
     it('throws naming WARD_EMAIL_HOST when the host is missing', () => {

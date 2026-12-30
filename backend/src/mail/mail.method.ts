@@ -46,29 +46,37 @@ export interface EmailMethod {
 }
 
 /**
- * The only registered {@link EmailMethod} today: delivery through the
- * injected nodemailer `Transporter`. Preserves the exact accepted/rejected
- * handling that used to live inline in `MailService`.
+ * The built-in {@link EmailMethod}: delivery through the injected nodemailer
+ * `Transporter`. Preserves the exact accepted/rejected handling that used to
+ * live inline in `MailService`. Always registered, but holds a `null`
+ * transporter when email is disabled or the configured method is not
+ * `native`; `deliver` then throws instead of dereferencing it.
  */
 export class NativeEmailMethod implements EmailMethod {
-  private readonly transporter: MailTransporter;
+  private readonly transporter: MailTransporter | null;
 
   /**
-   * @param {MailTransporter} transporter - The boot-time nodemailer transporter.
-   *   Only ever constructed with a non-null transporter — disabled email is
-   *   short-circuited by `MailService.sendEmail` before any method runs.
+   * @param {MailTransporter | null} transporter - The boot-time nodemailer
+   *   transporter, or `null` when email is disabled or the configured method
+   *   is not `native` (the method is then registered but not configured).
    */
-  constructor(transporter: MailTransporter) {
+  constructor(transporter: MailTransporter | null) {
     this.transporter = transporter;
   }
 
   /**
    * @param {EmailMethodMessage} message - The resolved from/to/subject/bodies.
    * @returns {Promise<EmailMethodResult>} `{ messageId }` from the transport.
-   * @throws {Error} When `info.rejected` is non-empty and `info.accepted` is
-   *   empty (`mail: recipient rejected: <addrs>`), or when the transport throws.
+   * @throws {Error} `mail: native method is not configured` when the
+   *   transporter is `null`; when `info.rejected` is non-empty and
+   *   `info.accepted` is empty (`mail: recipient rejected: <addrs>`); or when
+   *   the transport throws.
    */
   async deliver(message: EmailMethodMessage): Promise<EmailMethodResult> {
+    if (this.transporter === null) {
+      throw new Error('mail: native method is not configured');
+    }
+
     const info = await this.transporter.sendMail({
       from: message.from,
       to: message.to,
