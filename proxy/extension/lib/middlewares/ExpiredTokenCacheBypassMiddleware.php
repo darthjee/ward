@@ -36,8 +36,6 @@ use Tent\Models\ProcessingRequest;
  * - `FileCacheMiddleware::processResponse()` skips the cache **write** too,
  *   because `$response->request()` is this same mutated `ProcessingRequest`
  *   and still carries the header.
- * - With no cache hit, `CacheStalenessMiddleware` never schedules a
- *   background refresh, so an expired token can never trigger one.
  *
  * The header name must match the handler's `skip_cache_header`. The backend
  * ignores it on requests.
