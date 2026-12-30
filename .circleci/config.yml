@@ -64,6 +64,8 @@ workflows:
           filters: *all_tags
       - proxy_extension_tests:
           filters: *all_tags
+      - scripts_tests:
+          filters: *all_tags
       - coverage-final:
           requires: [backend_tests, jasmine]
           filters: *all_tags
@@ -77,6 +79,7 @@ workflows:
             - jasmine
             - frontend-checks
             - proxy_extension_tests
+            - scripts_tests
             - release-production_ward-base
             - release-production_ward-base-arm64
           filters: &tags_only
@@ -85,7 +88,7 @@ workflows:
             branches:
               ignore: /.*/
       - upload_proxy_files:
-          requires: [backend_tests, backend_integration, backend_checks, backend_build, backend_typecheck, jasmine, frontend-checks, proxy_extension_tests]
+          requires: [backend_tests, backend_integration, backend_checks, backend_build, backend_typecheck, jasmine, frontend-checks, proxy_extension_tests, scripts_tests]
           filters: *tags_only
       - upload_fe_files:
           requires:
@@ -97,6 +100,7 @@ workflows:
             - jasmine
             - frontend-checks
             - proxy_extension_tests
+            - scripts_tests
             - release-vite_ward-base
             - release-vite_ward-base-arm64
           filters: *tags_only
@@ -251,6 +255,17 @@ jobs:
       - run:
           name: Tests
           command: vendor/bin/phpunit --bootstrap /var/www/html/extension/tests/bootstrap.php /var/www/html/extension/tests
+
+  # Plain bash tests of scripts/ (release and version bump), mirroring the docker-compose
+  # scripts_tests service.
+  scripts_tests:
+    docker:
+      - image: darthjee/circleci_node:0.2.1
+    steps:
+      - checkout
+      - run:
+          name: Tests
+          command: bash scripts/tests/release_test.sh
 
   # Multi-arch (amd64 + arm64) publish of Ward's 4 base images. Instantiated once via a workflow `matrix` (image x suffix). Runs on
   # tag builds only — bin/image.sh's skip_if_not_tag/skip_if_unchanged decide whether to actually
