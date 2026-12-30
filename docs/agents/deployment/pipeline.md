@@ -51,9 +51,9 @@ release  <- build-and-release, upload_proxy_files, upload_extension,
 |---|---|
 | `release-image` matrix | `machine: true` (Docker + QEMU) |
 | `build-and-release` | `machine: image: ubuntu-2204:current` |
-| `upload_proxy_files`, `upload_extension`, `copy_proxy_configuration` | `darthjee/tent:1.1.0` |
+| `upload_proxy_files`, `upload_extension`, `copy_proxy_configuration` | `darthjee/tent:2.0.0` |
 | `upload_fe_files`, `release` | `darthjee/vite_ward-base:0.2.0` |
-| `proxy_extension_tests` | `darthjee/tent-test:1.1.0` |
+| `proxy_extension_tests` | `darthjee/tent-test:2.0.0` |
 | `backend_tests`, `backend_integration`, `backend_checks`, `backend_build`, `backend_typecheck`, `coverage-final` | `darthjee/circleci_ward-base:0.1.0` (see below) |
 | `jasmine`, `frontend-checks` | `darthjee/circleci_node:0.2.1` |
 
@@ -97,5 +97,5 @@ therefore stay on the published `0.1.0` until the first tag build publishes `0.2
   repository.
 - `vite_ward-base` copies it into `/usr/local/sbin/` (the base Dockerfile's `SCRIPTS_IMAGE`
   pin).
-- `darthjee/tent:1.1.0` already ships it in `/usr/sbin/`.
+- `darthjee/tent:2.0.0` already ships it in `/usr/sbin/`.
 - Jobs call it by name (`deploy_frontend.sh <action>`), found on `PATH`.

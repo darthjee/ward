@@ -97,7 +97,9 @@ Walk these after the first tag release (and after any change to the pipeline):
   directory.
 - The live directory holds the preserved `configuration/locals.php` and `.htaccess`, has
   `extension/` but no `extension/tests/` and no `extension.exclude`, and its `static/` holds the
-  built assets. The SPA loads through Tent 1.1.0.
+  built assets. The SPA loads through Tent 2.0.0.
+  Tent's setup wizard must not show: it only appears when `configuration/` has none of
+  `configure.php`, `configuration.json` or `.configured`.
 - After a second release, a kept `${SSH_REMOTE_DIR}_old_<epoch>` exists, and a rollback by `mv`
   serves the previous release. Staging directories older than 24h are gone after `cleanup`.
 - Neither a staging directory nor a kept release is reachable over HTTP. No CI log prints a

@@ -18,8 +18,8 @@ The cache key is **per caller**. Ward's `AccessTokenRequestHasher`
 path. The key still ignores the HTTP method, which is why the backend treats every non-GET/HEAD
 request as `never` (see [Response headers](#response-headers)).
 
-Credentials are never stored: `additional_excluded_headers => ['Authorization']` is set on both
-the handler and `CacheStalenessMiddleware`; `Set-Cookie` and Tent's other defaults are already
+Credentials are never stored: `additional_excluded_headers => ['Authorization']` is set on
+the handler; `Set-Cookie` and Tent's other defaults are already
 excluded.
 
 ## Cache classes
@@ -79,22 +79,19 @@ never in the browser. The last row must never ship: the coverage spec fails firs
 
 ## Freshness
 
-Tent's `CacheStalenessMiddleware` (`maxAgeSeconds => 10`) treats entries older than 10 seconds
-as stale. A stale entry is **still served**, and a background refresh against the backend is
-scheduled (stale-while-revalidate). There is no hard expiry.
+The proxy enforces **no age limit** and runs **no background refresh**: entries are served until a
+write clears them, the token rotates, or the cache folder is reset.
 
-**Caveat:** `CacheStalenessMiddleware` sits in the rule's `middlewares`, after the handler's
-`FileCacheMiddleware`. That middleware sets the response on every hit, which stops the request
-middlewares, so the staleness check and the background refresh never run today: entries are
-served until a write clears them, the token rotates, or the cache folder is reset. Do not move
-it ahead of the cache until Tent's refresher honours `require_cache_header` and
-`skip_cache_header` (see [Background refresh](#background-refresh)), and re-run a security
-review first.
+Ward does not register Tent's `CacheStalenessMiddleware`. Up to Tent 1.1.0 it was declared but
+never ran; on 2.0.0 it acts on every cache hit, and its refresher ignores
+`require_cache_header` and `skip_cache_header` (it stores any 2xx) and skips the request
+middlewares (including `SetClientIpMiddleware`). Do not add it back without addressing both and
+re-running a security review.
 
-The backend's `PUBLIC_MAX_AGE_SECONDS` (`backend/src/core/cache/cache-class.ts`) mirrors this value
-for the `public` `Cache-Control: max-age`. Change both together.
+The backend's `PUBLIC_MAX_AGE_SECONDS` (`backend/src/core/cache/cache-class.ts`) only sets the
+browser-facing `public` `Cache-Control: max-age`; the proxy has no matching setting.
 
-`maxAgeSeconds` does **not** bound how long a per-caller entry can be served. A cache hit never
+Nothing bounds by age how long a per-caller entry stays in the cache. A cache hit never
 reaches `JwtGuard`, so logout, session revocation, admin demotion and leaving an organization
 are not enforced on hits. The bound is the access token's `exp` claim: see
 [Expired tokens](#expired-tokens).
@@ -147,9 +144,9 @@ whatever the status or method, so it is neither stored in the cache nor sent to 
 
 - Invalidation is per owner subtree, not per entity. One personal bank write clears every
   user's `/bank` entries. This is accepted: the clear is cheap, and the next reads repopulate it.
-- Race windows are accepted. A GET that misses while a write is in flight, or a
-  `BackgroundRefresher` refresh scheduled by `CacheStalenessMiddleware`, can store a value from
-  before the write. That heals within about 10 s plus one read.
+- Race windows are accepted. A GET that misses while a write is in flight can store a value from
+  before the write. It is served until another write clears it, the token rotates, or the cache
+  folder is reset.
 
 **Out-of-band writers.** Anything that changes data without going through a backend write route
 (manual SQL, scripts, migrations that rewrite data) does not emit the header. Such a writer must
@@ -193,22 +190,6 @@ with no token are left alone.
 After logout or revocation, only someone who still holds the token can get hits, for at most
 its remaining life (15 minutes or less by default). Logout also clears the cookie in the
 browser. Raising `WARD_ACCESS_TOKEN_TTL_MS` widens this window directly. The backend never reads `X-Skip-Cache` from requests, and must not start to.
-
-### Background refresh
-
-Today the refresher never fires (see the caveat under [Freshness](#freshness)). The analysis
-below applies once it does.
-
-Tent's `BackgroundRefresher` (scheduled by `CacheStalenessMiddleware` on a stale hit) replays
-the triggering request with that caller's own headers and writes under the same memoized key, so
-it can never store a response under another caller's key. An expired-token request never hits,
-so it never triggers a refresh. If the token expires between the hit and the refresh, `JwtGuard`
-answers 401 and the refresher stores nothing.
-
-Known gap: the refresher ignores `require_cache_header` and `skip_cache_header`. An existing
-entry keeps being refreshed if its route later changes to `never`, until the cache folder is
-reset (deploy). It can never create an entry that was not opted in. This is accepted; it should
-be raised upstream on Tent.
 
 ### On-disk retention
 

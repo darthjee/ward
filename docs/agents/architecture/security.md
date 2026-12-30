@@ -60,7 +60,7 @@ app's own requests are always `same-origin`. Tent's `default_proxy` handler forw
 incoming request headers (`getallheaders()` into its curl executor), so `Origin` and
 `Sec-Fetch-Site` reach the backend intact. `Host` does not: `DefaultProxyRequestHandler` always
 renames it to `X-Forwarded-Host` and sets `Host` to the backend host (for example
-`backend:8080`). This was verified in the `darthjee/tent:1.1.0` image, and `0.10.4` behaves the
+`backend:8080`). This was verified in the `darthjee/tent:2.0.0` image, and `0.10.4` behaves the
 same way. Recheck it on every Tent upgrade. Because of this, the "`Origin` host equals `Host`"
 row never matches behind Tent, so an older browser that sends no `Sec-Fetch-Site` and an
 `Origin` outside the trusted list fails closed with `403`. **Any future proxy rule or middleware
