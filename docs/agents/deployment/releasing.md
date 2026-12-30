@@ -2,23 +2,80 @@
 
 How to release a version, what the maintainer sets up by hand and what to check after the first release. Part of [Deployment](../deployment.md).
 
-This page matches `.circleci/config.yml` and `bin/image.sh`. Change it in the same PR as either of them.
+This page matches `.circleci/config.yml`, `bin/image.sh`, `scripts/release.sh` (with `scripts/release/`) and
+`scripts/bump_version.sh`. Change it in the same PR as any of them.
 
 ## Releasing a version
 
-1. On a branch, run `scripts/bump_version.sh X.Y.Z`. It sets `"version"` in
-   `frontend/package.json` and `backend/package.json`, and rewrites the README's
-   `**Current Version:**` / `**Next Release:**` lines if they exist. `README.md` has no such
-   lines today, so always pass the version: without an argument the script reads it from the
-   README's *Next Release* line and fails. The script uses BSD `sed -i ''`, so it runs as-is on
-   macOS only.
-2. Open a PR and merge it into `main`.
-3. Tag the merge commit with the bare version (`X.Y.Z`, no `v` prefix, so it matches
-   `/\d+\.\d+\.\d+/`) and push the tag. The tag build runs the tests, publishes any changed base
+`scripts/release.sh` takes the repository from "`main` is ready" to "the tag is pushed". It never
+deploys by itself: CircleCI does that from the tag.
+
+```bash
+scripts/release.sh --project            # releases the README's "Next Release"
+scripts/release.sh --project 1.2.3      # releases an explicit version
+scripts/release.sh --project --dry-run  # stops after the local commit
+scripts/release.sh --help               # usage (also printed with no arguments)
+```
+
+`--yes` skips both confirmations (merge and tag); the tag push deploys.
+
+Requirements: a clean working tree (untracked files count), `gh` installed and logged in, and a
+reachable `origin`. The version must be greater than the current one, and neither its tag nor the
+branch `release/project-X.Y.Z` may exist.
+
+### Stages
+
+1. Preflight, fetch and version checks. Nothing changes until they all pass.
+2. Branch `release/project-X.Y.Z` from `origin/main`, run `scripts/bump_version.sh` and commit.
+3. Push the branch (`--dry-run` stops before this) and open the PR.
+4. Wait for CI, ask for confirmation, then squash merge pinned with `--match-head-commit`.
+5. Wait for CI on the merge commit in `main`.
+6. Ask for confirmation, then tag the merge commit `X.Y.Z` and push that tag. A tag is never
+   moved.
+
+Green means a successful `test` check run with nothing else failing or pending; Codacy checks are
+ignored. Each wait polls every 30s and gives up after 1800s (`RELEASE_POLL_INTERVAL`,
+`RELEASE_POLL_TIMEOUT`). No answer to a confirmation means "no".
+
+| Exit code | Meaning |
+|---|---|
+| 1 | General: preflight or validation failure, not confirmed, `git` or `gh` failure |
+| 2 | Invalid arguments |
+| 3 | CI failed, on the PR or on `main` |
+| 4 | Merge conflicts |
+| 5 | PR closed or not mergeable, merge refused, or timed out |
+
+### Recovering a stopped run
+
+The script does not resume, and it leaves the release branch checked out. A plain rerun refuses
+an existing branch.
+
+- **Before the push** (including a dry run): restore any uncommitted bump edits, then
+  `git checkout main && git branch -D release/project-X.Y.Z` and rerun.
+- **Pushed or PR open, not merged:** close the PR, delete the branch locally and with
+  `git push origin --delete release/project-X.Y.Z`, then rerun. Or finish by hand.
+- **Already merged:** a rerun refuses a version that is no longer greater than the current one,
+  so tag by hand (steps 3 to 5 below).
+
+### Releasing by hand
+
+1. On a branch from `origin/main`, run `scripts/bump_version.sh X.Y.Z`. It sets `"version"` in
+   `frontend/package.json` and `backend/package.json` and rewrites the README's
+   `**Current Version:**` / `**Next Release:**` lines. Without an argument it uses *Next Release*.
+2. Open a PR, wait for CI and squash merge it into `main`.
+3. Get the merge commit (`gh pr view <PR> --json mergeCommit`) and confirm `test` is green on it.
+4. `git fetch origin`, then `git tag X.Y.Z <sha>` (the bare version, no `v` prefix, so it matches
+   `/\d+\.\d+\.\d+/`).
+5. `git push origin refs/tags/X.Y.Z`. The tag build runs the tests, publishes any changed base
    images, deploys the backend and swaps in the new SSH release.
 
 `checkLastVersion` exits without deploying when HEAD is not the tag, so tag the commit you want
 to ship.
+
+### Testing the scripts
+
+`docker-compose run --rm scripts_tests` (CircleCI job `scripts_tests`) runs
+`scripts/tests/release_test.sh`, with `gh` stubbed and a local bare repository as `origin`.
 
 ## CircleCI project variables
 

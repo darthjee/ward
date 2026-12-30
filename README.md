@@ -155,6 +155,12 @@ Proxy extension (PHPUnit):
 docker-compose run --rm proxy_tests
 ```
 
+## Releasing
+
+`scripts/release.sh --project [X.Y.Z]` bumps the version, opens and merges the release PR and
+pushes the tag that CircleCI deploys from. See
+[docs/agents/deployment/releasing.md](docs/agents/deployment/releasing.md).
+
 ## Documentation
 
 Agent-facing documentation lives under [`docs/agents/`](docs/agents/). Start at
