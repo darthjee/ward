@@ -240,7 +240,7 @@ jobs:
 
   proxy_extension_tests:
     docker:
-      - image: darthjee/tent-test:1.1.0
+      - image: darthjee/tent-test:2.0.0
     working_directory: /home/app/app
     steps:
       - checkout:
@@ -297,7 +297,7 @@ jobs:
   # temp dir — staged, not yet swapped live (see the `release` job below).
   upload_proxy_files:
     docker:
-      - image: darthjee/tent:1.1.0
+      - image: darthjee/tent:2.0.0
     working_directory: /home/app/app
     steps:
       - checkout
@@ -311,7 +311,7 @@ jobs:
   # end) so the atomic swap doesn't wipe them.
   copy_proxy_configuration:
     docker:
-      - image: darthjee/tent:1.1.0
+      - image: darthjee/tent:2.0.0
     working_directory: /home/app/app
     steps:
       - checkout
@@ -330,7 +330,7 @@ jobs:
   # proxy/extension.exclude.
   upload_extension:
     docker:
-      - image: darthjee/tent:1.1.0
+      - image: darthjee/tent:2.0.0
     working_directory: /home/app/app
     steps:
       - checkout
