@@ -27,9 +27,10 @@ export interface TransportOptions {
 
 /**
  * Frozen, plain-data outbound-email configuration resolved once at boot
- * from the `WARD_EMAIL_*` env vars. When disabled, `transport` is
- * `null` and `from` is `''`; `method` is always resolved+validated,
- * regardless of `enabled`.
+ * from the `WARD_EMAIL_*` env vars. `transport` is `null` when
+ * disabled **or** when the configured method is not `native` (such a method
+ * owns its own configuration), in which case `from` is `''`; `method` is
+ * always resolved+validated, regardless of `enabled`.
  */
 export interface MailConfig {
   enabled: boolean;
@@ -57,12 +58,14 @@ export interface TransportOptionsInput {
  * unit-testable without booting the app.
  * @param {ConfigService} configService - Supplies the `WARD_EMAIL_*` values.
  * @returns {MailConfig} The frozen config: a disabled placeholder when
- *   `WARD_EMAILS_ENABLED` is not exactly `'true'`, otherwise an enabled
- *   config carrying resolved transport options. `method` is resolved and
- *   validated on both paths.
+ *   `WARD_EMAILS_ENABLED` is not exactly `'true'`; an enabled config with
+ *   `from: ''` and `transport: null` when the method is a known one other
+ *   than `native`; otherwise an enabled config carrying resolved transport
+ *   options. `method` is resolved and validated on both paths. The SMTP
+ *   variables are required only for `native`.
  * @throws {Error} When `WARD_EMAIL_METHOD` is set to a value outside
- *   {@link MAIL_METHOD_NAMES}, or — when email is enabled — any other
- *   required var is missing or set to an invalid value.
+ *   {@link MAIL_METHOD_NAMES}, or — when email is enabled with `native` — any
+ *   other required var is missing or set to an invalid value.
  */
 export function buildMailConfig(configService: ConfigService): MailConfig {
   const enabled = configService.get<string>('WARD_EMAILS_ENABLED') === 'true';
@@ -71,6 +74,10 @@ export function buildMailConfig(configService: ConfigService): MailConfig {
   if (!enabled) {
     throwIfInvalid(false, collectMethodInvalid(method));
     return Object.freeze({ enabled: false, from: '', transport: null, method });
+  }
+
+  if (isKnownMethod(method) && method !== 'native') {
+    return Object.freeze({ enabled: true, from: '', transport: null, method });
   }
 
   const host = readTrimmed(configService, 'WARD_EMAIL_HOST');
@@ -127,12 +134,12 @@ export function buildTransportOptions(input: TransportOptionsInput): TransportOp
 }
 
 /**
- * Reads a string env var and trims it.
+ * Reads a string env var and trims it. Also used by the Pidgey config resolver.
  * @param {ConfigService} configService - Source of the raw value.
  * @param {string} name - The env var name.
  * @returns {string} The trimmed value, or `''` when unset.
  */
-function readTrimmed(configService: ConfigService, name: string): string {
+export function readTrimmed(configService: ConfigService, name: string): string {
   return (configService.get<string>(name) ?? '').trim();
 }
 
@@ -168,13 +175,14 @@ function collectMethodInvalid(method: string): string[] {
 /**
  * Throws the shared "missing/invalid" error when `invalid` is non-empty.
  * Reuses the same message shape on both the enabled and disabled paths,
- * varying only the phrase naming why validation ran.
+ * varying only the phrase naming why validation ran. Also used by the Pidgey
+ * config resolver.
  * @param {boolean} enabled - Whether `WARD_EMAILS_ENABLED` resolved to `true`.
  * @param {string[]} invalid - The offending env var names, if any.
  * @returns {void} Returns normally when `invalid` is empty.
  * @throws {Error} Naming every entry in `invalid`, when non-empty.
  */
-function throwIfInvalid(enabled: boolean, invalid: string[]): void {
+export function throwIfInvalid(enabled: boolean, invalid: string[]): void {
   if (invalid.length === 0) {
     return;
   }

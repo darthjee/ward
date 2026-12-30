@@ -48,6 +48,15 @@ describe('NativeEmailMethod', () => {
     });
   });
 
+  describe('when built with a null transporter', () => {
+    it('rejects with "mail: native method is not configured" without touching the transporter', async () => {
+      const method = new NativeEmailMethod(null);
+
+      await expect(method.deliver({ ...validMessage })).rejects.toThrow('mail: native method is not configured');
+      expect(sendMail).not.toHaveBeenCalled();
+    });
+  });
+
   describe('when sendMail rejects', () => {
     it('propagates the same error', async () => {
       const error = new Error('transport exploded');

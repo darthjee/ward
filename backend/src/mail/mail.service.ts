@@ -1,7 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import type { MailConfig } from './mail.config.js';
 import type { EmailMethod } from './mail.method.js';
-import { MAIL_CONFIG, MAIL_METHODS, MAIL_TEMPLATES } from './mail.tokens.js';
+import { MAIL_CONFIG, MAIL_METHODS, MAIL_TEMPLATES, type MailMethodName } from './mail.tokens.js';
 import { renderTemplate } from './render-template.js';
 import type { TemplateRegistry } from './template-registry.js';
 import { LoggerService } from '../core/logging/logger.service.js';
@@ -57,7 +57,7 @@ type SendPlan = { method: string } | { skipped: SendEmailResult };
  * template rendering, and the send-time guards.
  */
 @Injectable()
-export class MailService {
+export class MailService implements OnApplicationBootstrap {
   private readonly logger: LoggerService;
   private readonly config: MailConfig;
   private readonly methods: Map<string, EmailMethod>;
@@ -81,6 +81,39 @@ export class MailService {
     this.methods = new Map(Object.entries(methods));
     this.templates = templates;
     this.logger = logger;
+  }
+
+  /**
+   * Registers an additional `EmailMethod` under `name`. Meant to be called
+   * from another module's `onModuleInit`, so the method is in the registry
+   * before the bootstrap check runs. Not locked after bootstrap: the
+   * registry is reachable only through DI.
+   * @param {MailMethodName} name - The method name to register under.
+   * @param {EmailMethod} method - The method implementation.
+   * @returns {void}
+   * @throws {Error} `mail: method already registered: <name>` when `name`
+   *   is already in the registry.
+   */
+  registerMethod(name: MailMethodName, method: EmailMethod): void {
+    if (this.methods.has(name)) {
+      throw new Error(`mail: method already registered: ${name}`);
+    }
+
+    this.methods.set(name, method);
+  }
+
+  /**
+   * Bootstrap check: the configured method must be in the registry. Runs
+   * whether or not email is enabled, since a configured method that is not
+   * registered is a wiring bug either way.
+   * @returns {void}
+   * @throws {Error} `mail: configured method is not registered: <name>`
+   *   when `config.method` is not in the registry.
+   */
+  onApplicationBootstrap(): void {
+    if (!this.methods.has(this.config.method)) {
+      throw new Error(`mail: configured method is not registered: ${this.config.method}`);
+    }
   }
 
   /**

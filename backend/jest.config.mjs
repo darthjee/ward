@@ -1,6 +1,7 @@
 // Jest itself always runs as CommonJS regardless of this package's
-// "type": "module" — `@swc/jest` compiles each test/source `.ts` file to
-// CommonJS for Jest's runtime (NestJS's own recommended Jest/SWC setup;
+// "type": "module" — `@swc/jest` compiles each test/source `.ts` file (and
+// the `.js` files of the ESM-only dependencies listed below) to CommonJS for
+// Jest's runtime (NestJS's own recommended Jest/SWC setup;
 // unlike `ts-jest`, it isn't affected by `tsconfig.json`'s NodeNext module
 // setting or by `package.json`'s "type": "module"), and `moduleNameMapper`
 // strips the explicit `.js` extensions our NodeNext-style source imports
@@ -27,7 +28,11 @@ const config = {
         module: { type: 'commonjs' },
       },
     ],
+    '^.+\\.js$': ['@swc/jest', { jsc: { target: 'es2022' }, module: { type: 'commonjs' } }],
   },
+  // `pidgey-client` is ESM-only, so unlike the rest of `node_modules` it has to
+  // be transformed (by the `.js` entry above) before Jest can load it.
+  transformIgnorePatterns: ['/node_modules/(?!pidgey-client/)'],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
