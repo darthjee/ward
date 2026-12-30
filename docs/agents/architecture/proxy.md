@@ -13,7 +13,7 @@ this page only covers how Ward configures it.
 
 1. `rules/frontend.php` — dev: proxies to Vite (HMR); prod: serves static `dist/` output
 2. `rules/backend.php` — routes every `*.json`-suffixed URL to the NestJS backend, with cache
-   middlewares (`CacheInvalidationMiddleware`, `SetClientIpMiddleware`, `CacheStalenessMiddleware`)
+   middlewares (`CacheInvalidationMiddleware`, `ExpiredTokenCacheBypassMiddleware`, `SetClientIpMiddleware`)
 3. `rules/redirects.php` — catch-all: `GET /path → /#/path` (302) — **must stay last**
 
 There is no `rules/admin.php` — Ward has no admin UI (see `docs/agents/product.md`).
@@ -91,20 +91,24 @@ registered under the rule's `prependMiddlewares` because it must run **before** 
 
 ### Excluded headers
 
-The handler and `CacheStalenessMiddleware` both list `Authorization` in
+The handler lists `Authorization` in
 `additional_excluded_headers`, so credentials are never stored (`Set-Cookie` is excluded by
 Tent's defaults).
 
-The same rule also carries the freshness and invalidation middlewares:
+The same rule also carries the invalidation middleware. It has no staleness middleware, so there
+is no background refresh (see [Freshness](./caching.md#freshness)):
 
-- `CacheStalenessMiddleware` (`maxAgeSeconds => 10`) serves entries older than 10s while
-  refreshing them in the background. The backend's `PUBLIC_MAX_AGE_SECONDS` mirrors this value.
 - `CacheInvalidationMiddleware` (`location => $cacheFolder`) clears the subtrees listed in the
   backend's `X-Cache-Invalidate` header after a successful write. It is registered under
   `prependMiddlewares`, so its response step runs before the handler's `FileCacheMiddleware` could
   store the header. The handler also lists the header in `additional_excluded_headers` as a
   second layer, and sets `'cache' => $cacheFolder` explicitly so both use the same folder. It
   replaces Tent's `CacheCleanupMiddleware`, which only cleared the written path itself.
+
+### Upstream timeout
+
+The backend rule's handler sets `'timeout' => 90` (Tent's default is 30s total, 5s connect), so
+that a backend cold start does not turn into a 504.
 
 The full strategy — classes, header table, freshness, invalidation, and Navi — lives in
 [API Caching](./caching.md). Don't restate it here.

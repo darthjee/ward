@@ -58,4 +58,13 @@ class DomainHashTestRequest implements RequestInterface
     {
         return $this->domain;
     }
+
+    public function skipCache(): void
+    {
+    }
+
+    public function cacheSkipped(): bool
+    {
+        return false;
+    }
 }

@@ -28,6 +28,9 @@ docker_volumes/mysql_data/*
 # Production proxy host configuration (set only on production servers)
 proxy/prod_configuration/locals.php
 
+# Tent setup wizard marker (local development)
+proxy/dev_configuration/.configured
+
 # Editor
 .vscode/
 .idea/

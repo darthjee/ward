@@ -53,7 +53,7 @@ The connection variables (`SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_PRIVATE_KEY`,
 
 ### Proxy uploads
 
-All three jobs run in `darthjee/tent:1.1.0`.
+All three jobs run in `darthjee/tent:2.0.0`.
 
 | Job | Uploads | `DEPLOY_PATH` |
 |---|---|---|

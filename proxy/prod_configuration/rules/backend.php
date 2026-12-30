@@ -19,19 +19,18 @@
  *
  * ExpiredTokenCacheBypassMiddleware marks requests carrying an expired or
  * exp-less access token with the request header X-Skip-Cache, so they are
- * neither served from nor stored in the cache (and never trigger a
- * background refresh). It must sit in prependMiddlewares: only those run
- * before the handler's FileCacheMiddleware reads the cache; anything in
- * middlewares runs after it.
+ * neither served from nor stored in the cache. It must sit in
+ * prependMiddlewares: only those run before the handler's
+ * FileCacheMiddleware reads the cache; anything in middlewares runs after
+ * it.
  *
  * filter_query_params is deliberately unset. If it is ever added, it must
  * never drop a scope-defining param (for example an org id): the query is
  * part of the cache key, and dropping such a param would let one scope's
  * cached response be served for another.
  *
- * Authorization is excluded from stored headers (handler and
- * CacheStalenessMiddleware) as defense in depth; Tent only stores response
- * headers.
+ * Authorization is excluded from stored headers by the handler as defense
+ * in depth; Tent only stores response headers.
  *
  * Invalidation is header-driven: a successful write declares the cached
  * paths it changes through X-Cache-Invalidate, and
@@ -41,9 +40,11 @@
  * processResponse runs before the handler's FileCacheMiddleware could
  * store the header; additional_excluded_headers is a second layer.
  *
- * CacheStalenessMiddleware's maxAgeSeconds must stay in sync with the
- * backend's PUBLIC_MAX_AGE_SECONDS (backend/src/core/cache/cache-class.ts);
- * change both together.
+ * There is no background refresh: a cached entry is served until it is
+ * invalidated or removed.
+ *
+ * The handler waits up to 90 seconds for the backend's response (Tent's
+ * default is 30).
  *
  * Full strategy: docs/agents/architecture/caching.md
  */
@@ -58,6 +59,7 @@ Configuration::buildRule([
     'handler' => [
         'type' => 'default_proxy',
         'host' => $backendHost,
+        'timeout' => 90,
         'cache' => $cacheFolder,
         'skip_cache_header' => 'X-Skip-Cache',
         'require_cache_header' => 'X-Cache-Allow',
@@ -92,22 +94,6 @@ Configuration::buildRule([
     'middlewares' => [
         [
             'class' => 'Tent\\Middlewares\\SetClientIpMiddleware'
-        ],
-        // CacheStalenessMiddleware runs after the handler's
-        // FileCacheMiddleware, which sets the response on every cache hit and
-        // stops the remaining request middlewares. Its processRequest
-        // therefore never runs today: maxAgeSeconds is not enforced and
-        // BackgroundRefresher never fires. Do NOT move it before the handler
-        // (e.g. into prependMiddlewares) until Tent's refresher honours
-        // require_cache_header/skip_cache_header: the refresher stores any
-        // 2xx, so per-user entries could be refreshed/stored without opting
-        // in. Re-review security before making that change.
-        [
-            'class' => 'Tent\\Middlewares\\CacheStalenessMiddleware',
-            'location' => $cacheFolder,
-            'host' => $backendHost,
-            'maxAgeSeconds' => 10,
-            'additional_excluded_headers' => ['Authorization']
         ]
     ]
 ]);
