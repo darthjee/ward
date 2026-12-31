@@ -47,7 +47,16 @@ to [#89](https://github.com/darthjee/ward/issues/89); receipts on paid bills to
 
 The transactions a payment created expose their source bill or debt as a read-only `bill` value,
 derived from the payment rows (see [Transactions → Bill link](transactions.md#bill-link)). Bill
-and payment storage is unchanged.
+and payment storage is unchanged: a bill stays a schedule, not a sub-ledger.
+
+- The link follows the payment rows: undo removes it with the row, a rename shows the new
+  `description`, and a schedule edit of a recurring bill or a debt keeps the paid rows' nominal
+  `due_date`. A one-off bill's due date edit does move it, since the date is copied onto its
+  payment row.
+- It inherits the owner from the payment's source account, and a ProviderBill that does not
+  belong to that account is never exposed (`bill: null`).
+
+> Folded from spec `docs/agents/specs/per-transaction-bill-link/README.md` by #408.
 
 ## Reminders
 
@@ -124,7 +133,8 @@ On top of the [ownership contract](../bank.md#bank-ownership-contract):
 
 ## Deferred
 
-- Ledger marker of the per-transaction bill link: [#407](https://github.com/darthjee/ward/issues/407)
+- Bill link for credit-card statement payments: see
+  [Transactions → Deferred](transactions.md#deferred)
 - Archive an individual provider bill: [#141](https://github.com/darthjee/ward/issues/141)
 - Currency conversion (Calendar totals across currencies): [#88](https://github.com/darthjee/ward/issues/88)
 - Cross-module calendar: [#98](https://github.com/darthjee/ward/issues/98)

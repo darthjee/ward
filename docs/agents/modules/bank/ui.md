@@ -74,11 +74,7 @@ modal, error alert, schedule fields), parameterised per type, never copied.
   form row at the top of the ledger, with an **In / Out** toggle; deleting asks for
   confirmation; writes are hidden on an archived account. Dates after today are not offered.
   Notes, counterparty and [category](#transaction-category) are optional, behind toggles.
-- **Bill source marker** — a row whose `bill` is set shows `Bill: <description> · <due date>`
-  (nominal due date) under its description, linking in the current Personal or organization
-  context: `provider_bill` and `bill` to `/bank/bills/:id/history`, `debt` to
-  `/bank/debts/:id`. It is read-only; a `null`, missing or unknown-kind `bill` shows nothing.
-  A target that returns `404` shows that page's not-found state.
+- **Bill source marker** — see [Bill source marker](#bill-source-marker).
 - **Ledger filters** — a compact bar above the ledger: a text search (up to 255 characters,
   applied 300 ms after typing stops) and inclusive *From* / *To* native date inputs (applied at
   once), with a clear control per value and **Clear filters**. The values live in the hash query
@@ -90,6 +86,25 @@ modal, error alert, schedule fields), parameterised per type, never copied.
   `default_currency` from `settings.json`, locked once the account has transactions. Opening
   date defaults to today, opening balance to 0. `type` is never shown: it comes from the
   submenu.
+
+### Bill source marker
+
+The ledger (and any view built on its rows) shows a small read-only marker under the description
+of a row whose [`bill`](../../backend/routes/bank/transactions.md#the-bill-field) is set:
+`Bill: <description> · <due date>`, with the nominal due date in the display locale. It links in
+the current Personal or organization context:
+
+| `kind` | Route |
+|---|---|
+| `provider_bill`, `bill` | `/bank/bills/:id/history` |
+| `debt` | `/bank/debts/:id` |
+
+- A `null`, missing or unknown-kind `bill` shows nothing.
+- The description is rendered as text, never as HTML.
+- A target that returns `404` shows that page's not-found state; no other route is guessed.
+- The marker adds no control and replaces no other indicator.
+
+> Folded from spec `docs/agents/specs/per-transaction-bill-link/README.md` by #408.
 
 ## Accounts
 

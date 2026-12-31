@@ -185,9 +185,9 @@ A provider's schedule lives only on its `ProviderBill` rows (`bank_provider_bill
 through the provider-bills routes. Recurring bills become derived Calendar occurrences
 (`kind: 'provider_bill'`) and one-offs single ones (`kind: 'bill'`); see [bills.md](bills.md).
 Paying a provider bill (per-bill route) records a payment plus an optional charge ("Also record
-the charge"); that charge feeds the hand-off like any other. The ledger has no link from a
-transaction to the bill that produced it: the *Per-transaction bill link* epic
-([#140](https://github.com/darthjee/ward/issues/140)). A provider exposes `forAccountant`,
+the charge"); that charge feeds the hand-off like any other. The transactions of a payment show
+their source bill (see [Transactions → Bill link](transactions.md#bill-link)). A provider exposes
+`forAccountant`,
 `providerTaxId`, its balance, opening date and archived state. The **Add charge** shortcut
 prefills its amount from the provider's single recurring bill (empty with zero or several).
 
@@ -197,4 +197,3 @@ prefills its amount from the provider's single recurring bill (empty with zero o
 - PDF accountant export: [#97](https://github.com/darthjee/ward/issues/97)
 - Linked transfers: [transfers.md](transfers.md) (manual transfers exclude provider-expense
   accounts; bill payments are the way money reaches a provider)
-- Per-transaction bill link: [#140](https://github.com/darthjee/ward/issues/140)

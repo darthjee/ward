@@ -131,16 +131,23 @@ Receipts on transactions are the *Receipts / attachments* epic
 
 A transaction created by a [bill payment](bills/payments.md) can be traced back to the bill or
 debt occurrence that produced it, as `bill` on responses and ledger rows
-([contract](../../backend/routes/bank/transactions.md#the-bill-field)).
+([contract](../../backend/routes/bank/transactions.md#the-bill-field)). The source kinds are
+`provider_bill`, `bill` and `debt`.
 
 - **Derived and read-only** — computed on read from `bank_bill_payments`, looked up by
-  transaction id. No column on `bank_transactions`, no join table, no migration, backfill, new
-  index, route or event, and no manual assignment.
+  transaction id in its `payment_transaction_id`, `withdrawal_transaction_id` and
+  `charge_transaction_id` columns. No column on `bank_transactions`, no join table, no migration,
+  backfill, new index, module, route or event, and no manual assignment or unassignment.
+- No ledger filter or search by bill, no bill sub-ledger (one ledger and one balance per
+  account), and no `bill` object on the accountant charges list.
 - Every side of a payment (payment, withdrawal, optional charge) shows the same source. The
   lookup goes from the transaction to the payment's **source** account, which need not be the
   transaction's account (a withdrawal lives on the paying account).
 - Hand-entered transactions are never linked retroactively. Credit-card statement payments have
-  no link (`bill: null`).
+  no link (`bill: null`); see [Deferred](#deferred).
+- The owner is inherited through the payment's source account, so another owner's payment row
+  never produces a link (see
+  [Ownership and queries](../../backend/routes/bank/transactions.md#the-bill-field)).
 
 The link follows the payment rows; no write, lock or status code changes because of it:
 
@@ -151,13 +158,21 @@ The link follows the payment rows; no write, lock or status code changes because
 | Edit a transaction | Source and `due_date` stay; a linked pair still mirrors the amount |
 | Delete a charge, or an unlinked legacy row | The other sides keep the link |
 | Delete a linked bill-payment pair | `409 BILL_PAYMENT_TRANSACTION` |
-| Undo | Payment row and surviving transactions are removed together |
-| Reconciliation, accountant mark / unmark | No effect |
+| Undo | Payment row and surviving transactions are removed together; the existing `409` cases apply |
+| Reconciliation (tick, finish, undo) | No effect; a cleared row keeps `bill` |
+| Transfer link / unlink | Refused on payment-generated rows |
+| Accountant mark / unmark | No effect; a charge can have both `bill` and `sent_to_accountant_at` |
 | Rename a bill or a debt | `description` shows the new value |
 | Schedule edit of a recurring bill or a debt | Paid rows keep their nominal `due_date` |
 | Due date edit of a one-off bill | `due_date` follows (the payment row is updated) |
-| Account archive | The link stays readable |
+| Account archive | Nothing is rewritten; the link stays readable |
+| Delete a bill with a paid row, or an account with transactions | `409` |
 | Source deletion that cascades the payment row | A surviving transaction becomes ordinary (`bill: null`) |
+
+A payment row cannot point at a missing source (the source account and bill foreign keys
+cascade), and a paid row whose transaction ids are all `null` projects nothing.
+
+> Folded from spec `docs/agents/specs/per-transaction-bill-link/README.md` by #408.
 
 ## Currency
 
@@ -215,3 +230,7 @@ contract with no exception. It reads the resident config and does not load the l
 - Transaction categories: [#89](https://github.com/darthjee/ward/issues/89)
 - Ledger filters: [#90](https://github.com/darthjee/ward/issues/90)
 - Projected balance: [#104](https://github.com/darthjee/ward/issues/104)
+- Bill link for credit-card statement payments (no epic yet): their two transactions are
+  payment rows too but answer `bill: null`. It has to decide the kind name (the calendar uses
+  `credit_card`), the `id` and `description` (the card account) and the client route, keeping
+  the derived, read-only [bill link](#bill-link) and the join on the source account type.

@@ -139,7 +139,7 @@ The ProviderBill must belong to the payment's source account, otherwise the resu
 | Route | `bill` |
 |---|---|
 | Ledger GET | object or `null` on rows; absent on `opening` |
-| Create | always `null` |
+| Create (there is no single-transaction GET) | always `null` |
 | PATCH | object or `null` |
 | `transfers.json` and the transfer link (both sides) | always `null` |
 
@@ -151,9 +151,15 @@ the calendar and occurrence responses is unrelated. A non-null `bill` implies
 **Ownership and queries** — the owner is inherited through the payment's source account, filtered
 by the request's owner, so another owner's payment row never produces a link. In an organization,
 every member who can read the ledger sees it; roles, `403` and `404` are unchanged. The value
-holds no owner id, account number, tax id or credential. A PATCH runs one lookup (only for a
-payment-generated row) and a ledger page one batched lookup, never one per row. No new cache
-class: the ledger stays `user-scoped`, and writes invalidate the owner's prefix.
+holds only the kind, id, description or account name and nominal due date: no owner id, account
+number, tax id or credential. Personal context: only the owner sees it; global admins get no
+implicit organization access; an organization `user` still gets `403` on a PATCH of a
+payment-generated row. A PATCH runs one lookup (only for a payment-generated row) and a ledger
+page one batched lookup, never one per row. Page size, balances and filters are unchanged. No new
+cache class: the ledger stays `user-scoped`, writes stay `never` and invalidate the owner's
+prefix (so a rename or undo leaves no stale data), with no proxy rule or Navi warm-up change.
+
+> Folded from spec `docs/agents/specs/per-transaction-bill-link/README.md` by #408.
 
 ## Pair-aware errors
 
