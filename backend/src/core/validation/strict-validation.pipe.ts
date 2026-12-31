@@ -2,9 +2,9 @@ import { createParamDecorator, ExecutionContext, Injectable, ValidationPipe } fr
 import type { Request } from 'express';
 
 /**
- * Validation pipe that rejects (400) unknown body fields instead of stripping
+ * Validation pipe that rejects (400) unknown body or query fields instead of stripping
  * them: `whitelist` + `forbidNonWhitelisted` + `transform`. Bound only to
- * `@StrictBody()` parameters (`validateCustomDecorators` lets it validate them);
+ * `@StrictBody()` / `@StrictQuery()` parameters (`validateCustomDecorators` lets it validate them);
  * the global pipe in `main.ts` stays unchanged and skips custom parameters.
  */
 @Injectable()
@@ -35,3 +35,23 @@ const RequestBody = createParamDecorator(getRequestBody);
  * @returns {ParameterDecorator} The parameter decorator.
  */
 export const StrictBody = (): ParameterDecorator => RequestBody(new StrictValidationPipe());
+
+/**
+ * Reads the parsed query string, for the `@StrictQuery()` decorator.
+ * @param {unknown} _data - Unused; required by `createParamDecorator`'s signature.
+ * @param {ExecutionContext} context - The current execution context.
+ * @returns {unknown} The request query.
+ */
+export const getRequestQuery = (_data: unknown, context: ExecutionContext): unknown =>
+  context.switchToHttp().getRequest<Request>().query;
+
+const RequestQuery = createParamDecorator(getRequestQuery);
+
+/**
+ * Parameter decorator injecting the query string validated by
+ * {@link StrictValidationPipe} against the parameter's DTO type: unknown
+ * parameters answer 400. A plain `@Query(pipe)` would not, as the global pipe
+ * runs first and silently strips them.
+ * @returns {ParameterDecorator} The parameter decorator.
+ */
+export const StrictQuery = (): ParameterDecorator => RequestQuery(new StrictValidationPipe());

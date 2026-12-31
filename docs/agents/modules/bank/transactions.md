@@ -21,7 +21,13 @@ Endpoints: [Routes — Bank → Transactions](../../backend/routes/bank/transact
 - **Running balance** — computed per row with a MySQL 8 window function over the account's
   whole ledger **before** the `LIMIT`, so it stays correct across pages.
 
-Filtering the ledger by date or text is the *Ledger filters* epic
+- **Filtering** — the ledger API takes an inclusive date range and a text search over
+  `description`, `notes` and `counterparty`, combined with AND. Filters choose the rows shown and
+  counted, never the balances: each row keeps its balance over the whole ledger, and the virtual
+  opening row stays account-wide, on the last filtered page. See
+  [Query parameters](../../backend/routes/bank/transactions.md#query-parameters).
+
+The frontend controls are part of the *Ledger filters* epic
 ([#90](https://github.com/darthjee/ward/issues/90)).
 
 ### Roles

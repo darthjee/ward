@@ -10,17 +10,27 @@ describe('TransactionsController', () => {
     const { loader, transactions } = fakeLoader();
     const controller = new TransactionsController(loader);
 
-    await controller.ledger(PERSONAL, '3', undefined);
-    await controller.ledger(ORGANIZATION, '3', '2');
+    await controller.ledger(PERSONAL, '3', {});
+    await controller.ledger(ORGANIZATION, '3', { page: '2', date_from: '2026-01-01', date_to: '2026-01-01', q: 'rent' });
+    await controller.ledger(PERSONAL, '3', { q: null });
 
-    expect(transactions.ledger).toHaveBeenNthCalledWith(1, PERSONAL, 3, 1);
-    expect(transactions.ledger).toHaveBeenNthCalledWith(2, ORGANIZATION, 3, 2);
+    expect(transactions.ledger).toHaveBeenNthCalledWith(1, PERSONAL, 3, 1, {});
+    expect(transactions.ledger).toHaveBeenNthCalledWith(2, ORGANIZATION, 3, 2, { dateFrom: '2026-01-01', dateTo: '2026-01-01', q: 'rent' });
+    expect(transactions.ledger).toHaveBeenNthCalledWith(3, PERSONAL, 3, 1, {});
   });
 
   it.each(['0', '-1', 'abc', '1.5'])('rejects the page %p with a 400', async (page) => {
     const { loader, services } = fakeLoader();
 
-    await expect(new TransactionsController(loader).ledger(PERSONAL, '3', page)).rejects.toThrow(BadRequestException);
+    await expect(new TransactionsController(loader).ledger(PERSONAL, '3', { page })).rejects.toThrow(BadRequestException);
+    expect(services).not.toHaveBeenCalled();
+  });
+
+  it('rejects a reversed date range with a 400 before loading the module', async () => {
+    const { loader, services } = fakeLoader();
+    const query = { date_from: '2026-01-02', date_to: '2026-01-01' };
+
+    await expect(new TransactionsController(loader).ledger(PERSONAL, '3', query)).rejects.toThrow(BadRequestException);
     expect(services).not.toHaveBeenCalled();
   });
 
@@ -43,7 +53,7 @@ describe('TransactionsController', () => {
     const { loader, services } = fakeLoader();
     const controller = new TransactionsController(loader);
 
-    await expect(controller.ledger(PERSONAL, 'x', undefined)).rejects.toThrow(NotFoundException);
+    await expect(controller.ledger(PERSONAL, 'x', {})).rejects.toThrow(NotFoundException);
     await expect(controller.create(PERSONAL, 'x', {} as CreateTransactionDto)).rejects.toThrow(NotFoundException);
     await expect(controller.update(PERSONAL, '3', 'x', {} as UpdateTransactionDto)).rejects.toThrow(NotFoundException);
     await expect(controller.remove(PERSONAL, '3', '1e3')).rejects.toThrow(NotFoundException);

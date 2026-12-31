@@ -9,7 +9,8 @@ describe('TransactionService', () => {
 
       const result = await service.ledger(PERSONAL, 1, 1);
 
-      expect(ledgerQuery.page).toHaveBeenCalledWith(PERSONAL, expect.objectContaining({ id: 1 }), 1, 50);
+      expect(ledgerQuery.page).toHaveBeenCalledWith(PERSONAL, expect.objectContaining({ id: 1 }), 1, 50, {});
+      expect(ledgerQuery.count).toHaveBeenCalledWith(1, {});
       expect(result).toEqual({
         transactions: [],
         opening: { date: '2026-01-01', amount: '1000.00', balance: '1000.00' },
@@ -35,7 +36,7 @@ describe('TransactionService', () => {
 
       const result = await service.ledger(PERSONAL, 1, 2);
 
-      expect(ledgerQuery.page).toHaveBeenCalledWith(PERSONAL, expect.anything(), 2, 50);
+      expect(ledgerQuery.page).toHaveBeenCalledWith(PERSONAL, expect.anything(), 2, 50, {});
       expect(ledgerQuery.openingEffective).not.toHaveBeenCalled();
       expect(result.opening).toBeNull();
       expect(result.transactions).toEqual([
@@ -85,10 +86,24 @@ describe('TransactionService', () => {
       expect(result.transactions[1].transfer).toBeNull();
     });
 
+    it('passes the filter to the count and the page, keeping the opening row account-wide', async () => {
+      const { service, ledgerQuery } = setupTransactionService();
+      const filter = { dateFrom: '2026-01-01', q: 'rent' };
+      ledgerQuery.count.mockResolvedValue(51);
+
+      const result = await service.ledger(PERSONAL, 1, 2, filter);
+
+      expect(ledgerQuery.count).toHaveBeenCalledWith(1, filter);
+      expect(ledgerQuery.page).toHaveBeenCalledWith(PERSONAL, expect.anything(), 2, 50, filter);
+      expect(ledgerQuery.openingEffective).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+      expect(result.opening).not.toBeNull();
+      expect(result.pagination).toEqual({ page: 2, per_page: 50, total_pages: 2, total_count: 51 });
+    });
+
     it('answers 404 for an account that is not owned', async () => {
       const { service } = setupTransactionService({ account: null });
 
-      await expect(service.ledger(PERSONAL, 1, 1)).rejects.toThrow(NotFoundException);
+      await expect(service.ledger(PERSONAL, 1, 1, { q: 'x' })).rejects.toThrow(NotFoundException);
     });
 
     it('works on an archived account (read-only, still reachable)', async () => {

@@ -128,3 +128,53 @@ describe('LedgerQuery#lastReconciledDate', () => {
     await expect(ledger.lastReconciledDate(4)).resolves.toBeNull();
   });
 });
+
+describe('LedgerQuery filter', () => {
+  const owner = { kind: 'user', userId: 7 } as const;
+  const filter = { dateFrom: '2026-01-01', dateTo: '2026-01-31', q: "50%_'x" };
+  const account = buildAccount({ id: 4, openingDate: '2026-10-01' });
+  const call = (repository: { query: jest.Mock }): [string, unknown[]] =>
+    (repository.query.mock.calls[0] as unknown) as [string, unknown[]];
+
+  it('leaves the SQL and params untouched with no filter', async () => {
+    const bare = setup([]);
+    const empty = setup([]);
+
+    await bare.ledger.page(owner, account, 1, 50);
+    await empty.ledger.page(owner, account, 1, 50, {});
+
+    expect(call(empty.repository)).toEqual(call(bare.repository));
+    expect(call(bare.repository)[0]).not.toMatch(/LOCATE|WHERE ledger/);
+
+    const count = setup([{ total: '1' }]);
+    await count.ledger.count(4, {});
+
+    expect(call(count.repository)).toEqual(['SELECT COUNT(*) AS total FROM bank_transactions WHERE account_id = ?', [4]]);
+  });
+
+  it('filters the count with parameters only', async () => {
+    const { ledger, repository } = setup([{ total: '3' }]);
+
+    await expect(ledger.count(4, filter)).resolves.toBe(3);
+
+    const [sql, params] = call(repository);
+    expect(sql).toBe('SELECT COUNT(*) AS total FROM bank_transactions WHERE account_id = ? AND date >= ? AND date <= ?'
+      + ' AND (LOCATE(LOWER(?), LOWER(description)) > 0 OR LOCATE(LOWER(?), LOWER(notes)) > 0'
+      + ' OR LOCATE(LOWER(?), LOWER(counterparty)) > 0)');
+    expect(params).toEqual([4, '2026-01-01', '2026-01-31', filter.q, filter.q, filter.q]);
+  });
+
+  it('filters the page outside the window subquery, before the LIMIT', async () => {
+    const { ledger, repository } = setup([]);
+
+    await ledger.page(owner, account, 2, 50, filter);
+
+    const [sql, params] = call(repository);
+    const [inner, outer] = sql.split(') ledger');
+    expect(inner).not.toMatch(/LOCATE|t\.date >=|t\.date <=/);
+    expect(outer).toMatch(/WHERE ledger\.sort_date >= \? AND ledger\.sort_date <= \? AND \(LOCATE\(LOWER\(\?\), LOWER\(ledger\.description\)\) > 0/);
+    expect(outer).toMatch(/ledger\.counterparty\)\) > 0\)\s+ORDER BY[^]*LIMIT \? OFFSET \?/);
+    expect(sql).not.toContain(filter.q);
+    expect(params).toEqual([7, '2026-10-01', 4, '2026-01-01', '2026-01-31', filter.q, filter.q, filter.q, 50, 50]);
+  });
+});

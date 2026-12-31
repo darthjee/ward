@@ -4,7 +4,7 @@
 
 | Method | Route | Body | Success | Errors | Cache class |
 |---|---|---|---|---|---|
-| GET | `<base>/accounts/:accountId/transactions.json?page=N` | — | `200` ledger envelope | `400` invalid `page`; `404` | `user-scoped` |
+| GET | `<base>/accounts/:accountId/transactions.json?page=N&date_from=&date_to=&q=` | — | `200` ledger envelope | `400` invalid [query](#query-parameters); `404` | `user-scoped` |
 | POST | `<base>/accounts/:accountId/transactions.json` | `CreateTransactionDto` | `201` transaction | `400`; `404`; `422 CATEGORY_NOT_FOUND`; `409 ACCOUNT_ARCHIVED` | `never` |
 | PATCH | `<base>/accounts/:accountId/transactions/:transactionId.json` | `UpdateTransactionDto` | `200` transaction | `400` (`TRANSFER_DIRECTION_FIXED` on a linked row); `404`; `403`; `422 CATEGORY_NOT_FOUND`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE` (see [Pair-aware errors](#pair-aware-errors)) | `never` |
 | DELETE | `<base>/accounts/:accountId/transactions/:transactionId.json` | — | `204` (hard delete) | `404`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE`, `BILL_PAYMENT_TRANSACTION` | `never` |
@@ -76,6 +76,29 @@ The project's first paginated route; the `pagination` block is the convention fo
 - `page` defaults to `1`; a non-numeric or `< 1` page → `400`. A page past the last answers
   `transactions: []` and `opening: null` with the same metadata. `total_pages` is at least 1, so
   an empty ledger has one page holding the opening row.
+
+### Query parameters
+
+All optional.
+
+| Parameter | Rule |
+|---|---|
+| `page` | Positive integer, default `1` |
+| `date_from` | `YYYY-MM-DD`, first day included |
+| `date_to` | `YYYY-MM-DD`, last day included; may equal `date_from`, not be before it |
+| `q` | Trimmed, at most 255 code points; blank means no text filter |
+
+- `q` is literal text contained in `description`, `notes` or `counterparty` (`%` and `_` are not
+  wildcards). Case follows the column collation: under the MySQL 8 default it is both case- and
+  accent-insensitive.
+- Filters combine with AND.
+- Unknown, repeated and array parameters, a malformed or empty date, a reversed range and a `q`
+  that is too long answer `400`, before any account data is read. A non-member of the
+  organization still gets `404`.
+- Filtering happens before pagination: `total_count` and `total_pages` count only matching rows.
+- `balance` stays the account balance, computed over the whole ledger including hidden rows.
+- `opening` stays account-wide: it is on the last filtered page (page 1 when nothing matches),
+  whatever the filter, and is not counted as a match. `last_reconciled_date` is not filtered.
 
 ## Pair-aware errors
 

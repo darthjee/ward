@@ -11,7 +11,7 @@ import { CategoryService } from '../categories/category.service.js';
 import { buildPagination, LEDGER_PER_PAGE } from '../pagination.js';
 import type { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import type { UpdateTransactionDto } from './dto/update-transaction.dto.js';
-import { LedgerQuery } from './ledger.query.js';
+import { LedgerQuery, type LedgerFilter } from './ledger.query.js';
 import { PaymentGeneratedQuery } from './payment-generated.query.js';
 import { assertMayEdit } from './transaction-edit-rules.js';
 import {
@@ -88,18 +88,27 @@ export class TransactionService {
 
   /**
    * Reads one page of the ledger (50 rows, newest first) with running
-   * balances; the virtual opening row is on the last page only.
+   * balances; the virtual opening row is on the last page only. The filter limits
+   * the rows and the pagination, never the balances or the opening row.
    * @param {OwnerContext} owner - The resolved owner.
    * @param {number} accountId - The account id.
    * @param {number} page - The 1-based page (parsed by `parsePage`).
+   * @param {LedgerFilter} [filter] - The date / text filter (default: none).
    * @returns {Promise<LedgerResponse>} The ledger envelope (empty past the last page).
    * @throws {NotFoundException} The uniform 404 when the account is not owned.
    */
-  async ledger(owner: OwnerContext, accountId: number, page: number): Promise<LedgerResponse> {
+  async ledger(
+    owner: OwnerContext,
+    accountId: number,
+    page: number,
+    filter: LedgerFilter = {},
+  ): Promise<LedgerResponse> {
     const account = await this.#ledgerAccount(owner, accountId);
-    const pagination = buildPagination(page, LEDGER_PER_PAGE, await this.ledgerQuery.count(account.id));
+    const pagination = buildPagination(page, LEDGER_PER_PAGE, await this.ledgerQuery.count(account.id, filter));
     const lastReconciledDate = await this.ledgerQuery.lastReconciledDate(account.id);
-    const rows = page > pagination.total_pages ? [] : await this.ledgerQuery.page(owner, account, page, LEDGER_PER_PAGE);
+    const rows = page > pagination.total_pages
+      ? []
+      : await this.ledgerQuery.page(owner, account, page, LEDGER_PER_PAGE, filter);
     const opening = page === pagination.total_pages ? await this.ledgerQuery.openingEffective(account) : null;
 
     const counterparts = await this.counterpartQuery.counterparts(owner, rows);
