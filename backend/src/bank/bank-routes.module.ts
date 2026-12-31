@@ -24,6 +24,7 @@ import { Transfer } from './entities/transfer.entity.js';
 import { ProviderBillPaymentsController } from './provider-bills/provider-bill-payments.controller.js';
 import { ProviderBillsController } from './provider-bills/provider-bills.controller.js';
 import { ReconciliationsController } from './reconciliations/reconciliations.controller.js';
+import { RemindersController } from './reminders/reminders.controller.js';
 import { SettingsController } from './settings.controller.js';
 import { TransactionsController } from './transactions/transactions.controller.js';
 import { TransferLinksController } from './transfer-links/transfer-links.controller.js';
@@ -75,6 +76,7 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     ReconciliationsController,
     CalendarController,
     CategoriesController,
+    RemindersController,
   ],
   providers: [LazyModuleLoaderService, BankModuleLoader],
 })

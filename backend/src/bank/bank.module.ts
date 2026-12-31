@@ -45,6 +45,7 @@ import { ReconciliationTicksWriter } from './reconciliations/reconciliation-tick
 import { ReconciliationViewer } from './reconciliations/reconciliation-viewer.js';
 import { ReconciliationQuery } from './reconciliations/reconciliation.query.js';
 import { ReconciliationService } from './reconciliations/reconciliation.service.js';
+import { ReminderPreferenceService } from './reminders/reminder-preference.service.js';
 import { LedgerQuery } from './transactions/ledger.query.js';
 import { PaymentGeneratedQuery } from './transactions/payment-generated.query.js';
 import { TransactionService } from './transactions/transaction.service.js';
@@ -69,6 +70,7 @@ export { CategoryService } from './categories/category.service.js';
 export { ProviderBillPaymentService } from './provider-bills/provider-bill-payment.service.js';
 export { ProviderBillService } from './provider-bills/provider-bill.service.js';
 export { ReconciliationService } from './reconciliations/reconciliation.service.js';
+export { ReminderPreferenceService } from './reminders/reminder-preference.service.js';
 export { TransactionService } from './transactions/transaction.service.js';
 export { TransferService } from './transfers/transfer.service.js';
 
@@ -145,6 +147,7 @@ export { TransferService } from './transfers/transfer.service.js';
     ReconciliationService,
     ReconciliationTicksWriter,
     ReconciliationViewer,
+    ReminderPreferenceService,
     TransactionService,
     TransactionWriter,
     TransferCounterpartQuery,
@@ -166,6 +169,7 @@ export { TransferService } from './transfers/transfer.service.js';
     ProviderBillResolver,
     ProviderBillService,
     ReconciliationService,
+    ReminderPreferenceService,
     TransactionService,
     TransferService,
   ],

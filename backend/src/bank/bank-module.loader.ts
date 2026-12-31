@@ -9,6 +9,7 @@ import type { CategoryService } from './categories/category.service.js';
 import type { ProviderBillPaymentService } from './provider-bills/provider-bill-payment.service.js';
 import type { ProviderBillService } from './provider-bills/provider-bill.service.js';
 import type { ReconciliationService } from './reconciliations/reconciliation.service.js';
+import type { ReminderPreferenceService } from './reminders/reminder-preference.service.js';
 import type { TransactionService } from './transactions/transaction.service.js';
 import type { TransferService } from './transfers/transfer.service.js';
 import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
@@ -27,6 +28,7 @@ export interface BankServices {
   providerBillPayments: ProviderBillPaymentService;
   providerBills: ProviderBillService;
   reconciliations: ReconciliationService;
+  reminders: ReminderPreferenceService;
   transactions: TransactionService;
   transfers: TransferService;
 }
@@ -68,6 +70,7 @@ export class BankModuleLoader {
       providerBillPayments: moduleRef.get(bank.ProviderBillPaymentService),
       providerBills: moduleRef.get(bank.ProviderBillService),
       reconciliations: moduleRef.get(bank.ReconciliationService),
+      reminders: moduleRef.get(bank.ReminderPreferenceService),
       transactions: moduleRef.get(bank.TransactionService),
       transfers: moduleRef.get(bank.TransferService),
     };
