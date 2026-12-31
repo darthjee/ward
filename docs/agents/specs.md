@@ -140,6 +140,7 @@ Rules:
 | Feature | Status | Spec |
 |---|---|---|
 | Per-transaction bill link (epic [#140](https://github.com/darthjee/ward/issues/140)) | Ready | [specs/per-transaction-bill-link/](specs/per-transaction-bill-link/README.md) |
+| Bill reminders (epic [#99](https://github.com/darthjee/ward/issues/99)) | Ready | [specs/bill-reminders/](specs/bill-reminders/README.md) |
 
 ## Completed specs
 
