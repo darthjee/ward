@@ -3,6 +3,7 @@ import ReconciliationsClient from './ReconciliationsClient.js';
 import TransfersClient from './TransfersClient.js';
 import TypedAccountsClient from './TypedAccountsClient.js';
 import { ACCOUNT_FIELDS, accountPath, whitelist } from './accountBodies.js';
+import { ledgerFilterParams } from './ledgerFilterParams.js';
 import { contextPath } from '../../utils/context/ownerContext.js';
 
 const TRANSACTION_FIELDS = ['date', 'amount', 'description', 'notes', 'counterparty', 'category_id'];
@@ -127,12 +128,16 @@ const BankClient = {
    * @param {object} context - The owner context.
    * @param {number|string} accountId - The account id.
    * @param {number} [page] - The 1-based page.
+   * @param {{q: string, dateFrom: string, dateTo: string}} [filters] - The ledger filters; blank
+   *   values are left out of the query.
    * @returns {Promise<object|undefined>} The ledger envelope
    *   (`{ transactions, opening, pagination }`).
    */
-  async listTransactions(context, accountId, page = 1) {
+  async listTransactions(context, accountId, page = 1, filters) {
+    const query = new URLSearchParams({ page: String(page), ...ledgerFilterParams(filters) });
+
     return ApiClient.getJson(
-      contextPath(context, `/bank/accounts/${accountId}/transactions.json?page=${page}`),
+      contextPath(context, `/bank/accounts/${accountId}/transactions.json?${query}`),
     );
   },
 

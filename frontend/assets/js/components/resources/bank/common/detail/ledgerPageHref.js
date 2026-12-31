@@ -1,3 +1,4 @@
+import { ledgerFilterParams } from '../../../../../client/bank/ledgerFilterParams.js';
 import { contextHash } from '../../../../../utils/context/ownerContext.js';
 import { withHashQuery } from '../../../../../utils/routing/hashQuery.js';
 
@@ -10,8 +11,12 @@ import { withHashQuery } from '../../../../../utils/routing/hashQuery.js';
  * @param {string} base - The section base path, e.g. `'/bank/accounts'`.
  * @param {number|string} accountId - The account id.
  * @param {number} page - The page.
- * @returns {string} The detail hash, with `?page=N`.
+ * @param {{q: string, dateFrom: string, dateTo: string}} [filters] - The ledger filters to keep;
+ *   omit them for links to another account.
+ * @returns {string} The detail hash, with `?page=N` and the non-blank filters.
  */
-export function ledgerPageHref(context, base, accountId, page) {
-  return withHashQuery(contextHash(context, `${base}/${accountId}`), { page });
+export function ledgerPageHref(context, base, accountId, page, filters) {
+  const params = { page, ...ledgerFilterParams(filters) };
+
+  return withHashQuery(contextHash(context, `${base}/${accountId}`), params);
 }
