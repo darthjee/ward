@@ -137,7 +137,9 @@ Rules:
 
 ## Active specs
 
-none
+| Feature | Status | Spec |
+|---|---|---|
+| Per-transaction bill link (epic [#140](https://github.com/darthjee/ward/issues/140)) | Ready | [specs/per-transaction-bill-link/](specs/per-transaction-bill-link/README.md) |
 
 ## Completed specs
 
