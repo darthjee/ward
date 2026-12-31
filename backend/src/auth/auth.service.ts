@@ -1,14 +1,15 @@
-import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
-import { IsNull, Not, Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { compareOrDummy } from './dummy-digest.js';
 import { RefreshToken, RevokedReason } from './entities/refresh-token.entity.js';
 import { User, UserStatus } from './entities/user.entity.js';
 import { UserRegisteredEvent } from './events/user-registered.event.js';
+import { assertAvailable, assertFieldAvailable } from './field-availability.js';
 import { RecoverDto } from './password-recovery/dto/recover.dto.js';
 import { ResetPasswordDto } from './password-recovery/dto/reset-password.dto.js';
 import { PasswordResetService } from './password-recovery/password-reset.service.js';
@@ -17,9 +18,6 @@ import { UserApprovalConfig } from './user-approval.config.js';
 import { ErrorCodes } from '../core/http/error-codes.js';
 
 export type { AuthResult };
-
-// Specific error code attached to the `409` thrown when a field's value is taken.
-const TAKEN_CODES = { username: ErrorCodes.USERNAME_TAKEN, email: ErrorCodes.EMAIL_TAKEN } as const;
 
 // Message of the `403 USER_DENIED` answered to a denied user's login with the correct password.
 export const USER_DENIED_MESSAGE = 'This account has been denied access';
@@ -80,7 +78,7 @@ export class AuthService {
    * @throws {ConflictException} When the username/email are already taken (`USERNAME_TAKEN`/`EMAIL_TAKEN`).
    */
   async register(dto: RegisterDto): Promise<AuthResult> {
-    await this.#assertAvailable(dto.username, dto.email);
+    await assertAvailable(this.userRepository, dto.username, dto.email);
 
     const passwordDigest = await bcrypt.hash(dto.password, 10);
     const user = await this.userRepository.save(
@@ -201,10 +199,26 @@ export class AuthService {
   }
 
   /**
+   * The address a personal notification may be sent to, read at send time.
+   * @param {number} userId - The user.
+   * @returns {Promise<{ email: string } | null>} The current email, or `null`
+   *   for a missing user, a user that is not approved, or an empty email.
+   */
+  async findReminderRecipient(userId: number): Promise<{ email: string } | null> {
+    const user = await this.userRepository.findOneBy({ id: userId });
+
+    if (!user || user.status !== UserStatus.APPROVED || !user.email) {
+      return null;
+    }
+
+    return { email: user.email };
+  }
+
+  /**
    * Checks that a username/email are available for a user to claim,
    * excluding that user's own row (so "changing" a field to its current
    * value never false-positives). Used by `AccountService`; kept separate
-   * from `#assertAvailable` for its distinct error messages.
+   * from `assertAvailable` for its distinct error messages.
    * @param {number} excludeUserId - Id of the user updating their account, excluded from the lookup.
    * @param {string} [username] - Candidate username, when being changed.
    * @param {string} [email] - Candidate email, when being changed.
@@ -218,39 +232,11 @@ export class AuthService {
     email?: string,
   ): Promise<void> {
     if (username) {
-      await this.#assertFieldAvailable('username', username, excludeUserId, 'Username already in use');
+      await assertFieldAvailable(this.userRepository, { field: 'username', value: username, excludeUserId }, 'Username already in use');
     }
 
     if (email) {
-      await this.#assertFieldAvailable('email', email, excludeUserId, 'Email already in use');
-    }
-  }
-
-  async #assertAvailable(username: string, email: string): Promise<void> {
-    const existing = await this.userRepository.findOne({
-      where: [{ username }, { email }],
-    });
-
-    if (!existing) {
-      return;
-    }
-
-    const field = existing.username === username ? 'username' : 'email';
-    throw new ConflictException({ code: TAKEN_CODES[field], message: `${field} is not available` });
-  }
-
-  async #assertFieldAvailable(
-    field: 'username' | 'email',
-    value: string,
-    excludeUserId: number,
-    message: string,
-  ): Promise<void> {
-    const existing = await this.userRepository.findOne({
-      where: { [field]: value, id: Not(excludeUserId) },
-    });
-
-    if (existing) {
-      throw new ConflictException({ code: TAKEN_CODES[field], message });
+      await assertFieldAvailable(this.userRepository, { field: 'email', value: email, excludeUserId }, 'Email already in use');
     }
   }
 

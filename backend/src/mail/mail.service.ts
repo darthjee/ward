@@ -31,6 +31,8 @@ export interface SendEmailTemplateParams {
   variables: Record<string, string>;
   from?: string;
   method?: string;
+  /** Leaves `to` and the transport's failure reason out of every log line. */
+  redactRecipient?: boolean;
 }
 
 /**
@@ -152,7 +154,7 @@ export class MailService implements OnApplicationBootstrap {
    * missing variable rejects the promise only in that case. The
    * header-injection guard applies to the rendered subject.
    * @param {SendEmailTemplateParams} params - Recipient, template name,
-   *   `variables`, optional `from`/`method`.
+   *   `variables`, optional `from`/`method`/`redactRecipient`.
    * @returns {Promise<SendEmailResult>} `{ status: 'skipped', method }`
    *   when disabled, otherwise `{ status: 'sent', method, messageId }`.
    * @throws {Error} When `method` is not a registered `EmailMethod`, the
@@ -161,7 +163,11 @@ export class MailService implements OnApplicationBootstrap {
    *   rejected, or the method throws.
    */
   async sendEmailTemplate(params: SendEmailTemplateParams): Promise<SendEmailResult> {
-    const plan = this.#resolveSendPlan(params.method, { to: params.to, template: params.template });
+    const redact = params.redactRecipient === true;
+    const plan = this.#resolveSendPlan(params.method, {
+      ...this.#addressee(params.to, redact),
+      template: params.template,
+    });
 
     if ('skipped' in plan) {
       return plan.skipped;
@@ -176,6 +182,7 @@ export class MailService implements OnApplicationBootstrap {
     return this.#send(
       { to: params.to, subject, body: text, html, from: params.from, method: params.method },
       plan.method,
+      redact,
     );
   }
 
@@ -201,12 +208,12 @@ export class MailService implements OnApplicationBootstrap {
     return { status: 'skipped', method };
   }
 
-  async #send(params: SendEmailParams, method: string): Promise<SendEmailResult> {
+  async #send(params: SendEmailParams, method: string, redact = false): Promise<SendEmailResult> {
     const from = params.from ?? this.config.from;
 
     this.logger.debug('email enabled; sending', {
       context: 'MailService',
-      to: params.to,
+      ...this.#addressee(params.to, redact),
       subject: params.subject,
       method,
     });
@@ -219,10 +226,11 @@ export class MailService implements OnApplicationBootstrap {
       const reason = err instanceof Error ? err.message : String(err);
       this.logger.error('mail send failed', {
         context: 'MailService',
-        to: params.to,
+        ...this.#addressee(params.to, redact),
         subject: params.subject,
         method,
-        reason,
+        // A transport's reason may name the rejected address.
+        ...(redact ? {} : { reason }),
       });
       throw err;
     }
@@ -240,6 +248,11 @@ export class MailService implements OnApplicationBootstrap {
     });
 
     return { status: 'sent', method, messageId };
+  }
+
+  // The recipient's log attribute, left out when redacted.
+  #addressee(to: string, redact: boolean): Record<string, string> {
+    return redact ? {} : { to };
   }
 
   // Resolves `method` against the registry, throwing when it is unknown.
