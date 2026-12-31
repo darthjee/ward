@@ -51,6 +51,17 @@ describe('BankMenu', () => {
     expect(org.containsInOrder('href="#/orgs/5/bank/debts"', 'Debts')).toBeTrue();
   });
 
+  it('links Credit cards after Debts under Personal and under the active organization', () => {
+    const personal = renderedOutput(withValue({ loggedIn: true }));
+    const org = renderedOutput(withValue(
+      { loggedIn: true },
+      { context: { kind: 'organization', orgId: 5 }, orgs: [{ id: 5, name: 'Acme' }] },
+    ));
+
+    expect(personal.containsInOrder('href="#/bank/debts"', 'href="#/bank/credit-cards"', 'Credit cards')).toBeTrue();
+    expect(org.containsInOrder('href="#/orgs/5/bank/credit-cards"', 'Credit cards')).toBeTrue();
+  });
+
   it('links Investments under Personal and under the active organization', () => {
     const personal = renderedOutput(withValue({ loggedIn: true }));
     const org = renderedOutput(withValue(

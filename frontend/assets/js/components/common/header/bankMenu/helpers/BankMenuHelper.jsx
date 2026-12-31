@@ -3,13 +3,14 @@ import { contextHash } from '../../../../../utils/context/ownerContext.js';
 
 /**
  * The Bank menu entries, as ordered `[label, context-relative path]` pairs. Each bank submenu
- * (Debts, Investments, Providers, Calendar, Categories) appends its own entry here.
+ * (Debts, Credit cards, Investments, Providers, Calendar, Categories) appends its own entry here.
  *
  * @type {Array<Array<string>>}
  */
 export const BANK_MENU_ENTRIES = [
   ['Accounts', '/bank/accounts'],
   ['Debts', '/bank/debts'],
+  ['Credit cards', '/bank/credit-cards'],
   ['Investments', '/bank/investments'],
   ['Providers', '/bank/providers'],
   ['Calendar', '/bank/calendar'],

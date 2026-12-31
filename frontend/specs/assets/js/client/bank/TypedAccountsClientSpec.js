@@ -14,6 +14,7 @@ describe('TypedAccountsClient', () => {
     ['createDebt', 'debt', 'debt'],
     ['createInvestment', 'investment', 'investment'],
     ['createProviderExpense', 'provider_expense', 'provider_expense'],
+    ['createCreditCard', 'credit_card', 'credit_card'],
   ].forEach(([method, type, key]) => {
     it(`${method} posts type ${type}`, async () => {
       await TypedAccountsClient[method](CONTEXT, { name: 'A', [key]: {} });
@@ -22,7 +23,7 @@ describe('TypedAccountsClient', () => {
     });
   });
 
-  ['updateDebt', 'updateInvestment', 'updateProviderExpense'].forEach((method) => {
+  ['updateDebt', 'updateInvestment', 'updateProviderExpense', 'updateCreditCard'].forEach((method) => {
     it(`${method} patches without a type`, async () => {
       await TypedAccountsClient[method](CONTEXT, 4, { name: 'A', type: 'regular' });
 
@@ -71,7 +72,27 @@ describe('TypedAccountsClient', () => {
     });
   });
 
+  const CYCLE = {
+    closing_day: 3, due_day: 10, bills_from: '2026-01-01', show_in_calendar: false, paying_account_id: 9,
+  };
+
+  it('createCreditCard whitelists the nested credit_card object', async () => {
+    await TypedAccountsClient.createCreditCard(CONTEXT, { name: 'A', credit_card: { ...CYCLE, paying_account: { id: 9 } } });
+
+    expect(ApiClient.postJson.calls.mostRecent().args[1].credit_card).toEqual(CYCLE);
+  });
+
+  it('updateCreditCard keeps null cycle fields (they clear)', async () => {
+    const cleared = { closing_day: null, due_day: null, bills_from: null, paying_account_id: null };
+
+    await TypedAccountsClient.updateCreditCard(CONTEXT, 4, { credit_card: cleared });
+
+    expect(ApiClient.patchJson).toHaveBeenCalledWith('/bank/accounts/4.json', { credit_card: cleared });
+  });
+
   it('is exposed through BankClient', () => {
+    expect(BankClient.createCreditCard).toBe(TypedAccountsClient.createCreditCard);
+    expect(BankClient.updateCreditCard).toBe(TypedAccountsClient.updateCreditCard);
     expect(BankClient.createProviderExpense).toBe(TypedAccountsClient.createProviderExpense);
     expect(BankClient.updateDebt).toBe(TypedAccountsClient.updateDebt);
   });

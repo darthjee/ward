@@ -92,6 +92,26 @@ describe('CalendarEntry', () => {
     });
   });
 
+  describe('credit card statement', () => {
+    const card = (overrides = {}) => occ({
+      kind: 'credit_card', source_account: { id: 4, name: 'Visa', type: 'credit_card' }, source_bill: null, ...overrides,
+    });
+
+    it('shows the card name, amount, date and status, linking to the card', () => {
+      const out = render(card());
+
+      expect(out.containsInOrder('href="#/bank/credit-cards/4"', '>Visa</a>', 'calendar-entry-amount', '2026', 'open')).toBeTrue();
+      expect(render(card(), ORG).containsAttribute('href', '#/orgs/5/bank/credit-cards/4')).toBeTrue();
+    });
+
+    it('tolerates a null amount on a paid period', () => {
+      const out = render(card({ status: 'paid', expected_amount: null }));
+
+      expect(out.contains('calendar-entry-amount')).toBeFalse();
+      expect(out.containsElement('button', 'Undo')).toBeTrue();
+    });
+  });
+
   describe('status', () => {
     it('highlights overdue', () => {
       expect(render(occ({ status: 'overdue' })).contains('text-danger')).toBeTrue();

@@ -7,14 +7,15 @@ import { hashQuery } from '../../../../../../utils/routing/hashQuery.js';
 import { currentHash } from '../../currentHash.js';
 
 /**
- * State of an accounts list page (Accounts, Debts, Investments or Providers): the accounts of
+ * State of an accounts list page (Accounts, Debts, Investments, Providers or Credit
+ * cards): the accounts of
  * one type, with the *Show archived* filter read from the hash query (`?archived=true`).
  *
  * @description The page is remounted on a context change (see AppHelper), so the first context
  * is kept to avoid reloading on every hash change (each route resolution builds a new context
  * object).
- * @param {string} type - The account type listed (`'regular'`, `'debt'`, `'investment'` or
- *   `'provider_expense'`).
+ * @param {string} type - The account type listed (`'regular'`, `'debt'`, `'investment'`,
+ *   `'provider_expense'` or `'credit_card'`).
  * @returns {{context: object, accounts: (Array<object>|null), error: (object|null),
  *   archived: boolean, notFound: boolean, canManageAccounts: boolean,
  *   handlers: {onRetry: Function, onDismiss: Function}}} The list state (including whether the

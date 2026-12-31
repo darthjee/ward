@@ -9,7 +9,8 @@ import { initialPayFields, validatePayFields } from '../payFields.js';
  * Controller of the Calendar's Pay / Skip / Undo actions, shared by the list and month views.
  *
  * @description An entry of a provider bill (`source_bill`, recurring or one-off) goes through
- * the per-bill routes with the nominal date in the path; a debt through the account routes; a
+ * the per-bill routes with the nominal date in the path; a debt or a credit-card statement
+ * (`credit_card`) through the account routes; a
  * legacy one-off entry (`bill` without `source_bill`) through the bill routes. After a success,
  * or a `409` / `404` (the entry changed elsewhere), the dialog closes and `onChanged` reloads
  * the view. A network / 5xx failure closes the dialog and shows the alert with Retry; a

@@ -10,6 +10,7 @@ describe('canTransfer', () => {
   [
     ['an archived account', { type: 'regular', archived_at: '2026-01-01' }, true],
     ['a provider expense', { type: 'provider_expense' }, true],
+    ['a credit card', { type: 'credit_card' }, true],
     ['a caller who cannot write', { type: 'regular' }, false],
   ].forEach(([label, account, canWrite]) => {
     it(`refuses ${label}`, () => {

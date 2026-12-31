@@ -23,7 +23,7 @@ Code: `frontend/assets/js/components/resources/bank/` and
   `#/orgs/:orgId/bank` (organization). Links and API calls are built from the active context,
   so every page works in both; with zero organizations the whole module works in Personal.
 - **Switching context** from a bank page lands on the **same section's list** in the new
-  context (Accounts, Debts, Investments, Providers, Calendar or Categories), never on the same
+  context (Accounts, Debts, Investments, Credit cards, Providers, Calendar or Categories), never on the same
   record id, which would 404. The one-off bill pages (`<ui>/bills/...`) have no list of their own and land on
   Providers.
 - **Wrong-type deep links** redirect to the account's own section (a debt opened under
@@ -50,7 +50,8 @@ values and the accountant CSV do not change. See the Display locale section of
 
 ## Bank menu
 
-The header's **Bank** dropdown has **Accounts**, **Debts**, **Investments**, **Providers**,
+The header's **Bank** dropdown has **Accounts**, **Debts**, **Investments**, **Credit cards**,
+**Providers**,
 **Calendar** (see [Calendar](ui/calendar.md)) and [**Categories**](#categories), in that order.
 
 ## Shared pages
@@ -118,6 +119,27 @@ account number, currency, balance.
   on an archived investment.
 - Create / Edit: "Bank" is **Institution**, the opening date **Start date**; **no
   opening-balance field** (always 0). The yield period appears once a rate is entered.
+
+## Credit cards
+
+`<ui>/credit-cards`, `<ui>/credit-cards/new`, `<ui>/credit-cards/:accountId` and
+`<ui>/credit-cards/:accountId/edit`: `credit_card` accounts
+([model](credit-card.md)). Code: `components/resources/bank/credit_cards/`.
+
+- List columns: name, issuer, card reference (masked), currency, current balance. No total row.
+- Detail: a card info block with the cycle (closing day, due day, bills from), Calendar
+  visibility and default paying account; the shared ledger with its usual sign (purchases
+  negative, payments and refunds positive) and no shortcuts; then the card statements'
+  [Bill history](ui/providers-and-bills.md#schedule-fields-and-bill-history). No Transfer button
+  and no **Link as transfer**, since transfers do not accept cards.
+- Create / Edit: "Bank" is **Issuer**; a single optional **Card reference** (at most 64
+  characters) replaces branch and account number, with a hint not to type the full number. There
+  is **no opening-balance field** (always `"0"`) and no full card number or CVV field.
+- Statement cycle: **Closing day** and **Due day** (1–31, set together; clearing both disables
+  statements), **Bills from**, **Show in Calendar** and **Default paying account** (optional; a
+  `regular` account of the same currency, cleared when the currency changes). The help text says
+  days 29–31 clamp to the month's end, that an empty Bills from produces no statements and that
+  nothing is paid automatically.
 
 ## Transaction category
 

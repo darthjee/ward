@@ -42,6 +42,16 @@ describe('useScheduleForm', () => {
     expect(page.setFields).toHaveBeenCalled();
   });
 
+  it('swaps the currency handler when asked to clear a mismatched paying account', () => {
+    const { page, result } = run({ clearMismatched: true });
+
+    expect(result.handlers.onCurrencyChange).not.toBe(noop);
+
+    result.handlers.onCurrencyChange('USD');
+
+    expect(page.setFields).toHaveBeenCalled();
+  });
+
   it('swaps the currency handler on a create page', () => {
     const { page, result } = run({ create: true });
 

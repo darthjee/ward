@@ -57,6 +57,12 @@ describe('CalendarActions', () => {
     expect(dialog.props.showChargeWarning).toBeTrue();
   });
 
+  it('omits the warning for a credit card statement', () => {
+    const card = { ...OCC, kind: 'credit_card', source_account: { id: 4, name: 'Visa', type: 'credit_card' } };
+
+    expect(build({ dialog: { type: 'undo', occurrence: card } }).dialog.props.showChargeWarning).toBeFalse();
+  });
+
   it('omits the warning for a debt', () => {
     const debt = { ...OCC, kind: 'debt', source_account: { id: 1, name: 'L', type: 'debt' } };
 

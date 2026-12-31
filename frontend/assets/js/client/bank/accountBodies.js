@@ -23,12 +23,13 @@ export function whitelist(attrs, fields) {
 }
 
 /**
- * Build a typed account body (debt, investment, provider expense): the whitelisted common fields plus, when
- * given, the nested `key` object whitelisted to `fields` (`null` kept to clear, `undefined`
+ * Build a typed account body (debt, investment, provider expense, credit card): the whitelisted
+ * common fields plus, when given, the nested `key` object whitelisted to `fields` (`null` kept to clear, `undefined`
  * dropped).
  *
  * @param {object} attrs - The caller's attributes (common fields and an optional `key` object).
- * @param {string} key - The nested object's key (`debt`, `investment`, `provider_expense`).
+ * @param {string} key - The nested object's key (`debt`, `investment`, `provider_expense`,
+ *   `credit_card`).
  * @param {Array<string>} fields - The nested object's allowed keys.
  * @returns {object} The body, never carrying `type`.
  */

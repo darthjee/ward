@@ -27,7 +27,8 @@ const ROW_CLASSES = new Map([
  *
  * @param {object} occ - The occurrence.
  * @returns {string} "Bill / Provider" for a provider-bill occurrence (`source_bill`), the bill
- *   description for a legacy bill, otherwise the source account name.
+ *   description for a legacy bill, otherwise the source account name (a debt, or a
+ *   `credit_card` statement).
  */
 function entryName(occ) {
   if (occ.source_bill) {

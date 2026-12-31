@@ -29,6 +29,7 @@ describe('TransferRowActionsHelper', () => {
       ['a reader', ROW, { canWrite: false }],
       ['a linked row', linkedRow(), {}],
       ['a bill payment', { ...ROW, payment_generated: true }, {}],
+      ['a row of an account that cannot be linked (credit card)', ROW, { noLink: true }],
     ].forEach(([label, row, state]) => {
       it(`is hidden for ${label}`, () => {
         expect(TransferRowActionsHelper.renderLink(row, { ...WRITER, ...state }, handlers)).toBeNull();

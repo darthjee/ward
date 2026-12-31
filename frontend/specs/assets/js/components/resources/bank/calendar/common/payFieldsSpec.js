@@ -35,6 +35,22 @@ describe('payFields', () => {
     });
   });
 
+  describe('credit card statement', () => {
+    const card = { ...OCC, kind: 'credit_card' };
+
+    it('prefills the expected amount, today and the default paying account', () => {
+      expect(initialPayFields(card, OPTIONS, '2026-11-14')).toEqual(jasmine.objectContaining({
+        amount: '10.00', paid_on: '2026-11-14', paying_account_id: '4',
+      }));
+    });
+
+    it('leaves the paying account and a null amount empty', () => {
+      const fields = initialPayFields({ ...card, expected_amount: null, default_paying_account: null }, OPTIONS, '2026-11-14');
+
+      expect(fields).toEqual(jasmine.objectContaining({ amount: '', paying_account_id: '' }));
+    });
+  });
+
   describe('validatePayFields', () => {
     const valid = {
       amount: '10,50', paid_on: '2026-11-14', paying_account_id: '4', record_charge: true,

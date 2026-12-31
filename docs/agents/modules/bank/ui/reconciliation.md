@@ -4,8 +4,8 @@ Part of [Bank — UI](../ui.md). Reconciling an account against a statement on t
 
 ## Reconciliation
 
-Statement reconciliation lives on the shared `bank/common` account detail page, so all four
-account types get it with no per-type copy (code under `bank/common/reconciliation/` and
+Statement reconciliation lives on the shared `bank/common` account detail page, so every
+account type gets it with no per-type copy (code under `bank/common/reconciliation/` and
 `bank/common/detail/`; client `ReconciliationsClient.js`, spread into `BankClient`). The model and
 rules are in [Reconciliation](../reconciliation.md); the routes in
 [Routes — Bank](../../../backend/routes/bank/reconciliations.md).
@@ -47,6 +47,8 @@ Rendered on the account detail page:
 - the inline transaction form stays usable, so a new transaction can be added and then ticked.
 
 ### Statements history
+
+Credit cards use the ledger's sign as is: only debts negate the balances.
 
 A section rendered for every type from the shared account detail, modelled on
 [Bill history](providers-and-bills.md#schedule-fields-and-bill-history): statement date, balance, `reconciled_at` and

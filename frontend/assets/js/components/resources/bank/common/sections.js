@@ -10,12 +10,16 @@ export const INVESTMENTS_BASE = '/bank/investments';
 /** Section base of the Providers submenu (provider-expense accounts). */
 export const PROVIDERS_BASE = '/bank/providers';
 
+/** Section base of the Credit cards submenu (credit-card accounts). */
+export const CREDIT_CARDS_BASE = '/bank/credit-cards';
+
 /** Section base of each account type that has a frontend submenu. */
 export const SECTION_BY_TYPE = new Map([
   ['regular', ACCOUNTS_BASE],
   ['debt', DEBTS_BASE],
   ['investment', INVESTMENTS_BASE],
   ['provider_expense', PROVIDERS_BASE],
+  ['credit_card', CREDIT_CARDS_BASE],
 ]);
 
 /** Account type shown by each section base. */
