@@ -12,6 +12,8 @@ import TransferForm from '../../transfers/TransferForm.jsx';
 import { canTransfer } from '../../transfers/canTransfer.js';
 import LinkTransferModal from '../../transfers/LinkTransferModal.jsx';
 import DetailConfirmHelper from './DetailConfirmHelper.jsx';
+import LedgerFilterBar from '../LedgerFilterBar.jsx';
+import { hasActiveFilters } from '../../pageQuery.js';
 
 /**
  * Render a section slot, or nothing when the section has none.
@@ -71,6 +73,25 @@ function onHistoryUndone(handlers) {
 }
 
 /**
+ * Render the ledger filter bar, keyed so its pending work never crosses contexts or accounts.
+ *
+ * @param {object} state - Page state.
+ * @param {object} handlers - Page handlers.
+ * @returns {React.ReactElement} The bar.
+ */
+function renderFilterBar(state, handlers) {
+  const { context, accountId, filters } = state;
+
+  return (
+    <LedgerFilterBar
+      key={`${context.kind}-${context.orgId ?? ''}-${accountId}`}
+      filters={filters}
+      onChange={handlers.onFiltersChange}
+    />
+  );
+}
+
+/**
  * Render the loaded page: header, alert, the section's shortcuts, ledger form, table,
  * pagination and the section's block after the ledger.
  *
@@ -82,13 +103,16 @@ function onHistoryUndone(handlers) {
 function renderLoaded(state, handlers, options) {
   const { account, ledger } = state.data;
   const readOnly = Boolean(account.archived_at);
-  const hrefFor = (page) => ledgerPageHref(state.context, options.base, state.accountId, page);
+  const hrefFor = (page) => ledgerPageHref(
+    state.context, options.base, state.accountId, page, state.filters,
+  );
 
   return (
     <>
       {options.renderHeader({
         account,
-        hasTransactions: ledger.pagination.total_count > 0,
+        // The count is of matching rows: a filtered account may have transactions out of view.
+        hasTransactions: hasActiveFilters(state.filters) || ledger.pagination.total_count > 0,
         actionPending: state.actionPending,
         context: state.context,
         canManageAccounts: state.canManageAccounts,
@@ -100,6 +124,7 @@ function renderLoaded(state, handlers, options) {
         account, today: localToday(), rows: ledger.transactions, reconcile: state.reconcile,
       }, handlers.reconcile)}
       <BankErrorAlert error={state.error} onRetry={handlers.onRetry} onDismiss={handlers.onDismiss} />
+      {renderFilterBar(state, handlers)}
       <h2 className="h4 mt-4">Ledger</h2>
       {renderSlot(options.renderShortcuts, account, handlers, state)}
       {canTransfer(account, state) && <TransferForm context={state.context} account={account} reload={handlers.onRetryLoad} />}
@@ -146,7 +171,8 @@ function renderLoaded(state, handlers, options) {
 }
 
 /**
- * Render the body: the loaded page, or a loading notice.
+ * Render the body: the loaded page, or a loading notice. A first load refused as invalid (e.g. a
+ * bookmarked reversed date range) keeps the filter bar, so the values can be corrected.
  *
  * @param {object} state - Page state.
  * @param {object} handlers - Page handlers.
@@ -158,7 +184,11 @@ function renderBody(state, handlers, options) {
     return renderLoaded(state, handlers, options);
   }
 
-  return state.loadError ? null : <p className="text-muted">Loading…</p>;
+  if (!state.loadError) {
+    return <p className="text-muted">Loading…</p>;
+  }
+
+  return state.loadError.kind === 'validation' ? renderFilterBar(state, handlers) : null;
 }
 
 /**
@@ -168,11 +198,12 @@ function renderBody(state, handlers, options) {
 const AccountDetailHelper = {
   /**
    * Render an account detail page with its ledger: the back link to the section list, the
-   * section's header, the alert, the optional shortcuts and the Transfer row (see
-   * `canTransfer`) above the inline form, the ledger table, the pagination, the confirmation
+   * section's header, the alert, the ledger filter bar, the optional shortcuts and
+   * the Transfer row (see `canTransfer`) above the inline form, the ledger table, the pagination, the confirmation
    * (see `DetailConfirmHelper`) and the **Link as transfer** picker of `linkRow`.
    *
    * @param {{context: object, accountId: (number|string), page: number,
+   *   filters: ({q: string, dateFrom: string, dateTo: string}|undefined),
    *   data: ({account: object, ledger: object}|null), loadError: (object|null),
    *   error: (object|null), form: object, actionPending: (string|null),
    *   confirmation: (object|null), linkRow: (object|null),
