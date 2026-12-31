@@ -13,8 +13,8 @@ const TRANSACTION_FIELDS = ['date', 'amount', 'description', 'notes', 'counterpa
  * contexts.
  *
  * @description The typed account calls (`createDebt`, `updateDebt`, `createInvestment`,
- * `updateInvestment`, `createProviderExpense`, `updateProviderExpense`) come from
- * {@link TypedAccountsClient}; the reconciliation calls (`listReconciliations`,
+ * `updateInvestment`, `createProviderExpense`, `updateProviderExpense`, `createCreditCard`,
+ * `updateCreditCard`) come from {@link TypedAccountsClient}; the reconciliation calls (`listReconciliations`,
  * `startReconciliation`, ...) from {@link ReconciliationsClient}; `createTransfer` from
  * {@link TransfersClient}. Every method takes the owner context first and builds its path through
  * `contextPath` (`/bank/...` for Personal, `/orgs/:orgId/bank/...` for an organization). Every
@@ -31,8 +31,8 @@ const BankClient = {
    *
    * @param {object} context - The owner context.
    * @param {{archived: boolean, type: string}} [options] - `archived: true` includes archived
-   *   accounts; `type` is the account type (`'regular'`, `'debt'`, `'investment'` or
-   *   `'provider_expense'`).
+   *   accounts; `type` is the account type (`'regular'`, `'debt'`, `'investment'`,
+   *   `'provider_expense'` or `'credit_card'`).
    * @returns {Promise<Array<object>|undefined>} The accounts, sorted by name.
    */
   async listAccounts(context, { archived = false, type = 'regular' } = {}) {
@@ -50,6 +50,17 @@ const BankClient = {
    */
   async listDebts(context, { archived = false } = {}) {
     return BankClient.listAccounts(context, { archived, type: 'debt' });
+  },
+
+  /**
+   * List the credit-card accounts (each row carries its `credit_card` object).
+   *
+   * @param {object} context - The owner context.
+   * @param {{archived: boolean}} [options] - `archived: true` includes archived cards.
+   * @returns {Promise<Array<object>|undefined>} The cards, sorted by name.
+   */
+  async listCreditCards(context, { archived = false } = {}) {
+    return BankClient.listAccounts(context, { archived, type: 'credit_card' });
   },
 
   /**
