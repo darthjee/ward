@@ -11,6 +11,7 @@ import { CategoriesController } from './categories/categories.controller.js';
 import { Account } from './entities/account.entity.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
 import { Category } from './entities/category.entity.js';
+import { CreditCardDetails } from './entities/credit-card-details.entity.js';
 import { DebtDetails } from './entities/debt-details.entity.js';
 import { InvestmentDetails } from './entities/investment-details.entity.js';
 import { ProviderBill } from './entities/provider-bill.entity.js';
@@ -50,6 +51,7 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     DebtDetails,
     InvestmentDetails,
     ProviderExpenseDetails,
+    CreditCardDetails,
     Reconciliation,
     Transfer,
     Transaction,

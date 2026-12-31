@@ -54,6 +54,7 @@ describe('migrations round trip (MySQL)', () => {
       'bank_accounts',
       'bank_bill_payments',
       'bank_categories',
+      'bank_credit_card_details',
       'bank_debt_details',
       'bank_investment_details',
       'bank_provider_bills',

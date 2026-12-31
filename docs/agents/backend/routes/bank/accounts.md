@@ -21,7 +21,8 @@
   `opening_date`); on the list it comes from one grouped query.
 - Each account type adds its nested object under its type name; `regular` has none, `debt`
   carries a `debt` object (see [Debt object](#debt-object)), `investment` carries an
-  `investment` object (see [Investment object](#investment-object)), and `provider_expense`
+  `investment` object (see [Investment object](#investment-object)), `credit_card` carries a
+  `credit_card` object (see [Credit-card object](#credit-card-object)), and `provider_expense`
   carries a `provider_expense` object (see [Provider-expense object](#provider-expense-object)). Sending another type's nested object (e.g.
   `debt` on a regular account) → `400`.
 - The **detail** response (not the list) also carries `last_reconciliation`
@@ -33,8 +34,8 @@
 
 | Method | Route | Body | Success | Errors | Cache class |
 |---|---|---|---|---|---|
-| GET | `<base>/accounts.json?type=regular&archived=false` | — | `200` list of accounts of that `type` (`regular` default, `debt`, `investment`, `provider_expense`), sorted by name; `archived=true` also lists archived ones (with `archived_at` set); `provider_expense` rows also carry `bills_summary` (see [Provider-expense object](#provider-expense-object)) | `400` type without a handler, invalid `archived` | `user-scoped` |
-| POST | `<base>/accounts.json` | `CreateAccountDto` | `201` account | `400` validation / type without a handler / wrong nested object / non-zero `opening_balance` on an investment; `409 ACCOUNT_NAME_TAKEN` | `never` |
+| GET | `<base>/accounts.json?type=regular&archived=false` | — | `200` list of accounts of that `type` (`regular` default, `debt`, `investment`, `credit_card`, `provider_expense`), sorted by name; `archived=true` also lists archived ones (with `archived_at` set); `provider_expense` rows also carry `bills_summary` (see [Provider-expense object](#provider-expense-object)) | `400` type without a handler, invalid `archived` | `user-scoped` |
+| POST | `<base>/accounts.json` | `CreateAccountDto` | `201` account | `400` validation / type without a handler / wrong nested object / non-zero `opening_balance` on an investment or credit card; `409 ACCOUNT_NAME_TAKEN` | `never` |
 | GET | `<base>/accounts/:accountId.json` | — | `200` account (full number) | `404` | `user-scoped` |
 | PATCH | `<base>/accounts/:accountId.json` | `UpdateAccountDto` | `200` account | `400`; `404`; `409 ACCOUNT_ARCHIVED` (anything but `name` on an archived account), `CURRENCY_LOCKED` (currency change once the account has transactions or any statement), `ACCOUNT_RECONCILED` (`opening_date` / `opening_balance` change once any statement exists), `ACCOUNT_NAME_TAKEN` | `never` |
 | DELETE | `<base>/accounts/:accountId.json` | — | `204` | `404`; `409 ACCOUNT_HAS_TRANSACTIONS` (message points to archive; also on the FK race) | `never` |
@@ -45,15 +46,16 @@
 
 | Field | Rule |
 |---|---|
-| `type` | Optional, default `regular`; `regular`, `debt`, `investment` and `provider_expense` have handlers; any other type → `400` |
+| `type` | Optional, default `regular`; `regular`, `debt`, `investment`, `credit_card` and `provider_expense` have handlers; any other type → `400` |
 | `debt` | Optional, only with `type: debt` (see [Debt object](#debt-object)) |
 | `investment` | Optional, only with `type: investment` (see [Investment object](#investment-object)) |
+| `credit_card` | Optional, only with `type: credit_card` (see [Credit-card object](#credit-card-object)) |
 | `provider_expense` | Optional, only with `type: provider_expense` (see [Provider-expense object](#provider-expense-object)) |
 | `name` | Required; trimmed, non-blank, at most 255 characters; unique per owner among active accounts, case-insensitively (accent-sensitive) |
 | `bank_name`, `branch`, `account_number` | Optional, at most 64 characters; trimmed, blank → `null` |
 | `currency` | Optional ISO 4217 code from `Intl.supportedValuesOf('currency')`; defaults to `BANK_DEFAULT_CURRENCY` |
 | `opening_date` | Optional, defaults to UTC today |
-| `opening_balance` | Optional decimal string, default `"0"`; must be `0` on an investment account (`400` otherwise) |
+| `opening_balance` | Optional decimal string, default `"0"`; must be `0` on an investment or credit card account (`400` otherwise) |
 | `notes` | Optional, at most 2000 characters |
 
 `UpdateAccountDto` has the same fields except `type` (sending it → `400`), all optional;
@@ -148,6 +150,39 @@ rules are in [Bank — Debt accounts](../../../modules/bank/debt.md).
   date (any past or future date is accepted).
 - **`409 ACCOUNT_ARCHIVED`** — any `investment` field on an archived investment (a field
   failing the format checks above is still a `400`, rejected by the validation pipe first).
+
+## Credit-card object
+
+`type: credit_card` accounts carry a nested `credit_card` object, stored 1:1 in
+`bank_credit_card_details`; the rules are in
+[Bank — Credit card accounts](../../../modules/bank/credit-card.md). Charges and payments use
+the generic transaction routes unchanged.
+
+```json
+"credit_card": {
+  "closing_day": 3, "due_day": 10, "bills_from": "2026-12-31",
+  "show_in_calendar": true, "paying_account": { "id": 4, "name": "Nubank" }
+}
+```
+
+- Present on list rows, the detail and the create / update / archive / unarchive responses of
+  credit card accounts; absent on other types. Unset fields are `null`. Loaded with one query
+  per type on the list (no N+1).
+- **Create** — optional; without it a row is still created (all `null`, `show_in_calendar`
+  `true`).
+- **Opening balance** — always `0`: a non-zero `opening_balance` on create or PATCH → `400`.
+- **PATCH** — merged partially (omitted fields unchanged, `null` clears). The
+  `closing_day` / `due_day` pair is checked on the stored details with the request merged on
+  top.
+- **Request** — takes `paying_account_id` (positive integer or `null`); the response returns
+  `paying_account`, never the raw id.
+- **`400`** — `credit_card: null`, unknown fields inside it, `credit_card` on another type, only
+  one of the two days set, a day outside 1–31, `show_in_calendar` `null`, malformed
+  `bills_from`.
+- **`422`** — `ACCOUNT_NOT_FOUND` (paying account unknown, another owner's, other context, not
+  `regular` or archived), `CURRENCY_MISMATCH`.
+- **`409 ACCOUNT_ARCHIVED`** — any `credit_card` field on an archived card (a field failing the
+  format checks above is still a `400`, rejected by the validation pipe first).
 
 ## Provider-expense object
 

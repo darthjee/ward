@@ -1,8 +1,10 @@
 import { createInMemoryCategoryRepo, type InMemoryCategoryRepo } from './in-memory-category-repo.js';
+import { createInMemoryDetailsRepo, type DetailsRow, type InMemoryDetailsRepo } from './in-memory-details-repo.js';
 import { checkOpenKey, wireReconciliationDeletes } from './in-memory-reconciliation-repos.js';
 import { matches, mysqlError, type Where } from './in-memory-where.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
+import { CreditCardDetails } from '../../../../src/bank/entities/credit-card-details.entity.js';
 import { DebtDetails } from '../../../../src/bank/entities/debt-details.entity.js';
 import { InvestmentDetails } from '../../../../src/bank/entities/investment-details.entity.js';
 import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';
@@ -13,7 +15,7 @@ import { Transfer } from '../../../../src/bank/entities/transfer.entity.js';
 import { sameDescription } from '../../../../src/bank/provider-bills/provider-bill-conflicts.js';
 
 // In-memory stand-ins for the `bank_accounts` / `bank_transactions` / `bank_debt_details` /
-// `bank_investment_details` / `bank_provider_expense_details` repositories, used by the bank e2e harness (no DB in `backend_tests`). They mimic the DB rules
+// `bank_investment_details` / `bank_provider_expense_details` / `bank_credit_card_details` repositories, used by the bank e2e harness (no DB in `backend_tests`). They mimic the DB rules
 // the services rely on: the per-owner, case-insensitive active-name unique indexes
 // (`ER_DUP_ENTRY`), the transactions' `ON DELETE RESTRICT` FK (`ER_ROW_IS_REFERENCED_2`) and the
 // details tables' `ON DELETE CASCADE` FK. Reads return copies, so a failed write
@@ -109,41 +111,10 @@ export function createInMemoryBankRepo<T extends Row>(
 
 export type InMemoryBankRepo<T extends Row> = ReturnType<typeof createInMemoryBankRepo<T>>;
 
-type DetailsRow = { accountId: number; createdAt: Date; updatedAt: Date };
-
-// A 1:1 details table (`bank_debt_details`, `bank_investment_details`, `bank_provider_expense_details`) is keyed by `account_id`
-// (no `id`): `save()` upserts on it. `find()` counts its calls so specs can assert there is no N+1.
-export function createInMemoryDetailsRepo<T extends DetailsRow>(entity: new () => T) {
-  const rows: T[] = [];
-  const copy = (row: Partial<T>): T => Object.assign(new entity(), row);
-
-  return {
-    rows,
-    findCalls: 0,
-    async find({ where = {} }: { where?: Where } = {}): Promise<T[]> {
-      this.findCalls += 1;
-      return rows.filter((row) => matches(row, where)).map(copy);
-    },
-    save: async (entityToSave: Partial<T>): Promise<T> => {
-      const now = new Date();
-      const index = rows.findIndex((row) => row.accountId === entityToSave.accountId);
-      const candidate = copy({ ...(index === -1 ? { createdAt: now } : rows[index]), ...entityToSave, updatedAt: now });
-
-      if (index === -1) {
-        rows.push(candidate);
-      } else {
-        rows[index] = candidate;
-      }
-
-      return copy(candidate);
-    },
-  };
-}
-
-export type InMemoryDetailsRepo<T extends DetailsRow> = ReturnType<typeof createInMemoryDetailsRepo<T>>;
 export type InMemoryDebtDetailsRepo = InMemoryDetailsRepo<DebtDetails>;
 export type InMemoryInvestmentDetailsRepo = InMemoryDetailsRepo<InvestmentDetails>;
 export type InMemoryProviderExpenseDetailsRepo = InMemoryDetailsRepo<ProviderExpenseDetails>;
+export type InMemoryCreditCardDetailsRepo = InMemoryDetailsRepo<CreditCardDetails>;
 
 export interface InMemoryBankRepos {
   accounts: InMemoryBankRepo<Account>;
@@ -153,6 +124,7 @@ export interface InMemoryBankRepos {
   debtDetails: InMemoryDebtDetailsRepo;
   investmentDetails: InMemoryInvestmentDetailsRepo;
   providerExpenseDetails: InMemoryProviderExpenseDetailsRepo;
+  creditCardDetails: InMemoryCreditCardDetailsRepo;
   reconciliations: InMemoryBankRepo<Reconciliation>;
   transfers: InMemoryBankRepo<Transfer>;
   categories: InMemoryCategoryRepo;
@@ -218,6 +190,7 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
   const debtDetails = createInMemoryDetailsRepo(DebtDetails);
   const investmentDetails = createInMemoryDetailsRepo(InvestmentDetails);
   const providerExpenseDetails = createInMemoryDetailsRepo(ProviderExpenseDetails);
+  const creditCardDetails = createInMemoryDetailsRepo(CreditCardDetails);
   const bills = createInMemoryBankRepo(ProviderBill, checkProviderBillKeys);
   const createBill = bills.create;
   // Like the column default: a bill is a one-off unless said otherwise.
@@ -271,14 +244,14 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
 
     const doomed = new Set(accounts.rows.filter((row) => matches(row, where)).map((row) => row.id));
     const result = await deleteAccount(where);
-    for (const details of [debtDetails, investmentDetails, providerExpenseDetails] as Array<{ rows: DetailsRow[] }>) {
+    for (const details of [debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails] as Array<{ rows: DetailsRow[] }>) {
       details.rows.splice(0, details.rows.length, ...details.rows.filter((row) => !doomed.has(row.accountId)));
     }
     // Bills and payments cascade from their provider / source account; paying accounts are SET NULL.
     keep(bills.rows, (row) => !doomed.has(row.providerAccountId));
     keep(billPayments.rows, (row) => !doomed.has(row.sourceAccountId));
     keep(reconciliations.rows, (row) => !doomed.has(row.accountId));
-    for (const row of [...bills.rows, ...billPayments.rows, ...debtDetails.rows]) {
+    for (const row of [...bills.rows, ...billPayments.rows, ...debtDetails.rows, ...creditCardDetails.rows]) {
       if (row.payingAccountId !== null && doomed.has(row.payingAccountId)) row.payingAccountId = null;
     }
 
@@ -296,5 +269,5 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
     return deleteTransfer(where);
   };
 
-  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions) };
+  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions) };
 }

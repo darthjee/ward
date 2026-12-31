@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ACCOUNT_TYPE_HANDLERS, type AccountTypeHandler } from './account-types/account-type-handler.js';
 import { AccountTypeRegistry } from './account-types/account-type.registry.js';
+import { CreditCardAccountHandler } from './account-types/credit-card-account.handler.js';
 import { DebtAccountHandler } from './account-types/debt-account.handler.js';
 import { InvestmentAccountHandler } from './account-types/investment-account.handler.js';
 import { ProviderExpenseAccountHandler } from './account-types/provider-expense-account.handler.js';
@@ -24,6 +25,7 @@ import { CategoryService } from './categories/category.service.js';
 import { Account } from './entities/account.entity.js';
 import { BillPayment } from './entities/bill-payment.entity.js';
 import { Category } from './entities/category.entity.js';
+import { CreditCardDetails } from './entities/credit-card-details.entity.js';
 import { DebtDetails } from './entities/debt-details.entity.js';
 import { InvestmentDetails } from './entities/investment-details.entity.js';
 import { ProviderBill } from './entities/provider-bill.entity.js';
@@ -87,6 +89,7 @@ export { TransferService } from './transfers/transfer.service.js';
     DebtDetails,
     InvestmentDetails,
     ProviderExpenseDetails,
+    CreditCardDetails,
     Reconciliation,
     Transfer,
     Transaction,
@@ -97,9 +100,16 @@ export { TransferService } from './transfers/transfer.service.js';
     DebtAccountHandler,
     InvestmentAccountHandler,
     ProviderExpenseAccountHandler,
+    CreditCardAccountHandler,
     {
       provide: ACCOUNT_TYPE_HANDLERS,
-      inject: [RegularAccountHandler, DebtAccountHandler, InvestmentAccountHandler, ProviderExpenseAccountHandler],
+      inject: [
+        RegularAccountHandler,
+        DebtAccountHandler,
+        InvestmentAccountHandler,
+        ProviderExpenseAccountHandler,
+        CreditCardAccountHandler,
+      ],
       useFactory: (...handlers: AccountTypeHandler[]): AccountTypeHandler[] => handlers,
     },
     AccountTypeRegistry,

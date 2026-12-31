@@ -24,6 +24,7 @@ A provider holds N provider bills, each recurring or one-off.
 | [bank/transfers.md](bank/transfers.md) | Linked transfers: scope, link model and pair rule, operations, concurrency, roles, caching, alternatives (index plus `transfers/` sub-docs: model, operations, cross-cutting) |
 | [bank/debt.md](bank/debt.md) | Debt accounts: fields, sign rules, payments and interest, instalments as bills |
 | [bank/investment.md](bank/investment.md) | Investment accounts: ledger as current value, movements, informational fields |
+| [bank/credit-card.md](bank/credit-card.md) | Credit card accounts: revolving ledger, zero opening balance, statement cycle settings |
 | [bank/provider-expense.md](bank/provider-expense.md) | Provider-expense accounts: payable ledger, provider fields, the accountant hand-off |
 | [bank/bills.md](bank/bills.md) | Bills index: hybrid bill model, scope, data sensitivity and ownership, owning module, edge cases |
 | [bank/bills/provider-bills.md](bank/bills/provider-bills.md) | The `ProviderBill` entity and kinds, schedule fields, one-off bills (`bills.json` projection) |
@@ -49,6 +50,7 @@ The per-endpoint reference is [Routes — Bank](../backend/routes/bank.md).
 | `DebtDetails` | `bank_debt_details` | 1:1 with a `debt` account (`account_id` PK and FK, `ON DELETE CASCADE`) |
 | `InvestmentDetails` | `bank_investment_details` | 1:1 with an `investment` account, same pattern |
 | `ProviderExpenseDetails` | `bank_provider_expense_details` | 1:1 with a `provider_expense` account, same pattern |
+| `CreditCardDetails` | `bank_credit_card_details` | 1:1 with a `credit_card` account, same pattern |
 | `ProviderBill` | `bank_provider_bills` | Recurring and one-off bills of a provider-expense account (`kind`) |
 | `BillPayment` | `bank_bill_payments` | One row per paid or skipped occurrence |
 | `Transfer` | `bank_transfers` | The group id of linked transactions (a transfer or a bill-payment pair); no owner columns; `bank_transactions.transfer_id` is a nullable indexed FK `ON DELETE RESTRICT` |
@@ -63,12 +65,15 @@ Every FK between these tables is real (same module). Column detail lives in each
 | `regular` | An everyday bank account | [accounts.md](bank/accounts.md#regular-accounts) |
 | `debt` | A loan being paid off | [debt.md](bank/debt.md) |
 | `investment` | One investment | [investment.md](bank/investment.md) |
+| `credit_card` | A revolving credit card with a statement cycle | [credit-card.md](bank/credit-card.md) |
 | `provider_expense` | Charges and payments with one provider, including business expenses for the accountant | [provider-expense.md](bank/provider-expense.md) |
 
 - `type` is fixed at creation; type-specific fields live in the 1:1 details table and travel as
-  a nested object named after the type (`debt`, `investment`, `provider_expense`).
+  a nested object named after the type (`debt`, `investment`, `credit_card`,
+  `provider_expense`).
 - **The main Accounts list shows `regular` accounts only.** Each other type has its own submenu
-  (Debts, Investments, Providers; see [ui.md](bank/ui.md)).
+  (Debts, Investments, Providers; see [ui.md](bank/ui.md)). Credit cards have no pages yet
+  ([#404](https://github.com/darthjee/ward/issues/404)).
 - Every type carries the same ledger (see [transactions.md](bank/transactions.md)).
 
 ## Bank ownership contract
@@ -80,7 +85,7 @@ Every FK between these tables is real (same module). Column detail lives in each
 - **Owner lookup indexes** — the two unique active-name indexes
   `(user_id, active_name_key)` and `(organization_id, active_name_key)` of both tables double
   as the owner indexes (see [accounts.md](bank/accounts.md#name-uniqueness)).
-- **Child records** (transactions, the three details tables, `bank_provider_bills`,
+- **Child records** (transactions, the four details tables, `bank_provider_bills`,
   `bank_bill_payments`) **inherit the owner through their account** and never store a copy.
 - **Route prefixes** — every bank controller is declared with
   `@OwnerScopedController('bank')`, so it is mounted under both:
