@@ -12,16 +12,17 @@ import { buildDetailHandlers } from '../controllers/detailHandlers.js';
 import { ledgerPageHref } from '../ledgerPageHref.js';
 import Router from '../../../../../../utils/routing/Router.js';
 import { currentHash, navigate } from '../../currentHash.js';
-import { pageFromHash } from '../../pageQuery.js';
+import { filtersFromHash, pageFromHash } from '../../pageQuery.js';
 
 /**
- * State and handlers of an account detail page (`<ui><base>/:accountId[?page=N]`), shared by
+ * State and handlers of an account detail page (`<ui><base>/:accountId[?page=N&q=&date_from=&date_to=]`), shared by
  * the Accounts, Debts and Investments sections.
  *
  * @description The owner context and the account id are captured on mount (the page is
- * remounted on a context change, see AppHelper); the ledger page lives in the hash query, so
- * reload / back / forward keep it. Deleting the account returns to the section list and a
- * create on another page goes to `<base>/:accountId?page=1`. An account of another type is
+ * remounted on a context change, see AppHelper); the ledger page and filters live in the hash
+ * query, so reload / back / forward keep them; `handlers.onFiltersChange` goes to page 1 of the
+ * new filters. Deleting the account returns to the section list and a
+ * create on another page goes to `<base>/:accountId?page=1`, keeping the filters. An account of another type is
  * redirected to its own section (see `guardAccountType`). `reload` and `ledgerForm` let a
  * section add its own page pieces (e.g. Investments' Update value form, which posts directly,
  * asks before discarding the inline form's unsaved changes and reloads); `setError` lets them
@@ -31,7 +32,7 @@ import { pageFromHash } from '../../pageQuery.js';
  * @returns {{context: object, notFound: boolean, state: object, handlers: object,
  *   reload: Function, setError: Function, ledgerForm: {form: object, actions: object}}} The
  *   owner context, whether to show Not-found, the helper state (`context`, `accountId`,
- *   `page`, `data`, `loadError`, `error`, `form`, `actionPending`, `confirmation`, the row
+ *   `page`, `filters`, `data`, `loadError`, `error`, `form`, `actionPending`, `confirmation`, the row
  *   being linked as a transfer (`linkRow`, `null` while the picker is closed), the
  *   `categories` (`null` while unavailable), and the
  *   caller's `canManageAccounts` / `canDelete` / `canWrite` / `canEditPaymentTransactions`
@@ -43,10 +44,12 @@ export default function useAccountDetail(base) {
   const [context] = useState(routeContext);
   const [accountId] = useState(() => Router.extractContextParams(`${base}/:accountId`, currentHash()).accountId);
   const page = pageFromHash(currentHash());
-  const ledger = useAccountLedger(context, accountId, page, base);
+  const filters = filtersFromHash(currentHash());
+  const { q, dateFrom, dateTo } = filters;
+  const ledger = useAccountLedger(context, accountId, page, base, filters);
   const { reload, setNotFound } = ledger;
   const { form, actions } = useLedgerForm();
-  const { categories, reload: reloadCategories } = useLedgerCategories(context, page, ledger.attempt);
+  const { categories, reload: reloadCategories } = useLedgerCategories(context, page, ledger.attempt, filters);
   const [actionPending, setActionPending] = useState(null);
   const [error, setError] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
@@ -73,8 +76,10 @@ export default function useAccountDetail(base) {
     setError,
     reload,
     reloadCategories,
-    goToFirstPage: () => navigate(ledgerPageHref(context, base, accountId, 1)),
-  }), [context, accountId, actions, reload, reloadCategories, base]);
+    goToFirstPage: () => navigate(
+      ledgerPageHref(context, base, accountId, 1, { q, dateFrom, dateTo }),
+    ),
+  }), [context, accountId, actions, reload, reloadCategories, base, q, dateFrom, dateTo]);
 
   const { reconcile, reconcileHandlers } = useReconcile({
     context, accountId, account: ledger.data?.account, reload,
@@ -97,6 +102,10 @@ export default function useAccountDetail(base) {
     reload,
   });
 
+  const onFiltersChange = (next) => navigate(
+    ledgerPageHref(context, base, accountId, 1, next),
+  );
+
   return {
     context,
     notFound: ledger.notFound,
@@ -104,6 +113,7 @@ export default function useAccountDetail(base) {
       context,
       accountId,
       page,
+      filters,
       data: ledger.data,
       loadError: ledger.loadError,
       error,
@@ -118,7 +128,7 @@ export default function useAccountDetail(base) {
       canEditPaymentTransactions,
       reconcile,
     },
-    handlers: { ...handlers, reconcile: reconcileHandlers },
+    handlers: { ...handlers, onFiltersChange, reconcile: reconcileHandlers },
     reload,
     setError,
     ledgerForm: { form, actions },

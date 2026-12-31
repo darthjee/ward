@@ -5,7 +5,7 @@ import BankAccountLoader, { buildBankAccountLoadEffect } from '../controllers/Ba
 import { guardAccountType } from '../accountTypeGuard.js';
 
 /**
- * Load an account with one page of its ledger, reloading on demand.
+ * Load an account with one page of its (optionally filtered) ledger, reloading on demand.
  *
  * @description An account of another type than the section's is never shown: it redirects to
  * its own section's detail, or shows Not-found for a type without a section (edge case 7).
@@ -13,12 +13,15 @@ import { guardAccountType } from '../accountTypeGuard.js';
  * @param {number|string} accountId - The account id.
  * @param {number} page - The ledger page (from the hash query).
  * @param {string} [base] - The section base the page lives under (e.g. `'/bank/debts'`).
+ * @param {{q: string, dateFrom: string, dateTo: string}} [filters] - The ledger filters (from
+ *   the hash query); the ledger is refetched when one of their values changes.
  * @returns {{data: ({account: object, ledger: object}|null), loadError: (object|null),
  *   notFound: boolean, setNotFound: Function, reload: Function, attempt: number}} The load
- *   state; `reload` re-fetches the account and the current page, and `attempt` counts the
+ *   state; `reload` re-fetches the account and the current page with the current filters, and `attempt` counts the
  *   reloads.
  */
-export default function useAccountLedger(context, accountId, page, base) {
+export default function useAccountLedger(context, accountId, page, base, filters = {}) {
+  const { q, dateFrom, dateTo } = filters;
   const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [notFound, setNotFound] = useState(false);
@@ -33,7 +36,8 @@ export default function useAccountLedger(context, accountId, page, base) {
     },
     onNotFound: () => setNotFound(true),
     onError: setLoadError,
-  }, { base, context }))(), [loader, context, accountId, page, attempt, base]);
+  }, { base, context }), { q, dateFrom, dateTo })(),
+  [loader, context, accountId, page, attempt, base, q, dateFrom, dateTo]);
 
   return {
     data, loadError, notFound, setNotFound, reload, attempt,
