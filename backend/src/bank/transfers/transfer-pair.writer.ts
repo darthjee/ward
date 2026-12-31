@@ -16,9 +16,11 @@ import { Transfer } from '../entities/transfer.entity.js';
 import { concurrentUpdate, mapDeadlock } from '../reconciliations/reconciliation-conflicts.js';
 import { assertNotArchived, lockAccount, lockStatement } from '../reconciliations/reconciliation-guards.js';
 import { ReconciliationQuery, type LockedTransaction } from '../reconciliations/reconciliation.query.js';
+import { BillLinkQuery } from '../transactions/bill-link.query.js';
 import { PaymentGeneratedQuery } from '../transactions/payment-generated.query.js';
-import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from '../transactions/transaction-edit-rules.js';
-import { serializeTransaction, type TransactionResponse } from '../transactions/transaction-response.js';
+import { savedTransactionResponse } from '../transactions/saved-transaction-response.js';
+import { applyEdit, assertEditAllowed, assertMayEdit, cleared, type TransactionEdit } from '../transactions/transaction-edit-rules.js';
+import type { TransactionResponse } from '../transactions/transaction-response.js';
 
 /** Where a side of a transfer lives. */
 interface RowRef {
@@ -53,6 +55,7 @@ export class TransferPairWriter {
   private readonly query: ReconciliationQuery;
   private readonly registry: AccountTypeRegistry;
   private readonly counterpartQuery: TransferCounterpartQuery;
+  private readonly billLinks: BillLinkQuery;
 
   /**
    * @param {Repository<Transaction>} transactionRepository - The transaction repository (its manager opens the write transaction).
@@ -60,6 +63,7 @@ export class TransferPairWriter {
    * @param {ReconciliationQuery} query - The statement lookups and the row lock.
    * @param {AccountTypeRegistry} registry - The account type handlers.
    * @param {TransferCounterpartQuery} counterpartQuery - The batched transfer counterpart lookup.
+   * @param {BillLinkQuery} billLinks - The batched bill link lookup.
    */
   constructor(
   @InjectRepository(Transaction) transactionRepository: Repository<Transaction>,
@@ -67,12 +71,14 @@ export class TransferPairWriter {
     query: ReconciliationQuery,
     registry: AccountTypeRegistry,
     counterpartQuery: TransferCounterpartQuery,
+    billLinks: BillLinkQuery,
   ) {
     this.transactionRepository = transactionRepository;
     this.paymentGenerated = paymentGenerated;
     this.query = query;
     this.registry = registry;
     this.counterpartQuery = counterpartQuery;
+    this.billLinks = billLinks;
   }
 
   /**
@@ -82,7 +88,7 @@ export class TransferPairWriter {
    * @param {number} accountId - The account id of the addressed row.
    * @param {Transaction} row - The addressed row as pre-read, with its `transferId`.
    * @param {TransactionEdit} edit - The validated fields (the amount keeps the row's sign).
-   * @returns {Promise<TransactionResponse>} The updated transaction, with its statement and transfer link.
+   * @returns {Promise<TransactionResponse>} The updated transaction, with its statement, transfer and bill links.
    * @throws {NotFoundException} The uniform 404 when a part of the transfer is not found.
    * @throws {ConflictException} 409 `ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`,
    *   `TRANSFER_COUNTERPART_CLEARED`, `CONCURRENT_UPDATE`.
@@ -272,10 +278,7 @@ export class TransferPairWriter {
     const kind = await applyEdit(manager, edited.account, edited.transaction, edited.locked, edited.open, edit);
 
     const saved = await manager.getRepository(Transaction).save(edited.transaction);
-    const statement = await statementOf(manager, saved);
-    const counterparts = await this.counterpartQuery.counterparts(owner, [saved], manager);
-
-    return serializeTransaction(saved, edited.account, paymentGenerated, statement, kind, counterparts.get(saved.id) ?? null);
+    return savedTransactionResponse({ counterpartQuery: this.counterpartQuery, billLinks: this.billLinks }, manager, owner, { account: edited.account, transaction: saved, paymentGenerated, categoryKind: kind });
   }
 
   // Decided on the amount re-read under the locks: an unchanged one writes nothing (even a cleared counterpart).

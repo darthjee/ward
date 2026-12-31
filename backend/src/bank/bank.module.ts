@@ -46,6 +46,7 @@ import { ReconciliationViewer } from './reconciliations/reconciliation-viewer.js
 import { ReconciliationQuery } from './reconciliations/reconciliation.query.js';
 import { ReconciliationService } from './reconciliations/reconciliation.service.js';
 import { ReminderPreferenceService } from './reminders/reminder-preference.service.js';
+import { BillLinkQuery } from './transactions/bill-link.query.js';
 import { LedgerQuery } from './transactions/ledger.query.js';
 import { PaymentGeneratedQuery } from './transactions/payment-generated.query.js';
 import { TransactionService } from './transactions/transaction.service.js';
@@ -130,6 +131,7 @@ export { TransferService } from './transfers/transfer.service.js';
     AccountantChargesQuery,
     AccountantService,
     BillHistoryService,
+    BillLinkQuery,
     BillPaymentService,
     BillPaymentWriter,
     BillService,

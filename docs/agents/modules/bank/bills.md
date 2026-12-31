@@ -43,6 +43,12 @@ to [#89](https://github.com/darthjee/ward/issues/89); receipts on paid bills to
 | [Payments](bills/payments.md) | Paying, skipping and undoing, payment keys, validation, bill history |
 | [Calendar](bills/calendar.md) | Recurrence rules and the occurrence shape (caps, `overdue.json`) |
 
+## Transaction projection
+
+The transactions a payment created expose their source bill or debt as a read-only `bill` value,
+derived from the payment rows (see [Transactions → Bill link](transactions.md#bill-link)). Bill
+and payment storage is unchanged.
+
 ## Reminders
 
 A personal user can opt in to one email before an unpaid bill is due. The full contract is the
@@ -118,7 +124,7 @@ On top of the [ownership contract](../bank.md#bank-ownership-contract):
 
 ## Deferred
 
-- Per-transaction bill link: [#140](https://github.com/darthjee/ward/issues/140)
+- Ledger marker of the per-transaction bill link: [#407](https://github.com/darthjee/ward/issues/407)
 - Archive an individual provider bill: [#141](https://github.com/darthjee/ward/issues/141)
 - Currency conversion (Calendar totals across currencies): [#88](https://github.com/darthjee/ward/issues/88)
 - Cross-module calendar: [#98](https://github.com/darthjee/ward/issues/98)

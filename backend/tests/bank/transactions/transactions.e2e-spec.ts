@@ -4,6 +4,7 @@ import type { InMemoryBankRepos } from '../../support/bank/in-memory/in-memory-b
 import { isoDay, newTransactionAccount, transactionPath } from '../../support/bank/transactions/transactions-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/transactions/bill-link.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-bill-link.query.js'));
 jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-payment-generated.query.js'));
 jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-reconciliation.query.js'));
@@ -45,6 +46,7 @@ describe('bank transaction routes (e2e)', () => {
         payment_generated: false,
         reconciliation: null,
         transfer: null,
+        bill: null,
         created_at: expect.any(String),
         updated_at: expect.any(String),
       });
