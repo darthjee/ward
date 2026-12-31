@@ -147,6 +147,50 @@ describe('bill payment writes (MySQL)', () => {
     });
   });
 
+  describe('a credit-card pair under the reconciliation locks', () => {
+    const insertStatement = (accountId: number, reconciledAt: Date | null) =>
+      ds.getRepository(Reconciliation).save(ds.getRepository(Reconciliation).create({
+        accountId,
+        statementDate: '2026-01-31',
+        statementBalance: 0n,
+        reconciledAt,
+      }));
+
+    async function pay() {
+      const visa = await insertAccount(accounts, 'credit_card');
+      const paying = await insertAccount(accounts, 'regular');
+      const target = { sourceAccountId: visa.id, billId: null, providerBillId: null, nominal: '2026-01-15', label: 'Card', currency: 'BRL' };
+      const row = await writer.record(ALICE, target, { ...PAID, recordCharge: false, payingAccountId: paying.id });
+
+      return { visa, row };
+    }
+
+    it('writes only the linked pair, and refuses the undo once the card row is cleared', async () => {
+      const { visa, row } = await pay();
+      expect(await transactions.count()).toBe(2);
+      expect(row.chargeTransactionId).toBeNull();
+      const finished = await insertStatement(visa.id, new Date());
+      await transactions.update({ id: row.paymentTransactionId as number }, { reconciliationId: finished.id });
+
+      await expect(writer.remove(row)).rejects.toMatchObject({ status: 409 });
+
+      expect(await transactions.count()).toBe(2);
+      expect(await payments.count()).toBe(1);
+    });
+
+    it('undoes a ticked pair, transfer row included', async () => {
+      const { visa, row } = await pay();
+      const open = await insertStatement(visa.id, null);
+      await transactions.update({ id: row.paymentTransactionId as number }, { reconciliationId: open.id });
+
+      await writer.remove(row);
+
+      expect(await transactions.count()).toBe(0);
+      expect(await payments.count()).toBe(0);
+      expect(await ds.getRepository(Transfer).count()).toBe(0);
+    });
+  });
+
   it('rolls the transactions back when the payment row hits the unique key (race past the pre-check)', async () => {
     const provider = await insertAccount(accounts, 'provider_expense');
     const paying = await insertAccount(accounts, 'regular');
