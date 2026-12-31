@@ -4,7 +4,7 @@ Part of [Bank — UI](../ui.md). The Calendar page: list and month views, entrie
 
 ## Calendar
 
-The Calendar lists the occurrences of debts, providers and one-off bills:
+The Calendar lists the occurrences of debts, credit cards, providers and one-off bills:
 
 - **Menu** — a **Calendar** entry in the Bank menu, at `<ui>/calendar`, per owner context.
 - **List view** (`<ui>/calendar`, the default):
@@ -21,20 +21,24 @@ The Calendar lists the occurrences of debts, providers and one-off bills:
   month; per-currency totals.
 - **Entry** — the label is `<source_bill.description> / <provider name>` for provider bills, so
   three bills of one provider read "Internet / Vivo", "Telefone / Vivo", "Móvel / Vivo"; a debt
-  shows its account name. Then the expected amount (or none), the effective date plus the
+  or a card statement shows its account name. Then the expected amount (or none), the effective date plus the
   nominal one when the weekend shift moved it ("due Sat 14, moved to Mon 16"), and the status.
-  It links to the debt / provider detail page, or to the one-off bill's edit page.
+  It links to the debt / card / provider detail page, or to the one-off bill's edit page.
 - **Pay** dialog (open / overdue) — amount (pre-filled from the expected amount, required; empty
   when there is none), paid on (default today; the browser's local today is the latest date
   offered, while the server accepts up to UTC today plus one day), paying account (pre-filled from
   the default, required when that is null or archived), and **Also record the charge** for
   `provider_bill` and `bill` entries, on by default. Pay, Skip and Undo target the per-bill route
   (`provider-bills/:id/occurrences/:dueDate/payment.json`) for provider bills,
-  `bills/:id/payment.json` for one-off `bill` entries, and the account route for debts. A 409
-  reloads the entry.
+  `bills/:id/payment.json` for one-off `bill` entries, and the account route for debts and
+  cards (`record_charge` is never offered or sent for either). A 409 reloads the entry.
 - **Skip** (open / overdue) and **Undo** (paid / skipped) ask for confirmation. Undoing a paid
   provider-bill or one-off bill entry also warns that the recorded charge may already have been
   sent to the accountant.
+
+Card statement balances are revolving: an unpaid statement is also part of the next one, so the
+open totals count it twice. This is the backend's figure and is not corrected in the UI (see
+[Statements as bills](../credit-card.md#statements-as-bills)).
 
 Decisions:
 

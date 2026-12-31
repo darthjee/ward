@@ -74,6 +74,9 @@ Add / edit bill.
   paginated, with an **Off-schedule** badge and an **Undo** action per row. Undo asks for
   confirmation; it is hidden when the account is archived.
 
+**Credit cards** show the same **Bill history** on the card detail, for its statements
+(`accounts/:accountId/bill-payments.json`); see [Credit cards](../ui.md#credit-cards).
+
 **Providers** have a **per-bill history** at `<ui>/bills/:billId/history`, reached from the bill
 row (`provider-bills/:id/bill-payments.json`). It lists only that bill's payments and skips, with
 the same badges and Undo. The page has a back link to the provider and a header

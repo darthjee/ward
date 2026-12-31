@@ -7,7 +7,8 @@ Part of [Bank — UI](../ui.md). Linking, unlinking, creating and editing linked
 [#181](https://github.com/darthjee/ward/issues/181) — on the shared `bank/common` account
 detail ledger (rules: [Bank — Transfers](../transfers.md)).
 
-- **Link as transfer** — on an unlinked, non-payment-generated row of an active account, opens
+- **Link as transfer** — on an unlinked, non-payment-generated row of an active account (never
+  on a credit card ledger), opens
   a two-step picker (`transfers/LinkTransferModal.jsx`):
   1. **Account** — the owner's active accounts of the same currency, excluding this account and
      `provider_expense` (the same list as the new-transfer destination select, shared through
@@ -30,12 +31,12 @@ detail ledger (rules: [Bank — Transfers](../transfers.md)).
 
 [#185](https://github.com/darthjee/ward/issues/185) and
 [#186](https://github.com/darthjee/ward/issues/186) — on the shared `bank/common` account detail
-page, so all four account types get them (rules: [Bank — Transfers](../transfers.md)).
+page, so every account type except credit cards and providers gets them (rules: [Bank — Transfers](../transfers.md)).
 
 - **Transfer button** — rendered by `transfers/TransferForm.jsx` in the detail page (not in the
   per-type shortcut slots), after the shortcuts and before the ledger form. It shows only when
-  `canTransfer(account, { canWrite })`: `ACTIONS.WRITE` via `useCan`, an active account, and not
-  `provider_expense`. Clicking it toggles an inline form and loads the destinations (one
+  `canTransfer(account, { canWrite })`: `ACTIONS.WRITE` via `useCan`, an active account, and neither
+  `provider_expense` nor `credit_card`. Clicking it toggles an inline form and loads the destinations (one
   `accounts.json` call per type: regular, debt, investment, active only).
 - **Form** — **Destination** select (`Choose an account`, grouped as Accounts / Debts /
   Investments, sorted by name; only the same currency, active, not this account, not

@@ -55,8 +55,9 @@ frontend/assets/js/
         accounts/pages/        #   BankAccountList, BankAccountDetail (+ ledger),
                                #   BankAccountNew, BankAccountEdit (+ controllers/, helpers/,
                                #   hooks/)
-        debts/, investments/,  #   one folder per submenu, same shape; every bank page is
-        providers/, bills/     #   described in docs/agents/modules/bank/ui/providers-and-bills.md
+        debts/, investments/,  #   one folder per submenu, same shape; the bank pages are
+        credit_cards/,         #   described in docs/agents/modules/bank/ui.md and its
+        providers/, bills/     #   sub-docs
       admin/pages/             # AdminUsers.jsx (search, status filter, approve/deny via
                                #   users/ApproveUserButton.jsx, users/DenyUserButton.jsx),
                                #   AdminUserEdit.jsx

@@ -49,6 +49,8 @@ no owner columns):
 - On an archived card, any `credit_card` field is 409 `ACCOUNT_ARCHIVED` (a malformed field is
   still a 400 first).
 
+The Cards menu and pages are described in [Bank — UI → Credit cards](ui.md#credit-cards).
+
 ## Statements as bills
 
 A card statement is a derived [bill](bills.md) occurrence of the card account
@@ -103,7 +105,6 @@ pair (card (+), paying account (−)), never a charge: the purchases are already
 
 ## Not implemented yet
 
-- **Frontend** — Cards menu and pages: [#404](https://github.com/darthjee/ward/issues/404).
 - **Transfers** — manual transfers and transfer links do not accept card accounts (see
   [transfers.md](transfers.md)).
 - **Statement import**, stored statements and partial payments are out of scope.
