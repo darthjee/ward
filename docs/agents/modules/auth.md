@@ -18,6 +18,12 @@ Ward's lightweight per-user login (username/password — see
 | [User approval](auth/user-approval.md) | Optional admin approval of registrations and the account statuses |
 | [Organizations](auth/organizations.md) | Organizations, memberships and the owner-context guard used by user-or-organization-owned modules such as `bank` |
 
+## Exports for other modules
+
+`AuthService.findReminderRecipient(userId)` returns `{ email }` for an approved user with an
+email, else `null`. It is the only way Bank's
+[reminder sweep](bank/bills.md#reminders) reads a recipient.
+
 ## CSRF protection
 
 Every mutating route in [Routes](auth/routes.md) (`POST`/`PATCH`/`DELETE`), `@Public()` or not,

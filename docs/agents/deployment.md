@@ -27,6 +27,22 @@ Out of scope for the release pipeline:
 - **Navi cache warm-up.** Most of Ward's data is user-scoped, and no warm-up job runs after a
   release (see [cache-warmer.md](cache-warmer.md)).
 
+## Bill reminder scheduler
+
+Bill reminders are sent only when something outside the backend calls the sweep; the backend runs
+no timer, cron or queue. The maintainer provisions this by hand (for example a crontab on the SSH
+host):
+
+1. Set `WARD_REMINDER_SWEEP_SECRET` (32 characters or more) and `FRONTEND_BASE_URL` on Render.
+   Email must be enabled, otherwise the sweep does nothing.
+2. Once per UTC day, send `POST /bank/reminders/sweep.json` (with the external `/api` prefix
+   added by the proxy) and the header `X-Ward-Sweep-Secret`, without `Origin` or `Sec-Fetch-Site`.
+3. Use a timeout long enough for a Render cold start, retry HTTP failures, and call again while
+   the response has `has_more: true`, up to a fixed number of calls.
+4. Keep the secret out of the repository and of the command output.
+
+A send left in `sending` by a crash is only reclaimed by the next day's sweep.
+
 ## Parts
 
 | Document | Covers |

@@ -58,6 +58,8 @@ Boot states (the SMTP variables apply to the `native` method only):
   behave exactly as in `SendEmailParams`; `template` names a directory under
   `backend/src/mail/templates/` and `variables` are interpolated into its `{{placeholder}}`
   slots (see **Templates** below).
+- `redactRecipient` (optional) leaves the recipient and the transport's error reason out of the
+  log lines. The bill-reminder sweep sets it; send semantics do not change.
 - Shares `sendEmail`'s send path: same method resolution, the same header guards (applied to the
   **rendered** subject), the same failure logging, and the same `SendEmailResult`.
 - When email is **disabled** it returns `{ status: 'skipped', method }` **without rendering the
@@ -109,6 +111,9 @@ registered. The module also exports the frozen config (`MAIL_CONFIG`) for such m
     `auth/password-recovery/events/password-recovery-requested.listener.ts` (best-effort, on
     `password-recovery.requested`) and `Auth`'s `AdminService.sendRecoveryEmail` (synchronous),
     both via `sendEmailTemplate`.
+  - `bill-reminder` — subject `Ward: a bill is due soon`; variables `billName`, `providerName`,
+    `nominalDate`, `amount`, `currency`, `calendarUrl`; no `body.html`. Consumed by the Bank
+    reminder sweep ([Bills → Reminders](bank/bills.md#reminders)).
 - **Rendering** — `renderTemplate(registry, name, variables)` (pure, `render-template.ts`) →
   `{ subject, text, html? }`. `{{variable}}` placeholders (whitespace inside the braces
   tolerated) are interpolated; a placeholder with no matching key **throws**, naming the template
@@ -126,6 +131,7 @@ registered. The module also exports the frozen config (`MAIL_CONFIG`) for such m
   rendering).
 - On send failure: one `error` line with the recipient, subject, and resolved `method`. Message
   `body`/`html` and credentials are never logged.
+- With `redactRecipient`, the lines above omit the recipient and the failure reason.
 
 ## Testing
 

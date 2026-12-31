@@ -1,6 +1,6 @@
 # Routes — Bank
 
-Routes of the lazy `bank` module (`backend/src/bank/`), served by thirteen thin resident
+Routes of the lazy `bank` module (`backend/src/bank/`), served by thin resident
 controllers: `AccountsController`, `TransactionsController`, `TransfersController`,
 `TransferLinksController`, `SettingsController`,
 `AccountantController`, `CalendarController`, `BillsController`, `BillPaymentsController`,
@@ -98,6 +98,21 @@ stays the enforcement.
 | Method | Route | Success | Errors | Cache class |
 |---|---|---|---|---|
 | GET | `<base>/settings.json` | `200 { "default_currency": "BRL" }` from `BANK_DEFAULT_CURRENCY` (same value under both prefixes) | `404` non-member `:orgId` | `user-scoped` |
+
+## Bill reminders
+
+| Method | Route | Success | Errors | Cache class |
+|---|---|---|---|---|
+| GET | `<base>/reminders.json` | `200 { "enabled": false, "lead_days": 3 }` | `404` under `/orgs/:orgId` | `user-scoped` |
+| PATCH | `<base>/reminders.json` | `200`, same shape | `400 VALIDATION_FAILED`; `404` under `/orgs/:orgId` | `never` |
+| POST | `/bank/reminders/sweep.json` | `200 { "processed", "sent", "failed", "skipped_mail_disabled", "has_more" }` | `404` missing, wrong or unset secret | `never` |
+
+- Preferences are personal only: every organization caller gets the uniform `404`. A missing row
+  reads as disabled with a lead of `3`; reading creates nothing.
+- PATCH takes `enabled` (boolean) and/or `lead_days` (`3`, `7` or `14`), at least one of them.
+- The sweep is served by `ReminderSweepController`, not an owner-scoped controller: it has no
+  organization form, is `@Public()` behind the `X-Ward-Sweep-Secret` header, ignores the body and
+  loads its own lazy `BankReminderSweepModule`. See [Bills → Reminders](../../modules/bank/bills.md#reminders).
 
 ## Parts
 

@@ -75,6 +75,10 @@ routes. On those routes the threat is *login CSRF*: a forged form logs the victi
 attacker's account, or triggers recovery emails. `OriginGuard` covers these routes too, because
 it applies to every mutating method regardless of `@Public()`.
 
+One more public route takes no cookie: `POST /bank/reminders/sweep.json`, called by the external
+reminder scheduler. It is authenticated by the `X-Ward-Sweep-Secret` header, compared in constant
+time; a missing, wrong or unset secret answers the uniform `404` before any lazy module loads.
+
 ### Why requests with neither header are allowed
 
 CSRF is a browser-only attack, and every current browser sends `Sec-Fetch-Site` and/or `Origin`
