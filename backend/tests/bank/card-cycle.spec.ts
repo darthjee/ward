@@ -71,7 +71,7 @@ describe('cardStatementsBetween', () => {
   it('generates no statement closing before billsFrom', () => {
     const guarded = schedule({ dueDay: 5, billsFrom: '2026-01-26' });
 
-    expect(cardStatementsBetween(guarded, 25, '2026-01-01', '2026-04-05', TODAY).map(({ closing }) => closing))
+    expect(cardStatementsBetween(guarded, 25, '2026-01-01', '2026-04-06', TODAY).map(({ closing }) => closing))
       .toEqual(['2026-02-25', '2026-03-25']);
   });
 
