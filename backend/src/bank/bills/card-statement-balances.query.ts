@@ -51,7 +51,14 @@ export class CardStatementBalancesQuery {
 
     for (const row of rows) {
       const id = Number(row.accountId);
-      totals.set(id, [...(totals.get(id) ?? []), { date: row.date, total: BigInt(row.total ?? 0) }]);
+      let daily = totals.get(id);
+
+      if (!daily) {
+        daily = [];
+        totals.set(id, daily);
+      }
+
+      daily.push({ date: row.date, total: BigInt(row.total ?? 0) });
     }
 
     return totals;
