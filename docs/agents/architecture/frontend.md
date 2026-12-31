@@ -44,7 +44,8 @@ frontend/assets/js/
                               #   for MyAccount / AdminUserEdit)
     resources/
       home/pages/Home.jsx
-      accounts/pages/          # AuthorizationRequests ("My account"), ResetPasswordLanding
+      accounts/pages/          # AuthorizationRequests ("My account"), ResetPasswordLanding,
+                               #   MyAccount + BillReminderSettings (Bank reminder preference)
       organizations/pages/     # OrganizationNew, OrganizationOverview, OrganizationEdit
       bank/                    # bank module (#49+); not `accounts/`, which is user accounts
         common/                #   shared bank pieces: amounts.js (parse/format money),
@@ -64,7 +65,8 @@ frontend/assets/js/
   client/                      # api/ (ApiClient, ApiError, isSessionExpired, pickDefined —
                                 #   drops undefined keys from request bodies),
                                 #   bank/ (BankClient, accountBodies, TypedAccountsClient,
-                                #   TransfersClient, ReconciliationsClient, AccountantClient,
+                                #   TransfersClient, ReconciliationsClient, RemindersClient
+                                #   (getReminders/updateReminders), AccountantClient,
                                 #   BillsClient, ProviderBillsClient, CalendarClient; the
                                 #   bank clients are context-aware),
                                 #   auth/ (AccountsClient, AdminClient, AuthSession,
