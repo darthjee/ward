@@ -9,6 +9,7 @@ import { billPaymentTransaction } from '../bills/bill-conflicts.js';
 import { mapMissingCategory } from '../categories/category-conflicts.js';
 import { CategoryService } from '../categories/category.service.js';
 import { buildPagination, LEDGER_PER_PAGE } from '../pagination.js';
+import { BillLinkQuery } from './bill-link.query.js';
 import type { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import type { UpdateTransactionDto } from './dto/update-transaction.dto.js';
 import { LedgerQuery, type LedgerFilter } from './ledger.query.js';
@@ -52,6 +53,7 @@ export class TransactionService {
   private readonly pairWriter: TransferPairWriter;
   private readonly paymentGenerated: PaymentGeneratedQuery;
   private readonly categories: CategoryService;
+  private readonly billLinks: BillLinkQuery;
 
   /**
    * @param {Repository<Transaction>} transactionRepository - The transaction repository.
@@ -63,6 +65,7 @@ export class TransactionService {
    * @param {TransferPairWriter} pairWriter - The locked writes of linked transfer rows.
    * @param {PaymentGeneratedQuery} paymentGenerated - The owner-scoped payment-generated lookup (pre-checks).
    * @param {CategoryService} categories - The owner-scoped category check.
+   * @param {BillLinkQuery} billLinks - The batched bill link lookup of a ledger page.
    */
   constructor(
     @InjectRepository(Transaction) transactionRepository: Repository<Transaction>,
@@ -74,6 +77,7 @@ export class TransactionService {
       pairWriter: TransferPairWriter,
       paymentGenerated: PaymentGeneratedQuery,
       categories: CategoryService,
+      billLinks: BillLinkQuery,
   ) {
     this.transactionRepository = transactionRepository;
     this.accounts = accounts;
@@ -84,6 +88,7 @@ export class TransactionService {
     this.pairWriter = pairWriter;
     this.paymentGenerated = paymentGenerated;
     this.categories = categories;
+    this.billLinks = billLinks;
   }
 
   /**
@@ -113,7 +118,10 @@ export class TransactionService {
 
     const counterparts = await this.counterpartQuery.counterparts(owner, rows);
 
-    return serializeLedger(account, rows, opening, pagination, lastReconciledDate, counterparts);
+    // Only payment-generated rows can have a bill link, so ordinary pages add no query.
+    const bills = await this.billLinks.links(owner, rows.filter((row) => row.paymentGenerated).map((row) => row.id));
+
+    return serializeLedger(account, rows, opening, pagination, lastReconciledDate, counterparts, bills);
   }
 
   /**

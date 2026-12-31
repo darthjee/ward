@@ -7,6 +7,7 @@ import { reconciliationClient } from '../../support/bank/reconciliations/reconci
 import { DAY_MS, newTransactionAccount, transactionPath } from '../../support/bank/transactions/transactions-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/transactions/bill-link.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-bill-link.query.js'));
 jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-payment-generated.query.js'));
 jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-reconciliation.query.js'));
@@ -64,7 +65,7 @@ describe('bank transaction routes (e2e)', () => {
       // 30 transactions dated before the anchor (Dec 2025): opening = 1000.00 - 30 × 1.00.
       expect(last.body.opening).toEqual({ date: '2026-01-01', amount: '970.00', balance: '970.00' });
       expect(first.body.transactions[0]).toEqual({
-        id: 100120, date: expect.any(String), amount: '1.00', description: 't120', notes: null, counterparty: 'Landlord', category_id: null, payment_generated: false, reconciliation: null, transfer: null, balance: '1090.00',
+        id: 100120, date: expect.any(String), amount: '1.00', description: 't120', notes: null, counterparty: 'Landlord', category_id: null, payment_generated: false, reconciliation: null, transfer: null, bill: null, balance: '1090.00',
       });
       expect([...first.body.transactions, ...second.body.transactions, ...last.body.transactions]
         .every((row: { payment_generated: unknown }) => row.payment_generated === false)).toBe(true);

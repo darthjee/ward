@@ -1,4 +1,5 @@
-import { BillLinkQuery, linksOf, resolveBillLink, type BillLinkRow } from '../../../../src/bank/transactions/bill-link.query.js';
+import { linksOf, resolveBillLink, type BillLinkRow } from '../../../../src/bank/transactions/bill-link.js';
+import { BillLinkQuery } from '../../../../src/bank/transactions/bill-link.query.js';
 
 function row(overrides: Partial<BillLinkRow> = {}): BillLinkRow {
   return {

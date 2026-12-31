@@ -7,6 +7,7 @@ import { CategoryService } from '../../../../src/bank/categories/category.servic
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import { Category } from '../../../../src/bank/entities/category.entity.js';
+import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';
 import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import type { LedgerRow } from '../../../../src/bank/transactions/ledger.query.js';
@@ -14,6 +15,7 @@ import { TransactionService } from '../../../../src/bank/transactions/transactio
 import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
 import { buildAccount, NO_BILLS_SUMMARY } from '../account.js';
 import { createInMemoryBankRepo } from '../in-memory/in-memory-bank-repos.js';
+import { BillLinkQuery } from '../in-memory/in-memory-bill-link.query.js';
 import { createInMemoryCategoryRepo } from '../in-memory/in-memory-category-repo.js';
 import { PaymentGeneratedQuery } from '../in-memory/in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from '../in-memory/in-memory-transfer-counterpart.query.js';
@@ -163,8 +165,11 @@ export function setupTransactionService(options: TransactionServiceSetupOptions 
   const legRepository = createInMemoryBankRepo(Transaction);
   const counterpartQuery = new TransferCounterpartQuery(legRepository, accountRepository, createInMemoryBankRepo(Reconciliation));
   jest.spyOn(counterpartQuery, 'counterparts');
+  const providerBillRepository = createInMemoryBankRepo(ProviderBill);
+  const billLinks = new BillLinkQuery(billPaymentRepository, accountRepository, providerBillRepository);
+  jest.spyOn(billLinks, 'links');
   const { writer, pairWriter } = buildTransactionWriters(
-    transactionRepository, { paymentGenerated, reconciliationQuery, registry, counterpartQuery },
+    transactionRepository, { paymentGenerated, reconciliationQuery, registry, counterpartQuery, billLinks },
   );
   const service = new TransactionService(
     transactionRepository as never,
@@ -176,11 +181,13 @@ export function setupTransactionService(options: TransactionServiceSetupOptions 
     pairWriter,
     paymentGenerated as never,
     new CategoryService(categoryRepository as never, transactionRepository as never),
+    billLinks as never,
   );
 
   return {
     service, transactionRepository, billPaymentRepository, paymentGenerated, accounts, ledgerQuery, manager, accountLocks, statementLocks, reconciliationQuery,
     accountRepository, legRepository, counterpartQuery, writer, pairWriter, categoryRepository,
+    billLinks, providerBillRepository,
   };
 }
 

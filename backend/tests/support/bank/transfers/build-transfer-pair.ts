@@ -7,6 +7,7 @@ import { Transaction } from '../../../../src/bank/entities/transaction.entity.js
 import { TransactionService } from '../../../../src/bank/transactions/transaction.service.js';
 import type { OwnerContext } from '../../../../src/core/owner/owner-context.js';
 import { ownerNotFound } from '../../../../src/core/validation/parse-id.js';
+import { BillLinkQuery } from '../in-memory/in-memory-bill-link.query.js';
 import { PaymentGeneratedQuery } from '../in-memory/in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from '../in-memory/in-memory-transfer-counterpart.query.js';
 import { buildReconciliationServices } from '../reconciliations/build-reconciliation-services.js';
@@ -62,8 +63,9 @@ export async function buildTransferPair(owner?: OwnerContext) {
   const registry = new AccountTypeRegistry([new RegularAccountHandler()]);
   const paymentGenerated = new PaymentGeneratedQuery(repos.billPayments, repos.accounts);
   const counterpartQuery = new TransferCounterpartQuery(repos.transactions, repos.accounts, repos.reconciliations);
+  const billLinks = new BillLinkQuery(repos.billPayments, repos.accounts, repos.bills);
   const { writer, pairWriter } = buildTransactionWriters(
-    transactionRepository, { paymentGenerated, reconciliationQuery: query, registry, counterpartQuery },
+    transactionRepository, { paymentGenerated, reconciliationQuery: query, registry, counterpartQuery, billLinks },
   );
   const accounts = {
     findOwned: async (who: OwnerContext, id: number): Promise<Account> => {
@@ -77,6 +79,7 @@ export async function buildTransferPair(owner?: OwnerContext) {
   const service = new TransactionService(
     transactionRepository as never, accounts as never, registry, {} as never, writer, counterpartQuery as never, pairWriter, paymentGenerated as never,
     new CategoryService(repos.categories as never, repos.transactions as never),
+    billLinks as never,
   );
   const stored = (id: number): Transaction | undefined => repos.transactions.rows.find((row) => row.id === id);
   const account = (id: number): Account => repos.accounts.rows.find((row) => row.id === id) as Account;

@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import { buildAccount, PERSONAL } from '../../../support/bank/account.js';
 import { buildTransaction, row, setupTransactionService } from '../../../support/bank/transactions/transaction-service-setup.js';
 
@@ -40,7 +41,7 @@ describe('TransactionService', () => {
       expect(ledgerQuery.openingEffective).not.toHaveBeenCalled();
       expect(result.opening).toBeNull();
       expect(result.transactions).toEqual([
-        { id: 120, date: '2026-01-10', amount: '-1.00', description: 't120', notes: null, counterparty: null, category_id: null, payment_generated: false, reconciliation: null, transfer: null, balance: '50.00' },
+        { id: 120, date: '2026-01-10', amount: '-1.00', description: 't120', notes: null, counterparty: null, category_id: null, payment_generated: false, reconciliation: null, transfer: null, bill: null, balance: '50.00' },
       ]);
       expect(result.pagination).toEqual({ page: 2, per_page: 50, total_pages: 3, total_count: 120 });
     });
@@ -84,6 +85,33 @@ describe('TransactionService', () => {
       expect(counterpartQuery.counterparts).toHaveBeenCalledWith(PERSONAL, rows);
       expect(result.transactions[0].transfer).toMatchObject({ id: 4, counterpart: { transaction_id: 2, account_name: 'Savings' } });
       expect(result.transactions[1].transfer).toBeNull();
+    });
+
+    it('looks the bill links of the payment-generated rows up in one batched call', async () => {
+      const { service, ledgerQuery, billLinks, billPaymentRepository, accountRepository } = setupTransactionService();
+      accountRepository.rows.push(buildAccount({ id: 8, type: 'debt', name: 'Loan' }));
+      billPaymentRepository.rows.push(Object.assign(new BillPayment(), {
+        id: 1, sourceAccountId: 8, billId: null, providerBillId: null, dueDate: '2026-11-08', paymentTransactionId: 3, withdrawalTransactionId: 1,
+      }));
+      ledgerQuery.count.mockResolvedValue(3);
+      ledgerQuery.page.mockResolvedValue([{ ...row(3, 3n), paymentGenerated: true }, row(2, 2n), { ...row(1, 1n), paymentGenerated: true }]);
+
+      const result = await service.ledger(PERSONAL, 1, 1);
+
+      const link = { kind: 'debt', id: 8, description: 'Loan', due_date: '2026-11-08' };
+      expect(billLinks.links).toHaveBeenCalledTimes(1);
+      expect(billLinks.links).toHaveBeenCalledWith(PERSONAL, [3, 1]);
+      expect(result.transactions.map((item) => item.bill)).toEqual([link, null, link]);
+    });
+
+    it('asks for no bill link on a page of ordinary rows', async () => {
+      const { service, ledgerQuery, billLinks } = setupTransactionService();
+      ledgerQuery.count.mockResolvedValue(1);
+      ledgerQuery.page.mockResolvedValue([row(1, 1n)]);
+
+      await service.ledger(PERSONAL, 1, 1);
+
+      expect(billLinks.links).toHaveBeenCalledWith(PERSONAL, []);
     });
 
     it('passes the filter to the count and the page, keeping the opening row account-wide', async () => {

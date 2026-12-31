@@ -7,6 +7,7 @@ import { orgRoleRoutes, ROLES } from '../support/bank/org-roles.fixtures.js';
 import { ORG_MEMBERS, seedOrgRoles, UNIFORM_403, UNIFORM_404 } from '../support/bank/owner-matrix.js';
 
 jest.mock('../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../src/bank/transactions/bill-link.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-bill-link.query.js'));
 jest.mock('../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-payment-generated.query.js'));
 jest.mock('../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-ledger.query.js'));
 jest.mock('../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../support/bank/in-memory/in-memory-reconciliation.query.js'));

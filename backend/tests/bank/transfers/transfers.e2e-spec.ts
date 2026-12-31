@@ -9,6 +9,7 @@ import { ownerKeysIn, seedOrgRoles } from '../../support/bank/owner-matrix.js';
 import { type TransferAccount, transferE2e } from '../../support/bank/transfers/transfers-e2e.js';
 
 jest.mock('../../../src/bank/transactions/ledger.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
+jest.mock('../../../src/bank/transactions/bill-link.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-bill-link.query.js'));
 jest.mock('../../../src/bank/transactions/payment-generated.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-payment-generated.query.js'));
 jest.mock('../../../src/bank/accounts/account-balances.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-ledger.query.js'));
 jest.mock('../../../src/bank/reconciliations/reconciliation.query.js', () => jest.requireActual('../../support/bank/in-memory/in-memory-reconciliation.query.js'));
@@ -50,6 +51,7 @@ describe('bank transfer routes (e2e)', () => {
         notes: 'n',
         category_id: null,
         payment_generated: false,
+        bill: null,
         reconciliation: null,
         transfer: {
           id,

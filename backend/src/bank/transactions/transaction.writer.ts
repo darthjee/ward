@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
+import { BillLinkQuery } from './bill-link.query.js';
 import { PaymentGeneratedQuery } from './payment-generated.query.js';
-import { applyEdit, assertEditAllowed, assertMayEdit, cleared, statementOf, type TransactionEdit } from './transaction-edit-rules.js';
-import { serializeTransaction, type TransactionResponse } from './transaction-response.js';
+import { savedTransactionResponse } from './saved-transaction-response.js';
+import { applyEdit, assertEditAllowed, assertMayEdit, cleared, type TransactionEdit } from './transaction-edit-rules.js';
+import type { TransactionResponse } from './transaction-response.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
 import { ownerNotFound } from '../../core/validation/parse-id.js';
 import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
@@ -34,6 +36,7 @@ export class TransactionWriter {
   private readonly query: ReconciliationQuery;
   private readonly registry: AccountTypeRegistry;
   private readonly counterpartQuery: TransferCounterpartQuery;
+  private readonly billLinks: BillLinkQuery;
   private readonly pairWriter: TransferPairWriter;
 
   /**
@@ -42,6 +45,7 @@ export class TransactionWriter {
    * @param {ReconciliationQuery} query - The statement lookups and the row lock.
    * @param {AccountTypeRegistry} registry - The account type handlers.
    * @param {TransferCounterpartQuery} counterpartQuery - The batched transfer counterpart lookup.
+   * @param {BillLinkQuery} billLinks - The batched bill link lookup.
    * @param {TransferPairWriter} pairWriter - The locked writes of linked transfer rows.
    */
   constructor(
@@ -50,6 +54,7 @@ export class TransactionWriter {
     query: ReconciliationQuery,
     registry: AccountTypeRegistry,
     counterpartQuery: TransferCounterpartQuery,
+    billLinks: BillLinkQuery,
     pairWriter: TransferPairWriter,
   ) {
     this.transactionRepository = transactionRepository;
@@ -57,6 +62,7 @@ export class TransactionWriter {
     this.query = query;
     this.registry = registry;
     this.counterpartQuery = counterpartQuery;
+    this.billLinks = billLinks;
     this.pairWriter = pairWriter;
   }
 
@@ -66,7 +72,7 @@ export class TransactionWriter {
    * @param {number} accountId - The account id.
    * @param {number} transactionId - The transaction id.
    * @param {TransactionEdit} edit - The validated fields.
-   * @returns {Promise<TransactionResponse>} The updated transaction, with its statement and transfer link.
+   * @returns {Promise<TransactionResponse>} The updated transaction, with its statement, transfer and bill links.
    * @throws {NotFoundException} The uniform 404 when not found in this owned account.
    * @throws {ConflictException} 409 `ACCOUNT_ARCHIVED`, `TRANSACTION_CLEARED`, `CONCURRENT_UPDATE`.
    * @throws {ForbiddenException} The uniform 403 when an organization `user` edits a payment-generated transaction.
@@ -90,10 +96,7 @@ export class TransactionWriter {
 
       const saved = await repository.save(transaction);
 
-      const statement = await statementOf(manager, saved);
-      const counterparts = await this.counterpartQuery.counterparts(owner, [saved], manager);
-
-      return serializeTransaction(saved, account, paymentGenerated, statement, categoryKind, counterparts.get(saved.id) ?? null);
+      return savedTransactionResponse({ counterpartQuery: this.counterpartQuery, billLinks: this.billLinks }, manager, owner, { account, transaction: saved, paymentGenerated, categoryKind });
     }));
   }
 

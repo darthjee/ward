@@ -68,6 +68,7 @@ describe('serializeTransaction', () => {
       payment_generated: false,
       reconciliation: null,
       transfer: null,
+      bill: null,
       created_at: new Date(0),
       updated_at: new Date(1),
     });
@@ -192,7 +193,7 @@ describe('serializeLedger', () => {
 
   it('builds the envelope with the opening row', () => {
     expect(serializeLedger(account, rows, 100000n, buildPagination(1, 50, 1), '2026-10-31')).toEqual({
-      transactions: [{ id: 7, date: '2026-11-01', amount: '-12.50', description: 'x', notes: null, counterparty: 'Jane Doe', category_id: null, payment_generated: false, reconciliation: null, transfer: null, balance: '987.50' }],
+      transactions: [{ id: 7, date: '2026-11-01', amount: '-12.50', description: 'x', notes: null, counterparty: 'Jane Doe', category_id: null, payment_generated: false, reconciliation: null, transfer: null, bill: null, balance: '987.50' }],
       opening: { date: '2026-10-01', amount: '1000.00', balance: '1000.00' },
       pagination: { page: 1, per_page: 50, total_pages: 1, total_count: 1 },
       last_reconciled_date: '2026-10-31',
@@ -271,5 +272,28 @@ describe('category_id', () => {
     const response = serializeLedger(provider, [row], null, buildPagination(1, 50, 1), null);
 
     expect(response.transactions[0]).toMatchObject({ category_id: 9, sent_to_accountant_at: null });
+  });
+});
+
+describe('bill', () => {
+  const bill = { kind: 'provider_bill' as const, id: 31, description: 'Internet', due_date: '2026-11-08' };
+  const row = {
+    id: 7, date: '2026-11-01', amount: -1n, description: 'x', notes: null, counterparty: null, categoryId: null, categoryKind: null,
+    sentToAccountantAt: null, paymentGenerated: true, reconciliation: null, transferId: null, balance: 1n,
+  };
+
+  it('is the given link of a transaction, and null by default', () => {
+    expect(serializeTransaction(buildTransaction(), buildAccount(), true, null, null, null, bill).bill).toEqual(bill);
+    expect(serializeTransaction(buildTransaction(), buildAccount(), false, null, null)).toHaveProperty('bill', null);
+  });
+
+  it('is looked up by transaction id on ledger rows, null when missing, and absent on the opening row', () => {
+    const response = serializeLedger(
+      provider, [row, { ...row, id: 6 }, { ...row, id: 5 }], 0n, buildPagination(1, 50, 3), null, new Map(), new Map([[7, bill], [6, null]]),
+    );
+
+    expect(response.transactions.map((item) => item.bill)).toEqual([bill, null, null]);
+    response.transactions.forEach((item) => expect(item).toHaveProperty('bill'));
+    expect(response.opening).not.toHaveProperty('bill');
   });
 });
