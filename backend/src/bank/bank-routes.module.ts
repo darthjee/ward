@@ -17,6 +17,8 @@ import { InvestmentDetails } from './entities/investment-details.entity.js';
 import { ProviderBill } from './entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from './entities/provider-expense-details.entity.js';
 import { Reconciliation } from './entities/reconciliation.entity.js';
+import { ReminderDelivery } from './entities/reminder-delivery.entity.js';
+import { ReminderPreference } from './entities/reminder-preference.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
 import { ProviderBillPaymentsController } from './provider-bills/provider-bill-payments.controller.js';
@@ -56,6 +58,8 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     Transfer,
     Transaction,
     Category,
+    ReminderPreference,
+    ReminderDelivery,
   ]), BankConfigModule],
   controllers: [
     AccountsController,

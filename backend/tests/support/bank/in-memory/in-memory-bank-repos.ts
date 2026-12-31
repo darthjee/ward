@@ -1,6 +1,12 @@
 import { createInMemoryCategoryRepo, type InMemoryCategoryRepo } from './in-memory-category-repo.js';
 import { createInMemoryDetailsRepo, type DetailsRow, type InMemoryDetailsRepo } from './in-memory-details-repo.js';
 import { checkOpenKey, wireReconciliationDeletes } from './in-memory-reconciliation-repos.js';
+import {
+  createInMemoryReminderDeliveryRepo,
+  createInMemoryReminderPreferenceRepo,
+  type InMemoryReminderDeliveryRepo,
+  type InMemoryReminderPreferenceRepo,
+} from './in-memory-reminder-repos.js';
 import { matches, mysqlError, type Where } from './in-memory-where.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
@@ -128,6 +134,8 @@ export interface InMemoryBankRepos {
   reconciliations: InMemoryBankRepo<Reconciliation>;
   transfers: InMemoryBankRepo<Transfer>;
   categories: InMemoryCategoryRepo;
+  reminderPreferences: InMemoryReminderPreferenceRepo;
+  reminderDeliveries: InMemoryReminderDeliveryRepo;
 }
 
 function checkActiveName(account: Account, others: Account[]): void {
@@ -269,5 +277,5 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
     return deleteTransfer(where);
   };
 
-  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions) };
+  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions), reminderPreferences: createInMemoryReminderPreferenceRepo(), reminderDeliveries: createInMemoryReminderDeliveryRepo() };
 }

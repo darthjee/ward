@@ -16,6 +16,8 @@ import { InvestmentDetails } from '../../../../src/bank/entities/investment-deta
 import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from '../../../../src/bank/entities/provider-expense-details.entity.js';
 import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
+import { ReminderDelivery } from '../../../../src/bank/entities/reminder-delivery.entity.js';
+import { ReminderPreference } from '../../../../src/bank/entities/reminder-preference.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../../src/bank/entities/transfer.entity.js';
 import { dataSourceOptions } from '../../../../src/database/data-source.js';
@@ -51,6 +53,7 @@ import { BankLinkBillPaymentTransfers20261205120029 } from '../../../../src/data
 import { BankAddTransactionsCounterparty20261224120030 } from '../../../../src/database/migrations/20261224120030-bank-add-transactions-counterparty.js';
 import { BankCreateCategories20261225120031 } from '../../../../src/database/migrations/20261225120031-bank-create-categories.js';
 import { BankCreateCreditCardDetails20261226120032 } from '../../../../src/database/migrations/20261226120032-bank-create-credit-card-details.js';
+import { BankCreateReminders20261231120033 } from '../../../../src/database/migrations/20261231120033-bank-create-reminders.js';
 
 type MigrationClass = new () => MigrationInterface;
 type MysqlOptions = MysqlConnectionOptions;
@@ -94,6 +97,7 @@ export const MIGRATIONS: ReadonlyArray<{ file: string; migration: MigrationClass
   { file: '20261224120030-bank-add-transactions-counterparty', migration: BankAddTransactionsCounterparty20261224120030 },
   { file: '20261225120031-bank-create-categories', migration: BankCreateCategories20261225120031 },
   { file: '20261226120032-bank-create-credit-card-details', migration: BankCreateCreditCardDetails20261226120032 },
+  { file: '20261231120033-bank-create-reminders', migration: BankCreateReminders20261231120033 },
 ];
 
 /** Every entity the app maps, so repositories resolve against the test database. */
@@ -113,6 +117,8 @@ export const ENTITIES = [
   ProviderExpenseDetails,
   Reconciliation,
   RefreshToken,
+  ReminderDelivery,
+  ReminderPreference,
   Transaction,
   Transfer,
   User,
