@@ -10,10 +10,10 @@ export const UNDO_CHARGE_WARNING = 'This includes a charge already sent to the a
  * Whether undoing a bill payment must warn that a charge sent to the accountant is deleted.
  *
  * @description The payment does not say whether its charge was sent, so the warning is always
- * shown for a paid provider row and a paid one-off row; never for a debt row or a skipped row
- * (which created no transactions).
+ * shown for a paid provider row and a paid one-off row; never for a debt row, a credit-card row
+ * or a skipped row (which created no transactions).
  * @param {{status: string, sourceType: string, isOneOff: boolean}} row - The row's status
- *   (`paid` / `skipped`), its source account type (`debt` / `provider_expense`) and whether it
+ *   (`paid` / `skipped`), its source account type (`debt` / `provider_expense` / `credit_card`) and whether it
  *   is a one-off bill.
  * @returns {boolean} True when the warning is shown.
  */

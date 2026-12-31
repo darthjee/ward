@@ -7,15 +7,16 @@ import { canLinkRow, canUnlinkRow } from '../controllers/linkCandidates.js';
 const TransferRowActionsHelper = {
   /**
    * Render a row's **Link as transfer** button, offered to a writer on an unlinked row that is
-   * not a bill payment (the ledger hides it on an archived account).
+   * not a bill payment (the ledger hides it on an archived account), unless the table's account
+   * cannot be linked (`noLink`, e.g. a credit card).
    *
    * @param {object} transaction - The ledger row.
-   * @param {{canWrite: boolean, busy: boolean}} state - Table state.
+   * @param {{canWrite: boolean, busy: boolean, noLink: boolean}} state - Table state.
    * @param {{onLinkTransfer: Function}} handlers - Row handlers.
    * @returns {React.ReactElement|null} The button, or `null`.
    */
-  renderLink(transaction, { canWrite, busy }, handlers) {
-    if (!canWrite || !canLinkRow(transaction)) {
+  renderLink(transaction, { canWrite, busy, noLink }, handlers) {
+    if (!canWrite || noLink || !canLinkRow(transaction)) {
       return null;
     }
 

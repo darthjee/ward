@@ -152,6 +152,8 @@ describe('HashRouteResolver', () => {
       ['/bank/credit-cards?archived=true', 'bank-credit-cards'],
       ['/bank/credit-cards/new', 'bank-credit-card-new'],
       ['/bank/credit-cards/4/edit', 'bank-credit-card-edit'],
+      ['/bank/credit-cards/4', 'bank-credit-card'],
+      ['/bank/credit-cards/4?page=2', 'bank-credit-card'],
       ['/bank/providers', 'bank-providers'],
       ['/bank/providers?archived=true', 'bank-providers'],
       ['/bank/providers/new', 'bank-provider-new'],

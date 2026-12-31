@@ -137,6 +137,7 @@ function renderLoaded(state, handlers, options) {
         editingId: state.form.editing?.id ?? null,
         readOnly,
         canWrite: state.canWrite,
+        noLink: account.type === 'credit_card',
         busy: Boolean(state.actionPending),
         canDelete: state.canDelete,
         canEditPaymentTransactions: state.canEditPaymentTransactions,
@@ -193,13 +194,13 @@ function renderBody(state, handlers, options) {
 
 /**
  * Rendering helper composing the detail page shared by every account section (Accounts,
- * Debts, Investments).
+ * Debts, Investments, Providers, Credit cards).
  */
 const AccountDetailHelper = {
   /**
    * Render an account detail page with its ledger: the back link to the section list, the
    * section's header, the alert, the ledger filter bar, the optional shortcuts and
-   * the Transfer row (see `canTransfer`) above the inline form, the ledger table, the pagination, the confirmation
+   * the Transfer row (see `canTransfer`; neither it nor **Link as transfer** on a card) above the inline form, the ledger table, the pagination, the confirmation
    * (see `DetailConfirmHelper`) and the **Link as transfer** picker of `linkRow`.
    *
    * @param {{context: object, accountId: (number|string), page: number,

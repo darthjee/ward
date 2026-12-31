@@ -206,7 +206,8 @@ const LedgerTableHelper = {
    *   categories: (Array<object>|null|undefined)}} state - Table state (`canDelete`:
    *   whether the caller's role may delete transactions; `canEditPaymentTransactions`: whether
    *   it may edit payment-generated ones; `canWrite`: whether it may link / unlink transfers, Unlink
-   *   being offered also on an archived account); the optional `renderRowExtra(transaction)` adds content under a row's
+   *   being offered also on an archived account; `noLink`: hides Link as transfer, on credit
+   *   cards); the optional `renderRowExtra(transaction)` adds content under a row's
    *   description (also on an archived account). A linked row shows the transfer marker, whose link
    *   keeps the owner `context`. A row's category name is looked up in `categories`.
    * @param {{onEdit: Function, onDeleteTransaction: Function, onLinkTransfer: Function,
