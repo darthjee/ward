@@ -5,7 +5,7 @@ Part of [Bank — Bills](../bills.md). How occurrences are derived (recurrence) 
 ## Recurrence
 
 Applies to occurrences derived from debt accounts and recurring provider bills (pure helper
-`occurrence-generator.ts`). Each recurring bill is its own series: a provider with three
+`occurrence-generator.ts`; [card statements](#card-statements) differ). Each recurring bill is its own series: a provider with three
 recurring bills produces three series.
 
 - **A schedule exists** when `dueDay` **and** `billsFrom` are set, `showInCalendar` is `true`
@@ -27,18 +27,27 @@ recurring bills produces three series.
   reappear on unarchive.
 - **Overdue** — open (neither paid nor skipped) with an effective date before UTC today.
 
+## Card statements
+
+Credit-card occurrences have their own recurrence (`card-cycle.ts`): closing and due days,
+`bills_from` guarding the closing date, only closed statements, one per due date, and an amount
+derived from the ledger. The rules are in
+[Credit card accounts → Statements as bills](../credit-card.md#statements-as-bills). Clamping,
+the weekend shift, nominal vs effective, overdue, the range and the caps work as above.
+A closed statement owing nothing is listed only when it was paid or skipped.
+
 ## Occurrence shape
 
 The Calendar routes return derived occurrences and one-off bills in one `snake_case` shape:
 
 | Field | Notes |
 |---|---|
-| `kind` | `OccurrenceKind`: `debt`, `provider_bill` (derived from a recurring provider bill) or `bill` (one-off) |
-| `source_account` | `{ id, name, type }`: the debt / provider (for a one-off, its provider) |
-| `source_bill` | `{ id, description }` of the provider bill (recurring or one-off), `null` for debts; never `notes` |
+| `kind` | `OccurrenceKind`: `debt`, `provider_bill` (derived from a recurring provider bill), `bill` (one-off) or `credit_card` (card statement) |
+| `source_account` | `{ id, name, type }`: the debt / card / provider (for a one-off, its provider) |
+| `source_bill` | `{ id, description }` of the provider bill (recurring or one-off), `null` for debts and cards; never `notes` |
 | `bill` | `{ id, description }` for one-offs, `null` otherwise |
 | `nominal_date` / `effective_date` | See [Recurrence](#recurrence) |
-| `expected_amount` | Decimal string, or `null` when the bill / account has none (the Pay dialog then requires an amount) |
+| `expected_amount` | Decimal string, or `null` when the bill / account has none (the Pay dialog then requires an amount), or for a paid / skipped card statement owing nothing |
 | `currency` | The source account's currency |
 | `status` | `open`, `overdue`, `paid` or `skipped` |
 | `payment` | `{ id, status, paid_on, amount, paying_account }` for paid / skipped, else `null` |

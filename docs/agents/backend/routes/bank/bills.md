@@ -20,10 +20,10 @@ day, Saturday / Sunday → Monday); nothing is generated ahead of time. Tables:
 | DELETE | `<base>/accounts/:accountId/occurrences/:dueDate/payment.json` | — | `204` | `404`; `409 ACCOUNT_ARCHIVED` | `never` |
 | POST | `<base>/bills/:id/payment.json` | payment body | `201` occurrence (`kind: bill`) | `404`; `400`; `422`; `409 OCCURRENCE_ALREADY_PAID` | `never` |
 | DELETE | `<base>/bills/:id/payment.json` | — | `204` | `404`; `409 ACCOUNT_ARCHIVED` | `never` |
-| GET | `<base>/accounts/:accountId/bill-payments.json?page=` | — | `200 { payments, pagination }` | `400` invalid `page`; `404` (also for regular / investment accounts) | `user-scoped` |
+| GET | `<base>/accounts/:accountId/bill-payments.json?page=` | — | `200 { payments, pagination }` | `400` invalid `page`; `404` (also for regular / investment / provider accounts) | `user-scoped` |
 
 The account-level `occurrences/:dueDate/payment.json` and `bill-payments.json` routes serve
-**debt accounts only**: a `provider_expense` account answers the same uniform `404`
+**debt and credit-card accounts only**: a `provider_expense` account answers the same uniform `404`
 as an unknown or foreign account. Providers are paid and listed per bill via
 `<base>/provider-bills/:id/occurrences/:dueDate/payment.json` and
 `<base>/provider-bills/:id/bill-payments.json` (see [Provider bills](provider-bills.md)). The
@@ -55,11 +55,16 @@ due_date, amount, currency, description, notes, payment | null, created_at, upda
 Payment body (`@StrictBody()`): `status` (`paid` | `skipped`); for `paid` also `paid_on`
 (at most UTC today + 1 day), `amount` (> 0), `paying_account_id` and `record_charge`
 (providers and one-offs only, default `true`). Any extra field on a skip, or `record_charge` on
-a debt → `400`. Check order: path `404`, body `400`, paying account `422`, then `409`.
+a debt or card → `400`. Check order: path `404`, body `400`, paying account `422`, then `409`.
 
 - `:dueDate` is the **nominal** date (`YYYY-MM-DD`). A date that is not an occurrence
   (off-schedule, before `bills_from`, hidden or archived account) or, on the account-level
-  route, a non-debt account (providers included) → `404`.
+  route, an account that is neither a debt nor a card (providers included) → `404`.
+- **Card statements** — `:dueDate` must be the due date of a **closed** statement of the active
+  cycle that owes money or already has a payment row (a duplicate is a `409`); otherwise `404`
+  (see [Statements as bills](../../../modules/bank/credit-card.md#statements-as-bills)). The
+  `201` carries `kind: credit_card` and the amount expected before the payment. No charge is
+  written.
 - **`paid`** writes the `bank_bill_payments` row plus a payment (+) on the source account, a
   withdrawal (−) on the paying account and, with `record_charge`, an unsent charge (−) on the
   provider (it feeds the accountant hand-off), all dated `paid_on`, described
@@ -75,7 +80,7 @@ a debt → `400`. Check order: path `404`, body `400`, paying account `422`, the
 
 ## Bill history
 
-`bill-payments.json` lists the payment rows of a debt account (per bill for providers, see
+`bill-payments.json` lists the payment rows of a debt or card account (per bill for providers, see
 [Provider bills](provider-bills.md)), newest `due_date` first, then `id`, with the ledger
 `pagination` block:
 
@@ -89,5 +94,5 @@ a debt → `400`. Check order: path `404`, body `400`, paying account `422`, the
 ```
 
 `off_schedule` is `true` when `due_date` is not a nominal occurrence of the account's current
-schedule pattern (`due_day`, `due_month`, frequency, `bills_from`; archived and
-`show_in_calendar` are ignored). An archived account's history stays readable.
+schedule pattern (`due_day`, `due_month`, frequency, `bills_from`, and `closing_day` for a card;
+archived and `show_in_calendar` are ignored). An archived account's history stays readable.

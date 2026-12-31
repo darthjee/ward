@@ -158,6 +158,11 @@ rules are in [Bank — Debt accounts](../../../modules/bank/debt.md).
 [Bank — Credit card accounts](../../../modules/bank/credit-card.md). Charges and payments use
 the generic transaction routes unchanged.
 
+Statements are [bills](bills.md): a card also accepts the account-level
+`accounts/:accountId/occurrences/:dueDate/payment.json` (POST and DELETE) and
+`accounts/:accountId/bill-payments.json` routes, and appears on the [Calendar](calendar.md) as
+`kind: credit_card`.
+
 ```json
 "credit_card": {
   "closing_day": 3, "due_day": 10, "bills_from": "2026-12-31",
