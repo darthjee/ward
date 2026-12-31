@@ -35,6 +35,22 @@ retried request comes back `401` again, `ApiClient` treats the session as expire
 **rejects** the original call with the original (first) `401`'s `ApiError`, marked
 `sessionExpired: true` (see [API errors](api-errors.md)). It never resolves `undefined`.
 
+Refresh tokens are single-use (a replayed one revokes every session), so refreshes are
+coordinated:
+
+- **One refresh per tab** — `client/api/refreshSession.js` keeps a single in-progress promise that
+  every concurrent `401` awaits; it is released once it settles.
+- **Stale token** — `ApiClient` records the token stored when each request is sent. If the stored
+  one differs by the time the `401` arrives, the request is retried without refreshing.
+- **Across tabs** — the refresh runs under a Web Lock (`client/api/RefreshLock.js`) and re-reads
+  the token inside it. Without `navigator.locks` it runs unlocked, keeping only the per-tab
+  guarantees.
+
+A token that changed or was removed while a refresh was in flight (logout, new login) is never
+overwritten or cleared: the request is retried with the newer token, or treated as expired if
+none is stored. A rejected shared refresh rejects each waiting call with its own `401`; if the
+refresh call itself throws (network error), they reject with that error and the session is kept.
+
 Every `ApiClient` method (`getJson`, `postJson`, `deleteJson`, `patchJson`) accepts a trailing
 `{ skipAuthRecovery: true }` option. With it, a `401` skips the whole recovery above and rejects
 as a plain `ApiError`, with no refresh request, no retry and no `AuthSession` or modal change.
