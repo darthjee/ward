@@ -49,6 +49,10 @@ describe('CalendarClient', () => {
       expect(paymentBody({ kind: 'provider' }, FIELDS).record_charge).toBeUndefined();
     });
 
+    it('drops record_charge for credit card statements', () => {
+      expect(paymentBody({ kind: 'credit_card' }, FIELDS).record_charge).toBeUndefined();
+    });
+
     it('skip body has only the status', () => {
       expect(SKIP_BODY).toEqual({ status: 'skipped' });
     });

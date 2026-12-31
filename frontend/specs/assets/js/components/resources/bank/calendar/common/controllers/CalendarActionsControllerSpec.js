@@ -172,6 +172,55 @@ describe('CalendarActionsController', () => {
     });
   });
 
+  describe('credit card statement', () => {
+    const CARD = {
+      ...DERIVED, kind: 'credit_card', source_account: { id: 7, name: 'Visa', type: 'credit_card' }, source_bill: null,
+    };
+    const fields = { amount: '10.00', paid_on: '2026-01-01', paying_account_id: '4', record_charge: true };
+
+    it('pays through the account route, without record_charge', async () => {
+      await controller.confirmPay(CARD, fields);
+
+      expect(client.payOccurrence).toHaveBeenCalledWith(CONTEXT, 7, '2026-11-10', {
+        status: 'paid', paid_on: '2026-01-01', amount: '10.00', paying_account_id: 4,
+      });
+      expect(providerBillsClient.payOccurrence).not.toHaveBeenCalled();
+      expect(client.payBill).not.toHaveBeenCalled();
+    });
+
+    it('skips with only the skipped status', async () => {
+      await controller.confirmSkip(CARD);
+
+      expect(client.payOccurrence).toHaveBeenCalledWith(CONTEXT, 7, '2026-11-10', { status: 'skipped' });
+    });
+
+    it('undoes through the account route', async () => {
+      await controller.confirmUndo({ ...CARD, status: 'paid' });
+
+      expect(billsClient.undoOccurrencePayment).toHaveBeenCalledWith(CONTEXT, 7, '2026-11-10');
+      expect(billsClient.undoBillPayment).not.toHaveBeenCalled();
+    });
+
+    it('closes and reloads on 409 and 404', async () => {
+      client.payOccurrence.and.rejectWith(new ApiError(409, 'Already paid', 'OCCURRENCE_ALREADY_PAID'));
+      await controller.confirmPay(CARD, fields);
+      client.payOccurrence.and.rejectWith(new ApiError(404, 'Gone', 'NOT_FOUND'));
+      await controller.confirmPay(CARD, fields);
+
+      expect(deps.setDialog.calls.allArgs()).toEqual([[null], [null]]);
+      expect(deps.onChanged.calls.count()).toBe(2);
+    });
+
+    it('keeps the dialog and its values on 422', async () => {
+      client.payOccurrence.and.rejectWith(new ApiError(422, 'Currency mismatch', 'CURRENCY_MISMATCH'));
+      await controller.confirmPay(CARD, fields);
+
+      expect(deps.setError).toHaveBeenCalledWith(jasmine.objectContaining({ code: 'CURRENCY_MISMATCH' }));
+      expect(deps.setDialog).not.toHaveBeenCalled();
+      expect(deps.setFields).not.toHaveBeenCalled();
+    });
+  });
+
   describe('confirmUndo', () => {
     it('undoes a provider bill occurrence through the per-bill route', async () => {
       await controller.confirmUndo(RECURRING);

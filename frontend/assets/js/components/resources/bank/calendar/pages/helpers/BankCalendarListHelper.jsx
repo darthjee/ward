@@ -89,7 +89,7 @@ function renderEmpty(context) {
     <div className="text-center my-5">
       <p>No bills coming up</p>
       <a className="btn btn-primary" href={contextHash(context, '/bank/bills/new')}>Add bill</a>
-      <p className="text-muted mt-3">Debts and providers with a due day appear here.</p>
+      <p className="text-muted mt-3">Debts and providers with a due day, and credit cards with a statement cycle, appear here.</p>
     </div>
   );
 }

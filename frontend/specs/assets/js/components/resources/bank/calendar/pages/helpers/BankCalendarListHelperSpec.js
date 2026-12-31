@@ -49,7 +49,7 @@ describe('BankCalendarListHelper', () => {
 
       expect(out.contains('No bills coming up')).toBeTrue();
       expect(out.containsAttribute('href', '#/bank/bills/new')).toBeTrue();
-      expect(out.contains('due day appear here')).toBeTrue();
+      expect(out.contains('due day, and credit cards with a statement cycle, appear here')).toBeTrue();
     });
 
     it('links Add bill under an organization', () => {
@@ -79,6 +79,13 @@ describe('BankCalendarListHelper', () => {
       expect(out.contains('BRL')).toBeTrue();
       expect(out.contains('USD')).toBeTrue();
     });
+  });
+
+  it('lists a credit card statement by the card name, linking to the card', () => {
+    const card = occ('Visa', '2026-11-16', { kind: 'credit_card', source_account: { id: 4, name: 'Visa', type: 'credit_card' } });
+    const out = render({ overdue: EMPTY, upcoming: { occurrences: [card], totals: [] } }, ORG);
+
+    expect(out.containsInOrder('href="#/orgs/5/bank/credit-cards/4"', 'Visa', 'open')).toBeTrue();
   });
 
   describe('upcoming', () => {

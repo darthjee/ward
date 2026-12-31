@@ -28,6 +28,10 @@ describe('PayForm', () => {
     expect(render('provider').contains('Also record the charge')).toBeFalse();
   });
 
+  it('hides the charge checkbox for a credit card statement', () => {
+    expect(render('credit_card').contains('Also record the charge')).toBeFalse();
+  });
+
   it('offers only the accounts in the currency', () => {
     const out = render('debt');
 

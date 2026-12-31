@@ -42,6 +42,26 @@ describe('MonthGrid', () => {
   });
 });
 
+describe('credit card statements in the month view', () => {
+  const card = {
+    ...occ('Visa', '2026-11-16'), kind: 'credit_card', source_account: { id: 4, name: 'Visa', type: 'credit_card' },
+  };
+  const byDay = new Map([['2026-11-16', [card]]]);
+
+  [
+    ['MonthGrid', MonthGrid, { month: '2026-11' }],
+    ['MonthAgenda', MonthAgenda, {}],
+  ].forEach(([label, Component, props]) => {
+    it(`shows the card name, link, amount and status in ${label}`, () => {
+      const out = renderedOutput(React.createElement(Component, {
+        ...props, byDay, context: CONTEXT, handlers: HANDLERS,
+      }));
+
+      expect(out.containsInOrder('href="#/bank/credit-cards/4"', 'Visa', 'calendar-entry-amount', 'open')).toBeTrue();
+    });
+  });
+});
+
 describe('MonthAgenda', () => {
   it('lists only the days with entries, in order', () => {
     const byDay = new Map([

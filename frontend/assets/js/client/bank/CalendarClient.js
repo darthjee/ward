@@ -61,7 +61,7 @@ const CalendarClient = {
   },
 
   /**
-   * Pay or skip a derived debt occurrence (provider bills pay through `ProviderBillsClient`).
+   * Pay or skip a derived debt or credit-card statement occurrence (provider bills pay through `ProviderBillsClient`).
    *
    * @param {object} context - The owner context.
    * @param {number|string} accountId - The source account id.
