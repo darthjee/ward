@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { CreditCardDetailsDto } from '../../../src/bank/account-types/dto/credit-card-details.dto.js';
 import { DebtDetailsDto } from '../../../src/bank/account-types/dto/debt-details.dto.js';
 import { INVESTMENT_KINDS, InvestmentDetailsDto } from '../../../src/bank/account-types/dto/investment-details.dto.js';
 import { ProviderExpenseDetailsDto } from '../../../src/bank/account-types/dto/provider-expense-details.dto.js';
@@ -207,5 +208,56 @@ describe('nested provider_expense object', () => {
   ])('rejects %s with a 400', async (_label, provider_expense) => {
     await expect(update({ provider_expense })).rejects.toThrow(BadRequestException);
     await expect(create({ name: 'a', provider_expense })).rejects.toThrow(BadRequestException);
+  });
+});
+
+describe('nested credit_card object', () => {
+  const FULL_CARD = {
+    closing_day: 25,
+    due_day: 5,
+    bills_from: '2026-01-01',
+    show_in_calendar: false,
+    paying_account_id: 1,
+  };
+
+  it('transforms credit_card into a CreditCardDetailsDto on create and update', async () => {
+    const created = await create({ name: 'Card', type: 'credit_card', credit_card: FULL_CARD });
+    const updated = await update({ credit_card: { due_day: 1 } });
+
+    expect(created.credit_card).toBeInstanceOf(CreditCardDetailsDto);
+    expect(created.credit_card).toMatchObject(FULL_CARD);
+    expect(updated.credit_card).toBeInstanceOf(CreditCardDetailsDto);
+    expect(updated.credit_card?.closing_day).toBeUndefined();
+  });
+
+  it.each([
+    ['an empty object', {}],
+    ['every nullable field cleared', { closing_day: null, due_day: null, bills_from: null, paying_account_id: null }],
+    ['day 1', { closing_day: 1, due_day: 1 }],
+    ['day 31', { closing_day: 31, due_day: 31 }],
+  ])('accepts %s', async (_label, credit_card) => {
+    await expect(update({ credit_card })).resolves.toBeInstanceOf(UpdateAccountDto);
+    await expect(create({ name: 'a', credit_card })).resolves.toBeInstanceOf(CreateAccountDto);
+  });
+
+  it.each([
+    ['null credit_card', null],
+    ['a non-object credit_card', 'card'],
+    ['an unknown nested key', { color: 'red' }],
+    ['an owner key inside credit_card', { account_id: 1 }],
+    ['a card number', { card_number: '4111111111111111' }],
+    ['closing_day 0', { closing_day: 0 }],
+    ['closing_day 32', { closing_day: 32 }],
+    ['a fractional closing_day', { closing_day: 1.5 }],
+    ['a string closing_day', { closing_day: '5' }],
+    ['due_day 0', { due_day: 0 }],
+    ['due_day 32', { due_day: 32 }],
+    ['an impossible bills_from', { bills_from: '2026-02-30' }],
+    ['a null show_in_calendar', { show_in_calendar: null }],
+    ['a string show_in_calendar', { show_in_calendar: 'true' }],
+    ['a zero paying_account_id', { paying_account_id: 0 }],
+  ])('rejects %s with a 400', async (_label, credit_card) => {
+    await expect(update({ credit_card })).rejects.toThrow(BadRequestException);
+    await expect(create({ name: 'a', credit_card })).rejects.toThrow(BadRequestException);
   });
 });

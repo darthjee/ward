@@ -10,7 +10,7 @@ import type { InMemoryBankRepos } from '../in-memory/in-memory-bank-repos.js';
 // what the shared scenarios in `account-type-scenarios.ts` / `account-type-validation.ts` take.
 
 /** The account types with a nested details object. */
-export type AccountType = 'provider_expense' | 'investment' | 'debt';
+export type AccountType = 'provider_expense' | 'investment' | 'debt' | 'credit_card';
 
 /** The in-memory details table of an account type. */
 export interface DetailsTable<D extends { accountId: number }> {

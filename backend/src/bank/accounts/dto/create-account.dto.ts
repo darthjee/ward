@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import { IsNotEmpty, IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { MaxCodePoints, trimString } from '../../../core/validation/string-validators.js';
+import { CreditCardDetailsDto } from '../../account-types/dto/credit-card-details.dto.js';
 import { DebtDetailsDto } from '../../account-types/dto/debt-details.dto.js';
 import { InvestmentDetailsDto } from '../../account-types/dto/investment-details.dto.js';
 import { ProviderExpenseDetailsDto } from '../../account-types/dto/provider-expense-details.dto.js';
@@ -90,4 +91,11 @@ export class CreateAccountDto {
   @ValidateNested()
   @Type(() => ProviderExpenseDetailsDto)
     provider_expense?: ProviderExpenseDetailsDto;
+
+  /** Card details; only meaningful on a `credit_card` account (checked by the handler). */
+  @IsOptionalNonNull()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => CreditCardDetailsDto)
+    credit_card?: CreditCardDetailsDto;
 }
