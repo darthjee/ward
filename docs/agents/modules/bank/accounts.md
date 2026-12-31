@@ -1,7 +1,8 @@
 # Bank — Accounts
 
 The fields and rules shared by every account type, and the `regular` account itself. Each other
-type ([debt](debt.md), [investment](investment.md), [provider expense](provider-expense.md))
+type ([debt](debt.md), [investment](investment.md), [credit card](credit-card.md),
+[provider expense](provider-expense.md))
 adds only its own fields and reuses everything here. The ledger, balances and currency are in
 [transactions.md](transactions.md). Part of the [Bank module](../bank.md).
 
@@ -15,9 +16,9 @@ Endpoints: [Routes — Bank → Accounts](../../backend/routes/bank/accounts.md)
 |---|---|---|---|
 | `id` | — | — | |
 | `userId` / `organizationId` | one of them | no | The owner, taken from the route; exactly one is set (DB check constraint). Never read from a body, never returned. See the [ownership contract](../bank.md#bank-ownership-contract) |
-| `type` | yes | no | `regular` / `debt` / `investment` / `provider_expense`; fixed after creation |
+| `type` | yes | no | `regular` / `debt` / `investment` / `credit_card` / `provider_expense`; fixed after creation |
 | `name` | yes | yes | Trimmed, at most 255 characters; unique per owner among active accounts (see [Name uniqueness](#name-uniqueness)) |
-| `bankName` | no | yes | Free text (no `Bank` catalogue); relabelled Creditor / Institution / Provider by type |
+| `bankName` | no | yes | Free text (no `Bank` catalogue); relabelled Creditor / Institution / Issuer / Provider by type |
 | `branch` | no | yes | Free text (bank branch, "agência") |
 | `accountNumber` | no | yes | Free text, check digits included; masked in responses (see [Data sensitivity](#data-sensitivity-and-ownership)) |
 | `currency` | yes | while no transactions | ISO 4217 code (see [Currency](transactions.md#currency)) |
@@ -71,7 +72,7 @@ Applies to every account type.
 - The real FK `bank_transactions.account_id → bank_accounts.id ON DELETE RESTRICT` covers the
   race between the check and the delete (also 409).
 - Deleting an account also deletes, through `ON DELETE CASCADE`:
-  - its details row (debt, investment or provider);
+  - its details row (debt, investment, credit card or provider);
   - for a provider-expense account, its **one-off bills** and their payment rows (a paid bill
     always has transactions, so only unpaid or skipped bills can go this way);
   - its **skip-only** `bank_bill_payments` rows (a paid row has transactions).

@@ -54,7 +54,7 @@ full file before loading it. For a bare link-only table of contents instead, see
     module; `WARD_PIDGEY_*` config read only when selected.
   - **[Bank](modules/bank.md)** — The lazy `bank` module: entities, account types, the bank
     ownership contract, cache classes and module shape, with one page per concern under
-    `modules/bank/` (accounts, transactions and currency, debt, investment, provider expense and
+    `modules/bank/` (accounts, transactions and currency, debt, investment, credit card, provider expense and
     the accountant hand-off, bills and recurrence, UI). Each page ends with its deferred epics
     and its differences from the original spec.
 - **[Routes](backend/routes.md)** — Per-endpoint backend route reference, one file per domain

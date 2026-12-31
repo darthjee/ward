@@ -78,14 +78,11 @@ debts. The balance reaching zero is **not** a stop condition, and neither is
 ## Credit cards
 
 Credit cards share the ledger mechanics (purchases negative, payments positive, positive
-balances allowed), but they are revolving, start at zero and have statement cycles. They are a
-separate future `type` (for example `credit_card`), not a `debt`: the *Credit card accounts*
-epic ([#91](https://github.com/darthjee/ward/issues/91)), which also covers card statements as
-bills.
+balances allowed), but they are revolving, start at zero and have statement cycles. They are
+their own `type`, `credit_card`, not a `debt`: see [credit-card.md](credit-card.md).
 
 ## Deferred
 
-- Credit card accounts: [#91](https://github.com/darthjee/ward/issues/91)
 - Linked transfers: [transfers.md](transfers.md)
 - Transaction categories (payment / interest / fee): [#89](https://github.com/darthjee/ward/issues/89)
 - Currency conversion: [#88](https://github.com/darthjee/ward/issues/88)

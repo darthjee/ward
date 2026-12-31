@@ -29,6 +29,7 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
     - [Transactions](modules/bank/transactions.md)
     - [Debt accounts](modules/bank/debt.md)
     - [Investment accounts](modules/bank/investment.md)
+    - [Credit card accounts](modules/bank/credit-card.md)
     - [Provider-expense accounts](modules/bank/provider-expense.md)
     - [Transfers](modules/bank/transfers.md)
       - [Model](modules/bank/transfers/model.md)
