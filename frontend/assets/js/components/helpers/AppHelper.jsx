@@ -26,6 +26,8 @@ import BankInvestmentNew from '../resources/bank/investments/pages/BankInvestmen
 import BankInvestmentEdit from '../resources/bank/investments/pages/BankInvestmentEdit.jsx';
 import BankInvestmentDetail from '../resources/bank/investments/pages/BankInvestmentDetail.jsx';
 import BankCreditCardList from '../resources/bank/credit_cards/pages/BankCreditCardList.jsx';
+import BankCreditCardNew from '../resources/bank/credit_cards/pages/BankCreditCardNew.jsx';
+import BankCreditCardEdit from '../resources/bank/credit_cards/pages/BankCreditCardEdit.jsx';
 import BankCalendarList from '../resources/bank/calendar/pages/BankCalendarList.jsx';
 import BankCalendarMonth from '../resources/bank/calendar/pages/BankCalendarMonth.jsx';
 import BankProviderList from '../resources/bank/providers/pages/BankProviderList.jsx';
@@ -64,6 +66,8 @@ const PAGES = new Map([
   ['bank-investment-edit', <BankInvestmentEdit />],
   ['bank-investment', <BankInvestmentDetail />],
   ['bank-credit-cards', <BankCreditCardList />],
+  ['bank-credit-card-new', <BankCreditCardNew />],
+  ['bank-credit-card-edit', <BankCreditCardEdit />],
   ['bank-providers', <BankProviderList />],
   ['bank-calendar', <BankCalendarList />],
   ['bank-calendar-month', <BankCalendarMonth />],

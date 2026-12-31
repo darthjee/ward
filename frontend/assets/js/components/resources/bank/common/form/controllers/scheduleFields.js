@@ -1,7 +1,7 @@
 import { localToday } from '../../dates.js';
 import { text } from './nestedFields.js';
 
-/** The schedule fields of the debt form (nested with the type's fields). */
+/** The schedule fields of the debt and credit-card forms (nested with the type's fields). */
 export const SCHEDULE_FIELD_NAMES = ['bills_from', 'show_in_calendar', 'paying_account_id'];
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -18,7 +18,7 @@ export function emptyScheduleFields() {
 }
 
 /**
- * Build the schedule form fields of a loaded debt's nested `debt` object; the response
+ * Build the schedule form fields of a loaded account's nested `debt` / `credit_card` object; the response
  * carries `paying_account: {id, name}`, never a raw id.
  *
  * @param {object|null} details - The nested object of the account response.
@@ -101,10 +101,10 @@ export function clearMismatchedPayingAccount(fields, accounts) {
 }
 
 /**
- * Build the schedule-aware field handlers of a debt form.
+ * Build the schedule-aware field handlers of a debt or credit-card form.
  *
  * @description `onFieldChange` fills Bills from with today on the first due day entry;
- * `onCurrencyChange` (create pages) also clears a default paying account that does not match
+ * `onCurrencyChange` (where plugged in) also clears a default paying account that does not match
  * the new currency.
  * @param {Function} setFields - React state setter for the form fields.
  * @param {Array<object>|null} accounts - The owner's non-archived regular accounts.

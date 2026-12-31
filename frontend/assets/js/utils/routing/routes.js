@@ -53,6 +53,8 @@ export const ROUTES_CONTEXT = [
   ['/bank/investments/:accountId/edit', 'bank-investment-edit'],
   ['/bank/investments/:accountId', 'bank-investment'],
   ['/bank/credit-cards', 'bank-credit-cards'],
+  ['/bank/credit-cards/new', 'bank-credit-card-new'],
+  ['/bank/credit-cards/:accountId/edit', 'bank-credit-card-edit'],
   ['/bank/providers', 'bank-providers'],
   ['/bank/providers/new', 'bank-provider-new'],
   ['/bank/providers/accountant', 'bank-provider-accountant'],
