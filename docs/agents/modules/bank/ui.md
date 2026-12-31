@@ -65,13 +65,20 @@ modal, error alert, schedule fields), parameterised per type, never copied.
   button, and each row opens the detail page.
 - **Detail** — header with every field (full account number) and the current balance; Edit,
   Archive / Unarchive and Delete. Delete shows only on an active account with no transactions
-  (read from the ledger's `total_count`). An archived account shows a banner and only Unarchive
+  (read from the ledger's `total_count`; hidden while a ledger filter is active, as the count is
+  then of matching rows only). An archived account shows a banner and only Unarchive
   and Rename.
 - **Ledger** — date, description, amount, running balance; newest first with the opening row
   last; 50 rows per page through `?page=`. Transactions are added and edited **inline**, in a
   form row at the top of the ledger, with an **In / Out** toggle; deleting asks for
   confirmation; writes are hidden on an archived account. Dates after today are not offered.
   Notes, counterparty and [category](#transaction-category) are optional, behind toggles.
+- **Ledger filters** — a compact bar above the ledger: a text search (up to 255 characters,
+  applied 300 ms after typing stops) and inclusive *From* / *To* native date inputs (applied at
+  once), with a clear control per value and **Clear filters**. The values live in the hash query
+  (`?page=&q=&date_from=&date_to=`; blank ones are omitted), so reload and back / forward keep
+  them. A filter change goes to page 1; paging and ledger writes keep the filters. A `400` (such
+  as a reversed range) shows the page alert and keeps the typed values.
 - **Create / Edit** — common fields (name, bank, branch, account number, currency, opening date,
   opening balance, notes). The currency is a searchable ISO select defaulting to
   `default_currency` from `settings.json`, locked once the account has transactions. Opening

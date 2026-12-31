@@ -31,13 +31,14 @@ export default class BankAccountLoader {
    * @param {{onLoaded: Function, onNotFound: Function, onError: Function}} callbacks - Outcome
    *   callbacks (`onLoaded` receives `{ account, ledger }`).
    * @param {Function} [isActive] - Liveness check; late answers are dropped once it is false.
+   * @param {{q: string, dateFrom: string, dateTo: string}} [filters] - The ledger filters.
    * @returns {Promise<void>} Resolves once the outcome is reported.
    */
-  async load(context, accountId, page, callbacks, isActive = () => true) {
+  async load(context, accountId, page, callbacks, isActive = () => true, filters) {
     await runLoad(async () => {
       const [account, ledger] = await Promise.all([
         this.#client.getAccount(context, accountId),
-        this.#client.listTransactions(context, accountId, page),
+        this.#client.listTransactions(context, accountId, page, filters),
       ]);
 
       return { account, ledger };
@@ -68,10 +69,13 @@ export default class BankAccountLoader {
  * @param {number} page - The ledger page.
  * @param {{onLoaded: Function, onNotFound: Function, onError: Function}} callbacks - Outcome
  *   callbacks.
+ * @param {{q: string, dateFrom: string, dateTo: string}} [filters] - The ledger filters.
  * @returns {Function} Effect callback, returning a cleanup that drops late answers.
  */
-export function buildBankAccountLoadEffect(loader, context, accountId, page, callbacks) {
-  return buildLoadEffect((isActive) => loader.load(context, accountId, page, callbacks, isActive));
+export function buildBankAccountLoadEffect(loader, context, accountId, page, callbacks, filters) {
+  return buildLoadEffect(
+    (isActive) => loader.load(context, accountId, page, callbacks, isActive, filters),
+  );
 }
 
 /**

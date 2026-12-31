@@ -38,17 +38,19 @@ export function buildLedgerCategoriesLoadEffect(context, onLoaded, client = Cate
  * @param {object} context - The owner context.
  * @param {number} page - The ledger page.
  * @param {number} ledgerAttempt - The account + ledger reload counter.
+ * @param {{q: string, dateFrom: string, dateTo: string}} [filters] - The ledger filters.
  * @returns {{categories: (Array<object>|null), reload: Function}} The categories (`null` until
  *   the first success; a failed refetch keeps the last list) and their own refetch.
  */
-export default function useLedgerCategories(context, page, ledgerAttempt) {
+export default function useLedgerCategories(context, page, ledgerAttempt, filters = {}) {
+  const { q, dateFrom, dateTo } = filters;
   const [categories, setCategories] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((value) => value + 1), []);
 
   useEffect(
     () => buildLedgerCategoriesLoadEffect(context, setCategories)(),
-    [context, page, ledgerAttempt, attempt],
+    [context, page, ledgerAttempt, attempt, q, dateFrom, dateTo],
   );
 
   return { categories, reload };

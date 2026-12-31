@@ -30,8 +30,53 @@ describe('BankAccountLoader', () => {
     await loader.load(ORG, 12, 3, callbacks);
 
     expect(client.getAccount).toHaveBeenCalledWith(ORG, 12);
-    expect(client.listTransactions).toHaveBeenCalledWith(ORG, 12, 3);
+    expect(client.listTransactions).toHaveBeenCalledWith(ORG, 12, 3, undefined);
     expect(callbacks.onLoaded).toHaveBeenCalledWith({ account: ACCOUNT, ledger: LEDGER });
+  });
+
+  describe('with filters', () => {
+    const FILTERS = { q: 'rent', dateFrom: '2026-02-01', dateTo: '2026-01-01' };
+
+    function load() {
+      return loader.load(PERSONAL, 12, 1, callbacks, () => true, FILTERS);
+    }
+
+    it('passes them to the ledger request', async () => {
+      await load();
+
+      expect(client.listTransactions).toHaveBeenCalledWith(PERSONAL, 12, 1, FILTERS);
+      expect(callbacks.onLoaded).toHaveBeenCalledWith({ account: ACCOUNT, ledger: LEDGER });
+    });
+
+    it('reports Not-found on a 404', async () => {
+      client.listTransactions.and.rejectWith(new ApiError(404, 'Not Found', 'NOT_FOUND'));
+
+      await load();
+
+      expect(callbacks.onNotFound).toHaveBeenCalled();
+    });
+
+    [
+      ['a 400', new ApiError(400, 'Bad Request'), 'validation'],
+      ['a network failure', new TypeError('Failed to fetch'), 'transient'],
+      ['a 5xx', new ApiError(503, 'Unavailable'), 'transient'],
+    ].forEach(([label, error, kind]) => {
+      it(`reports ${label} as ${kind}`, async () => {
+        client.listTransactions.and.rejectWith(error);
+
+        await load();
+
+        expect(callbacks.onError).toHaveBeenCalledWith(jasmine.objectContaining({ kind }));
+        expect(callbacks.onLoaded).not.toHaveBeenCalled();
+      });
+    });
+
+    it('passes them through the load effect', async () => {
+      buildBankAccountLoadEffect(loader, PERSONAL, 12, 2, callbacks, FILTERS)();
+      await flushMicrotasks();
+
+      expect(client.listTransactions).toHaveBeenCalledWith(PERSONAL, 12, 2, FILTERS);
+    });
   });
 
   it('reports nothing when the session expired', async () => {

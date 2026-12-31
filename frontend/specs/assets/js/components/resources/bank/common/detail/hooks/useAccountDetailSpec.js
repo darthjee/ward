@@ -5,6 +5,7 @@ import {
   DEFAULT_OWNER_CONTEXT,
   OwnerContext,
 } from '../../../../../../../../../assets/js/components/common/ownerContext/hooks/useOwnerContext.js';
+import LedgerFormController from '../../../../../../../../../assets/js/components/resources/bank/common/detail/controllers/LedgerFormController.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../../../support/fakeWindow.js';
 
 function probe(base, context = DEFAULT_OWNER_CONTEXT.context, role = 'owner') {
@@ -126,6 +127,65 @@ describe('useAccountDetail', () => {
 
       expect(state.reconcile.canWrite).toBeTrue();
       expect(state.reconcile.canCancel).toBeTrue();
+    });
+  });
+
+  describe('filters', () => {
+    const QUERY = 'q=rent&date_from=2026-01-01&date_to=2026-01-31';
+    const FILTERS = { q: 'rent', dateFrom: '2026-01-01', dateTo: '2026-01-31' };
+
+    [
+      ['Personal', { kind: 'personal' }, '#/bank/accounts/7'],
+      ['an organization', { kind: 'organization', orgId: 5 }, '#/orgs/5/bank/accounts/7'],
+    ].forEach(([label, context, path]) => {
+      describe(`in ${label}`, () => {
+        let fakeWindow;
+
+        beforeEach(() => {
+          fakeWindow = installFakeWindow({ location: { hash: `${path}?page=4&${QUERY}` } });
+        });
+
+        function submit() {
+          probe('/bank/accounts', context).handlers.onSubmit({ preventDefault: () => undefined });
+        }
+
+        it('reads them from the hash', () => {
+          expect(probe('/bank/accounts', context).state.filters).toEqual(FILTERS);
+        });
+
+        it('goes to page 1 on a filter change', () => {
+          probe('/bank/accounts', context).handlers.onFiltersChange({ ...FILTERS, q: 'gas' });
+
+          expect(fakeWindow.location.hash)
+            .toBe(`${path}?page=1&q=gas&date_from=2026-01-01&date_to=2026-01-31`);
+        });
+
+        it('drops cleared filters from the hash', () => {
+          probe('/bank/accounts', context).handlers.onFiltersChange({ q: '', dateFrom: '', dateTo: '' });
+
+          expect(fakeWindow.location.hash).toBe(`${path}?page=1`);
+        });
+
+        it('keeps them when a create goes to page 1', () => {
+          spyOn(LedgerFormController.prototype, 'submit').and.callFake(function submitted() {
+            this.afterSave(null, 4);
+          });
+
+          submit();
+
+          expect(fakeWindow.location.hash).toBe(`${path}?page=1&${QUERY}`);
+        });
+
+        it('keeps the hash after an edit', () => {
+          spyOn(LedgerFormController.prototype, 'submit').and.callFake(function submitted() {
+            this.afterSave({ id: 1 }, 4);
+          });
+
+          submit();
+
+          expect(fakeWindow.location.hash).toBe(`${path}?page=4&${QUERY}`);
+        });
+      });
     });
   });
 });
