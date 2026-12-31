@@ -12,6 +12,7 @@ import { isBillPaymentPair, isPairLocked } from '../../transfers/controllers/tra
 import { canUnlinkRow } from '../../transfers/controllers/linkCandidates.js';
 import TransferRowActionsHelper from '../../transfers/helpers/TransferRowActionsHelper.jsx';
 import RowDetailsHelper from './RowDetailsHelper.jsx';
+import BillSourceMarker from '../BillSourceMarker.jsx';
 
 /**
  * Render a row's Delete button, offered only to a role that may delete, and never on a
@@ -152,6 +153,7 @@ function renderRow(transaction, state, handlers) {
       <td className="text-nowrap">{formatDate(transaction.date)}</td>
       <td className="text-break">
         {transaction.description}
+        <BillSourceMarker transaction={transaction} context={state.context} />
         {RowDetailsHelper.renderCategory(transaction, state.categories)}
         {RowDetailsHelper.renderCounterparty(transaction.counterparty)}
         {RowDetailsHelper.renderNotes(transaction.notes)}
@@ -196,7 +198,7 @@ function renderOpening(opening, state) {
  */
 const LedgerTableHelper = {
   /**
-   * Render the ledger: date, description (category, counterparty and notes beneath), amount and running balance, newest
+   * Render the ledger: date, description (bill source, category, counterparty and notes beneath), amount and running balance, newest
    * first as returned, with the opening row last on the last page. A page past the end shows
    * "No transactions on this page" with a link to page 1.
    *
@@ -209,7 +211,7 @@ const LedgerTableHelper = {
    *   being offered also on an archived account; `noLink`: hides Link as transfer, on credit
    *   cards); the optional `renderRowExtra(transaction)` adds content under a row's
    *   description (also on an archived account). A linked row shows the transfer marker, whose link
-   *   keeps the owner `context`. A row's category name is looked up in `categories`.
+   *   keeps the owner `context`, as does the bill source marker of a row with a `bill`. A row's category name is looked up in `categories`.
    * @param {{onEdit: Function, onDeleteTransaction: Function, onLinkTransfer: Function,
    *   onUnlinkTransfer: Function, reconcile: object}} handlers -
    *   Row handlers (`reconcile.onToggle` ticks a row). With `state.reconcile` (reconcile mode:

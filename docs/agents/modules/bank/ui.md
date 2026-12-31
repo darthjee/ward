@@ -74,6 +74,11 @@ modal, error alert, schedule fields), parameterised per type, never copied.
   form row at the top of the ledger, with an **In / Out** toggle; deleting asks for
   confirmation; writes are hidden on an archived account. Dates after today are not offered.
   Notes, counterparty and [category](#transaction-category) are optional, behind toggles.
+- **Bill source marker** — a row whose `bill` is set shows `Bill: <description> · <due date>`
+  (nominal due date) under its description, linking in the current Personal or organization
+  context: `provider_bill` and `bill` to `/bank/bills/:id/history`, `debt` to
+  `/bank/debts/:id`. It is read-only; a `null`, missing or unknown-kind `bill` shows nothing.
+  A target that returns `404` shows that page's not-found state.
 - **Ledger filters** — a compact bar above the ledger: a text search (up to 255 characters,
   applied 300 ms after typing stops) and inclusive *From* / *To* native date inputs (applied at
   once), with a clear control per value and **Clear filters**. The values live in the hash query
