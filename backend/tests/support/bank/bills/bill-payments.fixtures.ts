@@ -15,6 +15,18 @@ export const debt = (app: INestApplication, orgId: number | null, nested: Body =
     debt: { due_day: 10, instalment_amount: '500.00', bills_from: '2026-01-01', ...nested },
     ...fields,
   });
+// A card closing on the 5th, due on the 15th, billing from January 2026, its ledger anchored there.
+export const card = (app: INestApplication, orgId: number | null, nested: Body = {}, fields: Body = {}, user = ALICE) =>
+  createAccount(app, user, orgId, {
+    type: 'credit_card',
+    name: uniqueName('Card'),
+    opening_date: '2026-01-01',
+    credit_card: { closing_day: 5, due_day: 15, bills_from: '2026-01-01', ...nested },
+    ...fields,
+  });
+export const spend = (app: INestApplication, orgId: number | null, accountId: number, date: string, amount: string) =>
+  send(app, 'post', `${base(orgId)}/accounts/${accountId}/transactions.json`, ALICE, { date, amount, description: `${date} ${amount}` })
+    .expect(201);
 // A provider with one recurring bill named after it (none when `due_day` is null), added through
 // `/provider-bills.json`: the provider itself carries no schedule.
 export const provider = async (app: INestApplication, orgId: number | null, schedule: Body = {}, fields: Body = {}, user = ALICE) => {

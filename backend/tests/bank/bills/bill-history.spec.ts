@@ -1,5 +1,5 @@
 import { BillHistoryService } from '../../../src/bank/bills/bill-history.service.js';
-import { billSourceOf } from '../../../src/bank/bills/bill-schedule.js';
+import { billSourceOf, cardSourceOf } from '../../../src/bank/bills/bill-schedule.js';
 import { BillSourceResolver } from '../../../src/bank/bills/bill-source.resolver.js';
 import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
@@ -46,6 +46,33 @@ describe('BillHistoryService', () => {
       [4, false, { id: 8, description: 'Fine' }],
     ]);
     expect(findAndCount).toHaveBeenCalledWith(expect.objectContaining({ where: { sourceAccountId: 3 }, skip: 0, take: 50 }));
+  });
+});
+
+describe('BillHistoryService of a credit card', () => {
+  const card = buildAccount({ id: 5, type: 'credit_card', archivedAt: new Date() });
+  const flags = async (cycle: object) => {
+    const findAndCount = jest.fn(async () => [[
+      row({ id: 1, sourceAccountId: 5, dueDate: '2026-01-15' }),
+      row({ id: 2, sourceAccountId: 5, dueDate: '2026-01-16' }),
+      row({ id: 3, sourceAccountId: 5, dueDate: '2025-12-15' }),
+    ], 3]);
+    const service = new BillHistoryService(
+      { findAndCount, manager: { getRepository: () => ({ find: async () => [] }) } } as never,
+      {} as never,
+      { resolve: async () => cardSourceOf(card, { billsFrom: '2026-01-01', showInCalendar: false, ...cycle }) } as never,
+      {} as never,
+    );
+
+    return (await service.history(PERSONAL, 5, 1)).payments.map(({ off_schedule: off }) => off);
+  };
+
+  it('flags rows against the current cycle, ignoring archived / hidden flags', async () => {
+    await expect(flags({ closingDay: 5, dueDay: 15 })).resolves.toEqual([false, true, true]);
+  });
+
+  it('flags every row once the cycle is cleared', async () => {
+    await expect(flags({ closingDay: null, dueDay: null })).resolves.toEqual([true, true, true]);
   });
 });
 
