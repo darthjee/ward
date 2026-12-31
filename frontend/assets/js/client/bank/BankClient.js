@@ -1,5 +1,6 @@
 import ApiClient from '../api/ApiClient.js';
 import ReconciliationsClient from './ReconciliationsClient.js';
+import RemindersClient from './RemindersClient.js';
 import TransfersClient from './TransfersClient.js';
 import TypedAccountsClient from './TypedAccountsClient.js';
 import { ACCOUNT_FIELDS, accountPath, whitelist } from './accountBodies.js';
@@ -15,7 +16,8 @@ const TRANSACTION_FIELDS = ['date', 'amount', 'description', 'notes', 'counterpa
  * @description The typed account calls (`createDebt`, `updateDebt`, `createInvestment`,
  * `updateInvestment`, `createProviderExpense`, `updateProviderExpense`, `createCreditCard`,
  * `updateCreditCard`) come from {@link TypedAccountsClient}; the reconciliation calls (`listReconciliations`,
- * `startReconciliation`, ...) from {@link ReconciliationsClient}; `createTransfer` from
+ * `startReconciliation`, ...) from {@link ReconciliationsClient}; the bill-reminder calls
+ * (`getReminders`, `updateReminders`) from {@link RemindersClient}; `createTransfer` from
  * {@link TransfersClient}. Every method takes the owner context first and builds its path through
  * `contextPath` (`/bank/...` for Personal, `/orgs/:orgId/bank/...` for an organization). Every
  * method may resolve `undefined` when the session turned out to be expired (see
@@ -24,6 +26,7 @@ const TRANSACTION_FIELDS = ['date', 'amount', 'description', 'notes', 'counterpa
 const BankClient = {
   ...TypedAccountsClient,
   ...ReconciliationsClient,
+  ...RemindersClient,
   ...TransfersClient,
 
   /**
