@@ -46,7 +46,8 @@ to [#89](https://github.com/darthjee/ward/issues/89); receipts on paid bills to
 ## Reminders
 
 A personal user can opt in to one email before an unpaid bill is due. The full contract is the
-[bill-reminders spec](../../specs/bill-reminders/README.md) until #412 folds it here.
+[bill-reminders spec](../../specs/bill-reminders/README.md) until #412 folds it here. The opt-in UI is
+the [My Account: Bill Reminders section](../auth.md#my-account-bill-reminders).
 
 - Tables `bank_reminder_preferences` and `bank_reminder_deliveries`; logical ids only, no FK or
   join to Auth or provider-bill tables.

@@ -1,6 +1,7 @@
 import useAccountEditForm from '../../../common/forms/hooks/useAccountEditForm.js';
 import MyAccountController from './controllers/MyAccountController.js';
 import MyAccountHelper from './helpers/MyAccountHelper.jsx';
+import BillReminderSettings from './BillReminderSettings.jsx';
 
 const INITIAL_FIELDS = {
   username: '',
@@ -18,7 +19,8 @@ const INITIAL_FIELDS = {
  * save reflects the backend's authoritative values back into the form and clears the password
  * fields. Performs no client-side login check of its own — a
  * logged-out `401` on submit is handled entirely by `ApiClient`'s existing refresh/login-modal
- * flow.
+ * flow. Below the profile form, {@link BillReminderSettings} renders as an independent section
+ * with its own state and save action.
  *
  * @returns {React.ReactElement} The rendered My Account page.
  */
@@ -30,5 +32,10 @@ export default function MyAccount() {
     load: (controller) => controller.load(),
   });
 
-  return MyAccountHelper.render(state, handlers);
+  return (
+    <>
+      {MyAccountHelper.render(state, handlers)}
+      <BillReminderSettings />
+    </>
+  );
 }

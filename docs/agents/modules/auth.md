@@ -24,6 +24,20 @@ Ward's lightweight per-user login (username/password — see
 email, else `null`. It is the only way Bank's
 [reminder sweep](bank/bills.md#reminders) reads a recipient.
 
+## My Account: Bill Reminders
+
+The My Account page (`#/account/my-account`) has a separate **Bill Reminders** section
+(`BillReminderSettings`) for Bank's [reminder preference](bank/bills.md#reminders):
+
+- an enable checkbox and a lead-time select offering only `3`, `7` or `14` days;
+- its own Save button, independent from the profile form (no current password needed), enabled
+  only when the values differ from the ones the server returned;
+- Personal only: no organization control or recipients, and `/orgs/:orgId` is never called;
+- no recipient address, delivery status or promise that an email is sent.
+
+The server is the only source of the values; nothing is defaulted or stored in the browser. Routes:
+[Routes — Bank → Bill reminders](../backend/routes/bank.md#bill-reminders).
+
 ## CSRF protection
 
 Every mutating route in [Routes](auth/routes.md) (`POST`/`PATCH`/`DELETE`), `@Public()` or not,
