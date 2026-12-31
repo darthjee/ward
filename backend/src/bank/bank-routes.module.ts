@@ -17,11 +17,17 @@ import { InvestmentDetails } from './entities/investment-details.entity.js';
 import { ProviderBill } from './entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from './entities/provider-expense-details.entity.js';
 import { Reconciliation } from './entities/reconciliation.entity.js';
+import { ReminderDelivery } from './entities/reminder-delivery.entity.js';
+import { ReminderPreference } from './entities/reminder-preference.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
 import { ProviderBillPaymentsController } from './provider-bills/provider-bill-payments.controller.js';
 import { ProviderBillsController } from './provider-bills/provider-bills.controller.js';
 import { ReconciliationsController } from './reconciliations/reconciliations.controller.js';
+import { ReminderSweepController } from './reminders/reminder-sweep.controller.js';
+import { ReminderSweepGuard } from './reminders/reminder-sweep.guard.js';
+import { ReminderSweepLoader } from './reminders/reminder-sweep.loader.js';
+import { RemindersController } from './reminders/reminders.controller.js';
 import { SettingsController } from './settings.controller.js';
 import { TransactionsController } from './transactions/transactions.controller.js';
 import { TransferLinksController } from './transfer-links/transfer-links.controller.js';
@@ -56,6 +62,8 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     Transfer,
     Transaction,
     Category,
+    ReminderPreference,
+    ReminderDelivery,
   ]), BankConfigModule],
   controllers: [
     AccountsController,
@@ -71,8 +79,10 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     ReconciliationsController,
     CalendarController,
     CategoriesController,
+    RemindersController,
+    ReminderSweepController,
   ],
-  providers: [LazyModuleLoaderService, BankModuleLoader],
+  providers: [LazyModuleLoaderService, BankModuleLoader, ReminderSweepGuard, ReminderSweepLoader],
 })
 // NestJS module classes are intentionally empty; all behavior lives in @Module().
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class

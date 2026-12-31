@@ -12,6 +12,8 @@ export const RECONCILIATIONS = 'bank_reconciliations';
 export const TRANSFERS = 'bank_transfers';
 export const CATEGORIES = 'bank_categories';
 export const CREDIT_CARD_DETAILS = 'bank_credit_card_details';
+export const REMINDER_PREFERENCES = 'bank_reminder_preferences';
+export const REMINDER_DELIVERIES = 'bank_reminder_deliveries';
 
 /** The provider-level schedule columns moved off `bank_provider_expense_details` onto the provider bills. */
 export const PROVIDER_SCHEDULE_COLUMNS = [

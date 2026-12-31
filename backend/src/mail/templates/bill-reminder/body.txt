@@ -1,0 +1,15 @@
+Hi,
+
+One of your bills in Ward is due soon.
+
+Bill: {{billName}}
+Provider: {{providerName}}
+Due date: {{nominalDate}}
+Expected amount: {{amount}}
+Currency: {{currency}}
+
+See it in your calendar:
+{{calendarUrl}}
+
+You receive this email because bill reminders are enabled on your My Account
+page. You can turn them off there.

@@ -60,6 +60,8 @@ describe('migrations round trip (MySQL)', () => {
       'bank_provider_bills',
       'bank_provider_expense_details',
       'bank_reconciliations',
+      'bank_reminder_deliveries',
+      'bank_reminder_preferences',
       'bank_transactions',
       'bank_transfers',
     ]);

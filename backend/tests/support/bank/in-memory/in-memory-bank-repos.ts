@@ -1,6 +1,12 @@
 import { createInMemoryCategoryRepo, type InMemoryCategoryRepo } from './in-memory-category-repo.js';
 import { createInMemoryDetailsRepo, type DetailsRow, type InMemoryDetailsRepo } from './in-memory-details-repo.js';
 import { checkOpenKey, wireReconciliationDeletes } from './in-memory-reconciliation-repos.js';
+import {
+  createInMemoryReminderDeliveryRepo,
+  createInMemoryReminderPreferenceRepo,
+  type InMemoryReminderDeliveryRepo,
+  type InMemoryReminderPreferenceRepo,
+} from './in-memory-reminder-repos.js';
 import { matches, mysqlError, type Where } from './in-memory-where.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
@@ -46,7 +52,7 @@ export function createInMemoryBankRepo<T extends Row>(
     rows,
     locks,
     create: (fields: Partial<T>): T => Object.assign(new entity(), fields),
-    find: async ({ where = {}, order = {} }: { where?: Where | Where[]; order?: Record<string, 'ASC' | 'DESC'> } = {}) =>
+    find: async ({ where = {}, order = {}, take }: { where?: Where | Where[]; order?: Record<string, 'ASC' | 'DESC'>; take?: number } = {}) =>
       rows
         .filter((row) => (Array.isArray(where) ? where.some((branch) => matches(row, branch)) : matches(row, where)))
         .sort((a, b) => {
@@ -56,9 +62,11 @@ export function createInMemoryBankRepo<T extends Row>(
           }
           return 0;
         })
+        .slice(0, take)
         .map(copy),
+    count: async (options: { where?: Where | Where[] } = {}): Promise<number> => (await repo.find(options)).length,
     async findAndCount(options: { where?: Where; order?: Record<string, 'ASC' | 'DESC'>; skip?: number; take?: number }) {
-      const all = await repo.find(options);
+      const all = await repo.find({ where: options.where, order: options.order });
       const start = options.skip ?? 0;
 
       return [all.slice(start, options.take === undefined ? undefined : start + options.take), all.length] as [T[], number];
@@ -128,6 +136,8 @@ export interface InMemoryBankRepos {
   reconciliations: InMemoryBankRepo<Reconciliation>;
   transfers: InMemoryBankRepo<Transfer>;
   categories: InMemoryCategoryRepo;
+  reminderPreferences: InMemoryReminderPreferenceRepo;
+  reminderDeliveries: InMemoryReminderDeliveryRepo;
 }
 
 function checkActiveName(account: Account, others: Account[]): void {
@@ -269,5 +279,5 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
     return deleteTransfer(where);
   };
 
-  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions) };
+  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions), reminderPreferences: createInMemoryReminderPreferenceRepo(), reminderDeliveries: createInMemoryReminderDeliveryRepo() };
 }
