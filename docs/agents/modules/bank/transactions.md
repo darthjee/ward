@@ -127,6 +127,38 @@ pair rule extends the lock matrix. See [Transfers](transfers.md).
 Receipts on transactions are the *Receipts / attachments* epic
 ([#96](https://github.com/darthjee/ward/issues/96)).
 
+## Bill link
+
+A transaction created by a [bill payment](bills/payments.md) can be traced back to the bill or
+debt occurrence that produced it, as `bill` on responses and ledger rows
+([contract](../../backend/routes/bank/transactions.md#the-bill-field)).
+
+- **Derived and read-only** — computed on read from `bank_bill_payments`, looked up by
+  transaction id. No column on `bank_transactions`, no join table, no migration, backfill, new
+  index, route or event, and no manual assignment.
+- Every side of a payment (payment, withdrawal, optional charge) shows the same source. The
+  lookup goes from the transaction to the payment's **source** account, which need not be the
+  transaction's account (a withdrawal lives on the paying account).
+- Hand-entered transactions are never linked retroactively. Credit-card statement payments have
+  no link (`bill: null`).
+
+The link follows the payment rows; no write, lock or status code changes because of it:
+
+| Event | Effect |
+|---|---|
+| Pay an occurrence | All created transactions show the source |
+| Skip | No transactions, so no link |
+| Edit a transaction | Source and `due_date` stay; a linked pair still mirrors the amount |
+| Delete a charge, or an unlinked legacy row | The other sides keep the link |
+| Delete a linked bill-payment pair | `409 BILL_PAYMENT_TRANSACTION` |
+| Undo | Payment row and surviving transactions are removed together |
+| Reconciliation, accountant mark / unmark | No effect |
+| Rename a bill or a debt | `description` shows the new value |
+| Schedule edit of a recurring bill or a debt | Paid rows keep their nominal `due_date` |
+| Due date edit of a one-off bill | `due_date` follows (the payment row is updated) |
+| Account archive | The link stays readable |
+| Source deletion that cascades the payment row | A surviving transaction becomes ordinary (`bill: null`) |
+
 ## Currency
 
 - **One currency per account**, an ISO 4217 code chosen at creation; transactions carry none of

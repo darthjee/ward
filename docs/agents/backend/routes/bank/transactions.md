@@ -20,13 +20,15 @@ the same fields, all optional. A transaction never moves between accounts.
   unless the transaction already has it). Order of checks: `400`, `404`, `403`, this `422`, then
   any `409`. See [Categories → Assignment](../../../modules/bank/categories.md#assignment).
 
-Transaction response: `{ id, date, amount, description, notes, counterparty, category_id, payment_generated, reconciliation, transfer, created_at, updated_at }`.
+Transaction response: `{ id, date, amount, description, notes, counterparty, category_id, payment_generated, reconciliation, transfer, bill, created_at, updated_at }`.
 
 - **`payment_generated`** — boolean, never `null`: `true` when a bill payment of the same owner
   (joined through its source account, filtered by the owner) references the transaction as its
   payment, withdrawal or charge transaction. Always `false` on create. A PATCH runs the lookup
   once and returns its value (for every role; a `user` editing a `true` one gets the `403`).
 
+- **`bill`** — the bill or debt occurrence whose payment created the transaction, or `null`;
+  the key is always present. See [The `bill` field](#the-bill-field).
 - **`transfer`** — `null` for an unlinked row, otherwise `{ id, counterpart: {...} }`; see
   [Transfers → The `transfer` field](transfers.md#the-transfer-field). Always `null` on a plain
   create.
@@ -49,7 +51,8 @@ The project's first paginated route; the `pagination` block is the convention fo
   "transactions": [ { "id": 7, "date": "2026-11-01", "amount": "-12.50",
                       "description": "…", "notes": null, "counterparty": null,
                       "category_id": null, "payment_generated": false,
-                      "reconciliation": null, "transfer": null, "balance": "987.50" } ],
+                      "reconciliation": null, "transfer": null, "bill": null,
+                      "balance": "987.50" } ],
   "opening": { "date": "2026-10-01", "amount": "1000.00", "balance": "1000.00" },
   "last_reconciled_date": null,
   "pagination": { "page": 1, "per_page": 50, "total_pages": 3, "total_count": 120 }
@@ -65,6 +68,9 @@ The project's first paginated route; the `pagination` block is the convention fo
   rule as the transaction response.
 - `transfer` is `null` or `{ id, counterpart }` (see [Transfers](transfers.md#the-transfer-field)),
   filled by one batched query per page, not per row.
+- `bill` is `null` or the [bill link](#the-bill-field), filled by one batched query over the
+  page's `payment_generated` rows (none when there are none), outside the window-function
+  subquery. The virtual `opening` row has **no** `bill` key.
 - `reconciliation` is `null` (uncleared) or `{ id, status: 'open' | 'finished', statement_date }`;
   `last_reconciled_date` is the latest finished `statement_date` or `null`. See
   [Reconciliation locks on existing routes](reconciliations.md#reconciliation-locks-on-existing-routes).
@@ -99,6 +105,55 @@ All optional.
 - `balance` stays the account balance, computed over the whole ledger including hidden rows.
 - `opening` stays account-wide: it is on the last filtered page (page 1 when nothing matches),
   whatever the filter, and is not counted as a match. `last_reconciled_date` is not filtered.
+
+## The `bill` field
+
+```json
+"bill": null
+"bill": { "kind": "provider_bill", "id": 31, "description": "Internet", "due_date": "2026-11-08" }
+```
+
+A read-only value derived from `bank_bill_payments`: a transaction is linked when a payment row
+references it as its payment, withdrawal or charge transaction. Every side of one payment shows
+the same source.
+
+| Field | Type | Rule |
+|---|---|---|
+| `kind` | `"provider_bill"` \| `"bill"` \| `"debt"` | See the resolution table below |
+| `id` | integer | ProviderBill id, or debt account id |
+| `description` | string | **Live** bill description or debt account name (a rename shows on the next read) |
+| `due_date` | `YYYY-MM-DD` | The payment row's **nominal** due date, never `paid_on` |
+
+The first matching line wins; if several payment rows reference one transaction, the lowest
+payment id is used.
+
+| Payment row | Source account type | Result |
+|---|---|---|
+| `provider_bill_id` set (recurring) | `provider_expense` | `provider_bill` |
+| `bill_id` set (one-off) | `provider_expense` | `bill` |
+| both null | `debt` | `debt` |
+| anything else (card statements included) | | `null` |
+
+The ProviderBill must belong to the payment's source account, otherwise the result is `null`.
+
+| Route | `bill` |
+|---|---|
+| Ledger GET | object or `null` on rows; absent on `opening` |
+| Create | always `null` |
+| PATCH | object or `null` |
+| `transfers.json` and the transfer link (both sides) | always `null` |
+
+DELETE and unlink (`204`), reconciliations, the accountant charges list, the calendar,
+occurrences, `bills.json` and bill history are unchanged. The `bill: { id, description }` key of
+the calendar and occurrence responses is unrelated. A non-null `bill` implies
+`payment_generated: true`, not the reverse. Request bodies reject `bill` (`400`).
+
+**Ownership and queries** — the owner is inherited through the payment's source account, filtered
+by the request's owner, so another owner's payment row never produces a link. In an organization,
+every member who can read the ledger sees it; roles, `403` and `404` are unchanged. The value
+holds no owner id, account number, tax id or credential. A PATCH runs one lookup (only for a
+payment-generated row) and a ledger page one batched lookup, never one per row. No new cache
+class: the ledger stays `user-scoped`, and writes invalidate the owner's prefix.
 
 ## Pair-aware errors
 

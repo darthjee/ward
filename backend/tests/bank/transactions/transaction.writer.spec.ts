@@ -1,7 +1,9 @@
 import { AccountTypeRegistry } from '../../../src/bank/account-types/account-type.registry.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
+import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import type { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { PERSONAL } from '../../support/bank/account.js';
+import { BillLinkQuery } from '../../support/bank/in-memory/in-memory-bill-link.query.js';
 import { PaymentGeneratedQuery } from '../../support/bank/in-memory/in-memory-payment-generated.query.js';
 import { TransferCounterpartQuery } from '../../support/bank/in-memory/in-memory-transfer-counterpart.query.js';
 import { buildReconciliationServices } from '../../support/bank/reconciliations/build-reconciliation-services.js';
@@ -16,17 +18,20 @@ async function setup() {
   const other = await context.seedTransaction(destination.id, '2026-01-10', 500n);
   const counterpartQuery = new TransferCounterpartQuery(repos.transactions, repos.accounts, repos.reconciliations);
   const lookup = jest.spyOn(counterpartQuery, 'counterparts');
+  const billLinks = new BillLinkQuery(repos.billPayments, repos.accounts, repos.bills);
+  const billLookup = jest.spyOn(billLinks, 'links');
   const { writer, pairWriter } = buildTransactionWriters({ manager } as never, {
     paymentGenerated: new PaymentGeneratedQuery(repos.billPayments, repos.accounts),
     reconciliationQuery: query,
     registry: new AccountTypeRegistry([new RegularAccountHandler(), Object.assign(new RegularAccountHandler(), { type: 'investment' })]),
     counterpartQuery,
+    billLinks,
   });
   const link = (...rows: Transaction[]): void => {
     rows.forEach((row) => Object.assign(repos.transactions.rows.find((stored) => stored.id === row.id) as Transaction, { transferId: 8 }));
   };
 
-  return { ...context, writer, pairWriter, lookup, source, destination, own, other, link };
+  return { ...context, writer, pairWriter, lookup, billLookup, source, destination, own, other, link };
 }
 
 describe('TransactionWriter#update transfer link', () => {
@@ -62,6 +67,29 @@ describe('TransactionWriter#update transfer link', () => {
     link(own);
 
     await expect(writer.update(PERSONAL, source.id, own.id, { description: 'Tea' })).resolves.toMatchObject({ transfer: null });
+  });
+});
+
+describe('TransactionWriter#update bill link', () => {
+  it('answers a payment-generated row with its link, looked up inside the DB transaction', async () => {
+    const { writer, billLookup, manager, repos, seedAccount, source, own } = await setup();
+    const loan = await seedAccount({ name: 'Loan', type: 'debt' });
+    repos.billPayments.rows.push(Object.assign(new BillPayment(), {
+      id: 1, sourceAccountId: loan.id, billId: null, providerBillId: null, dueDate: '2026-01-08', withdrawalTransactionId: own.id,
+    }));
+
+    const response = await writer.update(PERSONAL, source.id, own.id, { description: 'Tea' });
+
+    expect(response.bill).toEqual({ kind: 'debt', id: loan.id, description: 'Loan', due_date: '2026-01-08' });
+    expect(billLookup).toHaveBeenCalledTimes(1);
+    expect(billLookup).toHaveBeenCalledWith(PERSONAL, [own.id], manager);
+  });
+
+  it('answers bill: null for an ordinary row, asking for no id', async () => {
+    const { writer, billLookup, manager, source, own } = await setup();
+
+    await expect(writer.update(PERSONAL, source.id, own.id, { description: 'Tea' })).resolves.toMatchObject({ bill: null });
+    expect(billLookup).toHaveBeenCalledWith(PERSONAL, [], manager);
   });
 });
 

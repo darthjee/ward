@@ -43,6 +43,26 @@ to [#89](https://github.com/darthjee/ward/issues/89); receipts on paid bills to
 | [Payments](bills/payments.md) | Paying, skipping and undoing, payment keys, validation, bill history |
 | [Calendar](bills/calendar.md) | Recurrence rules and the occurrence shape (caps, `overdue.json`) |
 
+## Transaction projection
+
+The transactions a payment created expose their source bill or debt as a read-only `bill` value,
+derived from the payment rows (see [Transactions → Bill link](transactions.md#bill-link)). Bill
+and payment storage is unchanged.
+
+## Reminders
+
+A personal user can opt in to one email before an unpaid bill is due. The full contract is the
+[bill-reminders spec](../../specs/bill-reminders/README.md) until #412 folds it here. The opt-in UI is
+the [My Account: Bill Reminders section](../auth.md#my-account-bill-reminders).
+
+- Tables `bank_reminder_preferences` and `bank_reminder_deliveries`; logical ids only, no FK or
+  join to Auth or provider-bill tables.
+- An external scheduler calls a protected, bounded sweep
+  ([deployment](../../deployment.md#bill-reminder-scheduler)). Occurrences come from the existing
+  Calendar logic, judged on the nominal due date.
+- The recipient comes from `AuthService.findReminderRecipient`; the mail is the `bill-reminder`
+  template. Routes: [Routes — Bank → Bill reminders](../../backend/routes/bank.md#bill-reminders).
+
 ## Data sensitivity and ownership
 
 On top of the [ownership contract](../bank.md#bank-ownership-contract):
@@ -83,8 +103,8 @@ On top of the [ownership contract](../bank.md#bank-ownership-contract):
 - A future **cross-module calendar** must read bank occurrences through an exported service or
   DI token, **never events** (lazy listeners can miss events, see
   [Modular Pattern](../../architecture/modular-pattern.md)): the *Cross-module calendar* epic
-  ([#98](https://github.com/darthjee/ward/issues/98)). Reminders before a due date are the
-  *Bill reminders / notifications* epic ([#99](https://github.com/darthjee/ward/issues/99)).
+  ([#98](https://github.com/darthjee/ward/issues/98)). Reminders before a due date are described
+  in [Reminders](#reminders).
 
 ## Edge cases
 
@@ -104,11 +124,10 @@ On top of the [ownership contract](../bank.md#bank-ownership-contract):
 
 ## Deferred
 
-- Per-transaction bill link: [#140](https://github.com/darthjee/ward/issues/140)
+- Ledger marker of the per-transaction bill link: [#407](https://github.com/darthjee/ward/issues/407)
 - Archive an individual provider bill: [#141](https://github.com/darthjee/ward/issues/141)
 - Currency conversion (Calendar totals across currencies): [#88](https://github.com/darthjee/ward/issues/88)
 - Cross-module calendar: [#98](https://github.com/darthjee/ward/issues/98)
-- Bill reminders / notifications: [#99](https://github.com/darthjee/ward/issues/99)
 - Business-day calendar for bills: [#100](https://github.com/darthjee/ward/issues/100)
 - Combined calendar across owners: [#101](https://github.com/darthjee/ward/issues/101)
 - Calendar feed (iCal / `.ics`): [#102](https://github.com/darthjee/ward/issues/102)

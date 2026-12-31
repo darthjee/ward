@@ -1,3 +1,4 @@
+import type { BillLinkResponse } from './bill-link.js';
 import { formatAmount } from '../currency.js';
 import type { LedgerRow } from './ledger.query.js';
 import type { Account } from '../entities/account.entity.js';
@@ -36,6 +37,8 @@ export interface TransactionResponse extends HandOffMark {
   reconciliation: TransactionReconciliationResponse | null;
   /** The transfer the transaction is one side of, or `null` when it is not linked. */
   transfer: TransferResponse | null;
+  /** The bill or debt occurrence whose payment created the transaction, or `null`. */
+  bill: BillLinkResponse | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -64,6 +67,8 @@ export interface LedgerRowResponse extends HandOffMark {
   reconciliation: TransactionReconciliationResponse | null;
   /** The transfer the row is one side of, or `null` when it is not linked. */
   transfer: TransferResponse | null;
+  /** The bill or debt occurrence whose payment created the row, or `null`. */
+  bill: BillLinkResponse | null;
   balance: string;
 }
 
@@ -113,6 +118,7 @@ export function handOffMark(
  * @param {CategoryKind | null} categoryKind - The kind of its category, or `null` when it has none.
  * @param {TransferResponse | null} [transfer] - Its transfer link with the counterpart, or `null`
  *   (the default) when it is not linked.
+ * @param {BillLinkResponse | null} [bill] - Its bill link, or `null` (the default) when it has none.
  * @returns {TransactionResponse} Its public view, `amount` as a decimal string.
  */
 export function serializeTransaction(
@@ -122,6 +128,7 @@ export function serializeTransaction(
   statement: Reconciliation | null,
   categoryKind: CategoryKind | null,
   transfer: TransferResponse | null = null,
+  bill: BillLinkResponse | null = null,
 ): TransactionResponse {
   return {
     id: transaction.id,
@@ -137,6 +144,7 @@ export function serializeTransaction(
       ? { id: statement.id, status: reconciliationStatus(statement.reconciledAt), statement_date: statement.statementDate }
       : null,
     transfer,
+    bill,
     created_at: transaction.createdAt,
     updated_at: transaction.updatedAt,
   };
@@ -152,6 +160,8 @@ export function serializeTransaction(
  * @param {string | null} lastReconciledDate - The latest finished statement date, or `null`.
  * @param {Map<number, TransferResponse | null>} [counterparts] - The transfer link of the rows, by
  *   transaction id; a row missing from it is not linked.
+ * @param {Map<number, BillLinkResponse | null>} [bills] - The bill link of the rows, by transaction
+ *   id; a row missing from it has none.
  * @returns {LedgerResponse} `{ transactions, opening, pagination, last_reconciled_date }`, amounts
  *   and balances as decimal strings in the account's currency.
  */
@@ -162,6 +172,7 @@ export function serializeLedger(
   pagination: Pagination,
   lastReconciledDate: string | null,
   counterparts: Map<number, TransferResponse | null> = new Map(),
+  bills: Map<number, BillLinkResponse | null> = new Map(),
 ): LedgerResponse {
   const format = (minor: bigint): string => formatAmount(minor, account.currency);
 
@@ -180,6 +191,7 @@ export function serializeLedger(
         ? { id: row.reconciliation.id, status: row.reconciliation.status, statement_date: row.reconciliation.statementDate }
         : null,
       transfer: counterparts.get(row.id) ?? null,
+      bill: bills.get(row.id) ?? null,
       balance: format(row.balance),
     })),
     opening: opening === null ? null : { date: account.openingDate, amount: format(opening), balance: format(opening) },

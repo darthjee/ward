@@ -9,6 +9,7 @@ import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
 import { ReconciliationQuery } from '../../../src/bank/reconciliations/reconciliation.query.js';
+import { BillLinkQuery } from '../../../src/bank/transactions/bill-link.query.js';
 import { PaymentGeneratedQuery } from '../../../src/bank/transactions/payment-generated.query.js';
 import { TransactionService } from '../../../src/bank/transactions/transaction.service.js';
 import { TransactionWriter } from '../../../src/bank/transactions/transaction.writer.js';
@@ -88,13 +89,14 @@ describe('linked transfer edit and delete (MySQL)', () => {
       new ReconciliationQuery(reconciliations, transactions),
       registry,
       counterpartQuery,
+      new BillLinkQuery(ds.getRepository(BillPayment)),
     ] as const;
     const pairWriter = new TransferPairWriter(transactions, ...collaborators);
     const writer = new TransactionWriter(transactions, ...collaborators, pairWriter);
     const owned = { findOwned: async (_owner: unknown, id: number) => accounts.findOneByOrFail({ id, userId: 1 }) };
 
     service = new TransactionService(transactions, owned as never, registry, {} as never, writer, counterpartQuery, pairWriter, paymentGenerated,
-      new CategoryService(ds.getRepository(Category), transactions));
+      new CategoryService(ds.getRepository(Category), transactions), new BillLinkQuery(ds.getRepository(BillPayment)));
   });
 
   beforeEach(async () => {

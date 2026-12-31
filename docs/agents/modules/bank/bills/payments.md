@@ -67,6 +67,10 @@ accountant hand-off life cycle. A provider source is allowed here even though ma
 exclude it. A linked bill-payment row is `payment_generated = true` with a `transfer`; no
 back-reference column exists on `bank_transfers`.
 
+Every transaction a debt or provider-bill payment creates (payment, withdrawal and charge) carries
+the [bill link](../transactions.md#bill-link) back to its source, read from the columns above.
+Card statement transactions are `payment_generated` but answer `bill: null`.
+
 They are transactions, dated `paidOn`, described
 `"<bill description | account name> — <nominal date>"` (only the label is truncated, by code
 points, so the text stays within 255 and the date suffix is kept), and editable later. The paid

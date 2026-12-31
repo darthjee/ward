@@ -42,6 +42,7 @@ describe('TransactionService', () => {
         payment_generated: false,
         reconciliation: null,
         transfer: null,
+        bill: null,
         created_at: expect.any(Date),
         updated_at: expect.any(Date),
       });
