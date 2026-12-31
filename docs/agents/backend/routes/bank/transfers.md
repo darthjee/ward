@@ -27,7 +27,8 @@ these routes: [Bank — Transfers](../../../modules/bank/transfers.md).
   source and `Transfer from <source name>` on the destination.
 - `source` is the `-X` transaction on the path account, `destination` the `+X` one on the
   destination; both are [transaction responses](transactions.md) (with `payment_generated:
-  false`, `reconciliation: null` and their `transfer` field) sharing `date` and `notes`.
+  false`, `reconciliation: null`, [`bill: null`](transactions.md#the-bill-field) and their
+  `transfer` field) sharing `date` and `notes`.
 - Source of type `provider_expense` → `404`; a destination that is missing, of another owner,
   `provider_expense` or **archived** → one uniform `422 ACCOUNT_NOT_FOUND`; an archived source →
   `409 ACCOUNT_ARCHIVED`, checked after the destination. Full check order and the lock sequence:
@@ -68,7 +69,7 @@ transaction routes.
 
 | Method | Route | Body | Success | Errors | Cache class |
 |---|---|---|---|---|---|
-| POST | `<base>/accounts/:accountId/transactions/:transactionId/transfer.json` | `LinkTransferDto` | `201 { "transfer": { id, source, destination } }` (same shape as the create above) | `404`; `400`; `422 TRANSACTION_NOT_FOUND`, `TRANSFER_SAME_ACCOUNT`, `CURRENCY_MISMATCH`, `TRANSFER_AMOUNT_MISMATCH`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_NOT_LINKABLE`, `CONCURRENT_UPDATE` | `never` |
+| POST | `<base>/accounts/:accountId/transactions/:transactionId/transfer.json` | `LinkTransferDto` | `201 { "transfer": { id, source, destination } }` (same shape as the create above, `bill: null` on both sides) | `404`; `400`; `422 TRANSACTION_NOT_FOUND`, `TRANSFER_SAME_ACCOUNT`, `CURRENCY_MISMATCH`, `TRANSFER_AMOUNT_MISMATCH`; `409 ACCOUNT_ARCHIVED`, `TRANSACTION_NOT_LINKABLE`, `CONCURRENT_UPDATE` | `never` |
 | DELETE | same path | — | `204`, empty body | `404`; `409 TRANSACTION_NOT_LINKABLE` (`payment_generated`), `TRANSACTION_NOT_LINKED`, `CONCURRENT_UPDATE` | `never` |
 
 - `LinkTransferDto`: `counterpart_transaction_id` (required integer ≥ 1, at most the `INT`
