@@ -27,6 +27,26 @@ describe('bill payment writes (MySQL)', () => {
   });
 
   describe('races past the pre-checks (row locks)', () => {
+    it('lets one of two concurrent pays of a card statement win, the other answering 409 with no partial rows', async () => {
+      const paying = await insertAccount(accounts, 'regular');
+
+      for (let round = 0; round < 5; round += 1) {
+        const visa = await insertAccount(accounts, 'credit_card');
+        const target = { sourceAccountId: visa.id, billId: null, providerBillId: null, nominal: '2026-01-15', label: 'Card', currency: 'BRL' };
+        const command = { ...PAID, recordCharge: false, payingAccountId: paying.id };
+
+        const results = await Promise.allSettled([writer.record(ALICE, target, command), writer.record(ALICE, target, command)]);
+
+        expect(results.map(({ status }) => status).sort()).toEqual(['fulfilled', 'rejected']);
+        const lost = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+        expect(lost?.reason).toMatchObject({ status: 409 });
+        expect(await payments.countBy({ sourceAccountId: visa.id })).toBe(1);
+        expect(await transactions.countBy({ accountId: visa.id })).toBe(1);
+      }
+
+      expect(await transactions.countBy({ accountId: paying.id })).toBe(5);
+    });
+
     async function insertBill(providerId: number, payingId: number): Promise<ProviderBill> {
       return bills.save(bills.create({
         providerAccountId: providerId,

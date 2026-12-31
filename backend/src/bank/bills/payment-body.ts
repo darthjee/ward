@@ -9,6 +9,9 @@ export type PaymentCommand =
   | { status: 'skipped' }
   | { status: 'paid'; paidOn: string; amount: bigint; payingAccountId: number; recordCharge: boolean };
 
+// Only provider bills record a charge.
+const CHARGEABLE_KINDS: readonly OccurrenceKind[] = ['provider_bill', 'bill'];
+
 const PAID_FIELDS = ['paid_on', 'amount', 'paying_account_id', 'record_charge'] as const;
 
 /**
@@ -23,9 +26,9 @@ function invalidBody(message: string): BadRequestException {
  * Applies the conditional rules of a payment body:
  * - `skipped` accepts no other field;
  * - `paid` requires `paid_on`, `amount` (> 0, in the source currency) and
- *   `paying_account_id`; `record_charge` defaults to `true`, and is refused
- *   on a debt occurrence (debts record no charge); it applies to both
- *   provider bill kinds (`provider_bill` and `bill`).
+ *   `paying_account_id`; `record_charge` defaults to `true` and applies to both
+ *   provider bill kinds (`provider_bill` and `bill`); it is refused on debt and
+ *   credit-card occurrences (they record no charge).
  * @param {PayOccurrenceDto} dto - The validated body.
  * @param {OccurrenceKind} kind - The occurrence's kind.
  * @param {string} currency - The source account's currency.
@@ -33,7 +36,9 @@ function invalidBody(message: string): BadRequestException {
  * @throws {BadRequestException} 400 on a broken rule.
  */
 export function paymentCommand(dto: PayOccurrenceDto, kind: OccurrenceKind, currency: string): PaymentCommand {
-  if (dto.record_charge !== undefined && kind === 'debt') {
+  const chargeable = CHARGEABLE_KINDS.includes(kind);
+
+  if (dto.record_charge !== undefined && !chargeable) {
     throw invalidBody('record_charge is only accepted on provider bill occurrences');
   }
 
@@ -60,6 +65,6 @@ export function paymentCommand(dto: PayOccurrenceDto, kind: OccurrenceKind, curr
     paidOn: dto.paid_on,
     amount,
     payingAccountId: dto.paying_account_id,
-    recordCharge: kind !== 'debt' && dto.record_charge !== false,
+    recordCharge: chargeable && dto.record_charge !== false,
   };
 }

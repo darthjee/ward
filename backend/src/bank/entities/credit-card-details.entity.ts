@@ -24,7 +24,7 @@ export class CreditCardDetails {
   @Column({ name: 'due_day', type: 'tinyint', nullable: true })
     dueDay!: number | null;
 
-  /** `YYYY-MM-DD`; the first statement occurrence is the first due date on or after it. */
+  /** `YYYY-MM-DD`; no statement closing before it is generated. */
   @Column({ name: 'bills_from', type: 'date', nullable: true })
     billsFrom!: string | null;
 

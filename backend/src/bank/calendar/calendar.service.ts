@@ -2,15 +2,16 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { Between, LessThan, type FindOperator } from 'typeorm';
 import { calendarTotals, overdueTotals, type CalendarTotal, type OverdueTotal } from './calendar-totals.js';
 import { CalendarQuery } from './calendar.query.js';
+import { derivedOccurrences, isPayable, type DerivedOccurrence } from './derived-occurrences.js';
 import { todayUtc } from '../ledger-date.js';
 import { assertCalendarRange, type CalendarQueryDto } from './dto/calendar-query.dto.js';
 import { ErrorCodes } from '../../core/http/error-codes.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
-import type { BillSource } from '../bills/bill-schedule.js';
+import { CardStatementBalancesQuery } from '../bills/card-statement-balances.query.js';
 import type { Account } from '../entities/account.entity.js';
 import type { BillPayment } from '../entities/bill-payment.entity.js';
 import type { ProviderBill } from '../entities/provider-bill.entity.js';
-import { addDays, occurrencesBetween, type Occurrence } from '../occurrence-generator.js';
+import { addDays } from '../occurrence-generator.js';
 import {
   billInput,
   buildOccurrence,
@@ -41,8 +42,6 @@ export const MAX_OCCURRENCES = 1000;
 /** How far back the overdue read generates occurrences, in days. */
 export const OVERDUE_WINDOW_DAYS = 366;
 
-type DerivedOccurrence = { source: BillSource; occurrence: Occurrence };
-
 /** What one Calendar read combines. */
 interface CalendarParts {
   derived: DerivedOccurrence[];
@@ -55,19 +54,23 @@ interface CalendarParts {
 
 /**
  * The Calendar (lazy `BankModule`): derived occurrences of the owner's debt /
- * provider-expense schedules plus their one-off bills, computed in memory per
- * request (nothing is generated ahead of time, nothing is written). Payments
+ * provider-expense schedules and credit-card statements plus their one-off
+ * bills, computed in memory per request (nothing is generated ahead of time, nothing is written). Payments
  * that no longer match a nominal occurrence (off-schedule) are not shown.
  */
 @Injectable()
 export class CalendarService {
   private readonly query: CalendarQuery;
 
+  private readonly balances: CardStatementBalancesQuery;
+
   /**
    * @param {CalendarQuery} query - The Calendar reads.
+   * @param {CardStatementBalancesQuery} balances - Prices the card statements.
    */
-  constructor(query: CalendarQuery) {
+  constructor(query: CalendarQuery, balances: CardStatementBalancesQuery) {
     this.query = query;
+    this.balances = balances;
   }
 
   /**
@@ -82,25 +85,24 @@ export class CalendarService {
     const { from, to } = range;
     assertCalendarRange(from, to);
 
+    const today = todayUtc(new Date());
     const { scheduled, providers } = await this.query.sources(owner);
-    const derived = scheduled.flatMap((source) =>
-      occurrencesBetween(source.schedule, from, to).map((occurrence) => ({ source, occurrence })));
+    const derived = await derivedOccurrences(scheduled, { from, to, today }, this.balances);
     const bills = await this.query.bills([...providers.keys()], Between(from, to));
 
-    if (derived.length + bills.length > MAX_OCCURRENCES) {
-      throw new BadRequestException({
-        code: ErrorCodes.VALIDATION_FAILED,
-        message: `the range must not hold more than ${MAX_OCCURRENCES} occurrences`,
-      });
-    }
+    // Checked before the payments are read on what is certainly shown, and again
+    // on the result (a paid card statement owing nothing only shows up then).
+    assertWithinCap(derived.filter(({ source }) => isPayable(source)).length + bills.length);
 
     const views = await this.#assemble({
       derived,
       bills,
       providers,
       paymentDates: Between(addDays(from, -MAX_SHIFT_DAYS), to),
-      today: todayUtc(new Date()),
+      today,
     });
+
+    assertWithinCap(views.length);
 
     return { occurrences: views.map(({ response }) => response), totals: calendarTotals(views) };
   }
@@ -114,8 +116,7 @@ export class CalendarService {
     const today = todayUtc(new Date());
     const { scheduled, providers } = await this.query.sources(owner);
     const windowStart = addDays(today, -OVERDUE_WINDOW_DAYS);
-    const derived = scheduled.flatMap((source) =>
-      occurrencesBetween(source.schedule, windowStart, addDays(today, -1)).map((occurrence) => ({ source, occurrence })));
+    const derived = await derivedOccurrences(scheduled, { from: windowStart, to: addDays(today, -1), today }, this.balances);
     const bills = await this.query.bills([...providers.keys()], Between(windowStart, addDays(today, -1)));
     const views = (await this.#assemble({ derived, bills, providers, paymentDates: LessThan(today), today }))
       .filter(({ response }) => response.status === 'overdue')
@@ -144,13 +145,31 @@ export class CalendarService {
       }
     }
 
+    const derivedInputs = parts.derived.flatMap(({ source, occurrence }) => {
+      const payment = derivedPayments.get(`${source.bill?.id ?? `a${source.account.id}`}:${occurrence.nominal}`);
+
+      return payment || isPayable(source) ? [derivedInput(source, occurrence, payment)] : [];
+    });
     const inputs = [
-      ...parts.derived.map(({ source, occurrence }) =>
-        derivedInput(source, occurrence, derivedPayments.get(`${source.bill?.id ?? `a${source.account.id}`}:${occurrence.nominal}`))),
+      ...derivedInputs,
       ...parts.bills.map((bill) =>
         billInput(bill, parts.providers.get(bill.providerAccountId) as Account, billPayments.get(bill.id), refs)),
     ];
 
     return inputs.map((input) => buildOccurrence(input, refs, parts.today)).sort(compareOccurrences);
+  }
+}
+
+/**
+ * @param {number} count - The occurrences of a range.
+ * @returns {void}
+ * @throws {BadRequestException} 400 over {@link MAX_OCCURRENCES}.
+ */
+function assertWithinCap(count: number): void {
+  if (count > MAX_OCCURRENCES) {
+    throw new BadRequestException({
+      code: ErrorCodes.VALIDATION_FAILED,
+      message: `the range must not hold more than ${MAX_OCCURRENCES} occurrences`,
+    });
   }
 }

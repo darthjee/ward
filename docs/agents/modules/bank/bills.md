@@ -1,7 +1,8 @@
 # Bank — Bills
 
 A **bill** is something to pay on a due date. Ward uses a **hybrid model**: a debt's bills are
-derived from the debt account's own schedule, and a provider-expense account holds N stored
+derived from the debt account's own schedule, a [credit card](credit-card.md#statements-as-bills)'s
+statements from its cycle and ledger, and a provider-expense account holds N stored
 [provider bills](bills/provider-bills.md#provider-bills), each `recurring` (a schedule) or `one_off` (one due date). The
 Calendar merges both. Part of the [Bank module](../bank.md); the
 pages are in [ui/providers-and-bills.md](ui/providers-and-bills.md).
@@ -14,10 +15,14 @@ and [Provider bills](../../backend/routes/bank/provider-bills.md).
 - **Debt schedules are derived, never stored.** A debt's **occurrences** are computed per
   request from the schedule the account already carries (instalment, frequency, `dueDay`,
   `dueMonth`) plus the [schedule fields](bills/provider-bills.md#schedule-fields). No copy, no sync.
+- **Card statements are derived, never stored.** The dates come from the card's closing / due
+  cycle and the amount from its ledger balance at closing; no statement or provider bill row
+  exists. See [Statements as bills](credit-card.md#statements-as-bills).
 - **Provider schedules are stored on recurring provider bills.** A provider (one tax id, one
   ledger) may hold **several recurring bills** (an ISP's internet, phone and mobile), each with
   its own schedule; their occurrences are computed per request from each bill.
-- **Every bill belongs to an account** — there is no bill without a provider (or debt) account.
+- **Every bill belongs to an account** — there is no bill without a provider (or debt / card)
+  account.
 - **One-offs** are provider bills with `kind = one_off`, for what no schedule models (a yearly
   tax, a fine, a repair).
 - Only `monthly` and `yearly` periods; other periods are decided against.
@@ -26,8 +31,7 @@ and [Provider bills](../../backend/routes/bank/provider-bills.md).
 
 Deferred: *Automatic bill import* (Open Finance, boleto reading;
 [#103](https://github.com/darthjee/ward/issues/103)) and *Projected balance* using upcoming
-bills ([#104](https://github.com/darthjee/ward/issues/104)). Card statements as bills belong to
-*Credit card accounts* ([#91](https://github.com/darthjee/ward/issues/91)); categories on bills
+bills ([#104](https://github.com/darthjee/ward/issues/104)). Categories on bills belong
 to [#89](https://github.com/darthjee/ward/issues/89); receipts on paid bills to
 [#96](https://github.com/darthjee/ward/issues/96).
 
@@ -69,7 +73,8 @@ On top of the [ownership contract](../bank.md#bank-ownership-contract):
 - **Paying a bill is an in-module service call** in one DB transaction: **no event** is emitted
   or consumed.
 - **Performance** — occurrences are computed in memory per request with a few batched queries:
-  the owner's scheduled debts, the recurring bills of the owner's non-archived providers in
+  the owner's scheduled debts and cards (details loaded in one batch), one grouped ledger query
+  pricing every card statement, the recurring bills of the owner's non-archived providers in
   **one** query (`provider_account_id IN (…) AND kind = 'recurring'`, no N+1), the payments in
   the range and the one-off bills in the range. The
   366-day cap bounds the work. Overdue goes back to `billsFrom` and only grows with occurrences

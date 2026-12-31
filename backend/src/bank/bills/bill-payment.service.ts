@@ -5,20 +5,21 @@ import { undoPayment } from './bill-payment-undo.js';
 import { BillPaymentWriter, type PaymentTarget } from './bill-payment.writer.js';
 import { BillSourceResolver } from './bill-source.resolver.js';
 import { BillService } from './bill.service.js';
+import { CardStatementBalancesQuery } from './card-statement-balances.query.js';
+import { payableSource } from './payable-source.js';
 import { billInput, buildOccurrence, derivedInput, type OccurrenceInput, type OccurrenceResponse } from '../occurrence-response.js';
 import type { PayOccurrenceDto } from './dto/pay-occurrence.dto.js';
 import { PayingAccountResolver } from '../accounts/paying-account.resolver.js';
 import { Account } from '../entities/account.entity.js';
 import type { BillPayment } from '../entities/bill-payment.entity.js';
 import { isIsoDate, todayUtc } from '../ledger-date.js';
-import { isNominalOccurrence, shiftWeekend } from '../occurrence-generator.js';
+import { shiftWeekend } from '../occurrence-generator.js';
 import { paymentCommand } from './payment-body.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
-import { ownerNotFound } from '../../core/validation/parse-id.js';
 import { accountRefsById } from '../accounts/account-refs.js';
 
 /**
- * Pay, skip and undo of debt occurrences and one-off bills (lazy `BankModule`, see
+ * Pay, skip and undo of debt occurrences, card statements and one-off bills (lazy `BankModule`, see
  * `docs/agents/modules/bank/bills.md`, *Paying, skipping and undoing*). Recurring
  * provider bills are paid per bill by `ProviderBillPaymentService`. Path ids answer the
  * uniform 404; body account ids the generic 422; the writes are atomic (see
@@ -28,7 +29,7 @@ import { accountRefsById } from '../accounts/account-refs.js';
  *
  * | # | Check                                                        | Answer |
  * |---|--------------------------------------------------------------|--------|
- * | 1 | `:accountId` not an owned debt (`:id` not an owned bill of an active provider) | 404 |
+ * | 1 | `:accountId` not an owned debt or card (`:id` not an owned bill of an active provider) | 404 |
  * | 2 | `:dueDate` not a `YYYY-MM-DD` date                           | 404 |
  * | 3 | no payment row for the occurrence                            | 404 |
  * | 4 | a skip whose source account is archived                      | 404 |
@@ -45,6 +46,7 @@ export class BillPaymentService {
   private readonly bills: BillService;
   private readonly payingAccounts: PayingAccountResolver;
   private readonly writer: BillPaymentWriter;
+  private readonly balances: CardStatementBalancesQuery;
 
   /**
    * @param {Repository<Account>} accountRepository - The account repository.
@@ -52,6 +54,7 @@ export class BillPaymentService {
    * @param {BillService} bills - Owner-scoped one-off bill lookups.
    * @param {PayingAccountResolver} payingAccounts - Resolves body paying accounts.
    * @param {BillPaymentWriter} writer - The atomic payment writes.
+   * @param {CardStatementBalancesQuery} balances - Prices a card statement.
    */
   constructor(
     @InjectRepository(Account) accountRepository: Repository<Account>,
@@ -59,30 +62,29 @@ export class BillPaymentService {
       bills: BillService,
       payingAccounts: PayingAccountResolver,
       writer: BillPaymentWriter,
+      balances: CardStatementBalancesQuery,
   ) {
     this.accountRepository = accountRepository;
     this.sources = sources;
     this.bills = bills;
     this.payingAccounts = payingAccounts;
     this.writer = writer;
+    this.balances = balances;
   }
 
   /**
    * Pays or skips a derived occurrence.
    * @param {OwnerContext} owner - The resolved owner.
-   * @param {number} accountId - The debt account.
+   * @param {number} accountId - The debt or card account.
    * @param {string} dueDate - The raw nominal due date.
    * @param {PayOccurrenceDto} dto - The validated body.
    * @returns {Promise<OccurrenceResponse>} The updated occurrence.
-   * @throws {NotFoundException} 404 for a foreign or non-debt account, or a date that is not an occurrence.
+   * @throws {NotFoundException} 404 for a foreign, non-debt, non-card account, or a date that is not a payable occurrence.
    * @throws {ConflictException} 409 when already paid or skipped.
    */
   async payOccurrence(owner: OwnerContext, accountId: number, dueDate: string, dto: PayOccurrenceDto): Promise<OccurrenceResponse> {
-    const source = await this.sources.resolve(owner, accountId);
-
-    if (!isIsoDate(dueDate) || !isNominalOccurrence(source.schedule, dueDate)) {
-      throw ownerNotFound();
-    }
+    const resolved = await this.sources.resolve(owner, accountId);
+    const source = await payableSource(resolved, dueDate, { writer: this.writer, balances: this.balances });
 
     const { account } = source;
     const target = {
@@ -119,7 +121,7 @@ export class BillPaymentService {
   /**
    * Undoes the payment or skip of a derived occurrence (see the checks table).
    * @param {OwnerContext} owner - The resolved owner.
-   * @param {number} accountId - The debt account.
+   * @param {number} accountId - The debt or card account.
    * @param {string} dueDate - The raw nominal due date.
    * @returns {Promise<void>}
    * @throws {NotFoundException} 404 (checks 1–4).

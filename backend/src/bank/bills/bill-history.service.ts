@@ -5,6 +5,7 @@ import type { BillSource } from './bill-schedule.js';
 import { BillSourceResolver } from './bill-source.resolver.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
 import { accountRefsById } from '../accounts/account-refs.js';
+import { cardStatementOn } from '../card-cycle.js';
 import { Account } from '../entities/account.entity.js';
 import { BillPayment } from '../entities/bill-payment.entity.js';
 import { ProviderBill } from '../entities/provider-bill.entity.js';
@@ -36,7 +37,7 @@ export interface BillHistoryResponse {
 }
 
 /**
- * The bill history of a debt account, or of one provider bill (lazy
+ * The bill history of a debt or credit-card account, or of one provider bill (lazy
  * `BankModule`): every payment row — derived (including
  * off-schedule ones) and one-off — newest `due_date` first, then newest id;
  * 50 per page. Like the ledger, an archived account's history stays readable.
@@ -67,13 +68,13 @@ export class BillHistoryService {
   }
 
   /**
-   * The account-wide history of a debt: every payment row of the account. Providers list
+   * The account-wide history of a debt or card: every payment row of the account. Providers list
    * their history per bill ({@link historyForBill}).
    * @param {OwnerContext} owner - The resolved owner.
-   * @param {number} accountId - The debt account.
+   * @param {number} accountId - The debt or card account.
    * @param {number} page - The 1-based page.
    * @returns {Promise<BillHistoryResponse>} `{ payments, pagination }` (empty past the last page).
-   * @throws {NotFoundException} The uniform 404 for a foreign or non-debt account (providers included).
+   * @throws {NotFoundException} The uniform 404 for a foreign account or one that is neither a debt nor a card (providers included).
    */
   async history(owner: OwnerContext, accountId: number, page: number): Promise<BillHistoryResponse> {
     const source = await this.sources.resolve(owner, accountId);
@@ -132,7 +133,7 @@ export class BillHistoryService {
  * @param {BillPayment} payment - A payment row.
  * @param {ProviderBill | undefined} bill - Its provider bill, if it has one.
  * @param {Account} account - The row's source account.
- * @param {BillSource | null} source - The debt source, for the account-wide history.
+ * @param {BillSource | null} source - The debt or card source, for the account-wide history.
  * @returns {boolean} Whether the row is derived and off its schedule.
  */
 function offSchedule(payment: BillPayment, bill: ProviderBill | undefined, account: Account, source: BillSource | null): boolean {
@@ -151,12 +152,17 @@ function offSchedule(payment: BillPayment, bill: ProviderBill | undefined, accou
 
 /**
  * Whether a date matches the account's current schedule pattern (`dueDay`,
- * `dueMonth`, frequency, `billsFrom`). Archiving and `show_in_calendar` hide
+ * `dueMonth`, frequency, `billsFrom`; for a card its current cycle, whatever
+ * the balance — a cleared cycle matches nothing). Archiving and `show_in_calendar` hide
  * occurrences but do not move them, so they do not make a payment off-schedule.
  * @param {BillSource} source - The account and its schedule.
  * @param {string} date - A payment's nominal due date.
  * @returns {boolean} Whether `date` is a nominal occurrence of the current schedule.
  */
 function onSchedule(source: BillSource, date: string): boolean {
-  return isNominalOccurrence({ ...source.schedule, archived: false, showInCalendar: true }, date);
+  const schedule = { ...source.schedule, archived: false, showInCalendar: true };
+
+  return source.kind === 'credit_card'
+    ? cardStatementOn(schedule, source.closingDay, date) !== null
+    : isNominalOccurrence(schedule, date);
 }

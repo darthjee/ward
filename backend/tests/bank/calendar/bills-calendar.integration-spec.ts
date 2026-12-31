@@ -3,6 +3,7 @@ import { AccountTypeRegistry } from '../../../src/bank/account-types/account-typ
 import { DebtAccountHandler } from '../../../src/bank/account-types/debt-account.handler.js';
 import { ProviderExpenseAccountHandler } from '../../../src/bank/account-types/provider-expense-account.handler.js';
 import { RegularAccountHandler } from '../../../src/bank/account-types/regular-account.handler.js';
+import { CardStatementBalancesQuery } from '../../../src/bank/bills/card-statement-balances.query.js';
 import { CalendarQuery } from '../../../src/bank/calendar/calendar.query.js';
 import { CalendarService } from '../../../src/bank/calendar/calendar.service.js';
 import { Account } from '../../../src/bank/entities/account.entity.js';
@@ -10,6 +11,7 @@ import { BillPayment } from '../../../src/bank/entities/bill-payment.entity.js';
 import { DebtDetails } from '../../../src/bank/entities/debt-details.entity.js';
 import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expense-details.entity.js';
+import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { ProviderBillsSummaryQuery } from '../../../src/bank/provider-bills/provider-bills-summary.query.js';
 import { createTestDataSource, resetDatabase } from '../../support/database/integration/test-data-source.js';
 
@@ -48,7 +50,7 @@ describe('bills calendar reads (MySQL)', () => {
       new ProviderExpenseAccountHandler(new ProviderBillsSummaryQuery(bills)),
     ]);
     query = new CalendarQuery(accounts, bills, payments, registry);
-    service = new CalendarService(query);
+    service = new CalendarService(query, new CardStatementBalancesQuery(ds.getRepository(Transaction)));
   });
 
   beforeEach(async () => {

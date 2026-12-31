@@ -1,4 +1,4 @@
-import { billSourceOf } from '../../../../src/bank/bills/bill-schedule.js';
+import { billSourceOf, cardSourceOf } from '../../../../src/bank/bills/bill-schedule.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';
 import { buildAccount } from '../account.js';
@@ -24,6 +24,18 @@ export const debtSource = billSourceOf(debtAccount, {
   billsFrom: '2026-01-01',
   showInCalendar: true,
   instalmentAmount: 50000n,
+  payingAccount: { id: 9, name: 'Checking' },
+});
+
+/** A Personal credit-card account (id 5). */
+export const cardAccount = buildAccount({ id: 5, type: 'credit_card', name: 'Card', openingDate: '2026-01-01', openingBalance: 0n });
+
+/** The card source of {@link cardAccount}: closing on the 5th, due on the 15th. */
+export const cardSource = cardSourceOf(cardAccount, {
+  closingDay: 5,
+  dueDay: 15,
+  billsFrom: '2026-01-01',
+  showInCalendar: true,
   payingAccount: { id: 9, name: 'Checking' },
 });
 

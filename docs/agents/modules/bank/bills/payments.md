@@ -8,7 +8,7 @@ One `bank_bill_payments` row per occurrence:
 
 | Column | Notes |
 |---|---|
-| `sourceAccountId` | The debt / provider (for a bill, its provider); FK, `ON DELETE CASCADE` |
+| `sourceAccountId` | The debt / card / provider (for a bill, its provider); FK, `ON DELETE CASCADE` |
 | `providerBillId` | Set for recurring provider bills; indexed FK to `bank_provider_bills`, `ON DELETE CASCADE` |
 | `billId` | Set for one-offs; FK to `bank_provider_bills`, `ON DELETE CASCADE` |
 | `dueDate` | The **nominal** due date |
@@ -21,7 +21,7 @@ One `bank_bill_payments` row per occurrence:
 - Paying twice → 409 `OCCURRENCE_ALREADY_PAID`; two different bills of one provider paid on
   the same date both succeed (see [Payment keys](#payment-keys)).
 - No owner columns: the row inherits the owner from its source account.
-- **Undo vs. cleared rows** — all three undos (debt occurrence, one-off, provider-bill
+- **Undo vs. cleared rows** — all three undos (account occurrence, i.e. debt or card, one-off, provider-bill
   occurrence) answer 409 `TRANSACTION_CLEARED` when any linked payment, withdrawal or charge
   transaction is cleared by a finished [reconciliation](../reconciliation/lifecycle-and-locks.md#lock-matrix) statement.
   If a linked transaction is only ticked, the undo deletes it and the tick goes with it. Bill and
@@ -33,7 +33,7 @@ Every payment row falls under exactly one unique key:
 
 | Payments of | Identity | Key |
 |---|---|---|
-| Debt occurrences | `(source_account_id, due_date)` | `UNIQUE (source_account_id, derived_due_date)`, `derived_due_date = IF(bill_id IS NULL AND provider_bill_id IS NULL, due_date, NULL)` |
+| Debt and credit-card occurrences | `(source_account_id, due_date)` | `UNIQUE (source_account_id, derived_due_date)`, `derived_due_date = IF(bill_id IS NULL AND provider_bill_id IS NULL, due_date, NULL)` |
 | Recurring provider bills | `(provider_bill_id, due_date)` | `UNIQUE (provider_bill_id, provider_bill_due_date)`, `provider_bill_due_date = IF(provider_bill_id IS NOT NULL, due_date, NULL)` |
 | One-off bills | `(bill_id)` | `UNIQUE (bill_id)` |
 
@@ -46,12 +46,14 @@ Every payment row falls under exactly one unique key:
 - The payment writer locks the `ProviderBill` row `FOR UPDATE` and re-checks the payment in the
   same transaction (the unique keys stay the final guard), so the lock is per bill.
 - The calendar's payment-map key is `${providerBillId}:${nominal}` for provider bills and
-  `${sourceAccountId}:${nominal}` for debts.
+  `${sourceAccountId}:${nominal}` for debts and cards.
 
 **Paid** — the row and its ledger transactions are written in **one DB transaction**; if any
 part fails, nothing is saved:
 
 - **debt** — a payment (+) on the debt and a withdrawal (−) on the paying account;
+- **credit card** — a payment (+) on the card and a withdrawal (−) on the paying account; no
+  charge (the purchases are already on the ledger);
 - **provider bill** (recurring or one-off, paid per bill) — a payment (+) on the provider and a withdrawal (−) on the
   paying account, plus, with **"Also record the charge"** (`record_charge`, default `true`), an
   unsent charge (−) on the provider that feeds the [accountant
@@ -70,6 +72,15 @@ They are transactions, dated `paidOn`, described
 points, so the text stays within 255 and the date suffix is kept), and editable later. The paid
 amount may differ from the expected one. **No partial payments**: one payment closes the
 occurrence.
+
+**Card statements** — paying or skipping needs an active cycle (card not archived,
+`show_in_calendar` `true`), a **closed** statement due on `:dueDate`, and either a negative
+balance at its closing date or an existing payment row (so a duplicate answers 409); anything
+else is a 404. The response's `expected_amount` is computed **before** the write; later reads
+recompute it, so a payment dated on or before the closing date can turn it `null` (see
+[Statements as bills](../credit-card.md#amount)). The balance is not re-checked inside the write
+transaction: the paid amount may differ from the expected one anyway. Undo and history compute
+no balance.
 
 **Skipped** — writes only the row, with no amount and no transactions. A skipped occurrence is
 neither open nor overdue.
@@ -102,7 +113,8 @@ Paying a bill as one linked operation is delivered by
 ## Validation
 
 - **Path ids** (`:accountId`, `:id`) — the uniform 404, never 403. On the account-level
-  occurrence payment and `bill-payments.json` routes, a path account that is not a debt → 404
+  occurrence payment and `bill-payments.json` routes, a path account that is neither a debt nor
+  a credit card → 404
   (providers use the per-bill routes, and get the same uniform 404 here). A `:dueDate` that is not
   an occurrence (off-schedule, before `billsFrom`, hidden or archived account) → 404.
 - **Body account ids** (`provider_account_id`, `paying_account_id`) that are unknown, another
@@ -113,17 +125,19 @@ Paying a bill as one linked operation is delivered by
   `CURRENCY_MISMATCH`**. This allows no probing: the account is already visible.
 - **Payment body** — `status`; for `paid` also `paid_on`, `amount`, `paying_account_id` and
   `record_charge` (providers and one-offs only). Extra fields on a skip, or `record_charge` on a
-  debt → 400.
+  debt or card → 400.
 - **Calendar range** — see [Routes — Bank → Calendar](../../../backend/routes/bank/calendar.md).
 
 ## Bill history
 
-`accounts/:accountId/bill-payments.json` lists the payment rows of a debt account, and
+`accounts/:accountId/bill-payments.json` lists the payment rows of a debt or card account, and
 `provider-bills/:id/bill-payments.json` those of **one** provider bill, newest due date first,
 paginated. Each row says whether it is **off-schedule**: its due date is not a nominal
 occurrence of the **current** schedule pattern of that debt or that bill (`due_day`,
 `due_month`, frequency, `bills_from`; archived and `show_in_calendar` are ignored, and with no
-`due_day` every derived row is off-schedule). Editing one bill never marks another bill's
+`due_day` every derived row is off-schedule). For a card it is checked against the current cycle
+(`closing_day`, `due_day`, `bills_from`), whatever the balance; a cleared cycle makes every row
+off-schedule. Editing one bill never marks another bill's
 payments off-schedule.
 
 **Schedule edits after payments** are always allowed. Payments that no longer match are kept,
