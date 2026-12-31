@@ -73,6 +73,9 @@ One period per month (pure helper `card-cycle.ts`):
   February and March 2027 are both due 30 March). There is one occurrence per due date: the
   later closing wins once it has closed (its cumulative balance includes the earlier one); until
   then the earlier one is shown.
+- **Shared payment key** — with closing 28 and due 29, February and March 2027 are both due
+  29 March. If February is paid before March closes, the March statement has the same key and
+  shows as already paid; any unpaid balance still rolls into the next statement.
 
 ### Amount
 
@@ -88,6 +91,9 @@ credit balance produces no occurrence.
   addressable, with `expected_amount: null` when its balance is no longer negative (for example
   after a payment dated on or before the closing date, or a backfill). A repeated pay answers
   409, not 404.
+- **A payment can shrink its own statement** — a card payment with `paid_on` on or before the
+  closing date counts in that statement's closing balance, so later reads of the paid row may show
+  a smaller `expected_amount`, or `null`.
 - **The balance is revolving** — an unpaid statement is included in the balance of the next one,
   and both stay open, so the Calendar and overdue totals count that debt twice. A late payment
   (dated after a later statement closed) does not reduce the statements already closed.
