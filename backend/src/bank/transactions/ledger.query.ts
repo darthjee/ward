@@ -17,6 +17,18 @@ export interface LedgerRowReconciliation {
 }
 
 /**
+ * The optional ledger filter; every present field must match (AND).
+ */
+export interface LedgerFilter {
+  /** First day included, `YYYY-MM-DD`. */
+  dateFrom?: string;
+  /** Last day included, `YYYY-MM-DD`. */
+  dateTo?: string;
+  /** Literal, case-insensitive text looked up in `description`, `notes` and `counterparty`. */
+  q?: string;
+}
+
+/**
  * One ledger row with its running balance, in minor units.
  */
 export interface LedgerRow {
@@ -70,7 +82,9 @@ interface RawLedgerRow {
 // 50) rows of the page, and is scoped to the row's own account (`r.account_id = ledger.account_id`).
 // The category `LEFT JOIN` sits outside the window subquery too, by primary key.
 // `DATE_FORMAT` keeps the `DATE` a plain string, never a timezone-shifted `Date`.
-function ledgerPageSql(paymentGeneratedSql: string): string {
+// The filter goes in the outer `WHERE`, never inside the window subquery, so hidden rows still
+// count in `cumulative` and `before_anchor`.
+function ledgerPageSql(paymentGeneratedSql: string, filterSql: string): string {
   return `SELECT ledger.id, ledger.date, ledger.amount, ledger.description, ledger.notes, ledger.counterparty,
          ledger.category_id, c.kind AS category_kind, ledger.sent_to_accountant_at,
          ledger.payment_generated, ledger.transfer_id, ledger.cumulative, ledger.before_anchor,
@@ -86,7 +100,7 @@ function ledgerPageSql(paymentGeneratedSql: string): string {
      WHERE t.account_id = ?
   ) ledger
   LEFT JOIN bank_reconciliations r ON r.id = ledger.reconciliation_id AND r.account_id = ledger.account_id
-  LEFT JOIN bank_categories c ON c.id = ledger.category_id
+  LEFT JOIN bank_categories c ON c.id = ledger.category_id${filterSql}
  ORDER BY ledger.sort_date DESC, ledger.id DESC
  LIMIT ? OFFSET ?`;
 }
@@ -98,6 +112,34 @@ const LAST_RECONCILED_SQL = `SELECT DATE_FORMAT(MAX(statement_date), '%Y-%m-%d')
   FROM bank_reconciliations WHERE account_id = ? AND reconciled_at IS NOT NULL`;
 
 const COUNT_SQL = 'SELECT COUNT(*) AS total FROM bank_transactions WHERE account_id = ?';
+
+const SEARCHED_COLUMNS = ['description', 'notes', 'counterparty'];
+
+// The filter as parameterized SQL, shared by the count and the page queries; only the column names
+// differ. Each condition is empty / absent when its field is, so no filter leaves the SQL untouched.
+// `LOCATE` matches literally, so `%` and `_` in the text are not wildcards.
+function filterPredicates(filter: LedgerFilter, dateColumn: string, prefix: string) {
+  const conditions: string[] = [];
+  const params: string[] = [];
+
+  if (filter.dateFrom) {
+    conditions.push(`${dateColumn} >= ?`);
+    params.push(filter.dateFrom);
+  }
+
+  if (filter.dateTo) {
+    conditions.push(`${dateColumn} <= ?`);
+    params.push(filter.dateTo);
+  }
+
+  if (filter.q) {
+    const matches = SEARCHED_COLUMNS.map((column) => `LOCATE(LOWER(?), LOWER(${prefix}${column})) > 0`);
+    conditions.push(`(${matches.join(' OR ')})`);
+    params.push(...SEARCHED_COLUMNS.map(() => filter.q as string));
+  }
+
+  return { conditions, params };
+}
 
 /**
  * @param {RawLedgerRow} row - A raw ledger row.
@@ -139,29 +181,43 @@ export class LedgerQuery {
 
   /**
    * @param {number} accountId - The account id.
-   * @returns {Promise<number>} The number of transactions of the account.
+   * @param {LedgerFilter} [filter] - The date / text filter (default: none).
+   * @returns {Promise<number>} The number of transactions of the account matching the filter.
    */
-  async count(accountId: number): Promise<number> {
-    const [row]: Array<{ total: string | number }> = await this.transactionRepository.query(COUNT_SQL, [accountId]);
+  async count(accountId: number, filter: LedgerFilter = {}): Promise<number> {
+    const { conditions, params } = filterPredicates(filter, 'date', '');
+    const sql = [COUNT_SQL, ...conditions].join(' AND ');
+    const [row]: Array<{ total: string | number }> = await this.transactionRepository.query(sql, [accountId, ...params]);
 
     return Number(row.total);
   }
 
   /**
    * Reads one page of the ledger, newest first (within a day, newest id
-   * first), each row with its running balance and its payment-generated flag.
+   * first), each row with its running balance (over the whole ledger, filtered or
+   * not) and its payment-generated flag.
    * @param {OwnerScope} owner - The data owner scope (for the payment-generated flag).
    * @param {Account} account - The account.
    * @param {number} page - The 1-based page.
    * @param {number} perPage - Rows per page.
+   * @param {LedgerFilter} [filter] - The date / text filter (default: none).
    * @returns {Promise<LedgerRow[]>} The page's rows (empty past the last page).
    */
-  async page(owner: OwnerScope, account: Account, page: number, perPage: number): Promise<LedgerRow[]> {
+  async page(
+    owner: OwnerScope,
+    account: Account,
+    page: number,
+    perPage: number,
+    filter: LedgerFilter = {},
+  ): Promise<LedgerRow[]> {
+    const { conditions, params } = filterPredicates(filter, 'ledger.sort_date', 'ledger.');
+    const where = conditions.length ? `\n WHERE ${conditions.join(' AND ')}` : '';
     const paymentGenerated = paymentGeneratedExistsSql(owner, 't.id');
-    const rows: RawLedgerRow[] = await this.transactionRepository.query(ledgerPageSql(paymentGenerated.sql), [
+    const rows: RawLedgerRow[] = await this.transactionRepository.query(ledgerPageSql(paymentGenerated.sql, where), [
       ...paymentGenerated.params,
       account.openingDate,
       account.id,
+      ...params,
       perPage,
       (page - 1) * perPage,
     ]);

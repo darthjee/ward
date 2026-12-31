@@ -8,7 +8,7 @@ import { Category } from '../../../../src/bank/entities/category.entity.js';
 import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { clearedBalance, reconciliationStatus } from '../../../../src/bank/reconciliations/reconciliation-balance.js';
-import type { LedgerRow } from '../../../../src/bank/transactions/ledger.query.js';
+import type { LedgerFilter, LedgerRow } from '../../../../src/bank/transactions/ledger.query.js';
 import type { OwnerScope } from '../../../../src/core/owner/owner-context.js';
 
 // TypeScript stand-ins for the window-function / grouped SQL of `LedgerQuery` and
@@ -20,6 +20,14 @@ type TransactionRepo = InMemoryBankRepo<Transaction>;
 
 function ledgerOrder(a: Transaction, b: Transaction): number {
   return a.date === b.date ? a.id - b.id : a.date < b.date ? -1 : 1;
+}
+
+function matches(row: Transaction, { dateFrom, dateTo, q }: LedgerFilter): boolean {
+  if ((dateFrom && row.date < dateFrom) || (dateTo && row.date > dateTo)) return false;
+
+  const needle = q?.toLowerCase();
+
+  return !needle || [row.description, row.notes, row.counterparty].some((text) => text?.toLowerCase().includes(needle));
 }
 
 function sumOf(transactions: Transaction[]): bigint {
@@ -48,11 +56,17 @@ export class LedgerQuery {
     this.reconciliations = reconciliations;
   }
 
-  async count(accountId: number): Promise<number> {
-    return this.repo.rows.filter((row) => row.accountId === accountId).length;
+  async count(accountId: number, filter: LedgerFilter = {}): Promise<number> {
+    return this.repo.rows.filter((row) => row.accountId === accountId && matches(row, filter)).length;
   }
 
-  async page(owner: OwnerScope, account: Account, page: number, perPage: number): Promise<LedgerRow[]> {
+  async page(
+    owner: OwnerScope,
+    account: Account,
+    page: number,
+    perPage: number,
+    filter: LedgerFilter = {},
+  ): Promise<LedgerRow[]> {
     const generated = paymentGeneratedIds(owner, this.billPayments, this.accounts);
     const ledger = this.repo.rows.filter((row) => row.accountId === account.id).sort(ledgerOrder);
     let balance = await this.openingEffective(account);
@@ -75,7 +89,10 @@ export class LedgerQuery {
       };
     });
 
-    return rows.reverse().slice((page - 1) * perPage, page * perPage);
+    // Filtered after the running balance, like the outer `WHERE` of the real SQL.
+    const shown = rows.filter((_row, index) => matches(ledger[index], filter));
+
+    return shown.reverse().slice((page - 1) * perPage, page * perPage);
   }
 
   async openingEffective(account: Account): Promise<bigint> {

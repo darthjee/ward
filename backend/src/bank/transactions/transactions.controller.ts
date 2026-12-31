@@ -1,7 +1,8 @@
-import { Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
+import { Delete, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
 import { BankModuleLoader } from '../bank-module.loader.js';
 import { parsePage } from '../pagination.js';
 import { CreateTransactionDto } from './dto/create-transaction.dto.js';
+import { ListLedgerQueryDto, toLedgerFilter } from './dto/list-ledger-query.dto.js';
 import { UpdateTransactionDto } from './dto/update-transaction.dto.js';
 import type { LedgerResponse, TransactionResponse } from './transaction-response.js';
 import { CacheClass } from '../../core/cache/cache-class.js';
@@ -12,14 +13,15 @@ import { OrgRole } from '../../core/owner/org-role.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
 import { OwnerScopedController } from '../../core/owner/owner-scoped.decorator.js';
 import { parseId } from '../../core/validation/parse-id.js';
-import { StrictBody } from '../../core/validation/strict-validation.pipe.js';
+import { StrictBody, StrictQuery } from '../../core/validation/strict-validation.pipe.js';
 
 /**
  * Transaction and ledger routes, mounted under `bank/…` and
  * `orgs/:orgId/bank/…`. Thin: parses the ids (malformed → uniform 404) and
- * the page (invalid → 400), loads the lazy `BankModule` and delegates to its
+ * the ledger query (invalid → 400), loads the lazy `BankModule` and delegates to its
  * `TransactionService`. The ledger GET is `user-scoped`, writes `never`.
- * Bodies only through `@StrictBody()`, never logged.
+ * Bodies only through `@StrictBody()`, the ledger query only through
+ * `@StrictQuery()`; neither is logged.
  */
 @OwnerScopedController('bank')
 export class TransactionsController {
@@ -33,23 +35,24 @@ export class TransactionsController {
   }
 
   /**
-   * `GET <base>/accounts/:accountId/transactions.json?page=N`.
+   * `GET <base>/accounts/:accountId/transactions.json?page=N&date_from=&date_to=&q=`.
    * @param {OwnerContext} owner - The resolved owner.
    * @param {string} rawAccountId - The raw `:accountId`.
-   * @param {unknown} rawPage - The raw `page` query value.
+   * @param {ListLedgerQueryDto} query - The page and the date / text filters.
    * @returns {Promise<LedgerResponse>} The ledger envelope.
    */
   @Get('accounts/:accountId/transactions.json')
   async ledger(
     @CurrentOwner() owner: OwnerContext,
       @Param('accountId') rawAccountId: string,
-      @Query('page') rawPage: unknown,
+      @StrictQuery() query: ListLedgerQueryDto,
   ): Promise<LedgerResponse> {
     const accountId = parseId(rawAccountId);
-    const page = parsePage(rawPage);
+    const page = parsePage(query.page);
+    const filter = toLedgerFilter(query);
     const { transactions } = await this.loader.services();
 
-    return transactions.ledger(owner, accountId, page);
+    return transactions.ledger(owner, accountId, page, filter);
   }
 
   /**
