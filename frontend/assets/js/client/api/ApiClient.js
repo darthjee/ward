@@ -2,6 +2,7 @@ import ApiError from './ApiError.js';
 import AuthSession from '../auth/AuthSession.js';
 import LoginModalEvents from '../events/LoginModalEvents.js';
 import PermissionEvents from '../events/PermissionEvents.js';
+import refreshSession from './refreshSession.js';
 
 const REFRESH_PATH = '/auth/refresh.json';
 const FALLBACK_ERROR_MESSAGE = 'Request failed';
@@ -116,6 +117,23 @@ function sessionExpired(error) {
 }
 
 /**
+ * Reject a failed response with no `401` recovery, first announcing a `403` on the shared
+ * {@link PermissionEvents} bus.
+ *
+ * @param {Response} response - The raw `fetch` response.
+ * @param {object} data - The parsed response body.
+ * @returns {never} Never returns; always throws.
+ * @throws {ApiError} The error built from the response.
+ */
+function rejectResponse(response, data) {
+  if (response.status === 403) {
+    PermissionEvents.emitForbidden();
+  }
+
+  throw buildApiError(response, data);
+}
+
+/**
  * Submit a JSON request, always sending same-origin credentials so the session cookie set
  * by the backend (via `Set-Cookie`) is stored/sent automatically. On a `401`, delegates to
  * {@link handleUnauthorized} unless this is already a retried request, in which case the
@@ -137,6 +155,7 @@ function sessionExpired(error) {
  *   {@link isSessionExpired}).
  */
 async function sendJson(method, path, body, { skipAuthRecovery = false, isRetry = false, originalError } = {}) {
+  const sentToken = skipAuthRecovery ? null : AuthSession.get();
   const { response, data } = await request(method, path, body);
 
   if (response.ok) {
@@ -148,43 +167,49 @@ async function sendJson(method, path, body, { skipAuthRecovery = false, isRetry 
 
     return isRetry
       ? sessionExpired(error)
-      : handleUnauthorized(method, path, body, error);
+      : handleUnauthorized(method, path, body, error, sentToken);
   }
 
-  if (response.status === 403) {
-    PermissionEvents.emitForbidden();
-  }
-
-  throw buildApiError(response, data);
+  return rejectResponse(response, data);
 }
 
 /**
- * Recover from a `401` on the original request: refresh the access token using the stored
- * refresh token and retry the original request once. Falls back to session-expired handling
- * when there is no stored refresh token, or when the refresh call itself fails.
+ * Post a refresh token to the refresh endpoint.
+ *
+ * @param {string} refreshToken - The refresh token to present.
+ * @returns {Promise<{response: Response, data: object}>} The raw response and its parsed
+ *   JSON body.
+ */
+function postRefresh(refreshToken) {
+  return request('POST', REFRESH_PATH, { refreshToken });
+}
+
+/**
+ * Recover from a `401` on the original request and retry it once. When the stored refresh token
+ * already differs from the one the request was sent with, it is retried without refreshing;
+ * otherwise it waits for the shared refresh (see {@link refreshSession}). Falls back to
+ * session-expired handling when there is no stored refresh token, or when the refresh reports
+ * the session as expired.
  *
  * @param {string} method - Original request's HTTP method.
  * @param {string} path - Original request's path.
  * @param {object} body - Original request's JSON body.
  * @param {ApiError} originalError - The `ApiError` built from the original `401` response.
+ * @param {string|null} sentToken - The refresh token stored when the request was sent.
  * @returns {Promise<object>} The retried request's parsed JSON body, on success.
  * @throws {ApiError} `originalError`, marked as `sessionExpired`, when the session turned out
  *   to be expired.
  */
-async function handleUnauthorized(method, path, body, originalError) {
-  const refreshToken = AuthSession.get();
+async function handleUnauthorized(method, path, body, originalError, sentToken) {
+  const storedToken = AuthSession.get();
 
-  if (!refreshToken) {
+  if (!storedToken) {
     return sessionExpired(originalError);
   }
 
-  const refreshResponse = await request('POST', REFRESH_PATH, { refreshToken });
-
-  if (!refreshResponse.response.ok) {
+  if (storedToken === sentToken && !await refreshSession(storedToken, postRefresh)) {
     return sessionExpired(originalError);
   }
-
-  AuthSession.set(refreshResponse.data.refreshToken);
 
   return sendJson(method, path, body, { isRetry: true, originalError });
 }
@@ -192,8 +217,8 @@ async function handleUnauthorized(method, path, body, originalError) {
 /**
  * Generic JSON HTTP client used by resource-specific clients. Transparently recovers from an
  * expired access token: on a `401`, it refreshes the session once (via the stored refresh
- * token) and retries the original request; if there is no refresh token to use, or the
- * refresh itself fails, the session is cleared, the login modal is opened and the call rejects
+ * token, sharing a single refresh among concurrent requests) and retries the original request;
+ * if there is no refresh token to use, or the refresh itself fails, the session is cleared, the login modal is opened and the call rejects
  * with the original `401`'s {@link ApiError}, marked as `sessionExpired`. Every method accepts
  * a trailing `{ skipAuthRecovery: true }` option, which turns that recovery off so a `401` is
  * thrown as a plain {@link ApiError} (used for `@Public()` routes).
