@@ -35,6 +35,12 @@ export function calendarE2e(current: CalendarTestApp) {
     createAccount(current().app, user, orgId, { type, name: uniqueName(type), [type]: nested, ...fields });
   const debt = (orgId: number | null, nested: Body = {}, fields: Body = {}) =>
     source(orgId, 'debt', { due_day: 10, instalment_amount: '500.00', bills_from: '2026-01-01', ...nested }, fields);
+  // A card closing on the 5th, due on the 15th, billing from January 2026, its ledger anchored there.
+  const card = (orgId: number | null, nested: Body = {}, fields: Body = {}) =>
+    source(orgId, 'credit_card', { closing_day: 5, due_day: 15, bills_from: '2026-01-01', ...nested }, { opening_date: '2026-01-01', ...fields });
+  const spend = (orgId: number | null, id: number, date: string, amount: string) =>
+    send(current().app, 'post', `${base(orgId)}/accounts/${id}/transactions.json`, ALICE, { date, amount, description: `${date} ${amount}` })
+      .expect(201);
   // A provider with one recurring bill named after it (none when `due_day` is null), added through
   // `/provider-bills.json`: the provider itself carries no schedule.
   const provider = async (orgId: number | null, schedule: Body = {}, fields: Body = {}) => {
@@ -73,7 +79,7 @@ export function calendarE2e(current: CalendarTestApp) {
   const archive = (orgId: number | null, id: number) =>
     send(current().app, 'post', `${base(orgId)}/accounts/${id}/archive.json`, ALICE).expect(200);
 
-  return { source, debt, provider, calendar, overdue, addBill, recurringOf, addPayment, addProviderPayment, archive };
+  return { source, debt, card, spend, provider, calendar, overdue, addBill, recurringOf, addPayment, addProviderPayment, archive };
 }
 
 /** The helpers returned by {@link calendarE2e}. */

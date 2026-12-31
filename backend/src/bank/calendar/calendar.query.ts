@@ -5,14 +5,23 @@ import type { OwnerContext } from '../../core/owner/owner-context.js';
 import { accountOwnerWhere } from '../account-fields.js';
 import { AccountTypeRegistry } from '../account-types/account-type.registry.js';
 import { accountRefsById, type AccountRef } from '../accounts/account-refs.js';
-import { BILL_SOURCE_TYPES, billSourceOf, billSourceOfProviderBill, DEBT_TYPE, PROVIDER_TYPE, type BillSource } from '../bills/bill-schedule.js';
+import {
+  BILL_SOURCE_TYPES,
+  billSourceOf,
+  billSourceOfProviderBill,
+  CARD_TYPE,
+  cardSourceOf,
+  DEBT_TYPE,
+  PROVIDER_TYPE,
+  type BillSource,
+} from '../bills/bill-schedule.js';
 import { Account } from '../entities/account.entity.js';
 import { BillPayment } from '../entities/bill-payment.entity.js';
 import { ProviderBill } from '../entities/provider-bill.entity.js';
 
 /** The owner's active bill sources. */
 export interface CalendarSources {
-  /** Debt / provider accounts with a schedule (`dueDay` set, shown in the Calendar). */
+  /** Debt / card / provider accounts with a schedule (`dueDay` set, and a card's `closingDay`; shown in the Calendar). */
   scheduled: BillSource[];
   /** Every active provider-expense account (the owners of one-off bills), by id. */
   providers: Map<number, Account>;
@@ -52,20 +61,22 @@ export class CalendarQuery {
 
   /**
    * @param {OwnerContext} owner - The resolved owner.
-   * @returns {Promise<CalendarSources>} The owner's active debt / provider accounts.
+   * @returns {Promise<CalendarSources>} The owner's active debt / card / provider accounts.
    */
   async sources(owner: OwnerContext): Promise<CalendarSources> {
     const accounts = await this.accountRepository.find({
       where: { ...accountOwnerWhere(owner), type: In(BILL_SOURCE_TYPES), archivedAt: IsNull() },
     });
-    const debts = accounts.filter(({ type }) => type === DEBT_TYPE);
-    const details = await this.registry.loadDetails(debts, this.accountRepository.manager);
-    const debtSources = debts.map((account) => billSourceOf(account, details.get(account.id)));
+    const detailed = accounts.filter(({ type }) => type === DEBT_TYPE || type === CARD_TYPE);
+    const details = await this.registry.loadDetails(detailed, this.accountRepository.manager);
+    const accountSources = detailed.map((account) =>
+      (account.type === CARD_TYPE ? cardSourceOf : billSourceOf)(account, details.get(account.id)));
     const providers = new Map(accounts.filter(({ type }) => type === PROVIDER_TYPE).map((account) => [account.id, account]));
 
     return {
-      scheduled: [...debtSources, ...await this.#providerSources(providers)]
-        .filter(({ schedule }) => schedule.dueDay !== null && schedule.showInCalendar),
+      scheduled: [...accountSources, ...await this.#providerSources(providers)]
+        .filter(({ kind, schedule, closingDay }) =>
+          schedule.dueDay !== null && schedule.showInCalendar && (kind !== 'credit_card' || closingDay !== null)),
       providers,
     };
   }
@@ -84,7 +95,7 @@ export class CalendarQuery {
   }
 
   /**
-   * @param {number[]} sourceIds - Scheduled debt accounts whose derived payments to read.
+   * @param {number[]} sourceIds - Scheduled debt and card accounts whose derived payments to read.
    * @param {number[]} recurringIds - Recurring provider bills whose derived payments to read.
    * @param {number[]} billIds - One-off bills whose payment to read.
    * @param {FindOperator<string>} dueDate - The derived payments' nominal `due_date` filter.

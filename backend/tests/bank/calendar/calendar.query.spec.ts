@@ -1,6 +1,6 @@
 import { CalendarQuery } from '../../../src/bank/calendar/calendar.query.js';
 import { buildAccount, PERSONAL } from '../../support/bank/account.js';
-import { bill, debtAccount, providerAccount } from '../../support/bank/calendar/calendar.fixtures.js';
+import { bill, cardAccount, debtAccount, providerAccount } from '../../support/bank/calendar/calendar.fixtures.js';
 
 describe('CalendarQuery', () => {
   const setup = () => {
@@ -71,5 +71,27 @@ describe('CalendarQuery', () => {
         expect.objectContaining({ billId: expect.anything() }),
       ],
     });
+  });
+
+  it('loads debt and card details in one call and keeps only cards with a cycle', async () => {
+    const accounts = [debtAccount, cardAccount, buildAccount({ id: 6, type: 'credit_card' }), buildAccount({ id: 7, type: 'credit_card' })];
+    const loadDetails = jest.fn(async () => new Map<number, unknown>([
+      [3, { dueDay: 10, billsFrom: '2026-01-01', showInCalendar: true }],
+      [5, { closingDay: 5, dueDay: 15, billsFrom: '2026-01-01', showInCalendar: true }],
+      [6, { closingDay: null, dueDay: null, billsFrom: null, showInCalendar: true }],
+      [7, { closingDay: 5, dueDay: 15, billsFrom: '2026-01-01', showInCalendar: false }],
+    ]));
+    const query = new CalendarQuery(
+      { find: jest.fn(async () => accounts), manager: {} } as never,
+      { find: jest.fn() } as never,
+      { find: jest.fn() } as never,
+      { loadDetails } as never,
+    );
+
+    const { scheduled } = await query.sources(PERSONAL);
+
+    expect(loadDetails).toHaveBeenCalledTimes(1);
+    expect(loadDetails).toHaveBeenCalledWith(accounts, expect.anything());
+    expect(scheduled.map(({ kind, account, closingDay }) => [kind, account.id, closingDay])).toEqual([['debt', 3, null], ['credit_card', 5, 5]]);
   });
 });
