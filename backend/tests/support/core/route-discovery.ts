@@ -31,6 +31,7 @@ export const KNOWN_CONTROLLERS = [
   'ProviderBillsController',
   'ReconciliationsController',
   'RemindersController',
+  'ReminderSweepController',
   'SettingsController',
   'TransactionsController',
   'TransferLinksController',

@@ -52,7 +52,7 @@ export function createInMemoryBankRepo<T extends Row>(
     rows,
     locks,
     create: (fields: Partial<T>): T => Object.assign(new entity(), fields),
-    find: async ({ where = {}, order = {} }: { where?: Where | Where[]; order?: Record<string, 'ASC' | 'DESC'> } = {}) =>
+    find: async ({ where = {}, order = {}, take }: { where?: Where | Where[]; order?: Record<string, 'ASC' | 'DESC'>; take?: number } = {}) =>
       rows
         .filter((row) => (Array.isArray(where) ? where.some((branch) => matches(row, branch)) : matches(row, where)))
         .sort((a, b) => {
@@ -62,9 +62,11 @@ export function createInMemoryBankRepo<T extends Row>(
           }
           return 0;
         })
+        .slice(0, take)
         .map(copy),
+    count: async (options: { where?: Where | Where[] } = {}): Promise<number> => (await repo.find(options)).length,
     async findAndCount(options: { where?: Where; order?: Record<string, 'ASC' | 'DESC'>; skip?: number; take?: number }) {
-      const all = await repo.find(options);
+      const all = await repo.find({ where: options.where, order: options.order });
       const start = options.skip ?? 0;
 
       return [all.slice(start, options.take === undefined ? undefined : start + options.take), all.length] as [T[], number];
