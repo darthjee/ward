@@ -10,6 +10,7 @@ import { User } from '../../../../src/auth/entities/user.entity.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
 import { Category } from '../../../../src/bank/entities/category.entity.js';
+import { CreditCardDetails } from '../../../../src/bank/entities/credit-card-details.entity.js';
 import { DebtDetails } from '../../../../src/bank/entities/debt-details.entity.js';
 import { InvestmentDetails } from '../../../../src/bank/entities/investment-details.entity.js';
 import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity.js';
@@ -49,6 +50,7 @@ import { BankCreateTransfers20261201120028 } from '../../../../src/database/migr
 import { BankLinkBillPaymentTransfers20261205120029 } from '../../../../src/database/migrations/20261205120029-bank-link-bill-payment-transfers.js';
 import { BankAddTransactionsCounterparty20261224120030 } from '../../../../src/database/migrations/20261224120030-bank-add-transactions-counterparty.js';
 import { BankCreateCategories20261225120031 } from '../../../../src/database/migrations/20261225120031-bank-create-categories.js';
+import { BankCreateCreditCardDetails20261226120032 } from '../../../../src/database/migrations/20261226120032-bank-create-credit-card-details.js';
 
 type MigrationClass = new () => MigrationInterface;
 type MysqlOptions = MysqlConnectionOptions;
@@ -91,6 +93,7 @@ export const MIGRATIONS: ReadonlyArray<{ file: string; migration: MigrationClass
   { file: '20261205120029-bank-link-bill-payment-transfers', migration: BankLinkBillPaymentTransfers20261205120029 },
   { file: '20261224120030-bank-add-transactions-counterparty', migration: BankAddTransactionsCounterparty20261224120030 },
   { file: '20261225120031-bank-create-categories', migration: BankCreateCategories20261225120031 },
+  { file: '20261226120032-bank-create-credit-card-details', migration: BankCreateCreditCardDetails20261226120032 },
 ];
 
 /** Every entity the app maps, so repositories resolve against the test database. */
@@ -101,6 +104,7 @@ export const ENTITIES = [
   ProviderBill,
   BillPayment,
   Category,
+  CreditCardDetails,
   DebtDetails,
   InvestmentDetails,
   Organization,

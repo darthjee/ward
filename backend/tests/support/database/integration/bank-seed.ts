@@ -11,6 +11,7 @@ export const INVESTMENT_DETAILS = 'bank_investment_details';
 export const RECONCILIATIONS = 'bank_reconciliations';
 export const TRANSFERS = 'bank_transfers';
 export const CATEGORIES = 'bank_categories';
+export const CREDIT_CARD_DETAILS = 'bank_credit_card_details';
 
 /** The provider-level schedule columns moved off `bank_provider_expense_details` onto the provider bills. */
 export const PROVIDER_SCHEDULE_COLUMNS = [
@@ -131,6 +132,17 @@ export function insertProviderExpenseDetails(ds: DataSource, accountId: number):
   return ds.query(`INSERT INTO ${PROVIDER_EXPENSE_DETAILS} (account_id, provider_tax_id) VALUES (?, '12.345.678/0001-90')`, [
     accountId,
   ]);
+}
+
+/**
+ * Inserts the credit card details of an account.
+ *
+ * @param ds - an initialized test data source.
+ * @param accountId - the account the details belong to.
+ * @returns the raw insert result.
+ */
+export function insertCreditCardDetails(ds: DataSource, accountId: number): Promise<unknown> {
+  return ds.query(`INSERT INTO ${CREDIT_CARD_DETAILS} (account_id, closing_day, due_day) VALUES (?, 25, 5)`, [accountId]);
 }
 
 /**

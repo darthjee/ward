@@ -31,6 +31,14 @@ describe('bank schema (MySQL)', () => {
     await ds.destroy();
   });
 
+  /** Undoes, newest first, every migration that ran after the provider-bills contract. */
+  async function undoDownToProviderBills(): Promise<void> {
+    // credit card details, categories, counterparty, bill payment transfers link, transfers, reconciliations
+    for (let i = 0; i < 6; i++) {
+      await ds.undoLastMigration();
+    }
+  }
+
   describe('expand provider bills', () => {
     const PROVIDER_COLUMNS = '(user_id, type, name, currency, opening_date, archived_at)';
 
@@ -155,11 +163,7 @@ describe('bank schema (MySQL)', () => {
         await seedPayment(provider, '2026-01-05');
         await ds.runMigrations();
 
-        await ds.undoLastMigration(); // categories
-        await ds.undoLastMigration(); // counterparty
-        await ds.undoLastMigration(); // bill payment transfers link (data only)
-        await ds.undoLastMigration(); // transfers
-        await ds.undoLastMigration(); // reconciliations
+        await undoDownToProviderBills();
         await ds.undoLastMigration(); // provider-bills contract
         await ds.undoLastMigration(); // provider-bills expand
 
@@ -249,11 +253,7 @@ describe('bank schema (MySQL)', () => {
       await seedRecurring(several, 'Rent', { expected_amount: 100 });
       await seedRecurring(several, 'Fee', { expected_amount: 200 });
 
-      await ds.undoLastMigration(); // categories
-      await ds.undoLastMigration(); // counterparty
-      await ds.undoLastMigration(); // bill payment transfers link (data only)
-      await ds.undoLastMigration(); // transfers
-      await ds.undoLastMigration(); // reconciliations
+      await undoDownToProviderBills();
       await runDown();
 
       const empty = { expected: null, frequency: 'monthly', dueDay: null, dueMonth: null, billsFrom: null, shown: 1, paying: null };
@@ -268,11 +268,7 @@ describe('bank schema (MySQL)', () => {
       const provider = await seedProvider('Nullish');
       await seedRecurring(provider, 'Rent', { charge_frequency: null, show_in_calendar: null });
 
-      await ds.undoLastMigration(); // categories
-      await ds.undoLastMigration(); // counterparty
-      await ds.undoLastMigration(); // bill payment transfers link (data only)
-      await ds.undoLastMigration(); // transfers
-      await ds.undoLastMigration(); // reconciliations
+      await undoDownToProviderBills();
       await ds.undoLastMigration(); // provider-bills contract
 
       expect(await schedules()).toEqual([

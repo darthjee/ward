@@ -4,6 +4,7 @@ import {
   BILL_PAYMENTS,
   BILLS,
   CATEGORIES,
+  CREDIT_CARD_DETAILS,
   DEBT_DETAILS,
   INVESTMENT_DETAILS,
   OLD_BILLS,
@@ -25,8 +26,12 @@ describe('bank schema (MySQL)', () => {
   });
 
   describe('down', () => {
-    it('drops bank_categories and the transactions link, then counterparty, then bank_transfers, then bank_reconciliations, restores the provider schedule, drops the bill tables, then the schedule fields, then sent_to_accountant_at, then bank_provider_expense_details, bank_investment_details, bank_debt_details, then bank_transactions, then bank_accounts', async () => {
-      // First undo the categories (drops the table and the transactions link).
+    it('drops bank_credit_card_details, then bank_categories and the transactions link, then counterparty, then bank_transfers, then bank_reconciliations, restores the provider schedule, drops the bill tables, then the schedule fields, then sent_to_accountant_at, then bank_provider_expense_details, bank_investment_details, bank_debt_details, then bank_transactions, then bank_accounts', async () => {
+      // First undo the credit card details.
+      await ds.undoLastMigration();
+      expect(await tableNames(ds)).not.toContain(CREDIT_CARD_DETAILS);
+      expect(await tableNames(ds)).toContain(CATEGORIES);
+      // Then undo the categories (drops the table and the transactions link).
       await ds.undoLastMigration();
       expect(await tableNames(ds)).not.toContain(CATEGORIES);
       expect(await columnInfo(ds, TRANSACTIONS, 'category_id')).toBeUndefined();
