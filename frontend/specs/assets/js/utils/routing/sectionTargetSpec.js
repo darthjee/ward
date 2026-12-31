@@ -14,6 +14,10 @@ describe('sectionTarget', () => {
       expect(SECTIONS_CONTEXT).toContain(['/bank/debts', '/bank/debts']);
     });
 
+    it('registers the bank credit cards section', () => {
+      expect(SECTIONS_CONTEXT).toContain(['/bank/credit-cards', '/bank/credit-cards']);
+    });
+
     it('registers the bank investments section', () => {
       expect(SECTIONS_CONTEXT).toContain(['/bank/investments', '/bank/investments']);
     });
@@ -67,6 +71,19 @@ describe('sectionTarget', () => {
     });
 
     [
+      '#/bank/credit-cards',
+      '#/bank/credit-cards/new',
+      '#/bank/credit-cards/4',
+      '#/bank/credit-cards/4/edit',
+      '#/bank/credit-cards?archived=true',
+      '#/orgs/5/bank/credit-cards/4',
+    ].forEach((hash) => {
+      it(`maps ${hash} to the credit cards list`, () => {
+        expect(sectionListPathFor(hash)).toBe('/bank/credit-cards');
+      });
+    });
+
+    [
       '#/bank/investments',
       '#/bank/investments/new',
       '#/bank/investments/3',
@@ -99,6 +116,7 @@ describe('sectionTarget', () => {
       '#/bank/providersx',
       '#/bank/investmentsx',
       '#/bank/debtsx',
+      '#/bank/credit-cardsx',
       '#/bank/accountsx',
       '#/bank/accountsx/12',
       '#/bank',

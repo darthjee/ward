@@ -28,6 +28,15 @@ describe('accountTypeGuard', () => {
           .toEqual({ kind: 'redirect', hash: `#${prefix}/bank/accounts/12/edit` });
       });
 
+      it('redirects between the credit cards section and the other sections', () => {
+        expect(accountTypeOutcome({ id: 4, type: 'credit_card' }, { base: '/bank/accounts', context, suffix: '/edit' }))
+          .toEqual({ kind: 'redirect', hash: `#${prefix}/bank/credit-cards/4/edit` });
+        expect(accountTypeOutcome({ id: 7, type: 'debt' }, { base: '/bank/credit-cards', context }))
+          .toEqual({ kind: 'redirect', hash: `#${prefix}/bank/debts/7` });
+        expect(accountTypeOutcome({ id: 4, type: 'credit_card' }, { base: '/bank/credit-cards', context }))
+          .toEqual({ kind: 'show' });
+      });
+
       ['/bank/accounts', '/bank/debts'].forEach((base) => {
         it(`redirects an investment opened under ${base} to the investments detail`, () => {
           expect(accountTypeOutcome({ id: 3, type: 'investment' }, { base, context }))

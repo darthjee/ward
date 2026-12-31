@@ -20,6 +20,7 @@ import BankInvestmentList from '../../../../../assets/js/components/resources/ba
 import BankInvestmentNew from '../../../../../assets/js/components/resources/bank/investments/pages/BankInvestmentNew.jsx';
 import BankInvestmentEdit from '../../../../../assets/js/components/resources/bank/investments/pages/BankInvestmentEdit.jsx';
 import BankInvestmentDetail from '../../../../../assets/js/components/resources/bank/investments/pages/BankInvestmentDetail.jsx';
+import BankCreditCardList from '../../../../../assets/js/components/resources/bank/credit_cards/pages/BankCreditCardList.jsx';
 import BankCalendarList from '../../../../../assets/js/components/resources/bank/calendar/pages/BankCalendarList.jsx';
 import BankCalendarMonth from '../../../../../assets/js/components/resources/bank/calendar/pages/BankCalendarMonth.jsx';
 import BankCategoryList from '../../../../../assets/js/components/resources/bank/categories/pages/BankCategoryList.jsx';
@@ -103,6 +104,7 @@ describe('AppHelper', () => {
     ['bank-investment-new', BankInvestmentNew],
     ['bank-investment-edit', BankInvestmentEdit],
     ['bank-investment', BankInvestmentDetail],
+    ['bank-credit-cards', BankCreditCardList],
     ['bank-providers', BankProviderList],
     ['bank-calendar', BankCalendarList],
     ['bank-calendar-month', BankCalendarMonth],

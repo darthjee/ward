@@ -52,6 +52,7 @@ export const ROUTES_CONTEXT = [
   ['/bank/investments/new', 'bank-investment-new'],
   ['/bank/investments/:accountId/edit', 'bank-investment-edit'],
   ['/bank/investments/:accountId', 'bank-investment'],
+  ['/bank/credit-cards', 'bank-credit-cards'],
   ['/bank/providers', 'bank-providers'],
   ['/bank/providers/new', 'bank-provider-new'],
   ['/bank/providers/accountant', 'bank-provider-accountant'],
@@ -71,7 +72,7 @@ export const ROUTES_CONTEXT = [
  * Section registry for context switches: an ordered `[path prefix, list path]` list of
  * context-relative paths. A switch made from a page under a prefix lands on that section's list
  * in the new context; anything else lands on the new context's landing page. Each bank submenu
- * (Debts, Investments, Providers, Calendar, Categories) adds its own row here; the Providers
+ * (Debts, Credit cards, Investments, Providers, Calendar, Categories) adds its own row here; the Providers
  * prefix also covers its hand-off page (`/bank/providers/accountant`). The one-off bill pages
  * (`/bank/bills/...`) have no list of their own: they land on the Providers list.
  *
@@ -81,6 +82,7 @@ export const SECTIONS_CONTEXT = [
   ['/bank/accounts', '/bank/accounts'],
   ['/bank/debts', '/bank/debts'],
   ['/bank/investments', '/bank/investments'],
+  ['/bank/credit-cards', '/bank/credit-cards'],
   ['/bank/providers', '/bank/providers'],
   ['/bank/bills', '/bank/providers'],
   ['/bank/calendar', '/bank/calendar'],
