@@ -138,3 +138,27 @@ export function cardStatementOn(
 
   return closed ?? candidates[0] ?? null;
 }
+
+/** The sum of one card's transactions of one date, in minor units. */
+export interface DailyTotal {
+  date: string;
+  total: bigint;
+}
+
+/**
+ * @param {bigint} openingBalance - The card's opening balance.
+ * @param {DailyTotal[]} totals - Its anchored daily totals, in any order.
+ * @param {string} closing - A closing date (`YYYY-MM-DD`).
+ * @returns {bigint} The balance at the closing date.
+ */
+export function balanceAt(openingBalance: bigint, totals: DailyTotal[], closing: string): bigint {
+  return totals.reduce((balance, { date, total }) => (date <= closing ? balance + total : balance), openingBalance);
+}
+
+/**
+ * @param {bigint} balance - A card balance (negative when money is owed).
+ * @returns {bigint | null} The amount owed, or `null` for a zero or credit balance.
+ */
+export function amountOwed(balance: bigint): bigint | null {
+  return balance < 0n ? -balance : null;
+}

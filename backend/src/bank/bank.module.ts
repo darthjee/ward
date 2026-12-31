@@ -19,6 +19,7 @@ import { BillPaymentService } from './bills/bill-payment.service.js';
 import { BillPaymentWriter } from './bills/bill-payment.writer.js';
 import { BillSourceResolver } from './bills/bill-source.resolver.js';
 import { BillService } from './bills/bill.service.js';
+import { CardStatementBalancesQuery } from './bills/card-statement-balances.query.js';
 import { CalendarQuery } from './calendar/calendar.query.js';
 import { CalendarService } from './calendar/calendar.service.js';
 import { CategoryService } from './categories/category.service.js';
@@ -127,6 +128,7 @@ export { TransferService } from './transfers/transfer.service.js';
     BillPaymentWriter,
     BillService,
     BillSourceResolver,
+    CardStatementBalancesQuery,
     CalendarQuery,
     CalendarService,
     CategoryService,
