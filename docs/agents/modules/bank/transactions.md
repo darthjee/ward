@@ -27,8 +27,8 @@ Endpoints: [Routes — Bank → Transactions](../../backend/routes/bank/transact
   opening row stays account-wide, on the last filtered page. See
   [Query parameters](../../backend/routes/bank/transactions.md#query-parameters).
 
-The frontend controls are part of the *Ledger filters* epic
-([#90](https://github.com/darthjee/ward/issues/90)).
+The frontend controls are the filter bar of the shared account detail page; see
+[Shared pages](ui.md#shared-pages).
 
 ### Roles
 
