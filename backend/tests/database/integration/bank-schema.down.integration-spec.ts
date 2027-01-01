@@ -26,8 +26,11 @@ describe('bank schema (MySQL)', () => {
   });
 
   describe('down', () => {
-    it('drops the transfer schedule tables, then the reminder tables, then bank_credit_card_details, then bank_categories and the transactions link, then counterparty, then bank_transfers, then bank_reconciliations, restores the provider schedule, drops the bill tables, then the schedule fields, then sent_to_accountant_at, then bank_provider_expense_details, bank_investment_details, bank_debt_details, then bank_transactions, then bank_accounts', async () => {
-      // First undo the transfer schedules.
+    it('drops the classification column, then the transfer schedule tables, then the reminder tables, then bank_credit_card_details, then bank_categories and the transactions link, then counterparty, then bank_transfers, then bank_reconciliations, restores the provider schedule, drops the bill tables, then the schedule fields, then sent_to_accountant_at, then bank_provider_expense_details, bank_investment_details, bank_debt_details, then bank_transactions, then bank_accounts', async () => {
+      // First undo the transaction classification.
+      await ds.undoLastMigration();
+      expect(await columnInfo(ds, TRANSACTIONS, 'classification')).toBeUndefined();
+      // Then undo the transfer schedules.
       await ds.undoLastMigration();
       expect((await tableNames(ds)).filter((name) => /^bank_transfer_/.test(name))).toEqual([]);
       // Then undo the reminders.

@@ -1,5 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { bigintTransformer } from './bigint.transformer.js';
+import type { TransactionClassification } from '../transactions/transaction-classification.js';
 
 /**
  * A ledger entry of an {@link import('./account.entity.js').Account}. Owns
@@ -52,6 +53,10 @@ export class Transaction {
   /** Nullable FK to `bank_categories` (`ON DELETE RESTRICT`, declared in the migration only); `null` when uncategorised. */
   @Column({ name: 'category_id', type: 'int', nullable: true })
     categoryId!: number | null;
+
+  /** Movement classification of an investment row; `null` on other accounts (and reads as `other` on investment ones). */
+  @Column({ type: 'varchar', length: 16, nullable: true })
+    classification!: TransactionClassification | null;
 
   @CreateDateColumn({ name: 'created_at' })
     createdAt!: Date;

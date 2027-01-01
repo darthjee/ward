@@ -57,6 +57,7 @@ import { BankCreateCategories20261225120031 } from '../../../../src/database/mig
 import { BankCreateCreditCardDetails20261226120032 } from '../../../../src/database/migrations/20261226120032-bank-create-credit-card-details.js';
 import { BankCreateReminders20261231120033 } from '../../../../src/database/migrations/20261231120033-bank-create-reminders.js';
 import { BankCreateTransferSchedules20261231120034 } from '../../../../src/database/migrations/20261231120034-bank-create-transfer-schedules.js';
+import { BankAddTransactionsClassification20261231120035 } from '../../../../src/database/migrations/20261231120035-bank-add-transactions-classification.js';
 
 type MigrationClass = new () => MigrationInterface;
 type MysqlOptions = MysqlConnectionOptions;
@@ -102,6 +103,7 @@ export const MIGRATIONS: ReadonlyArray<{ file: string; migration: MigrationClass
   { file: '20261226120032-bank-create-credit-card-details', migration: BankCreateCreditCardDetails20261226120032 },
   { file: '20261231120033-bank-create-reminders', migration: BankCreateReminders20261231120033 },
   { file: '20261231120034-bank-create-transfer-schedules', migration: BankCreateTransferSchedules20261231120034 },
+  { file: '20261231120035-bank-add-transactions-classification', migration: BankAddTransactionsClassification20261231120035 },
 ];
 
 /** Every entity the app maps, so repositories resolve against the test database. */
