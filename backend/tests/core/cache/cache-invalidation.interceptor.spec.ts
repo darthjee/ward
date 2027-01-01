@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { CallHandler, ExecutionContext } from '@nestjs/common';
 import { PATH_METADATA } from '@nestjs/common/constants.js';
 import { Reflector } from '@nestjs/core';
-import { lastValueFrom, of, throwError } from 'rxjs';
+import { defer, lastValueFrom, of, throwError } from 'rxjs';
 import type { CacheInvalidation } from '../../../src/core/cache/cache-invalidation.decorator.js';
 import { CACHE_INVALIDATE_HEADER, CacheInvalidationInterceptor } from '../../../src/core/cache/cache-invalidation.interceptor.js';
 import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
@@ -137,6 +137,53 @@ describe('CacheInvalidationInterceptor', () => {
     it('emits nothing when every path is unsafe', async () => {
       declare({ kind: 'paths', build: () => ['/'] });
       await run({ method: 'POST' });
+      expect(response.set).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('with paths resolved after the handler', () => {
+    const request = (): FakeRequest & { written: string[] } => ({ method: 'POST', written: [] });
+    const writing = (target: { written: string[] }, ...paths: string[]): CallHandler => ({
+      handle: () =>
+        defer(() => {
+          target.written.push(...paths);
+
+          return of({ ok: true });
+        }),
+    });
+
+    beforeEach(() => declare({ kind: 'paths-after', build: (req) => (req as unknown as { written: string[] }).written }));
+
+    it('emits the paths recorded while the handler ran', async () => {
+      const target = request();
+
+      await run(target, undefined, writing(target, '/bank', '/orgs/3/bank'));
+      expect(response.set).toHaveBeenCalledWith(CACHE_INVALIDATE_HEADER, '/bank, /orgs/3/bank');
+    });
+
+    it('drops unsafe paths', async () => {
+      const target = request();
+
+      await run(target, undefined, writing(target, '/', '/bank'));
+      expect(response.set).toHaveBeenCalledWith(CACHE_INVALIDATE_HEADER, '/bank');
+    });
+
+    it('emits nothing for an empty list', async () => {
+      await run(request());
+      expect(response.set).not.toHaveBeenCalled();
+    });
+
+    it('emits nothing when the handler throws after writing', async () => {
+      const target = request();
+      const failing: CallHandler = {
+        handle: () => {
+          target.written.push('/bank');
+
+          return throwError(() => new Error('boom'));
+        },
+      };
+
+      await expect(run(target, undefined, failing)).rejects.toThrow('boom');
       expect(response.set).not.toHaveBeenCalled();
     });
   });

@@ -5,6 +5,7 @@ import {
   INVALIDATION_KEY,
   InvalidatesOwner,
   InvalidatesPaths,
+  InvalidatesPathsAfter,
   NoCacheInvalidation,
 } from '../../../src/core/cache/cache-invalidation.decorator.js';
 
@@ -16,6 +17,9 @@ class Handlers {
 
   @InvalidatesPaths(build)
   paths(): void {}
+
+  @InvalidatesPathsAfter(build)
+  pathsAfter(): void {}
 
   @NoCacheInvalidation()
   none(): void {}
@@ -33,6 +37,13 @@ describe('cache invalidation decorators', () => {
 
     expect(declared.kind).toBe('paths');
     expect(declared.kind === 'paths' && declared.build({} as Request)).toEqual(['/things.json']);
+  });
+
+  it('declares explicit paths resolved after the handler', () => {
+    const declared = read(Handlers.prototype.pathsAfter);
+
+    expect(declared.kind).toBe('paths-after');
+    expect(declared.kind === 'paths-after' && declared.build({} as Request)).toEqual(['/things.json']);
   });
 
   it('declares no invalidation', () => {

@@ -17,9 +17,10 @@ const UNSAFE_PATH = /[?#\\%\0]|:\/\//;
 
 /**
  * Global interceptor emitting `X-Cache-Invalidate` for every write (non-GET/HEAD) route that
- * declares an invalidation (`InvalidatesOwner()`, `InvalidatesPaths()`), listing the cached GET
- * path subtrees it changes. The header is set in a `tap` after the handler returns, so a thrown
- * exception (4xx/5xx) never carries it. Routes declaring `NoCacheInvalidation()` — or nothing
+ * declares an invalidation (`InvalidatesOwner()`, `InvalidatesPaths()`,
+ * `InvalidatesPathsAfter()`), listing the cached GET path subtrees it changes. The header is set
+ * in a `tap` after the handler returns, so a thrown exception (4xx/5xx) never carries it.
+ * `InvalidatesPathsAfter()` paths are also resolved there; the others before the handler. Routes declaring `NoCacheInvalidation()` — or nothing
  * (the coverage spec keeps that from shipping) — are left untouched. Unsafe paths are dropped.
  */
 @Injectable()
@@ -47,29 +48,22 @@ export class CacheInvalidationInterceptor implements NestInterceptor {
       return next.handle();
     }
 
-    const paths = this.#resolve(context, request).filter(isSafePath);
-
-    if (paths.length === 0) {
-      return next.handle();
-    }
-
-    const response = http.getResponse<Response>();
-
-    return next.handle().pipe(
-      tap(() => {
-        if (!response.headersSent) {
-          response.set(CACHE_INVALIDATE_HEADER, paths.join(', '));
-        }
-      }),
-    );
-  }
-
-  #resolve(context: ExecutionContext, request: Request): string[] {
     const declared = this.reflector.getAllAndOverride<CacheInvalidation | undefined>(INVALIDATION_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
+    const response = http.getResponse<Response>();
 
+    if (declared?.kind === 'paths-after') {
+      return next.handle().pipe(tap(() => emit(response, declared.build(request))));
+    }
+
+    const paths = this.#resolve(context, request, declared);
+
+    return next.handle().pipe(tap(() => emit(response, paths)));
+  }
+
+  #resolve(context: ExecutionContext, request: Request, declared: CacheInvalidation | undefined): string[] {
     switch (declared?.kind) {
       case 'owner':
         return ownerPaths(context, request);
@@ -78,6 +72,15 @@ export class CacheInvalidationInterceptor implements NestInterceptor {
       default:
         return [];
     }
+  }
+}
+
+// Drops unsafe paths and sets no header for an empty list.
+function emit(response: Response, paths: string[]): void {
+  const safe = paths.filter(isSafePath);
+
+  if (safe.length > 0 && !response.headersSent) {
+    response.set(CACHE_INVALIDATE_HEADER, safe.join(', '));
   }
 }
 
