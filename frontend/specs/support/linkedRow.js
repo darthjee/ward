@@ -3,9 +3,10 @@
  *
  * @param {object} [counterpart] - Overrides of the counterpart.
  * @param {object} [attrs] - Overrides of the row.
+ * @param {object} [transfer] - Extra keys of the transfer (e.g. `schedule_id`).
  * @returns {object} The row.
  */
-export default function linkedRow(counterpart = {}, attrs = {}) {
+export default function linkedRow(counterpart = {}, attrs = {}, transfer = {}) {
   return {
     id: 7,
     date: '2026-03-10',
@@ -17,6 +18,7 @@ export default function linkedRow(counterpart = {}, attrs = {}) {
     ...attrs,
     transfer: {
       id: 3,
+      ...transfer,
       counterpart: {
         transaction_id: 8,
         account_id: 2,

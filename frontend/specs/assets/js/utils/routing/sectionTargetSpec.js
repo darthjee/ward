@@ -30,6 +30,10 @@ describe('sectionTarget', () => {
       expect(SECTIONS_CONTEXT).toContain(['/bank/calendar', '/bank/calendar']);
     });
 
+    it('registers the scheduled transfers section', () => {
+      expect(SECTIONS_CONTEXT).toContain(['/bank/transfer-schedules', '/bank/transfer-schedules']);
+    });
+
     it('registers the bank categories section', () => {
       expect(SECTIONS_CONTEXT).toContain(['/bank/categories', '/bank/categories']);
     });
@@ -168,6 +172,11 @@ describe('sectionTarget', () => {
       expect(switchTargetFor('#/bank/calendar')(ORG_5)).toBe('#/orgs/5/bank/calendar');
       expect(switchTargetFor('#/bank/calendar/month?m=2026-12')(ORG_5)).toBe('#/orgs/5/bank/calendar');
       expect(switchTargetFor('#/orgs/5/bank/calendar/month')(PERSONAL)).toBe('#/bank/calendar');
+    });
+
+    it('lands on the scheduled transfers list from any schedule page, in both directions', () => {
+      expect(switchTargetFor('#/bank/transfer-schedules?page=2')(ORG_5)).toBe('#/orgs/5/bank/transfer-schedules');
+      expect(switchTargetFor('#/orgs/5/bank/transfer-schedules/3/edit')(PERSONAL)).toBe('#/bank/transfer-schedules');
     });
 
     it('lands on the categories list from any category page, in both directions', () => {
