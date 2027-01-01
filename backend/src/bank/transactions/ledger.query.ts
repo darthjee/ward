@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { paymentGeneratedExistsSql } from './payment-generated.query.js';
+import type { TransactionClassification } from './transaction-classification.js';
 import type { OwnerScope } from '../../core/owner/owner-context.js';
 import type { Account } from '../entities/account.entity.js';
 import type { CategoryKind } from '../entities/category.entity.js';
@@ -42,6 +43,8 @@ export interface LedgerRow {
   categoryId: number | null;
   /** The kind of that category; only used to decide whether the hand-off mark is shown. */
   categoryKind: CategoryKind | null;
+  /** The stored classification; the serializer decides whether it is shown. */
+  classification: TransactionClassification | null;
   /** The hand-off mark; the serializer decides whether it is shown. */
   sentToAccountantAt: Date | null;
   /** Whether one of the owner's bill payments references the transaction. */
@@ -62,6 +65,7 @@ interface RawLedgerRow {
   counterparty: string | null;
   category_id: number | string | null;
   category_kind: CategoryKind | null;
+  classification: TransactionClassification | null;
   sent_to_accountant_at: Date | string | null;
   payment_generated: number | string;
   reconciliation_id: number | string | null;
@@ -86,13 +90,13 @@ interface RawLedgerRow {
 // count in `cumulative` and `before_anchor`.
 function ledgerPageSql(paymentGeneratedSql: string, filterSql: string): string {
   return `SELECT ledger.id, ledger.date, ledger.amount, ledger.description, ledger.notes, ledger.counterparty,
-         ledger.category_id, c.kind AS category_kind, ledger.sent_to_accountant_at,
+         ledger.category_id, c.kind AS category_kind, ledger.classification, ledger.sent_to_accountant_at,
          ledger.payment_generated, ledger.transfer_id, ledger.cumulative, ledger.before_anchor,
          r.id AS reconciliation_id, r.reconciled_at AS reconciliation_reconciled_at,
          DATE_FORMAT(r.statement_date, '%Y-%m-%d') AS reconciliation_statement_date
   FROM (
     SELECT t.id, DATE_FORMAT(t.date, '%Y-%m-%d') AS date, t.date AS sort_date, t.amount, t.description, t.notes,
-           t.counterparty, t.category_id, t.sent_to_accountant_at, t.reconciliation_id, t.account_id, t.transfer_id,
+           t.counterparty, t.category_id, t.classification, t.sent_to_accountant_at, t.reconciliation_id, t.account_id, t.transfer_id,
            ${paymentGeneratedSql} AS payment_generated,
            SUM(t.amount) OVER (ORDER BY t.date, t.id ROWS UNBOUNDED PRECEDING) AS cumulative,
            SUM(IF(t.date < ?, t.amount, 0)) OVER () AS before_anchor
@@ -231,6 +235,7 @@ export class LedgerQuery {
       counterparty: row.counterparty,
       categoryId: row.category_id === null ? null : Number(row.category_id),
       categoryKind: row.category_kind,
+      classification: row.classification,
       sentToAccountantAt: row.sent_to_accountant_at === null ? null : new Date(row.sent_to_accountant_at),
       paymentGenerated: Number(row.payment_generated) === 1,
       reconciliation: toReconciliation(row),

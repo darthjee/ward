@@ -15,6 +15,7 @@ const RAW_ROW = {
   notes: null,
   category_id: null,
   category_kind: null,
+  classification: null,
   sent_to_accountant_at: null,
   payment_generated: '1',
   reconciliation_id: null,
@@ -48,6 +49,19 @@ describe('LedgerQuery#page', () => {
     const rows = await ledger.page({ kind: 'user', userId: 7 }, buildAccount({ openingBalance: 0n }), 1, 50);
 
     expect(rows.map((row) => row.paymentGenerated)).toEqual([true, false]);
+  });
+});
+
+describe('LedgerQuery#page classification', () => {
+  it('selects the column inside and outside the window subquery and maps it', async () => {
+    const { ledger, repository } = setup([{ ...RAW_ROW, classification: 'yield' }, RAW_ROW]);
+
+    const rows = await ledger.page({ kind: 'user', userId: 7 }, buildAccount({ openingBalance: 0n }), 1, 50);
+
+    const [sql] = (repository.query.mock.calls[0] as unknown) as [string];
+    expect(sql).toMatch(/ledger\.classification/);
+    expect(sql).toMatch(/t\.category_id, t\.classification/);
+    expect(rows.map((row) => row.classification)).toEqual(['yield', null]);
   });
 });
 

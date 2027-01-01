@@ -1,6 +1,7 @@
 import type { BillLinkResponse } from './bill-link.js';
 import { formatAmount } from '../currency.js';
 import type { LedgerRow } from './ledger.query.js';
+import { classificationField, type TransactionClassification } from './transaction-classification.js';
 import type { Account } from '../entities/account.entity.js';
 import type { CategoryKind } from '../entities/category.entity.js';
 import type { Reconciliation } from '../entities/reconciliation.entity.js';
@@ -21,8 +22,13 @@ export interface HandOffMark {
   sent_to_accountant_at?: Date | null;
 }
 
+/** The movement classification, present only on rows of investment accounts. */
+export interface ClassificationMark {
+  classification?: TransactionClassification;
+}
+
 /** The public view of a transaction (snake_case; never an owner field). */
-export interface TransactionResponse extends HandOffMark {
+export interface TransactionResponse extends HandOffMark, ClassificationMark {
   id: number;
   date: string;
   amount: string;
@@ -52,7 +58,7 @@ export interface TransactionReconciliationResponse {
 }
 
 /** One ledger row of the ledger envelope. */
-export interface LedgerRowResponse extends HandOffMark {
+export interface LedgerRowResponse extends HandOffMark, ClassificationMark {
   id: number;
   date: string;
   amount: string;
@@ -138,6 +144,7 @@ export function serializeTransaction(
     notes: transaction.notes,
     counterparty: transaction.counterparty,
     category_id: transaction.categoryId ?? null,
+    ...classificationField(account.type, transaction.classification),
     ...handOffMark(account, transaction.amount, transaction.sentToAccountantAt, categoryKind),
     payment_generated: paymentGenerated,
     reconciliation: statement
@@ -185,6 +192,7 @@ export function serializeLedger(
       notes: row.notes,
       counterparty: row.counterparty,
       category_id: row.categoryId,
+      ...classificationField(account.type, row.classification),
       ...handOffMark(account, row.amount, row.sentToAccountantAt, row.categoryKind),
       payment_generated: row.paymentGenerated,
       reconciliation: row.reconciliation

@@ -180,6 +180,59 @@ describe('transaction classification writes (e2e)', () => {
     });
   });
 
+  describe.each(CONTEXTS)('responses, %s', (_context, orgId) => {
+    const collection = (accountId: number): string => `${base(orgId)}/accounts/${accountId}/transactions.json`;
+    const create = async (accountId: number, extra: object = {}) =>
+      (await send(app, 'post', collection(accountId), ALICE, fields(extra)).expect(201)).body;
+    const ledger = async (accountId: number) => (await send(app, 'get', collection(accountId), ALICE).expect(200)).body;
+
+    it('carries the key on every investment transaction object, a legacy NULL row as other', async () => {
+      const { id: accountId } = await account(orgId, { type: 'investment' });
+      const created = await create(accountId, { classification: 'yield' });
+      const legacy = await create(accountId);
+      stored(legacy.id).classification = null;
+
+      const edited = await send(app, 'patch', transactionPath(orgId, accountId, legacy.id), ALICE, { description: 'Old' })
+        .expect(200);
+      const page = await ledger(accountId);
+
+      expect(created.classification).toBe('yield');
+      expect(edited.body.classification).toBe('other');
+      expect(page.transactions.map((item: { classification: string }) => item.classification)).toEqual(['other', 'yield']);
+      expect(page.opening).not.toHaveProperty('classification');
+    });
+
+    it('carries it by each side\'s account on transfer, link and linked edit responses', async () => {
+      const source = await account(orgId);
+      const destination = await account(orgId, { type: 'investment' });
+      const transfer = (await post(orgId, source.id, body(destination.id)).expect(201)).body.transfer;
+
+      expect(transfer.source).not.toHaveProperty('classification');
+      expect(transfer.destination.classification).toBe('application');
+      expect(transfer.destination.transfer.counterpart).not.toHaveProperty('classification');
+
+      const out = (await create(source.id, { amount: '-20.00' })).id;
+      const into = (await create(destination.id, { amount: '20.00' })).id;
+      const linked = (await link(orgId, source.id, out, into).expect(201)).body.transfer;
+
+      expect(linked.source).not.toHaveProperty('classification');
+      expect(linked.destination.classification).toBe('other');
+
+      const edited = await send(app, 'patch', transactionPath(orgId, destination.id, into), ALICE, { amount: '25.00' })
+        .expect(200);
+      expect(edited.body.classification).toBe('other');
+    });
+
+    it.each(['regular', 'debt', 'provider_expense', 'credit_card'])('omits the key on a %s account', async (type) => {
+      const extra = type === 'credit_card' ? { type, credit_card: { closing_day: 25, due_day: 5 } } : { type };
+      const { id: accountId } = await account(orgId, extra);
+      const created = await create(accountId, { amount: '-10.00' });
+
+      expect(created).not.toHaveProperty('classification');
+      expect((await ledger(accountId)).transactions[0]).not.toHaveProperty('classification');
+    });
+  });
+
   it('classifies the pair a scheduled transfer generates', async () => {
     const source = await account(null, { type: 'investment' });
     const destination = await account(null, { type: 'investment' });

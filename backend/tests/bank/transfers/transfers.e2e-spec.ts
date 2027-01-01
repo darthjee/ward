@@ -69,7 +69,7 @@ describe('bank transfer routes (e2e)', () => {
         updated_at: expect.any(String),
       });
       expect(out).toEqual(side('-150.00', out.id, destination));
-      expect(into).toEqual(side('150.00', into.id, source));
+      expect(into).toEqual({ ...side('150.00', into.id, source), classification: 'application' });
       expect(response.headers['x-skip-cache']).toBe('true');
       expect(response.headers['x-cache-invalidate']).toBe(base(orgId));
       expect(ownerKeysIn(response.body)).toEqual([]);

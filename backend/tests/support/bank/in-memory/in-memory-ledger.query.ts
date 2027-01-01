@@ -81,6 +81,7 @@ export class LedgerQuery {
         counterparty: row.counterparty ?? null,
         categoryId: row.categoryId ?? null,
         categoryKind: this.categories.rows.find((category) => category.id === row.categoryId)?.kind ?? null,
+        classification: row.classification ?? null,
         sentToAccountantAt: row.sentToAccountantAt ?? null,
         paymentGenerated: generated.has(row.id),
         reconciliation: this.#reconciliationOf(row),
