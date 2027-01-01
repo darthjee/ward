@@ -141,6 +141,7 @@ Rules:
 |---|---|---|
 | Investment valuation history (epic [#92](https://github.com/darthjee/ward/issues/92)) | Implementing | [specs/investment-valuation-history/specs.md](specs/investment-valuation-history/specs.md) |
 | Provider-internal scheduled worker for the reminder sweep ([#435](https://github.com/darthjee/ward/issues/435)) | Implementing | [specs/provider-internal-scheduled-worker-for-the-reminder-sweep/specs.md](specs/provider-internal-scheduled-worker-for-the-reminder-sweep/specs.md) |
+| In-app notification center delivery of bill reminders ([#434](https://github.com/darthjee/ward/issues/434)) | Ready | [specs/in-app-notification-center-delivery-of-bill-reminders/specs.md](specs/in-app-notification-center-delivery-of-bill-reminders/specs.md) |
 
 ## Completed specs
 
