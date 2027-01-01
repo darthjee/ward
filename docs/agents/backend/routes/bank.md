@@ -2,7 +2,7 @@
 
 Routes of the lazy `bank` module (`backend/src/bank/`), served by thin resident
 controllers: `AccountsController`, `TransactionsController`, `TransfersController`,
-`TransferLinksController`, `SettingsController`,
+`TransferLinksController`, `TransferSchedulesController`, `SettingsController`,
 `AccountantController`, `CalendarController`, `BillsController`, `BillPaymentsController`,
 `ProviderBillsController`, `ProviderBillPaymentsController`, `ReconciliationsController` and
 `CategoriesController`. Each is
@@ -16,12 +16,15 @@ The controllers parse the ids, load the lazy `BankModule` on the first bank requ
 (`BankModuleLoader` → `LazyModuleLoaderService#loadOnFirstRequest()`) and delegate to its
 `AccountService` / `TransactionService` / `TransferService` / `AccountantService` / `CalendarService` /
 `BillService` / `BillPaymentService` / `BillHistoryService` / `ProviderBillService` /
-`ProviderBillPaymentService` / `ReconciliationService` / `CategoryService` (provider bills resolve owner-scoped through
+`ProviderBillPaymentService` / `ReconciliationService` / `CategoryService` /
+`TransferScheduleService` / `TransferScheduleLifecycleService` / `TransferOccurrenceService` (provider bills resolve owner-scoped through
 `ProviderBillResolver`; default paying accounts go through `PayingAccountResolver`). `settings.json` reads the
 resident `BANK_CONFIG` and does not load the module. The rules behind these routes (ownership,
 ledger, currency, account types, the accountant hand-off, bills) are in the
 [Bank module](../../modules/bank.md) and its `modules/bank/` pages; this page is the
 per-endpoint reference.
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
 
 ## Shared rules
 
@@ -79,12 +82,17 @@ passes every check. Every `GET` is open to every member, and nothing needs `owne
 | POST | `accountant/mark-sent.json`, `accountant/mark-unsent.json` | `user` |
 | POST / PATCH | `accounts/:accountId/reconciliations.json`, `reconciliations/:id.json`, `reconciliations/:id/ticks.json` | `user` |
 | POST | `accounts/:accountId/reconciliations/:id/finish.json` | `user` |
+| POST | `transfer-schedules.json`, `transfer-schedules/:scheduleId/pause.json`, `…/resume.json`, `…/stop.json`, `…/occurrences/:nominalDate/skip.json` | `user` |
+| PATCH | `transfer-schedules/:scheduleId.json` | `user` |
+| DELETE | `transfer-schedules/:scheduleId.json`, `transfer-schedules/:scheduleId/occurrences/:nominalDate/skip.json` | `admin` |
 | DELETE | `accounts/:accountId/reconciliations/:id.json` (cancel) | `admin` |
 | POST | `accounts/:accountId/reconciliations/:id/undo.json` | `admin` |
 
 The pattern: everyday writes (transactions, bills, pay / skip, accountant marks) need `user`;
 every `DELETE` (undoing a payment included), every account-structure write and every category
 write need `admin`.
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
 
 **Payment-generated transactions** — a `PATCH` on a transaction referenced by a bill payment
 (its payment, withdrawal or charge transaction) needs `admin`. This depends on the record, so it
@@ -131,8 +139,11 @@ Each part holds the endpoints of one controller (or a tightly coupled pair) and 
 - [Categories](bank/categories.md) — `CategoriesController`
 - [Transactions](bank/transactions.md) — `TransactionsController`
 - [Transfers](bank/transfers.md) — `TransfersController` (create) and `TransferLinksController` (link / unlink existing transactions)
+- [Transfer schedules](bank/transfer-schedules.md) — `TransferSchedulesController` and `TransferScheduleSweepController`
 - [Accountant hand-off](bank/accountant.md) — `AccountantController`
 - [Calendar](bank/calendar.md) — `CalendarController`
 - [Bills](bank/bills.md) — `BillsController` and `BillPaymentsController`
 - [Provider bills](bank/provider-bills.md) — `ProviderBillsController` and `ProviderBillPaymentsController`
 - [Reconciliations](bank/reconciliations.md) — `ReconciliationsController`
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.

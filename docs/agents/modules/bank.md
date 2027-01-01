@@ -22,6 +22,7 @@ A provider holds N provider bills, each recurring or one-off.
 | [bank/categories.md](bank/categories.md) | The `Category` entity, name uniqueness, archive vs delete, roles |
 | [bank/transactions.md](bank/transactions.md) | Ledger, opening anchor, computed balances, `Transaction`, currency, categories, settings |
 | [bank/transfers.md](bank/transfers.md) | Linked transfers: scope, link model and pair rule, operations, concurrency, roles, caching, alternatives (index plus `transfers/` sub-docs: model, operations, cross-cutting) |
+| [bank/transfer-schedules.md](bank/transfer-schedules.md) | Scheduled transfers: model, recurrence, lifecycle, the protected sweep, security and operations |
 | [bank/debt.md](bank/debt.md) | Debt accounts: fields, sign rules, payments and interest, instalments as bills |
 | [bank/investment.md](bank/investment.md) | Investment accounts: ledger as current value, movements, informational fields |
 | [bank/credit-card.md](bank/credit-card.md) | Credit card accounts: revolving ledger, zero opening balance, statement cycle settings |
@@ -40,6 +41,8 @@ A provider holds N provider bills, each recurring or one-off.
 
 The per-endpoint reference is [Routes — Bank](../backend/routes/bank.md).
 
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
+
 ## Entities
 
 | Entity | Table | Notes |
@@ -54,9 +57,13 @@ The per-endpoint reference is [Routes — Bank](../backend/routes/bank.md).
 | `ProviderBill` | `bank_provider_bills` | Recurring and one-off bills of a provider-expense account (`kind`) |
 | `BillPayment` | `bank_bill_payments` | One row per paid or skipped occurrence |
 | `Transfer` | `bank_transfers` | The group id of linked transactions (a transfer or a bill-payment pair); no owner columns; `bank_transactions.transfer_id` is a nullable indexed FK `ON DELETE RESTRICT` |
+| `TransferSchedule` | `bank_transfer_schedules` | A recurring transfer between two accounts of one owner; no owner columns (inherited through the source account) |
+| `TransferOccurrence` | `bank_transfer_occurrences` | One row per recorded occurrence of a schedule; nullable unique FK `transfer_id` `ON DELETE SET NULL` |
 | `Reconciliation` | `bank_reconciliations` | A statement checkpoint of an account (`open` or `finished`); `bank_transactions.reconciliation_id` links ticked / cleared rows |
 
 Every FK between these tables is real (same module). Column detail lives in each concern page.
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
 
 ## Account types
 
@@ -119,9 +126,9 @@ organization ([#94](https://github.com/darthjee/ward/issues/94)).
 
 ## Routes
 
-See [Routes — Bank](../backend/routes/bank.md). Thirteen thin resident controllers
+See [Routes — Bank](../backend/routes/bank.md). Fourteen thin resident controllers
 (`AccountsController`, `TransactionsController`, `TransfersController`,
-`TransferLinksController`, `SettingsController`,
+`TransferLinksController`, `TransferSchedulesController`, `SettingsController`,
 `AccountantController`, `CalendarController`, `BillsController`, `BillPaymentsController`,
 `ProviderBillsController`, `ProviderBillPaymentsController`, `ReconciliationsController`,
 `CategoriesController`)

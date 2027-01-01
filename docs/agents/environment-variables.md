@@ -59,6 +59,7 @@ running `ward_prod_app` locally to sanity-check the production image).
 | `WARD_PIDGEY_MAX_RETRIES` | **Consumed**, optional | Client retry count: an integer from `0` to `5`. Defaults to `1`. Read only when `WARD_EMAILS_ENABLED=true` and `WARD_EMAIL_METHOD=pidgey`; otherwise ignored. Blank counts as unset. An invalid value makes boot throw, naming the variable. | `backend/src/pidgey/pidgey.config.ts` |
 | `WARD_PIDGEY_INTEGRATION` | **Consumed**, optional | Slug of the Pidgey integration to send through; omitted from the request when unset, letting Pidgey choose. Not checked locally: a malformed or unknown slug fails at send time. Read only when `WARD_EMAILS_ENABLED=true` and `WARD_EMAIL_METHOD=pidgey`; otherwise ignored. Blank counts as unset. | `backend/src/pidgey/pidgey.config.ts` |
 | `BANK_DEFAULT_CURRENCY` | **Consumed**, optional | ISO 4217 code applied when an account create request omits `currency`, and returned by `GET <base>/settings.json` (`default_currency`) for the create form. Trimmed; defaults to `BRL` when unset/blank. Validated at boot against `Intl.supportedValuesOf('currency')` — an unsupported code fails startup. | `backend/src/bank/bank.config.ts`, `backend/src/bank/bank-config.module.ts` |
+| `WARD_TRANSFER_SWEEP_SECRET` | **Consumed**, optional | Secret of `POST /bank/transfer-schedules/sweep.json`, sent in the `X-Ward-Sweep-Secret` header. Trimmed; blank turns the sweep off (`404`). Shorter than 32 characters, or equal to `WARD_REMINDER_SWEEP_SECRET`, fails startup. | `backend/src/bank/transfer-schedules/transfer-sweep.config.ts` |
 | `WARD_LOG_LEVEL` | **Consumed**, optional | Log-level threshold (`debug`/`info`/`warn`/`error`) for the Core logger service; defaults to `info` when unset. | `backend/src/core/logging/logger.service.ts` |
 
 **Device-authorization tuning — undocumented-but-defaulted in dev.** None of the six
@@ -71,6 +72,12 @@ external scheduler only. It is compared in constant time, and must stay out of l
 output and the repository.
 
 > Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+
+**Scheduled-transfer sweep secret.** `WARD_TRANSFER_SWEEP_SECRET` is shared by the backend and the
+external scheduler only. It is compared in constant time, and must stay out of logs, command
+output and the repository.
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
 
 ### Rotating `WARD_SECRET_KEY`
 
