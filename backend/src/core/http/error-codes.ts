@@ -55,6 +55,7 @@ export const ErrorCodes = {
   TRANSACTION_CLEARED: 'TRANSACTION_CLEARED',
   ACCOUNT_RECONCILED: 'ACCOUNT_RECONCILED',
   CONCURRENT_UPDATE: 'CONCURRENT_UPDATE',
+  TRANSFER_SCHEDULE_LIMIT: 'TRANSFER_SCHEDULE_LIMIT',
 } as const;
 
 // Message used for every unexpected (non-HTTP) error — the real message and

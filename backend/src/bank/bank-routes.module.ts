@@ -33,6 +33,7 @@ import { RemindersController } from './reminders/reminders.controller.js';
 import { SettingsController } from './settings.controller.js';
 import { TransactionsController } from './transactions/transactions.controller.js';
 import { TransferLinksController } from './transfer-links/transfer-links.controller.js';
+import { TransferSchedulesController } from './transfer-schedules/transfer-schedules.controller.js';
 import { TransfersController } from './transfers/transfers.controller.js';
 import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
 
@@ -74,6 +75,7 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     TransactionsController,
     TransfersController,
     TransferLinksController,
+    TransferSchedulesController,
     SettingsController,
     AccountantController,
     BillsController,
