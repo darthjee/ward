@@ -35,9 +35,9 @@ survived). One row per charge; many rows per provider. Managed through the provi
   query and the uniqueness lookup; `(provider_account_id, due_date)` serves one-offs; history by
   bill uses the `bank_bill_payments.provider_bill_id` FK index.
 - **The ledger is unchanged** — a provider keeps one ledger and one balance; a charge or payment
-  is a plain `Transaction` on the provider account and **nothing links a transaction to a
-  bill** (the bill is a schedule, not a sub-ledger). A per-transaction link is the
-  *Per-transaction bill link* epic ([#140](https://github.com/darthjee/ward/issues/140)).
+  is a plain `Transaction` on the provider account, and no column on it points to a bill (the
+  bill is a schedule, not a sub-ledger). The transactions of a payment show their source bill
+  through the read-only [bill link](../transactions.md#bill-link).
 
 Edge cases:
 

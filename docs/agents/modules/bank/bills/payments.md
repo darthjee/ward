@@ -67,9 +67,8 @@ accountant hand-off life cycle. A provider source is allowed here even though ma
 exclude it. A linked bill-payment row is `payment_generated = true` with a `transfer`; no
 back-reference column exists on `bank_transfers`.
 
-Every transaction a debt or provider-bill payment creates (payment, withdrawal and charge) carries
-the [bill link](../transactions.md#bill-link) back to its source, read from the columns above.
-Card statement transactions are `payment_generated` but answer `bill: null`.
+Each of these transactions can be traced back to its source (see
+[Transaction traceability](#transaction-traceability)).
 
 They are transactions, dated `paidOn`, described
 `"<bill description | account name> — <nominal date>"` (only the label is truncated, by code
@@ -113,6 +112,34 @@ overdue again. The `bank_transfers` row goes too: the transactions first, then t
 Paying a bill as one linked operation is delivered by
 [#180](https://github.com/darthjee/ward/issues/180) on the link model of
 [Transfers](../transfers.md) (the *Linked transfers* epic, [#86](https://github.com/darthjee/ward/issues/86)).
+
+## Transaction traceability
+
+The only source of truth for the [bill link](../transactions.md#bill-link) is this table: a
+transaction is linked when a row references it in `payment_transaction_id`,
+`withdrawal_transaction_id` or `charge_transaction_id`. Every transaction a debt or
+provider-bill payment creates shows the same source.
+
+| Side | Account of the transaction |
+|---|---|
+| payment | the payment row's source account |
+| withdrawal | the payment row's **paying** account |
+| charge (optional, provider bills only) | the payment row's source account |
+
+- The lookup goes from the transaction id to the payment row to its **source** account (for the
+  owner and the type); it never assumes the transaction is on that account.
+- Recurring and one-off bills are both `bank_provider_bills` rows: the column that is set
+  (`provider_bill_id` or `bill_id`) decides the kind.
+- "Both ids null" does not mean debt: card statement payments have the same shape, so the source
+  account type is checked. Their transactions are `payment_generated` but answer `bill: null`.
+- The transaction columns are foreign keys (hence already indexed) but not unique. The
+  application never references one transaction from two rows; if it happens, the row with the
+  lowest id wins.
+- The link's `description` is read live, while a transaction's own `description` is a stored
+  snapshot; `due_date` is the row's nominal date, never `paid_on`.
+- Lifecycle: see [Transactions → Bill link](../transactions.md#bill-link).
+
+> Folded from spec `docs/agents/specs/per-transaction-bill-link/README.md` by #408.
 
 ## Validation
 
