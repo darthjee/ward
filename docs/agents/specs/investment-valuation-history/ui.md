@@ -13,6 +13,8 @@ look and behave as today. New pieces are separate components, to respect the fil
   **Custom**. Its label must differ clearly from the ledger's date filter, which it does not
   affect.
 - The selection lives in component state, not in the URL hash.
+- The selector stays visible in every state (loading, error, empty). Until Custom has a valid
+  pair, the last shown result stays, and a refetch reuses the last parameters sent.
 
 | Choice | Parameters sent |
 | --- | --- |
@@ -35,8 +37,9 @@ look and behave as today. New pieces are separate components, to respect the fil
 | Request error | The shared bank error alert; transient errors offer Retry. The ledger stays usable |
 | Empty `points` | "No history for this range." and no chart or figures |
 | `before_opening_date` | Covered by the empty state |
-| `zero_length_period` | Gain, and "Return needs a period of at least two days." |
-| `non_positive_denominator` | Gain, and "Return is unavailable: the average invested value in this period is zero or negative." |
+| `zero_length_period` | Figures and chart as usual; "Return needs a period of at least two days." replaces the percentage |
+| `non_positive_denominator` | Figures and chart as usual; "Return is unavailable: the average invested value in this period is zero or negative." replaces the percentage |
+| History `404` | The section is hidden; the account load handles Not found |
 
 The history is fetched again after every change that can affect it: create, edit, delete,
 transfer, link, unlink and Update value, from any ledger page.

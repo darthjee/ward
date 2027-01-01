@@ -7,7 +7,7 @@
 `GET <base>/accounts/:accountId/history.json?from=YYYY-MM-DD&to=YYYY-MM-DD`
 
 - Both parameters are optional. No other parameter, no pagination; unknown or repeated parameters
-  are `400`.
+  are `400` (bind with the strict query validation, which does not silently drop them).
 - `from` is any real calendar date. `to` also respects the ledger limit (UTC today + 1).
 - Only for accounts of type `investment`; another type answers the uniform `404`.
 
@@ -42,9 +42,10 @@ Response `200`:
 
 ## Validation order
 
-1. Query format (dates, unknown parameters, `to` limit): `400`.
-2. Ownership and account type: `404`.
-3. Reversed range after defaults: `400`.
+1. Organization membership (owner context guard): `404`.
+2. Query format (dates, unknown parameters, `to` limit): `400`.
+3. Account id, ownership and account type: `404`.
+4. Reversed range after defaults: `400`.
 
 All `400` answers here use the code `VALIDATION_FAILED`.
 

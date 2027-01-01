@@ -40,6 +40,8 @@
 
 - Each range choice and the parameters it sends, including month-end clamping and a reversed
   custom range.
+- Custom with a blank or reversed pair keeps the last result; a refetch reuses the last
+  parameters. A history `404` hides the section.
 - Currency and range labels, figures, chart with one and many points, empty, unavailable and
   error states.
 - Refetch after each kind of change.
