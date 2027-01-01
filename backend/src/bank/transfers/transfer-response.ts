@@ -14,6 +14,8 @@ export interface TransferCounterpartResponse {
 /** The link of a transaction that is one side of a transfer. */
 export interface TransferResponse {
   id: number;
+  /** The transfer schedule that generated the pair, or `null`. */
+  schedule_id: number | null;
   counterpart: TransferCounterpartResponse;
 }
 

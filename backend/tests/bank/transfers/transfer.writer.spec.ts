@@ -101,6 +101,7 @@ describe('TransferWriter', () => {
     expect(transfer.source).toMatchObject({ id: 101, amount: '-150.00', payment_generated: false, reconciliation: null });
     expect(transfer.source.transfer).toEqual({
       id: 100,
+      schedule_id: null,
       counterpart: {
         transaction_id: 102, account_id: 3, account_name: 'Savings', account_type: 'investment',
         account_archived: false, cleared: false,
