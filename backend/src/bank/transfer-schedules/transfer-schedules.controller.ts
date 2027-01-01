@@ -12,6 +12,7 @@ import { BankModuleLoader } from '../bank-module.loader.js';
 import { parsePage } from '../pagination.js';
 import { CreateTransferScheduleDto } from './dto/create-transfer-schedule.dto.js';
 import { UpdateTransferScheduleDto } from './dto/update-transfer-schedule.dto.js';
+import type { TransferOccurrenceListResponse, TransferOccurrenceResponse } from './transfer-occurrence-response.js';
 import type { TransferScheduleListResponse, TransferScheduleResponse } from './transfer-schedule-response.js';
 
 /**
@@ -176,5 +177,68 @@ export class TransferSchedulesController {
     const { transferScheduleLifecycle } = await this.loader.services();
 
     return { transfer_schedule: await transferScheduleLifecycle.stop(owner, scheduleId) };
+  }
+
+  /**
+   * `GET <base>/transfer-schedules/:scheduleId/occurrences.json?page=N`.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {string} rawScheduleId - The raw `:scheduleId`.
+   * @param {unknown} rawPage - The raw `page` query value.
+   * @returns {Promise<TransferOccurrenceListResponse>} `{ occurrences, pagination }`.
+   */
+  @Get('transfer-schedules/:scheduleId/occurrences.json')
+  async occurrences(
+    @CurrentOwner() owner: OwnerContext,
+      @Param('scheduleId') rawScheduleId: string,
+      @Query('page') rawPage: unknown,
+  ): Promise<TransferOccurrenceListResponse> {
+    const scheduleId = parseId(rawScheduleId);
+    const { transferOccurrences } = await this.loader.services();
+
+    return transferOccurrences.list(owner, scheduleId, rawPage);
+  }
+
+  /**
+   * `POST <base>/transfer-schedules/:scheduleId/occurrences/:nominalDate/skip.json`.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {string} rawScheduleId - The raw `:scheduleId`.
+   * @param {string} nominalDate - The nominal date (`YYYY-MM-DD`).
+   * @returns {Promise<{ occurrence: TransferOccurrenceResponse }>} The skipped occurrence.
+   */
+  @Post('transfer-schedules/:scheduleId/occurrences/:nominalDate/skip.json')
+  @MinOrgRole(OrgRole.USER)
+  @CachePolicy(CacheClass.Never)
+  @HttpCode(HttpStatus.OK)
+  async skip(
+    @CurrentOwner() owner: OwnerContext,
+      @Param('scheduleId') rawScheduleId: string,
+      @Param('nominalDate') nominalDate: string,
+  ): Promise<{ occurrence: TransferOccurrenceResponse }> {
+    const scheduleId = parseId(rawScheduleId);
+    const { transferOccurrences } = await this.loader.services();
+
+    return { occurrence: await transferOccurrences.skip(owner, scheduleId, nominalDate) };
+  }
+
+  /**
+   * `DELETE <base>/transfer-schedules/:scheduleId/occurrences/:nominalDate/skip.json`. 204 on success.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {string} rawScheduleId - The raw `:scheduleId`.
+   * @param {string} nominalDate - The nominal date (`YYYY-MM-DD`).
+   * @returns {Promise<void>}
+   */
+  @Delete('transfer-schedules/:scheduleId/occurrences/:nominalDate/skip.json')
+  @MinOrgRole(OrgRole.ADMIN)
+  @CachePolicy(CacheClass.Never)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async unskip(
+    @CurrentOwner() owner: OwnerContext,
+      @Param('scheduleId') rawScheduleId: string,
+      @Param('nominalDate') nominalDate: string,
+  ): Promise<void> {
+    const scheduleId = parseId(rawScheduleId);
+    const { transferOccurrences } = await this.loader.services();
+
+    await transferOccurrences.unskip(owner, scheduleId, nominalDate);
   }
 }
