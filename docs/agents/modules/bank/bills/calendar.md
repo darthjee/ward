@@ -61,3 +61,30 @@ the same way, listing each recurring bill's unpaid occurrences independently.
 Accounts are exposed by id and name only. Totals are one entry per currency, never summed; the
 exact envelopes are in the [routes page](../../../backend/routes/bank/calendar.md#calendar-envelope-and-totals).
 
+## Reminder eligibility
+
+An occurrence is [reminded](../bills.md#reminders) when all of these hold:
+
+- the preference is enabled and belongs to the source's **personal** owner;
+- its `kind` is `debt`, `provider_bill` or `bill` (`credit_card` is excluded);
+- its `status` is `open` (paid and skipped are out);
+- `today <= nominal_date <= today + lead_days`, with `today` in UTC;
+- there is no `sent` delivery for its identity.
+
+Occurrences come from the Calendar logic, never from a second recurrence implementation. The
+Calendar filters by **effective** date, so the sweep reads from `today` to
+`today + lead_days + 2` (the largest weekend shift) and then filters on `nominal_date`. Weekend
+shifts change neither eligibility nor identity.
+
+The [recurrence](#recurrence) rules apply as they are: archived accounts produce nothing,
+recurring bills and debts need a schedule shown in the Calendar, and one-off bills need an active
+provider and use their exact due date. A missed window is not caught up: once
+`nominal_date < today`, nothing is sent.
+
+### Reminder migration
+
+The migration that introduced reminders creates the two tables and their indexes only. It creates
+no rows, sends nothing (no deploy backfill) and adds no column to existing tables.
+
+> Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+

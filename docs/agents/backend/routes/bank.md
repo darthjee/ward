@@ -109,10 +109,19 @@ stays the enforcement.
 
 - Preferences are personal only: every organization caller gets the uniform `404`. A missing row
   reads as disabled with a lead of `3`; reading creates nothing.
-- PATCH takes `enabled` (boolean) and/or `lead_days` (`3`, `7` or `14`), at least one of them.
+- PATCH (read with `@StrictBody()`) takes `enabled` (boolean) and/or `lead_days` (integer `3`,
+  `7` or `14`; strings are rejected), at least one of them. Anything else, `null` or an empty body
+  is `400 VALIDATION_FAILED`. Absent fields keep their stored value, or the default.
+- PATCH creates the row if needed and makes the next sweep read the new preference. It declares
+  `@MinOrgRole(OrgRole.USER)`, so under `/orgs/:orgId` a member passes the role guard and still
+  gets the uniform `404`. A write invalidates the owner's `/bank` cache prefix.
+- Responses carry no email, user id or delivery state.
 - The sweep is served by `ReminderSweepController`, not an owner-scoped controller: it has no
   organization form, is `@Public()` behind the `X-Ward-Sweep-Secret` header, ignores the body and
-  loads its own lazy `BankReminderSweepModule`. See [Bills → Reminders](../../modules/bank/bills.md#reminders).
+  loads its own lazy `BankReminderSweepModule`. Its response holds counts only, it is not
+  Navi-warmable and it invalidates no cache. See [Bills → Reminders](../../modules/bank/bills.md#reminders).
+
+> Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
 
 ## Parts
 

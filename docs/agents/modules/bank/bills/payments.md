@@ -141,6 +141,19 @@ provider-bill payment creates shows the same source.
 
 > Folded from spec `docs/agents/specs/per-transaction-bill-link/README.md` by #408.
 
+## Payments and reminders
+
+[Reminders](../bills.md#reminders) never read or write payment rows; their state lives in
+`bank_reminder_preferences` and `bank_reminder_deliveries`
+([model](../bills.md#preference-and-delivery-model)).
+
+- A paid or skipped occurrence is never reminded.
+- A delivery names its occurrence by source account, provider bill (`0` for a debt) and
+  **nominal** due date, the same date a payment is keyed by. Paying, skipping or undoing never
+  changes a delivery row, so an undone payment does not send a second reminder.
+
+> Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+
 ## Validation
 
 - **Path ids** (`:accountId`, `:id`) — the uniform 404, never 403. On the account-level

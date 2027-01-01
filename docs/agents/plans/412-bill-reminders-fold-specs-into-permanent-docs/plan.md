@@ -38,9 +38,8 @@ removed spec files.
 - `docs/agents/product.md` — reminders are no longer an open epic
 - `docs/agents/specs.md` — move the row
 - `docs/agents/specs/bill-reminders/` — delete
-- `backend/src/bank/reminders/*.ts` — comments only, if they name the removed spec files
 
 ## Notes
 
-- Issue scope says no implementation source changes. Doc comments that point at deleted spec
-  files are the only exception, with no behaviour change.
+- Issue scope says no implementation source changes, so doc comments that name the removed spec
+  files stay as they are (as after earlier folds). The provenance footers resolve them.

@@ -137,9 +137,7 @@ Rules:
 
 ## Active specs
 
-| Feature | Status | Spec |
-|---|---|---|
-| Bill reminders (epic [#99](https://github.com/darthjee/ward/issues/99)) | Ready | [specs/bill-reminders/](specs/bill-reminders/README.md) |
+none
 
 ## Completed specs
 
@@ -147,6 +145,7 @@ Features whose definition now lives in the permanent docs, and where.
 
 | Feature | Folded into | Epic | Follow-up epics |
 |---|---|---|---|
+| Bill reminders (opt-in email before an unpaid personal bill is due; #409, #410, #411) | [modules/bank/bills.md](modules/bank/bills.md#reminders), [modules/bank/bills/payments.md](modules/bank/bills/payments.md#payments-and-reminders), [modules/bank/bills/calendar.md](modules/bank/bills/calendar.md#reminder-eligibility), [modules/mail.md](modules/mail.md#bill-reminder-delivery), [backend/routes/bank.md](backend/routes/bank.md#bill-reminders), [modules/auth.md](modules/auth.md#my-account-bill-reminders), [modules/auth/organizations.md](modules/auth/organizations.md#bill-reminders), [deployment.md](deployment.md#bill-reminder-scheduler), [environment-variables.md](environment-variables.md) | [#99](https://github.com/darthjee/ward/issues/99) | [#432](https://github.com/darthjee/ward/issues/432), [#433](https://github.com/darthjee/ward/issues/433), [#434](https://github.com/darthjee/ward/issues/434), [#435](https://github.com/darthjee/ward/issues/435) |
 | Per-transaction bill link (derived, read-only source bill or debt of a payment's transactions) | [modules/bank/transactions.md](modules/bank/transactions.md#bill-link), [modules/bank/bills.md](modules/bank/bills.md#transaction-projection), [modules/bank/bills/payments.md](modules/bank/bills/payments.md#transaction-traceability), [modules/bank/ui.md](modules/bank/ui.md#bill-source-marker), [backend/routes/bank/transactions.md](backend/routes/bank/transactions.md#the-bill-field) | [#140](https://github.com/darthjee/ward/issues/140) | — (card statement link [deferred](modules/bank/transactions.md#deferred), no epic created) |
 | Linked transfers (same-owner pairs: create, mirrored edit, delete-both, pair lock, link / unlink, bill payments) | [modules/bank/transfers.md](modules/bank/transfers.md), [modules/bank/transactions.md](modules/bank/transactions.md), [modules/bank/reconciliation.md](modules/bank/reconciliation.md), [modules/bank/bills/payments.md](modules/bank/bills/payments.md), [modules/bank/ui/linked-transfers.md](modules/bank/ui/linked-transfers.md), [backend/routes/bank/transfers.md](backend/routes/bank/transfers.md), [architecture/caching.md](architecture/caching.md) | [#86](https://github.com/darthjee/ward/issues/86) | [#228](https://github.com/darthjee/ward/issues/228) |
 | Reconciliation (statement checkpoints, cleared transactions and their lock) | [modules/bank/reconciliation.md](modules/bank/reconciliation.md), [modules/bank/transactions.md](modules/bank/transactions.md), [modules/bank/accounts.md](modules/bank/accounts.md), [modules/bank/bills.md](modules/bank/bills.md), [modules/bank/ui/reconciliation.md](modules/bank/ui/reconciliation.md), [backend/routes/bank.md](backend/routes/bank/reconciliations.md) | [#85](https://github.com/darthjee/ward/issues/85) | [#175](https://github.com/darthjee/ward/issues/175), [#176](https://github.com/darthjee/ward/issues/176), [#177](https://github.com/darthjee/ward/issues/177) |

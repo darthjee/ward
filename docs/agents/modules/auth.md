@@ -35,8 +35,15 @@ The My Account page (`#/account/my-account`) has a separate **Bill Reminders** s
 - Personal only: no organization control or recipients, and `/orgs/:orgId` is never called;
 - no recipient address, delivery status or promise that an email is sent.
 
+The section reads "Email one reminder before an unpaid bill is due. Paid, skipped and archived
+bills are not sent." It has its own loading, error and success states: controls are disabled while
+loading or saving, a failed save keeps the draft, and a failed load leaves the controls disabled.
+There is no polling or retry.
+
 The server is the only source of the values; nothing is defaulted or stored in the browser. Routes:
 [Routes — Bank → Bill reminders](../backend/routes/bank.md#bill-reminders).
+
+> Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
 
 ## CSRF protection
 
