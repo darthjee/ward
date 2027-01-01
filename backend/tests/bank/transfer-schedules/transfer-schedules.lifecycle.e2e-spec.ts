@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { getDataSourceToken } from '@nestjs/typeorm';
 import {
   ALICE,
   ALICE_ORG,
@@ -197,16 +198,28 @@ describe('bank transfer schedule lifecycle (e2e)', () => {
   it('answers the uniform 404 on every write to a foreign or unknown schedule', async () => {
     const bobs = (await createSchedule(app, BOB, null, scheduleBody(await createPair(app, BOB)))).id;
 
+    const { manager } = app.get<{ manager: { transaction: () => unknown } }>(getDataSourceToken());
+    const transaction = jest.spyOn(manager, 'transaction');
+    const lockingRead = jest.spyOn(repos.transferSchedules, 'findOne');
+
     for (const target of [bobs, 999999]) {
+      const post = (suffix: string) => send(app, 'post', schedulePath(null, `/${target}${suffix}`), ALICE);
       const writes = [
         () => send(app, 'patch', schedulePath(null, `/${target}`), ALICE, { notes: 'x' }),
         () => send(app, 'delete', schedulePath(null, `/${target}`), ALICE),
-        () => send(app, 'post', schedulePath(null, `/${target}/pause`), ALICE),
+        () => post('/pause'),
+        () => post('/resume'),
+        () => post('/stop'),
+        () => post('/occurrences/2027-01-05/skip'),
+        () => send(app, 'delete', schedulePath(null, `/${target}/occurrences/2027-01-05/skip`), ALICE),
       ];
       for (const write of writes) {
         expect(withoutTimestamp(await write().expect(404))).toEqual(UNIFORM_404);
       }
     }
+
+    expect(transaction).not.toHaveBeenCalled();
+    expect(lockingRead).not.toHaveBeenCalled();
   });
 
   it('lets an organization user edit and change state, and only an admin delete', async () => {

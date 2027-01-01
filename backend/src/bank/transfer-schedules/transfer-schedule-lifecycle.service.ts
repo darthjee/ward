@@ -9,31 +9,37 @@ import { mapDeadlock } from '../reconciliations/reconciliation-conflicts.js';
 import type { UpdateTransferScheduleDto } from './dto/update-transfer-schedule.dto.js';
 import { scheduleChanges } from './schedule-edit.js';
 import { invalidSchedule } from './schedule-input.js';
-import { lockSchedule, type LockedSchedule } from './schedule-lock.js';
+import { assertScheduleOwned, lockSchedule, type LockedSchedule } from './schedule-lock.js';
 import { scheduleStopped } from './transfer-schedule-conflicts.js';
 import type { TransferScheduleResponse } from './transfer-schedule-response.js';
 import { TransferSchedulePresenter } from './transfer-schedule.presenter.js';
+import { TransferScheduleQuery } from './transfer-schedule.query.js';
 
 /**
- * Edits, state changes and delete of transfer schedules (lazy `BankModule`). Every write is one
- * transaction starting with {@link lockSchedule}; a deadlock or lock timeout is 409. Generated
- * pairs and occurrence rows are never rewritten.
+ * Edits, state changes and delete of transfer schedules (lazy `BankModule`). Every write checks
+ * ownership ({@link assertScheduleOwned}), then is one transaction starting with
+ * {@link lockSchedule}; a deadlock or lock timeout is 409. Generated pairs and occurrence rows are
+ * never rewritten.
  */
 @Injectable()
 export class TransferScheduleLifecycleService {
   private readonly schedules: Repository<TransferSchedule>;
   private readonly presenter: TransferSchedulePresenter;
+  private readonly query: TransferScheduleQuery;
 
   /**
    * @param {Repository<TransferSchedule>} schedules - The schedule repository (its manager opens the write transaction).
    * @param {TransferSchedulePresenter} presenter - The response builder.
+   * @param {TransferScheduleQuery} query - The owner-scoped schedule lookup.
    */
   constructor(
     @InjectRepository(TransferSchedule) schedules: Repository<TransferSchedule>,
       presenter: TransferSchedulePresenter,
+      query: TransferScheduleQuery,
   ) {
     this.schedules = schedules;
     this.presenter = presenter;
+    this.query = query;
   }
 
   /**
@@ -103,6 +109,7 @@ export class TransferScheduleLifecycleService {
    * @throws {ConflictException} 409 `CONCURRENT_UPDATE`.
    */
   async delete(owner: OwnerContext, id: number): Promise<void> {
+    await assertScheduleOwned(this.query, owner, id);
     await mapDeadlock(() => this.schedules.manager.transaction(async (manager) => {
       await lockSchedule(manager, owner, id);
       await manager.getRepository(TransferSchedule).delete({ id });
@@ -137,6 +144,8 @@ export class TransferScheduleLifecycleService {
     work: (manager: EntityManager, locked: LockedSchedule) => Promise<TransferSchedule>,
     otherAccountIds: Array<number | undefined> = [],
   ): Promise<TransferScheduleResponse> {
+    await assertScheduleOwned(this.query, owner, id);
+
     const saved = await mapDeadlock(() => this.schedules.manager.transaction(async (manager) =>
       work(manager, await lockSchedule(manager, owner, id, otherAccountIds))));
 

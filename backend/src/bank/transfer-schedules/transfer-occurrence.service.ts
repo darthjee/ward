@@ -9,7 +9,7 @@ import { isIsoDate, todayUtc } from '../ledger-date.js';
 import { isMysqlError, MYSQL_DUPLICATE_ENTRY } from '../mysql-errors.js';
 import type { Occurrence } from '../occurrence-generator.js';
 import { buildPagination, parsePage } from '../pagination.js';
-import { lockSchedule } from './schedule-lock.js';
+import { assertScheduleOwned, lockSchedule } from './schedule-lock.js';
 import { periodKeyOf, skippableOccurrence } from './schedule-recurrence.js';
 import {
   serializeOccurrence,
@@ -31,7 +31,8 @@ export const OCCURRENCES_PER_PAGE = 50;
 
 /**
  * The occurrence history of a transfer schedule, and skip / unskip (lazy `BankModule`). Writes
- * are one transaction starting with {@link lockSchedule}.
+ * check ownership ({@link assertScheduleOwned}), then are one transaction starting with
+ * {@link lockSchedule}.
  */
 @Injectable()
 export class TransferOccurrenceService {
@@ -63,9 +64,7 @@ export class TransferOccurrenceService {
    * @throws {BadRequestException} For an invalid page.
    */
   async list(owner: OwnerContext, scheduleId: number, rawPage: unknown): Promise<TransferOccurrenceListResponse> {
-    if (!await this.scheduleQuery.findOwned(owner, scheduleId)) {
-      throw ownerNotFound();
-    }
+    await assertScheduleOwned(this.scheduleQuery, owner, scheduleId);
 
     const page = parsePage(rawPage);
     const [rows, total] = await this.query.page(scheduleId, page, OCCURRENCES_PER_PAGE);
@@ -133,6 +132,8 @@ export class TransferOccurrenceService {
     nominal: string,
     work: (manager: EntityManager, schedule: TransferSchedule) => Promise<T>,
   ): Promise<T> {
+    await assertScheduleOwned(this.scheduleQuery, owner, scheduleId);
+
     return mapDeadlock(() => this.schedules.manager.transaction(async (manager) => {
       const { schedule } = await lockSchedule(manager, owner, scheduleId);
 

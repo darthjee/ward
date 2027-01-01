@@ -6,6 +6,7 @@ import type { EntityManager } from 'typeorm';
 import type { OwnerScope } from '../../core/owner/owner-context.js';
 import { ownerNotFound } from '../../core/validation/parse-id.js';
 import { accountOwnerWhere } from '../account-fields.js';
+import type { TransferScheduleQuery } from './transfer-schedule.query.js';
 import { Account } from '../entities/account.entity.js';
 import { TransferSchedule } from '../entities/transfer-schedule.entity.js';
 
@@ -13,6 +14,22 @@ import { TransferSchedule } from '../entities/transfer-schedule.entity.js';
 export interface LockedSchedule {
   schedule: TransferSchedule;
   accounts: Map<number, Account>;
+}
+
+/**
+ * The owner-scoped, non-locking existence read every schedule write runs **before** opening its
+ * transaction, so a caller never locks (or waits on) another owner's schedule row. It does not
+ * replace the re-check of {@link lockSchedule}.
+ * @param {TransferScheduleQuery} query - The owner-scoped schedule lookup.
+ * @param {OwnerScope} owner - The data owner scope.
+ * @param {number} id - The schedule id.
+ * @returns {Promise<void>}
+ * @throws {NotFoundException} The uniform 404 when not owned by `owner`.
+ */
+export async function assertScheduleOwned(query: TransferScheduleQuery, owner: OwnerScope, id: number): Promise<void> {
+  if (!await query.findOwned(owner, id)) {
+    throw ownerNotFound();
+  }
 }
 
 /**
