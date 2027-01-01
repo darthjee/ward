@@ -41,6 +41,11 @@
   `/bank` if any personal schedule had an occurrence row written (`generated`, `suppressed` or
   `failed`) in this call, plus `/orgs/<id>/bank` for each such organization; an empty list
   otherwise. Never `/` or `/orgs`. The list is bounded by the 100-schedule batch.
+- **Interceptor change required.** `CacheInvalidationInterceptor` calls the `InvalidatesPaths`
+  builder **before** the handler, when the sweep has written nothing. Add a declaration whose
+  paths are resolved **after** the handler succeeds (inside the `tap`), from the owners the
+  handler recorded on the request. Existing declarations keep their behaviour. The write-route
+  coverage spec accepts the new declaration, and caching.md records it.
 - `next_occurrence` depends on today's date, so a cached schedule response may show a past date
   until the next write or sweep clears the prefix. This is accepted.
 - The proxy only clears on a `2xx` response that passes through it. So the scheduler calls the
@@ -51,7 +56,7 @@
 
 - The maintainer provisions an external caller (for example a crontab on the SSH host), as for
   the [bill-reminder scheduler](https://github.com/darthjee/ward/blob/main/docs/agents/deployment.md#bill-reminder-scheduler):
-  at least once per UTC day, `POST /api/bank/transfer-schedules/sweep.json` through the proxy,
+  at least once per UTC day, `POST /bank/transfer-schedules/sweep.json` through the proxy (no `/api` prefix exists),
   with `X-Ward-Sweep-Secret` and no `Origin` or `Sec-Fetch-Site`, a timeout covering a cold
   start, HTTP retries, and further calls while `has_more` is true, up to a fixed number.
 - Extra calls are safe. A schedule already swept today is not taken again.

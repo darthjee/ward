@@ -29,14 +29,16 @@ and other edits do not, `next_occurrence`. Existing bill recurrence specs stay u
 
 E2e for personal and organization routes: every field rule and error code in the check order,
 role matrix, uniform `404` / `422` for foreign records, pagination, cache headers and
-invalidation, `transfer.schedule_id`, and unchanged manual transfer and link / unlink behaviour.
+invalidation, the 100-schedule cap, the same `422` for a foreign and an unknown source with an
+over-precise amount, accounts changed to another currency without `amount`, `transfer.schedule_id`, occurrence `source_account` after a source edit, and unchanged manual transfer and link / unlink behaviour.
 
 ## Sweep
 
 MySQL integration: one transfer row, two mirrored rows and one occurrence per due occurrence;
 two concurrent sweeps make one pair; sweep against a concurrent edit, pause, skip, delete and
 account archive; a failure between the pair write and the occurrence write saves neither;
-retry on a later day only, stopping at 3; deadlock records no attempt; 100-schedule and time
+retry on a later day only, stopping at 3; a `failed` row retried or skipped after a due-day
+edit takes the new dates; deadlock records no attempt; 100-schedule and time
 limits with `has_more`; one schedule's error does not stop the others; lock order matches manual
 transfers.
 
@@ -44,7 +46,8 @@ transfers.
 
 Missing, wrong and unset secret give `404` and load nothing; short or reused secret fails boot;
 response and logs carry no financial data or owner ids; invalidation paths are exactly the owners
-written, including mixed personal and organization batches, and none when nothing was written.
+written, including mixed personal and organization batches, and none when nothing was written,
+asserted on the sweep's actual `X-Cache-Invalidate` response header.
 
 ## Frontend
 

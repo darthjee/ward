@@ -73,6 +73,9 @@ present behaviour and errors by calling them inside its own transaction.
 - A `failed` row is retried only on a later UTC day, while still due, with fewer than **3**
   attempts.
 - A success changes the row to `generated` and clears `reason`.
+- Every update of a `failed` row (success, new failure, suppression or skip) overwrites
+  `nominal_date` and `effective_date` with the current occurrence of that period, since the due
+  day or month may have changed. `attempt_count` is kept, so the limit is per period.
 - One schedule's error never stops the sweep or turns the response into a failure. If even
   recording the failure fails, the schedule stays unmarked and the sweep goes on.
 - Errors are logged with the schedule id and a fixed code only.

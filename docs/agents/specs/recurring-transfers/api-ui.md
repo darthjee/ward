@@ -40,6 +40,16 @@ strings. `<s>` is `<base>/transfer-schedules/:scheduleId`.
 | `ends_on` | optional | optional, `null` clears | Real date, not before `starts_on` |
 
 - An empty PATCH body is `400 VALIDATION_FAILED`.
+- An owner has at most **100** schedules that are not `stopped`. Create beyond that is
+  `409 TRANSFER_SCHEDULE_LIMIT`. This keeps one owner from delaying the shared sweep. It is
+  counted inside the create transaction with no owner lock, so a small overshoot from concurrent
+  creates is accepted. `stopped` schedules are never swept and do not count.
+- The currency exponent of `amount` comes only from an **owner-scoped** source lookup. When the
+  source does not resolve (unknown, foreign or disallowed type), the decimal check is skipped and
+  the answer is the uniform `422 ACCOUNT_NOT_FOUND`.
+- A PATCH that changes accounts **without** `amount` is `422 CURRENCY_MISMATCH` when the
+  resulting accounts' currency differs from the stored `currency`. With `amount`, the new currency
+  is saved. Minor units are never reinterpreted.
 - Accounts are validated on create, and on a PATCH that sends `amount` or an account id, against
   the resulting pair. Other edits work even while an account is archived.
 
@@ -56,6 +66,7 @@ Check order is **404 → 400 → 422 → 409**.
 | `422 CURRENCY_MISMATCH` | The accounts' currencies differ |
 | `422 INVALID_OCCURRENCE` | Skip of a date that does not meet the [skip rules](lifecycle.md#skip) |
 | `409 ACCOUNT_ARCHIVED` | Archived source |
+| `409 TRANSFER_SCHEDULE_LIMIT` | Create beyond 100 non-stopped schedules of the owner |
 | `409 SCHEDULE_STOPPED` | Action not allowed on a stopped schedule |
 | `409 OCCURRENCE_ALREADY_RECORDED` | Skip of a period that already has an outcome |
 | `409 OCCURRENCE_NOT_SKIPPED` | Unskip without a `skipped` row, or with a past nominal date |
@@ -84,10 +95,12 @@ occurrence routes.
 
 ```json
 { "nominal_date": "2026-12-05", "effective_date": "2026-12-07", "state": "generated",
-  "reason": null, "transfer_id": 9 }
+  "reason": null, "transfer_id": 9, "source_account": { "id": 3, "type": "regular" } }
 ```
 
 - `transfer_id` is `null` once the pair was deleted or unlinked.
+- `source_account` is the account of the pair's source transaction (not the schedule's current
+  source), read in one batched query; `null` when `transfer_id` is `null`.
 
 ## Transaction marker
 
@@ -110,10 +123,18 @@ Under the active context's `<ui>` (`#/bank` or `#/orgs/:orgId/bank`):
   frequency (read-only on edit), due day, due month when yearly, start and optional end date,
   optional description and notes. A hint explains the weekend shift and that past dates are not
   created.
+  - Edit sends **only changed fields**, so notes or `ends_on` can be saved while an account is
+    unusable.
+  - The selects keep the schedule's current account, labelled archived or unavailable, even when
+    it is not eligible.
+  - When `blocked_reason` is `currency_mismatch`, edit always sends `amount`, labelled and parsed
+    in the source account's current currency, which refreshes `currency`.
 - **Detail**: every field, next occurrence, actions (Edit, Pause / Resume, Stop, Delete, Skip
-  next), and the occurrence history with state and reason, Unskip where allowed, and a link to
-  the source account for a generated pair. Stop and Delete ask for confirmation, saying existing
-  transfers are kept.
+  next), and the occurrence history with state and reason, Unskip where allowed, and for a
+  generated pair a link to the account of the occurrence's `source_account`, in that type's
+  section. Stop and Delete ask for confirmation, saying existing transfers are kept.
+- **Skip next** shows only when `next_occurrence` is not `null` and its nominal date is at most
+  366 days ahead. So a paused schedule has no skip control, although the route accepts it.
 - **Ledger marker**: a linked row with `schedule_id` also shows "Scheduled", linking to the
   schedule.
 - Controls follow `useCan`: readers see no writes; Delete and Unskip need the `admin` level.
