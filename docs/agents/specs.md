@@ -137,7 +137,9 @@ Rules:
 
 ## Active specs
 
-none
+| Feature | Status | Spec |
+|---|---|---|
+| Investment valuation history (epic [#92](https://github.com/darthjee/ward/issues/92)) | Ready | [specs/investment-valuation-history/](specs/investment-valuation-history/README.md) |
 
 ## Completed specs
 
