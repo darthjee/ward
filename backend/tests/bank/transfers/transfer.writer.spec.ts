@@ -54,7 +54,7 @@ function fakeDatabase({ locked = [CHECKING, SAVINGS], failOn, error = new Error(
   };
   const writer = new TransferWriter({ manager: { transaction } } as never);
 
-  return { writer, committed, lockedIds };
+  return { writer, committed, lockedIds, transaction };
 }
 
 const create = (writer: TransferWriter, input: Partial<TransferInput> = {}) =>
@@ -73,6 +73,20 @@ describe('TransferWriter', () => {
     expect(committed[2]?.row).toMatchObject({
       accountId: 3, amount: 15000n, transferId: 100, date: '2026-01-10', notes: null, description: 'Transfer from Checking',
     });
+  });
+
+  it('writes a pair on the caller\'s transaction without locking or checking the accounts', async () => {
+    const { writer, committed, lockedIds, transaction } = fakeDatabase();
+    const archived = buildAccount({ id: 3, name: 'Old', archivedAt: new Date() });
+
+    const { transfer } = await transaction((manager) =>
+      writer.writePair(manager as never, { source: CHECKING, destination: archived }, INPUT));
+
+    expect(transfer.id).toBe(100);
+    expect(lockedIds).toEqual([]);
+    expect(committed.map(({ entity }) => entity)).toEqual(['transfer', 'transaction', 'transaction']);
+    expect(committed[1]?.row).toMatchObject({ accountId: 9, amount: -15000n, description: 'Transfer to Old' });
+    expect(committed[2]?.row).toMatchObject({ accountId: 3, amount: 15000n, description: 'Transfer from Checking' });
   });
 
   it('uses a given description and notes on both sides', async () => {

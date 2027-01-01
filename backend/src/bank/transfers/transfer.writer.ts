@@ -16,10 +16,13 @@ import { mapDeadlock } from '../reconciliations/reconciliation-conflicts.js';
 import { serializeTransaction } from '../transactions/transaction-response.js';
 
 /** The two accounts of a transfer, as re-checked under their locks. */
-interface TransferAccounts {
+export interface TransferAccounts {
   source: Account;
   destination: Account;
 }
+
+/** The fields of a pair, besides its accounts. */
+export type TransferPairInput = Pick<TransferInput, 'amount' | 'date' | 'description' | 'notes'>;
 
 /** One written leg: its transaction and the account it lives on. */
 interface TransferLeg {
@@ -61,8 +64,31 @@ export class TransferWriter {
     return mapDeadlock(() => this.transferRepository.manager.transaction(async (manager) => {
       const accounts = await this.#lockAccounts(manager, owner, source, destination.id);
 
-      return this.#write(manager, accounts, input);
+      return this.writePair(manager, accounts, input);
     }));
+  }
+
+  /**
+   * Writes the `bank_transfers` row and both transactions on the caller's
+   * transaction. It checks nothing: the caller has locked both accounts in that
+   * transaction (`lockTransferAccounts`) and applied its own rules to them.
+   * @param {EntityManager} manager - The caller's transaction manager.
+   * @param {TransferAccounts} accounts - The locked source and destination accounts.
+   * @param {TransferPairInput} input - The amount, date and texts of the pair.
+   * @returns {Promise<CreatedTransferResponse>} The new transfer with both transactions.
+   */
+  async writePair(
+    manager: EntityManager,
+    { source, destination }: TransferAccounts,
+    input: TransferPairInput,
+  ): Promise<CreatedTransferResponse> {
+    const transfers = manager.getRepository(Transfer);
+    const { id } = await transfers.save(transfers.create({}));
+    const descriptions = transferDescriptions(source.name, destination.name);
+    const out = await this.#writeLeg(manager, source, id, input, -input.amount, input.description ?? descriptions.source);
+    const into = await this.#writeLeg(manager, destination, id, input, input.amount, input.description ?? descriptions.destination);
+
+    return { transfer: { id, source: side(id, out, into), destination: side(id, into, out) } };
   }
 
   async #lockAccounts(manager: EntityManager, owner: OwnerContext, expected: Account, destinationId: number): Promise<TransferAccounts> {
@@ -87,21 +113,11 @@ export class TransferWriter {
     return { source, destination };
   }
 
-  async #write(manager: EntityManager, { source, destination }: TransferAccounts, input: TransferInput): Promise<CreatedTransferResponse> {
-    const transfers = manager.getRepository(Transfer);
-    const { id } = await transfers.save(transfers.create({}));
-    const descriptions = transferDescriptions(source.name, destination.name);
-    const out = await this.#writeLeg(manager, source, id, input, -input.amount, input.description ?? descriptions.source);
-    const into = await this.#writeLeg(manager, destination, id, input, input.amount, input.description ?? descriptions.destination);
-
-    return { transfer: { id, source: side(id, out, into), destination: side(id, into, out) } };
-  }
-
   async #writeLeg(
     manager: EntityManager,
     account: Account,
     transferId: number,
-    input: TransferInput,
+    input: TransferPairInput,
     amount: bigint,
     description: string,
   ): Promise<TransferLeg> {

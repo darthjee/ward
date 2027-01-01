@@ -1,5 +1,5 @@
 import type { EntityManager } from 'typeorm';
-import type { OwnerContext } from '../../core/owner/owner-context.js';
+import type { OwnerContext, OwnerScope } from '../../core/owner/owner-context.js';
 import { accountOwnerWhere } from '../account-fields.js';
 import { Account } from '../entities/account.entity.js';
 import { Transfer } from '../entities/transfer.entity.js';
@@ -18,14 +18,14 @@ export interface LockedTransferAccounts {
  * transfers (A→B and B→A) never take their locks inverted. The caller applies
  * the rules to what was read.
  * @param {EntityManager} manager - The write transaction's manager.
- * @param {OwnerContext} owner - The resolved owner.
+ * @param {OwnerScope} owner - The data owner scope (no role).
  * @param {number} sourceId - The source account id.
  * @param {number} destinationId - The destination account id (different from the source).
  * @returns {Promise<LockedTransferAccounts>} The locked accounts.
  */
 export async function lockTransferAccounts(
   manager: EntityManager,
-  owner: OwnerContext,
+  owner: OwnerScope,
   sourceId: number,
   destinationId: number,
 ): Promise<LockedTransferAccounts> {
