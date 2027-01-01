@@ -52,6 +52,16 @@ describe('TransferMarker', () => {
     expect(render(linkedRow()).contains('(archived)')).toBeFalse();
   });
 
+  it('adds the Scheduled badge to a generated pair', () => {
+    const marker = render(linkedRow({}, {}, { schedule_id: 4 }));
+
+    expect(marker.containsInOrder('⇄ Savings', 'href="#/bank/transfer-schedules/4"', 'Scheduled')).toBeTrue();
+  });
+
+  it('has no Scheduled badge without a schedule_id', () => {
+    expect(render(linkedRow()).contains('Scheduled')).toBeFalse();
+  });
+
   it('renders nothing for an unlinked row', () => {
     expect(render({ id: 1, transfer: null }).isEmpty()).toBeTrue();
   });

@@ -1,6 +1,6 @@
 import {
   counterpartAmountHint, counterpartHref, counterpartLockHint, counterpartOf, isCounterpartLocked,
-  isBillPaymentPair, isLinked, isPairLocked, transferOf,
+  isBillPaymentPair, isLinked, isPairLocked, scheduleIdOf, transferOf,
 } from '../../../../../../../../../assets/js/components/resources/bank/common/transfers/controllers/transferRow.js';
 import linkedRow from '../../../../../../../../support/linkedRow.js';
 
@@ -24,6 +24,18 @@ describe('transferRow', () => {
         expect(counterpartOf(row)).toBeNull();
         expect(isCounterpartLocked(row)).toBeFalse();
       });
+    });
+  });
+
+  describe('scheduleIdOf', () => {
+    it('reads the schedule of a generated pair', () => {
+      expect(scheduleIdOf(linkedRow({}, {}, { schedule_id: 4 }))).toBe(4);
+    });
+
+    it('is null for a manual, cached or unlinked row', () => {
+      expect(scheduleIdOf(linkedRow({}, {}, { schedule_id: null }))).toBeNull();
+      expect(scheduleIdOf(linkedRow())).toBeNull();
+      expect(scheduleIdOf({ id: 1, transfer: null })).toBeNull();
     });
   });
 

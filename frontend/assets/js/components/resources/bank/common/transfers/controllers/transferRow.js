@@ -14,6 +14,17 @@ export function transferOf(row) {
 }
 
 /**
+ * The schedule that generated a row's transfer.
+ *
+ * @description A missing `schedule_id` (a cached response) is treated as `null`.
+ * @param {object|null|undefined} row - The ledger row.
+ * @returns {number|null} The schedule id, or `null`.
+ */
+export function scheduleIdOf(row) {
+  return transferOf(row)?.schedule_id ?? null;
+}
+
+/**
  * Whether a ledger row is one side of a transfer.
  *
  * @param {object|null|undefined} row - The ledger row.
