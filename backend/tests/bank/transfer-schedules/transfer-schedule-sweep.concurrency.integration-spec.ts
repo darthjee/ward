@@ -121,6 +121,33 @@ describe('transfer schedule sweep concurrency (MySQL)', () => {
     expect(await db.ledger()).toEqual([1, 2, 2]);
   });
 
+  it.each<[string, (id: number) => Promise<unknown>, string | null]>([
+    ['leaves unmarked a schedule edited', (id) => db.lifecycle.update(ALICE, id, { amount: '200.00' }), null],
+    ['marks a schedule not written', async () => undefined, today()],
+  ])('after a failed write, %s before the failure is recorded', async (_label, write, mark) => {
+    const { schedule } = await db.seed({ lastSweptOn: '2000-01-01' });
+    const manager = db.ds.manager;
+    const transaction = manager.transaction.bind(manager) as (work: unknown) => Promise<unknown>;
+    // The write lands after the main transaction rolled back, before the recovery one.
+    const spy = jest.spyOn(manager, 'transaction').mockImplementationOnce((async (work: unknown) => {
+      try {
+        return await transaction(work);
+      } catch (error) {
+        spy.mockRestore();
+        await write(schedule.id);
+        throw error;
+      }
+    }) as never);
+    const pair = jest.spyOn(db.transferWriter, 'writePair').mockRejectedValueOnce(new Error('boom'));
+
+    const counts = await db.sweep();
+    pair.mockRestore();
+
+    expect(counts).toMatchObject({ failed: 1, processed: mark ? 1 : 0 });
+    expect((await db.scheduleOf(schedule.id)).lastSweptOn).toBe(mark);
+    expect((await db.rows()).map(({ state }) => state)).toEqual(['failed']);
+  });
+
   it('locks the accounts in ascending id order, as manual transfers do', async () => {
     const pair = await db.seedPair();
     // The source has the higher id, so a source-first lock order would take it before waiting.

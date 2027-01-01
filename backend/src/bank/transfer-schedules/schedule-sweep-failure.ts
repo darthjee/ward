@@ -3,7 +3,7 @@
 // `docs/agents/specs/recurring-transfers/execution.md`, *Retries*). Every function takes the
 // manager of an open transaction, and every transaction locks the schedule row first.
 
-import type { EntityManager } from 'typeorm';
+import { In, type EntityManager } from 'typeorm';
 import type { OwnerScope } from '../../core/owner/owner-context.js';
 import { Account } from '../entities/account.entity.js';
 import { TransferOccurrence } from '../entities/transfer-occurrence.entity.js';
@@ -23,6 +23,14 @@ export interface ScheduleSweepOutcome {
   marked: boolean;
   /** The owner of the committed occurrence row, or `null` when none was committed. */
   owner: OwnerScope | null;
+}
+
+/** What the main transaction saw under its schedule lock, to tell whether it was written since. */
+export interface SeenSchedule {
+  /** Every column of the schedule. */
+  fingerprint: string;
+  /** The ids of the recent occurrence rows. */
+  rowIds: number[];
 }
 
 /** The fields an outcome writes on the occurrence row of a period. */
@@ -60,6 +68,36 @@ export function ownerScopeOf(account: Pick<Account, 'userId' | 'organizationId'>
  */
 export async function lockSweptSchedule(manager: EntityManager, id: number): Promise<TransferSchedule | null> {
   return manager.getRepository(TransferSchedule).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+}
+
+/**
+ * @param {TransferSchedule} schedule - The locked schedule.
+ * @param {TransferOccurrence[]} rows - Its recent occurrence rows.
+ * @returns {SeenSchedule} What to compare against in a later transaction.
+ */
+export function seenSchedule(schedule: TransferSchedule, rows: TransferOccurrence[]): SeenSchedule {
+  return { fingerprint: fingerprintOf(schedule), rowIds: rows.map((row) => row.id) };
+}
+
+// `updated_at` holds whole seconds only, so every column is compared.
+function fingerprintOf(schedule: TransferSchedule): string {
+  return JSON.stringify(schedule, (_key, value: unknown) => (typeof value === 'bigint' ? String(value) : value));
+}
+
+// An unskip may change no schedule column (a mark already clear, within the same second), but it
+// removes a row.
+async function writtenSince(
+  manager: EntityManager,
+  schedule: TransferSchedule,
+  { fingerprint, rowIds }: SeenSchedule,
+): Promise<boolean> {
+  if (fingerprintOf(schedule) !== fingerprint) {
+    return true;
+  }
+
+  const rows = await manager.getRepository(TransferOccurrence).find({ where: { id: In(rowIds) } });
+
+  return rowIds.some((rowId) => !rows.some((row) => row.id === rowId));
 }
 
 /**
@@ -105,14 +143,23 @@ export async function saveOccurrence(
 }
 
 /**
- * The transaction after a duplicate key: the period was already recorded, so only the mark.
+ * The transaction after a duplicate key: the period was already recorded, so only the mark,
+ * unless the schedule was written since.
  * @param {EntityManager} manager - A new transaction's manager.
  * @param {number} id - The schedule id.
  * @param {string} today - Today (UTC).
+ * @param {SeenSchedule} seen - What the rolled back transaction saw.
  * @returns {Promise<ScheduleSweepOutcome>} The outcome; nothing is counted but the mark.
  */
-export async function markOnly(manager: EntityManager, id: number, today: string): Promise<ScheduleSweepOutcome> {
-  if (!awaitsSweep(await lockSweptSchedule(manager, id), today)) {
+export async function markOnly(
+  manager: EntityManager,
+  id: number,
+  today: string,
+  seen: SeenSchedule,
+): Promise<ScheduleSweepOutcome> {
+  const schedule = await lockSweptSchedule(manager, id);
+
+  if (!awaitsSweep(schedule, today) || await writtenSince(manager, schedule, seen)) {
     return nothingRecorded(false);
   }
 
@@ -123,11 +170,13 @@ export async function markOnly(manager: EntityManager, id: number, today: string
 
 /**
  * The transaction after an unexpected error: unless the period now holds a non-`failed` row, it
- * is upserted as `failed` with one more attempt (one a day at most), and the schedule is marked.
+ * is upserted as `failed` with one more attempt (one a day at most), and the schedule is marked
+ * unless it was written since, so a mark an edit cleared stays cleared.
  * @param {EntityManager} manager - A new transaction's manager.
  * @param {number} id - The schedule id.
  * @param {Occurrence} occurrence - The occurrence whose write failed.
  * @param {string} today - Today (UTC).
+ * @param {SeenSchedule} seen - What the rolled back transaction saw.
  * @returns {Promise<ScheduleSweepOutcome>} The outcome.
  */
 export async function recordFailure(
@@ -135,6 +184,7 @@ export async function recordFailure(
   id: number,
   { nominal, effective }: Occurrence,
   today: string,
+  seen: SeenSchedule,
 ): Promise<ScheduleSweepOutcome> {
   const schedule = await lockSweptSchedule(manager, id);
 
@@ -144,9 +194,11 @@ export async function recordFailure(
 
   const periodKey = periodKeyOf(schedule.frequency, nominal);
   const row = await manager.getRepository(TransferOccurrence).findOneBy({ scheduleId: id, periodKey });
-  const marked = schedule.lastSweptOn !== today;
+  const marked = schedule.lastSweptOn !== today && !await writtenSince(manager, schedule, seen);
 
-  await markSwept(manager, id, today);
+  if (marked) {
+    await markSwept(manager, id, today);
+  }
 
   if (row && (row.state !== 'failed' || row.failedOn === today)) {
     return nothingRecorded(marked);

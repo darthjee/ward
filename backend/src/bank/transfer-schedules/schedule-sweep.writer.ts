@@ -12,7 +12,9 @@ import {
   ownerScopeOf,
   recordFailure,
   saveOccurrence,
+  seenSchedule,
   type ScheduleSweepOutcome,
+  type SeenSchedule,
 } from './schedule-sweep-failure.js';
 import { LoggerService } from '../../core/logging/logger.service.js';
 import { Account } from '../entities/account.entity.js';
@@ -29,7 +31,7 @@ const OLDEST_NOMINAL_DAYS = 5;
 
 /** What the main transaction learnt before it failed. */
 interface Attempt {
-  occurrence: Occurrence | null;
+  due: { occurrence: Occurrence; seen: SeenSchedule } | null;
 }
 
 /**
@@ -66,7 +68,7 @@ export class ScheduleSweepWriter {
    * @returns {Promise<ScheduleSweepOutcome>} What this call committed.
    */
   async sweep(scheduleId: number, today: string): Promise<ScheduleSweepOutcome> {
-    const attempt: Attempt = { occurrence: null };
+    const attempt: Attempt = { due: null };
 
     try {
       return await this.#transaction((manager) => this.#generate(manager, scheduleId, today, attempt));
@@ -95,7 +97,7 @@ export class ScheduleSweepWriter {
       return nothingRecorded(true);
     }
 
-    attempt.occurrence = occurrence;
+    attempt.due = { occurrence, seen: seenSchedule(schedule, rows) };
 
     return this.#record(manager, schedule, occurrence, await this.#lockRow(manager, schedule, rows, occurrence), today);
   }
@@ -165,21 +167,21 @@ export class ScheduleSweepWriter {
   }
 
   // Runs after the main transaction rolled back.
-  async #recover(id: number, today: string, { occurrence }: Attempt, error: unknown): Promise<ScheduleSweepOutcome> {
+  async #recover(id: number, today: string, { due }: Attempt, error: unknown): Promise<ScheduleSweepOutcome> {
     if (isLockError(error)) {
       return this.#unmarked(id, 'schedule_locked');
     }
 
     try {
-      if (isMysqlError(error, MYSQL_DUPLICATE_ENTRY)) {
-        return await this.#transaction((manager) => markOnly(manager, id, today));
+      if (due && isMysqlError(error, MYSQL_DUPLICATE_ENTRY)) {
+        return await this.#transaction((manager) => markOnly(manager, id, today, due.seen));
       }
 
       this.#log(id, 'schedule_sweep_failed');
 
       // Without a due occurrence there is no period to record.
-      return occurrence
-        ? await this.#transaction((manager) => recordFailure(manager, id, occurrence, today))
+      return due
+        ? await this.#transaction((manager) => recordFailure(manager, id, due.occurrence, today, due.seen))
         : nothingRecorded(false);
     } catch (failure) {
       return this.#unmarked(id, isLockError(failure) ? 'schedule_locked' : 'failure_not_recorded');

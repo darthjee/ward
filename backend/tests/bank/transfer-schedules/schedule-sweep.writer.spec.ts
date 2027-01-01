@@ -4,7 +4,7 @@ import { ScheduleSweepWriter } from '../../../src/bank/transfer-schedules/schedu
 import type { LoggerService } from '../../../src/core/logging/logger.service.js';
 import { buildAccount } from '../../support/bank/account.js';
 import { mysqlError } from '../../support/bank/in-memory/in-memory-where.js';
-import { fakeSweepDatabase, type FakeDatabaseOptions } from '../../support/bank/transfer-schedules/fake-sweep-database.js';
+import { fakeSweepDatabase, type Failures, type FakeDatabaseOptions } from '../../support/bank/transfer-schedules/fake-sweep-database.js';
 
 // 2026-03-05 is a Thursday.
 const TODAY = '2026-03-05';
@@ -167,6 +167,44 @@ describe('ScheduleSweepWriter', () => {
 
     await expect(run()).resolves.toEqual({ result: 'nothing_due', marked: true, owner: null });
     expect(state.rows).toEqual([row]);
+  });
+
+  // Commits a write between the rollback and the recovery transaction.
+  const interleave = (failures: Failures, error: Error, write: () => void): void => {
+    failures.write = () => {
+      failures.afterRollback = write;
+      throw error;
+    };
+  };
+
+  it.each<[string, Partial<TransferSchedule>, Partial<TransferSchedule>]>([
+    ['cleared the mark', { lastSweptOn: '2026-03-04' }, { lastSweptOn: null }],
+    ['changed a field, the mark already clear', {}, { amount: 999n }],
+    ['only touched updated_at', {}, { updatedAt: new Date('2026-03-05T10:00:01Z') }],
+  ])('records the failure but does not mark when an edit %s', async (_label, before, edit) => {
+    const { run, state, failures } = build({ schedule: schedule(before) });
+    interleave(failures, new Error('boom'), () => Object.assign(state.schedule as TransferSchedule, edit));
+
+    await expect(run()).resolves.toEqual({ result: 'failed', marked: false, owner: OWNER });
+    expect(state.rows).toEqual([expect.objectContaining({ state: 'failed', failedOn: TODAY })]);
+    expect(state.schedule?.lastSweptOn).toBeNull();
+  });
+
+  it('does not mark when an unskip removed a row without changing the schedule', async () => {
+    const skipped = failedRow({ id: 49, periodKey: '2026-02', state: 'skipped' });
+    const { run, state, failures } = build({ rows: [skipped] });
+    interleave(failures, new Error('boom'), () => state.rows.splice(0));
+
+    await expect(run()).resolves.toMatchObject({ result: 'failed', marked: false });
+    expect(state.schedule?.lastSweptOn).toBeNull();
+  });
+
+  it('does not mark on a duplicate key when the schedule was written since', async () => {
+    const { run, state, failures } = build();
+    interleave(failures, mysqlError('ER_DUP_ENTRY'), () => Object.assign(state.schedule as TransferSchedule, { dueDay: 6 }));
+
+    await expect(run()).resolves.toEqual({ result: 'not_marked', marked: false, owner: null });
+    expect(state.schedule?.lastSweptOn).toBeNull();
   });
 
   it('records nothing when the schedule is gone by the failure transaction', async () => {
