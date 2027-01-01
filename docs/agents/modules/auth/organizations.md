@@ -142,6 +142,15 @@ Two kinds of module. Here **owner** means a record's owner context, not the memb
   deferred (epics [#93](https://github.com/darthjee/ward/issues/93) and
   [#94](https://github.com/darthjee/ward/issues/94)).
 
+## Bill reminders
+
+Organizations have **no reminder recipient setting**. Neither an organization nor its members get
+reminders for organization bills, and no organization preference or delivery row exists
+([Bank → Reminders](../bank/bills.md#reminders)). Member reminders are deferred
+([#432](https://github.com/darthjee/ward/issues/432)).
+
+> Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+
 ## Deferred
 
 - Joining organizations (invites, members, leave, transfer):

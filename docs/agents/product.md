@@ -131,9 +131,9 @@ decided in each module's own issue and recorded in `modules/<name>.md`.
   of new pending registrations.
 - **Pagination of the admin user listing** (`POST /admin/users/search.json` is unpaginated).
 - **Cross-module features** (e.g. a bill in `bank` creating a reminder) — wait until the
-  modules involved exist. Bill reminders and a cross-module calendar are tracked as epics
-  [#99](https://github.com/darthjee/ward/issues/99) and
-  [#98](https://github.com/darthjee/ward/issues/98).
+  modules involved exist. A cross-module calendar is tracked as epic
+  [#98](https://github.com/darthjee/ward/issues/98). Personal
+  [bill reminders](modules/bank/bills.md#reminders) by email are implemented inside `bank`.
 - **Bank and organization follow-ups** — every concern still deferred by the bank and organization
   specs is tracked as an open epic, linked from the page of [Bank](modules/bank.md) or
   [Organizations](modules/auth/organizations.md) that mentions it.

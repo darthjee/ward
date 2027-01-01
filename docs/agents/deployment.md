@@ -41,7 +41,12 @@ host):
    the response has `has_more: true`, up to a fixed number of calls.
 4. Keep the secret out of the repository and of the command output.
 
-A send left in `sending` by a crash is only reclaimed by the next day's sweep.
+A send left in `sending` by a crash is only reclaimed by the next day's sweep. An unset secret
+turns reminders off, and a missed day is not backfilled once a bill's due date has passed. A
+provider-internal scheduled worker is deferred
+([#435](https://github.com/darthjee/ward/issues/435)).
+
+> Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
 
 ## Parts
 

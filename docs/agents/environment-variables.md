@@ -66,6 +66,12 @@ running `ward_prod_app` locally to sanity-check the production image).
 are set in `.env.dev.sample` — local dev runs entirely on their code-level defaults (see each
 row above). Set them explicitly only if a deployment needs different tuning.
 
+**Bill-reminder sweep secret.** `WARD_REMINDER_SWEEP_SECRET` is shared by the backend and the
+external scheduler only. It is compared in constant time, and must stay out of logs, command
+output and the repository.
+
+> Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+
 ### Rotating `WARD_SECRET_KEY`
 
 Keys must not contain commas, and must not have leading or trailing whitespace. Entries in

@@ -121,6 +121,36 @@ registered. The module also exports the frozen config (`MAIL_CONFIG`) for such m
   `body.html` **only**, and inserted verbatim in `subject.txt` / `body.txt`. `html` is present in
   the result only when the template defines a `body.html`. The template owns the subject.
 
+## Bill-reminder delivery
+
+Bank's [reminder sweep](bank/bills.md#sweep) sends directly through
+`MailService.sendEmailTemplate` with the `bill-reminder` template: `subject.txt` and `body.txt`,
+English only. The subject is fixed text and holds no variable.
+
+| Variable | Value |
+|---|---|
+| `billName` | Provider bill description; for a debt, the account name |
+| `providerName` | Source account name (the provider, or the debt account) |
+| `nominalDate` | `YYYY-MM-DD` |
+| `amount` | The expected amount as a decimal string, or `not set` |
+| `currency` | The source account's currency |
+| `calendarUrl` | `<FRONTEND_BASE_URL>/#/bank/calendar` |
+
+The mail never includes notes, a provider tax id or an account number. The recipient is the
+user's current email, read at sweep time; there is none for a missing user, a user that is not
+approved or an empty email. The sweep sets `redactRecipient`.
+
+Mail's own configuration decides whether anything is sent:
+
+| Outcome | Delivery |
+|---|---|
+| Mail disabled | Nothing recorded, no attempt |
+| `{ status: 'sent' }` | `sent` |
+| No recipient | `failed`, `recipient_unavailable` |
+| Rejected or thrown | `failed`, `mail_failed` |
+
+> Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+
 ## Logging
 
 - Boot: one `log` line stating `enabled` (with the method, plus the SMTP host for `native`) or

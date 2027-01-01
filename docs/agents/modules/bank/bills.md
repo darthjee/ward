@@ -60,17 +60,120 @@ and payment storage is unchanged: a bill stays a schedule, not a sub-ledger.
 
 ## Reminders
 
-A personal user can opt in to one email before an unpaid bill is due. The full contract is the
-[bill-reminders spec](../../specs/bill-reminders/README.md) until #412 folds it here. The opt-in UI is
-the [My Account: Bill Reminders section](../auth.md#my-account-bill-reminders).
+A personal user can opt in to one email before an unpaid bill is due.
 
-- Tables `bank_reminder_preferences` and `bank_reminder_deliveries`; logical ids only, no FK or
-  join to Auth or provider-bill tables.
-- An external scheduler calls a protected, bounded sweep
-  ([deployment](../../deployment.md#bill-reminder-scheduler)). Occurrences come from the existing
-  Calendar logic, judged on the nominal due date.
-- The recipient comes from `AuthService.findReminderRecipient`; the mail is the `bill-reminder`
-  template. Routes: [Routes — Bank → Bill reminders](../../backend/routes/bank.md#bill-reminders).
+- **Explicit, personal opt-in**, disabled by default.
+- **One lead window per user**: `3`, `7` or `14` days, default `3`.
+- **One reminder per occurrence**, judged on its **nominal** due date.
+- **Organizations and their members get no reminders.**
+- The existing Calendar logic is the only source of occurrences, and `MailService` the only
+  sender. Bank owns both reminder tables; Auth supplies the recipient email through an exported
+  service.
+- Out of scope: SMS and push, a notification center or inbox, delivery history in the API or UI,
+  automatic payment, per-bill choices or custom lead windows, cross-owner and card statement
+  reminders, catch-up or backfill, and any event or listener that reminders depend on for
+  correctness.
+
+Which occurrences are reminded: [Calendar → Reminder eligibility](bills/calendar.md#reminder-eligibility).
+Routes: [Routes — Bank → Bill reminders](../../backend/routes/bank.md#bill-reminders). Opt-in UI:
+[My Account: Bill Reminders](../auth.md#my-account-bill-reminders). Mail:
+[Bill-reminder delivery](../mail.md#bill-reminder-delivery).
+
+### Preference and delivery model
+
+`bank_reminder_preferences` holds at most one row per personal user:
+
+| Column | Notes |
+|---|---|
+| `id` | Primary key |
+| `user_id` | Logical Auth user id, unique, no FK |
+| `enabled` | Boolean |
+| `lead_days` | `3`, `7` or `14` |
+| `last_swept_at` | Nullable datetime, the sweep cursor; never exposed |
+| `created_at`, `updated_at` | |
+
+A missing row means `enabled: false`, `lead_days: 3`. Reading never creates a row, and disabling
+keeps `lead_days`.
+
+`bank_reminder_deliveries` holds one row per occurrence that reminders tried to send:
+
+| Column | Notes |
+|---|---|
+| `id` | Primary key |
+| `user_id` | Logical user id, no FK |
+| `kind` | `debt`, `provider_bill` or `bill` |
+| `source_account_id` | Debt account, or provider account. Logical id |
+| `source_bill_id` | Provider bill id (recurring or one-off). `0` for debts, never `NULL` |
+| `nominal_date` | `YYYY-MM-DD` |
+| `lead_days` | The preference's value when the row was created |
+| `status` | `sending`, `sent` or `failed` |
+| `attempt_count` | `1` on the first claim |
+| `sending_started_at`, `sent_at`, `failed_at` | Nullable datetimes |
+| `last_error_code` | Nullable: `recipient_unavailable`, `mail_failed` or `lease_expired` |
+| `created_at`, `updated_at` | |
+
+- The unique key is `(user_id, kind, source_account_id, source_bill_id, nominal_date,
+  lead_days)`. `source_bill_id` is `NOT NULL` because MySQL treats `NULL` values in a unique key
+  as distinct, which would allow duplicate debt rows.
+- The **occurrence identity** is that key without `lead_days`. The claim looks the row up by
+  identity, so changing the lead window never sends a second reminder.
+- Renaming a bill keeps its identity. A changed due date, schedule date, provider or source is a
+  new identity and can be reminded again; old rows are never rewritten or deleted.
+
+### Sweep
+
+An external scheduler calls the protected `POST /bank/reminders/sweep.json` once per UTC day
+([deployment](../../deployment.md#bill-reminder-scheduler)). Ward runs no timer, cron or queue of
+its own, and no event or listener. One call:
+
+1. With email disabled, returns at once: nothing is read or written.
+2. Takes up to **100** enabled preferences not yet swept today (never swept first, then the
+   oldest), one owner at a time, sending sequentially.
+3. Marks an owner as swept once all its eligible occurrences have been handled, whether the sends
+   succeeded or not. An owner cut off by a limit stays unmarked.
+4. Stops starting attempts after **500** attempts or **60 seconds**.
+
+An error on one owner (for example the Calendar's occurrence cap) is logged, marks that owner as
+swept and does not stop the sweep. The response holds counts only; `has_more` is true while
+enabled preferences remain unswept today.
+
+Each send is claimed in a short transaction, committed **before** the send: the preference row is
+locked and rechecked, then the delivery row is looked up by identity.
+
+| Existing row | Action |
+|---|---|
+| none | Insert as `sending`, attempt 1 |
+| `sent` | Skip, terminal |
+| `failed`, fewer than 3 attempts, failed before today (UTC) | Claim again |
+| `failed`, otherwise | Skip |
+| `sending`, started less than 30 minutes ago | Skip, active lease |
+| `sending`, older, fewer than 3 attempts | Reclaim |
+| `sending`, older, 3 attempts | Set `failed` with `lease_expired`, skip |
+
+The database is the only guard against concurrent sweeps: a duplicate-key error means another one
+won. A failed send is retried on a later day, at most 3 attempts in all, while the occurrence
+stays eligible. A crash after the mail left but before the row was updated can produce a second
+email once the lease expires; this is accepted, as mail transports cannot give exactly-once
+delivery.
+
+### Reminder ownership and security
+
+- Only the personal owner is reminded. Organizations have no preference, rows or recipient.
+- The preference routes take the owner from the JWT only and keep the CSRF guard.
+- There is no SQL join or physical FK to Auth or provider-bill tables, and no owner column is
+  added to them. Auth and Mail are reached by direct DI of their exported services.
+- Bank's logs may hold user and delivery ids, status and fixed error codes. Never a recipient
+  email, message body, mail credential, the sweep secret, bill names or notes, account numbers or
+  tax ids.
+- Caching: preference `GET` is `user-scoped`, `PATCH` is `never`, the sweep is `never` with no
+  cache invalidation. No public route and no Navi warm-up entry.
+
+Deferred: [organization-member recipients](https://github.com/darthjee/ward/issues/432),
+[per-bill choices and custom lead windows](https://github.com/darthjee/ward/issues/433),
+[push, SMS or a notification center](https://github.com/darthjee/ward/issues/434) and a
+[provider-internal scheduled worker](https://github.com/darthjee/ward/issues/435).
+
+> Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
 
 ## Data sensitivity and ownership
 
