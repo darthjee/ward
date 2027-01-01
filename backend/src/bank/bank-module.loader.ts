@@ -13,6 +13,7 @@ import type { ReminderPreferenceService } from './reminders/reminder-preference.
 import type { TransactionService } from './transactions/transaction.service.js';
 import type { TransferOccurrenceService } from './transfer-schedules/transfer-occurrence.service.js';
 import type { TransferScheduleLifecycleService } from './transfer-schedules/transfer-schedule-lifecycle.service.js';
+import type { TransferScheduleSweepService } from './transfer-schedules/transfer-schedule-sweep.service.js';
 import type { TransferScheduleService } from './transfer-schedules/transfer-schedule.service.js';
 import type { TransferService } from './transfers/transfer.service.js';
 import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
@@ -35,6 +36,7 @@ export interface BankServices {
   transactions: TransactionService;
   transferOccurrences: TransferOccurrenceService;
   transferScheduleLifecycle: TransferScheduleLifecycleService;
+  transferScheduleSweep: TransferScheduleSweepService;
   transferSchedules: TransferScheduleService;
   transfers: TransferService;
 }
@@ -80,6 +82,7 @@ export class BankModuleLoader {
       transactions: moduleRef.get(bank.TransactionService),
       transferOccurrences: moduleRef.get(bank.TransferOccurrenceService),
       transferScheduleLifecycle: moduleRef.get(bank.TransferScheduleLifecycleService),
+      transferScheduleSweep: moduleRef.get(bank.TransferScheduleSweepService),
       transferSchedules: moduleRef.get(bank.TransferScheduleService),
       transfers: moduleRef.get(bank.TransferService),
     };
