@@ -172,6 +172,8 @@ describe('HashRouteResolver', () => {
       ['/bank/transfer-schedules?page=2', 'bank-transfer-schedules'],
       ['/bank/transfer-schedules/new', 'bank-transfer-schedule-new'],
       ['/bank/transfer-schedules/3/edit', 'bank-transfer-schedule-edit'],
+      ['/bank/transfer-schedules/3', 'bank-transfer-schedule'],
+      ['/bank/transfer-schedules/3?page=2', 'bank-transfer-schedule'],
       ['/bank/categories', 'bank-categories'],
       ['/bank/categories?archived=true', 'bank-categories'],
       ['/bank/categories/new', 'bank-category-new'],
