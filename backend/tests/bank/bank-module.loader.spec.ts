@@ -9,6 +9,7 @@ import { CalendarService } from '../../src/bank/calendar/calendar.service.js';
 import { CategoryService } from '../../src/bank/categories/category.service.js';
 import { ReconciliationService } from '../../src/bank/reconciliations/reconciliation.service.js';
 import { TransactionService } from '../../src/bank/transactions/transaction.service.js';
+import { TransferScheduleLifecycleService } from '../../src/bank/transfer-schedules/transfer-schedule-lifecycle.service.js';
 import { TransferScheduleService } from '../../src/bank/transfer-schedules/transfer-schedule.service.js';
 import { TransferService } from '../../src/bank/transfers/transfer.service.js';
 
@@ -25,6 +26,7 @@ describe('BankModuleLoader', () => {
     const transactions = { name: 'transactions' };
     const transfers = { name: 'transfers' };
     const transferSchedules = { name: 'transferSchedules' };
+    const transferScheduleLifecycle = { name: 'transferScheduleLifecycle' };
     const byToken = new Map<unknown, object>([
       [AccountService, accounts],
       [AccountantService, accountant],
@@ -37,6 +39,7 @@ describe('BankModuleLoader', () => {
       [TransactionService, transactions],
       [TransferService, transfers],
       [TransferScheduleService, transferSchedules],
+      [TransferScheduleLifecycleService, transferScheduleLifecycle],
     ]);
     const moduleRef = { get: jest.fn((token: unknown) => byToken.get(token)) };
     const lazy = { loadOnFirstRequest: jest.fn(async (load: () => unknown) => {
@@ -57,6 +60,6 @@ describe('BankModuleLoader', () => {
     expect(moduleRef.get).toHaveBeenCalledWith(CategoryService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillPaymentService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillHistoryService);
-    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, categories, reconciliations, transactions, transfers, transferSchedules });
+    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, categories, reconciliations, transactions, transfers, transferSchedules, transferScheduleLifecycle });
   });
 });

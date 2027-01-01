@@ -11,6 +11,7 @@ import type { ProviderBillService } from './provider-bills/provider-bill.service
 import type { ReconciliationService } from './reconciliations/reconciliation.service.js';
 import type { ReminderPreferenceService } from './reminders/reminder-preference.service.js';
 import type { TransactionService } from './transactions/transaction.service.js';
+import type { TransferScheduleLifecycleService } from './transfer-schedules/transfer-schedule-lifecycle.service.js';
 import type { TransferScheduleService } from './transfer-schedules/transfer-schedule.service.js';
 import type { TransferService } from './transfers/transfer.service.js';
 import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
@@ -31,6 +32,7 @@ export interface BankServices {
   reconciliations: ReconciliationService;
   reminders: ReminderPreferenceService;
   transactions: TransactionService;
+  transferScheduleLifecycle: TransferScheduleLifecycleService;
   transferSchedules: TransferScheduleService;
   transfers: TransferService;
 }
@@ -74,6 +76,7 @@ export class BankModuleLoader {
       reconciliations: moduleRef.get(bank.ReconciliationService),
       reminders: moduleRef.get(bank.ReminderPreferenceService),
       transactions: moduleRef.get(bank.TransactionService),
+      transferScheduleLifecycle: moduleRef.get(bank.TransferScheduleLifecycleService),
       transferSchedules: moduleRef.get(bank.TransferScheduleService),
       transfers: moduleRef.get(bank.TransferService),
     };

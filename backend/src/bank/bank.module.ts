@@ -55,6 +55,7 @@ import { TransactionService } from './transactions/transaction.service.js';
 import { TransactionWriter } from './transactions/transaction.writer.js';
 import { CounterpartTransactionResolver } from './transfer-links/counterpart-transaction.resolver.js';
 import { TransferLinkWriter } from './transfer-links/transfer-link.writer.js';
+import { TransferScheduleLifecycleService } from './transfer-schedules/transfer-schedule-lifecycle.service.js';
 import { TransferSchedulePresenter } from './transfer-schedules/transfer-schedule.presenter.js';
 import { TransferScheduleQuery } from './transfer-schedules/transfer-schedule.query.js';
 import { TransferScheduleService } from './transfer-schedules/transfer-schedule.service.js';
@@ -78,6 +79,7 @@ export { ProviderBillService } from './provider-bills/provider-bill.service.js';
 export { ReconciliationService } from './reconciliations/reconciliation.service.js';
 export { ReminderPreferenceService } from './reminders/reminder-preference.service.js';
 export { TransactionService } from './transactions/transaction.service.js';
+export { TransferScheduleLifecycleService } from './transfer-schedules/transfer-schedule-lifecycle.service.js';
 export { TransferScheduleService } from './transfer-schedules/transfer-schedule.service.js';
 export { TransferService } from './transfers/transfer.service.js';
 
@@ -164,6 +166,7 @@ export { TransferService } from './transfers/transfer.service.js';
     TransferDestinationResolver,
     TransferLinkWriter,
     TransferPairWriter,
+    TransferScheduleLifecycleService,
     TransferSchedulePresenter,
     TransferScheduleQuery,
     TransferScheduleService,
@@ -184,6 +187,7 @@ export { TransferService } from './transfers/transfer.service.js';
     ReconciliationService,
     ReminderPreferenceService,
     TransactionService,
+    TransferScheduleLifecycleService,
     TransferScheduleService,
     TransferService,
   ],

@@ -226,7 +226,7 @@ export class AccountService {
    * @param {number} id - The account id.
    * @returns {Promise<void>}
    * @throws {NotFoundException} The uniform 404 when not owned by `owner`.
-   * @throws {ConflictException} 409 when the account has transactions.
+   * @throws {ConflictException} 409 when the account has transactions, or `CONCURRENT_UPDATE`.
    */
   async delete(owner: OwnerContext, id: number): Promise<void> {
     const account = await this.findOwned(owner, id);
@@ -236,7 +236,8 @@ export class AccountService {
     }
 
     try {
-      await this.accountRepository.delete({ id: account.id });
+      // The FK cascade to its transfer schedules locks in the reverse order of schedule writes.
+      await mapDeadlock(() => this.accountRepository.delete({ id: account.id }));
     } catch (error) {
       if (isMysqlError(error, MYSQL_ROW_IS_REFERENCED)) {
         throw accountHasTransactions();

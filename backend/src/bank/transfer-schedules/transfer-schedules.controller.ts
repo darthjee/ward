@@ -1,4 +1,4 @@
-import { Get, Param, Post, Query } from '@nestjs/common';
+import { Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
 import { CacheClass } from '../../core/cache/cache-class.js';
 import { CachePolicy } from '../../core/cache/cache-policy.decorator.js';
 import { CurrentOwner } from '../../core/owner/current-owner.decorator.js';
@@ -11,6 +11,7 @@ import { StrictBody } from '../../core/validation/strict-validation.pipe.js';
 import { BankModuleLoader } from '../bank-module.loader.js';
 import { parsePage } from '../pagination.js';
 import { CreateTransferScheduleDto } from './dto/create-transfer-schedule.dto.js';
+import { UpdateTransferScheduleDto } from './dto/update-transfer-schedule.dto.js';
 import type { TransferScheduleListResponse, TransferScheduleResponse } from './transfer-schedule-response.js';
 
 /**
@@ -77,5 +78,103 @@ export class TransferSchedulesController {
     const { transferSchedules } = await this.loader.services();
 
     return { transfer_schedule: await transferSchedules.find(owner, scheduleId) };
+  }
+
+  /**
+   * `PATCH <base>/transfer-schedules/:scheduleId.json`.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {string} rawScheduleId - The raw `:scheduleId`.
+   * @param {UpdateTransferScheduleDto} dto - The fields to change.
+   * @returns {Promise<{ transfer_schedule: TransferScheduleResponse }>} The edited schedule.
+   */
+  @Patch('transfer-schedules/:scheduleId.json')
+  @MinOrgRole(OrgRole.USER)
+  @CachePolicy(CacheClass.Never)
+  async update(
+    @CurrentOwner() owner: OwnerContext,
+      @Param('scheduleId') rawScheduleId: string,
+      @StrictBody() dto: UpdateTransferScheduleDto,
+  ): Promise<{ transfer_schedule: TransferScheduleResponse }> {
+    const scheduleId = parseId(rawScheduleId);
+    const { transferScheduleLifecycle } = await this.loader.services();
+
+    return { transfer_schedule: await transferScheduleLifecycle.update(owner, scheduleId, dto) };
+  }
+
+  /**
+   * `DELETE <base>/transfer-schedules/:scheduleId.json`. 204 on success.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {string} rawScheduleId - The raw `:scheduleId`.
+   * @returns {Promise<void>}
+   */
+  @Delete('transfer-schedules/:scheduleId.json')
+  @MinOrgRole(OrgRole.ADMIN)
+  @CachePolicy(CacheClass.Never)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@CurrentOwner() owner: OwnerContext, @Param('scheduleId') rawScheduleId: string): Promise<void> {
+    const scheduleId = parseId(rawScheduleId);
+    const { transferScheduleLifecycle } = await this.loader.services();
+
+    await transferScheduleLifecycle.delete(owner, scheduleId);
+  }
+
+  /**
+   * `POST <base>/transfer-schedules/:scheduleId/pause.json`.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {string} rawScheduleId - The raw `:scheduleId`.
+   * @returns {Promise<{ transfer_schedule: TransferScheduleResponse }>} The paused schedule.
+   */
+  @Post('transfer-schedules/:scheduleId/pause.json')
+  @MinOrgRole(OrgRole.USER)
+  @CachePolicy(CacheClass.Never)
+  @HttpCode(HttpStatus.OK)
+  async pause(
+    @CurrentOwner() owner: OwnerContext,
+      @Param('scheduleId') rawScheduleId: string,
+  ): Promise<{ transfer_schedule: TransferScheduleResponse }> {
+    const scheduleId = parseId(rawScheduleId);
+    const { transferScheduleLifecycle } = await this.loader.services();
+
+    return { transfer_schedule: await transferScheduleLifecycle.pause(owner, scheduleId) };
+  }
+
+  /**
+   * `POST <base>/transfer-schedules/:scheduleId/resume.json`.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {string} rawScheduleId - The raw `:scheduleId`.
+   * @returns {Promise<{ transfer_schedule: TransferScheduleResponse }>} The active schedule.
+   */
+  @Post('transfer-schedules/:scheduleId/resume.json')
+  @MinOrgRole(OrgRole.USER)
+  @CachePolicy(CacheClass.Never)
+  @HttpCode(HttpStatus.OK)
+  async resume(
+    @CurrentOwner() owner: OwnerContext,
+      @Param('scheduleId') rawScheduleId: string,
+  ): Promise<{ transfer_schedule: TransferScheduleResponse }> {
+    const scheduleId = parseId(rawScheduleId);
+    const { transferScheduleLifecycle } = await this.loader.services();
+
+    return { transfer_schedule: await transferScheduleLifecycle.resume(owner, scheduleId) };
+  }
+
+  /**
+   * `POST <base>/transfer-schedules/:scheduleId/stop.json`.
+   * @param {OwnerContext} owner - The resolved owner.
+   * @param {string} rawScheduleId - The raw `:scheduleId`.
+   * @returns {Promise<{ transfer_schedule: TransferScheduleResponse }>} The stopped schedule.
+   */
+  @Post('transfer-schedules/:scheduleId/stop.json')
+  @MinOrgRole(OrgRole.USER)
+  @CachePolicy(CacheClass.Never)
+  @HttpCode(HttpStatus.OK)
+  async stop(
+    @CurrentOwner() owner: OwnerContext,
+      @Param('scheduleId') rawScheduleId: string,
+  ): Promise<{ transfer_schedule: TransferScheduleResponse }> {
+    const scheduleId = parseId(rawScheduleId);
+    const { transferScheduleLifecycle } = await this.loader.services();
+
+    return { transfer_schedule: await transferScheduleLifecycle.stop(owner, scheduleId) };
   }
 }
