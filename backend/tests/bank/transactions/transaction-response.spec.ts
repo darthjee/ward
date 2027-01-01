@@ -25,7 +25,7 @@ function buildTransaction(fields: Partial<Transaction> = {}): Transaction {
 }
 
 function leg(fields: Partial<TransferLegRow> = {}): TransferLegRow {
-  return { id: 4, transferId: 5, accountId: 1, accountName: 'Checking', accountType: 'regular', accountArchived: false, cleared: false, ...fields };
+  return { id: 4, transferId: 5, accountId: 1, accountName: 'Checking', accountType: 'regular', accountArchived: false, cleared: false, scheduleId: null, ...fields };
 }
 
 describe('handOffMark', () => {
@@ -123,6 +123,7 @@ describe('serializeTransaction transfer', () => {
 
     expect(response.transfer).toEqual({
       id: 5,
+      schedule_id: null,
       counterpart: {
         transaction_id: 4,
         account_id: 2,

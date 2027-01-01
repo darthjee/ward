@@ -59,6 +59,7 @@ describe('transfer locks (e2e)', () => {
 
         expect(response.body.transfer).toStrictEqual({
           id: pair.transferId,
+          schedule_id: null,
           counterpart: {
             transaction_id: pair.destination.id,
             account_id: pair.destination.accountId,

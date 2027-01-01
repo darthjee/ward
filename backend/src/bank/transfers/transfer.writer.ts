@@ -127,6 +127,7 @@ function side(transferId: number, own: TransferLeg, other: TransferLeg): Transfe
     ...serializeTransaction(own.transaction, own.account, false, null, null),
     transfer: {
       id: transferId,
+      schedule_id: null,
       counterpart: {
         transaction_id: other.transaction.id,
         account_id: other.account.id,

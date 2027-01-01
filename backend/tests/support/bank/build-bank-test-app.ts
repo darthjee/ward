@@ -18,6 +18,8 @@ import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity
 import { ReminderDelivery } from '../../../src/bank/entities/reminder-delivery.entity.js';
 import { ReminderPreference } from '../../../src/bank/entities/reminder-preference.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
+import { TransferOccurrence } from '../../../src/bank/entities/transfer-occurrence.entity.js';
+import { TransferSchedule } from '../../../src/bank/entities/transfer-schedule.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
 import { CacheInvalidationInterceptor } from '../../../src/core/cache/cache-invalidation.interceptor.js';
 import { CachePolicyInterceptor } from '../../../src/core/cache/cache-policy.interceptor.js';
@@ -89,6 +91,8 @@ function fakeDataSource(repos: InMemoryBankRepos) {
     [Category, repos.categories],
     [ReminderPreference, repos.reminderPreferences],
     [ReminderDelivery, repos.reminderDeliveries],
+    [TransferSchedule, repos.transferSchedules],
+    [TransferOccurrence, repos.transferOccurrences],
   ]);
   const bare = new Map<unknown, object>([
     [DebtDetails, repos.debtDetails],

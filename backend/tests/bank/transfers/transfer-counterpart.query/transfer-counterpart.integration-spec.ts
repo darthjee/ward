@@ -79,12 +79,37 @@ describe('transfer counterpart lookup (MySQL)', () => {
 
     expect(result.get(out.id)).toEqual({
       id,
+      schedule_id: null,
       counterpart: {
         transaction_id: into.id, account_id: savings.id, account_name: 'Savings', account_type: 'investment',
         account_archived: false, cleared: false,
       },
     });
     expect(result.get(into.id)?.counterpart).toMatchObject({ transaction_id: out.id, account_name: 'Checking' });
+  });
+
+  it('reads the schedule that generated a pair, without duplicating its legs', async () => {
+    const source = await insertAccount(ALICE);
+    const destination = await insertAccount(ALICE);
+    const id = await insertTransfer();
+    const out = await insertLeg(source.id, id);
+    const into = await insertLeg(destination.id, id);
+    const { insertId: scheduleId }: { insertId: number } = await ds.query(
+      `INSERT INTO bank_transfer_schedules
+       (source_account_id, destination_account_id, amount, currency, frequency, due_day, starts_on, eligible_from, status)
+       VALUES (?, ?, 1, 'BRL', 'monthly', 12, '2026-01-01', '2026-01-01', 'active')`,
+      [source.id, destination.id],
+    );
+    await ds.query(
+      `INSERT INTO bank_transfer_occurrences (schedule_id, nominal_date, period_key, effective_date, state, transfer_id)
+       VALUES (?, '2026-01-12', '2026-01', '2026-01-12', 'generated', ?)`,
+      [scheduleId, id],
+    );
+
+    const result = await query.counterparts(ALICE, [out, into]);
+
+    expect(result.get(out.id)?.schedule_id).toBe(scheduleId);
+    expect(result.get(into.id)?.schedule_id).toBe(scheduleId);
   });
 
   it('answers null for an orphan leg', async () => {

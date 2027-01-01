@@ -35,6 +35,8 @@ import { Reconciliation } from './entities/reconciliation.entity.js';
 import { ReminderDelivery } from './entities/reminder-delivery.entity.js';
 import { ReminderPreference } from './entities/reminder-preference.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
+import { TransferOccurrence } from './entities/transfer-occurrence.entity.js';
+import { TransferSchedule } from './entities/transfer-schedule.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
 import { ProviderBillPaymentService } from './provider-bills/provider-bill-payment.service.js';
 import { ProviderBillResolver } from './provider-bills/provider-bill.resolver.js';
@@ -53,6 +55,12 @@ import { TransactionService } from './transactions/transaction.service.js';
 import { TransactionWriter } from './transactions/transaction.writer.js';
 import { CounterpartTransactionResolver } from './transfer-links/counterpart-transaction.resolver.js';
 import { TransferLinkWriter } from './transfer-links/transfer-link.writer.js';
+import { TransferOccurrenceQuery } from './transfer-schedules/transfer-occurrence.query.js';
+import { TransferOccurrenceService } from './transfer-schedules/transfer-occurrence.service.js';
+import { TransferScheduleLifecycleService } from './transfer-schedules/transfer-schedule-lifecycle.service.js';
+import { TransferSchedulePresenter } from './transfer-schedules/transfer-schedule.presenter.js';
+import { TransferScheduleQuery } from './transfer-schedules/transfer-schedule.query.js';
+import { TransferScheduleService } from './transfer-schedules/transfer-schedule.service.js';
 import { TransferCounterpartQuery } from './transfers/transfer-counterpart.query.js';
 import { TransferDestinationResolver } from './transfers/transfer-destination.resolver.js';
 import { TransferPairWriter } from './transfers/transfer-pair.writer.js';
@@ -73,6 +81,9 @@ export { ProviderBillService } from './provider-bills/provider-bill.service.js';
 export { ReconciliationService } from './reconciliations/reconciliation.service.js';
 export { ReminderPreferenceService } from './reminders/reminder-preference.service.js';
 export { TransactionService } from './transactions/transaction.service.js';
+export { TransferOccurrenceService } from './transfer-schedules/transfer-occurrence.service.js';
+export { TransferScheduleLifecycleService } from './transfer-schedules/transfer-schedule-lifecycle.service.js';
+export { TransferScheduleService } from './transfer-schedules/transfer-schedule.service.js';
 export { TransferService } from './transfers/transfer.service.js';
 
 /**
@@ -102,6 +113,8 @@ export { TransferService } from './transfers/transfer.service.js';
     Category,
     ReminderPreference,
     ReminderDelivery,
+    TransferSchedule,
+    TransferOccurrence,
   ]), BankConfigModule],
   providers: [
     RegularAccountHandler,
@@ -156,6 +169,12 @@ export { TransferService } from './transfers/transfer.service.js';
     TransferDestinationResolver,
     TransferLinkWriter,
     TransferPairWriter,
+    TransferOccurrenceQuery,
+    TransferOccurrenceService,
+    TransferScheduleLifecycleService,
+    TransferSchedulePresenter,
+    TransferScheduleQuery,
+    TransferScheduleService,
     TransferService,
     TransferWriter,
   ],
@@ -173,6 +192,9 @@ export { TransferService } from './transfers/transfer.service.js';
     ReconciliationService,
     ReminderPreferenceService,
     TransactionService,
+    TransferOccurrenceService,
+    TransferScheduleLifecycleService,
+    TransferScheduleService,
     TransferService,
   ],
 })

@@ -43,6 +43,7 @@ describe('TransactionWriter#update transfer link', () => {
 
     expect(response.transfer).toEqual({
       id: 8,
+      schedule_id: null,
       counterpart: {
         transaction_id: other.id,
         account_id: destination.id,

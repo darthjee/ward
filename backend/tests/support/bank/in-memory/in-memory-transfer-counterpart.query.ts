@@ -4,6 +4,7 @@ import type { InMemoryBankRepo } from './in-memory-bank-repos.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
+import { TransferOccurrence } from '../../../../src/bank/entities/transfer-occurrence.entity.js';
 import type { pairCounterparts, transferIdsOf, TransferLegRow, TransferRowRef } from '../../../../src/bank/transfers/transfer-counterpart.query.js';
 import type { TransferResponse } from '../../../../src/bank/transfers/transfer-response.js';
 import type { OwnerScope } from '../../../../src/core/owner/owner-context.js';
@@ -26,15 +27,18 @@ export class TransferCounterpartQuery {
   private readonly transactions: InMemoryBankRepo<Transaction>;
   private readonly accounts: InMemoryBankRepo<Account>;
   private readonly reconciliations: InMemoryBankRepo<Reconciliation>;
+  private readonly occurrences: InMemoryBankRepo<TransferOccurrence> | undefined;
 
   constructor(
     @InjectRepository(Transaction) transactions: InMemoryBankRepo<Transaction>,
     @InjectRepository(Account) accounts: InMemoryBankRepo<Account>,
     @InjectRepository(Reconciliation) reconciliations: InMemoryBankRepo<Reconciliation>,
+    @InjectRepository(TransferOccurrence) occurrences?: InMemoryBankRepo<TransferOccurrence>,
   ) {
     this.transactions = transactions;
     this.accounts = accounts;
     this.reconciliations = reconciliations;
+    this.occurrences = occurrences;
   }
 
   async counterparts(owner: OwnerScope, rows: TransferRowRef[]): Promise<Map<number, TransferResponse | null>> {
@@ -68,6 +72,7 @@ export class TransferCounterpartQuery {
       accountType: account.type,
       accountArchived: Boolean(account.archivedAt),
       cleared: Boolean(statement?.reconciledAt),
+      scheduleId: this.occurrences?.rows.find((candidate) => candidate.transferId === row.transferId)?.scheduleId ?? null,
     };
   }
 }

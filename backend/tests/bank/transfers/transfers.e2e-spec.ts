@@ -55,6 +55,7 @@ describe('bank transfer routes (e2e)', () => {
         reconciliation: null,
         transfer: {
           id,
+          schedule_id: null,
           counterpart: {
             transaction_id: transactionId === out.id ? into.id : out.id,
             account_id: other.id,

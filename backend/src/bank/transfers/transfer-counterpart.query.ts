@@ -20,6 +20,8 @@ export interface TransferLegRow {
   accountType: string;
   accountArchived: boolean;
   cleared: boolean;
+  /** The transfer schedule that generated the pair, if any. */
+  scheduleId: number | null;
 }
 
 interface RawLegRow {
@@ -30,6 +32,7 @@ interface RawLegRow {
   type: string;
   archived_at: Date | string | null;
   reconciled_at: Date | string | null;
+  schedule_id: number | string | null;
 }
 
 /**
@@ -58,6 +61,7 @@ export function pairCounterparts(rows: TransferRowRef[], legs: TransferLegRow[])
 function counterpartOf(leg: TransferLegRow): TransferResponse {
   return {
     id: leg.transferId,
+    schedule_id: leg.scheduleId,
     counterpart: {
       transaction_id: leg.id,
       account_id: leg.accountId,
@@ -78,6 +82,7 @@ function legOf(row: RawLegRow): TransferLegRow {
     accountType: row.type,
     accountArchived: row.archived_at !== null,
     cleared: row.reconciled_at !== null,
+    scheduleId: row.schedule_id === null ? null : Number(row.schedule_id),
   };
 }
 
@@ -116,10 +121,11 @@ export class TransferCounterpartQuery {
 
   async #legs(owner: OwnerScope, transferIds: number[], manager?: EntityManager): Promise<TransferLegRow[]> {
     const ownerFilter = ownerSqlWhere(owner, 'a');
-    const sql = `SELECT t.id, t.transfer_id, t.account_id, a.name, a.type, a.archived_at, r.reconciled_at
+    const sql = `SELECT t.id, t.transfer_id, t.account_id, a.name, a.type, a.archived_at, r.reconciled_at, o.schedule_id
         FROM bank_transactions t
         JOIN bank_accounts a ON a.id = t.account_id
         LEFT JOIN bank_reconciliations r ON r.id = t.reconciliation_id AND r.account_id = t.account_id
+        LEFT JOIN bank_transfer_occurrences o ON o.transfer_id = t.transfer_id
        WHERE t.transfer_id IN (${transferIds.map(() => '?').join(', ')})
          AND ${ownerFilter.sql}`;
     const executor = manager ?? this.transactionRepository;

@@ -7,6 +7,7 @@ import {
   type InMemoryReminderDeliveryRepo,
   type InMemoryReminderPreferenceRepo,
 } from './in-memory-reminder-repos.js';
+import { createInMemoryTransferScheduleRepos, type InMemoryTransferScheduleRepos } from './in-memory-transfer-schedule-repos.js';
 import { matches, mysqlError, type Where } from './in-memory-where.js';
 import { Account } from '../../../../src/bank/entities/account.entity.js';
 import { BillPayment } from '../../../../src/bank/entities/bill-payment.entity.js';
@@ -124,7 +125,7 @@ export type InMemoryInvestmentDetailsRepo = InMemoryDetailsRepo<InvestmentDetail
 export type InMemoryProviderExpenseDetailsRepo = InMemoryDetailsRepo<ProviderExpenseDetails>;
 export type InMemoryCreditCardDetailsRepo = InMemoryDetailsRepo<CreditCardDetails>;
 
-export interface InMemoryBankRepos {
+export interface InMemoryBankRepos extends InMemoryTransferScheduleRepos {
   accounts: InMemoryBankRepo<Account>;
   transactions: InMemoryBankRepo<Transaction>;
   bills: InMemoryBankRepo<ProviderBill>;
@@ -279,5 +280,7 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
     return deleteTransfer(where);
   };
 
-  return { accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions), reminderPreferences: createInMemoryReminderPreferenceRepo(), reminderDeliveries: createInMemoryReminderDeliveryRepo() };
+  const schedules = createInMemoryTransferScheduleRepos(accounts, transfers);
+
+  return { ...schedules, accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions), reminderPreferences: createInMemoryReminderPreferenceRepo(), reminderDeliveries: createInMemoryReminderDeliveryRepo() };
 }

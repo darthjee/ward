@@ -9,6 +9,9 @@ import { CalendarService } from '../../src/bank/calendar/calendar.service.js';
 import { CategoryService } from '../../src/bank/categories/category.service.js';
 import { ReconciliationService } from '../../src/bank/reconciliations/reconciliation.service.js';
 import { TransactionService } from '../../src/bank/transactions/transaction.service.js';
+import { TransferOccurrenceService } from '../../src/bank/transfer-schedules/transfer-occurrence.service.js';
+import { TransferScheduleLifecycleService } from '../../src/bank/transfer-schedules/transfer-schedule-lifecycle.service.js';
+import { TransferScheduleService } from '../../src/bank/transfer-schedules/transfer-schedule.service.js';
 import { TransferService } from '../../src/bank/transfers/transfer.service.js';
 
 describe('BankModuleLoader', () => {
@@ -23,6 +26,9 @@ describe('BankModuleLoader', () => {
     const reconciliations = { name: 'reconciliations' };
     const transactions = { name: 'transactions' };
     const transfers = { name: 'transfers' };
+    const transferSchedules = { name: 'transferSchedules' };
+    const transferScheduleLifecycle = { name: 'transferScheduleLifecycle' };
+    const transferOccurrences = { name: 'transferOccurrences' };
     const byToken = new Map<unknown, object>([
       [AccountService, accounts],
       [AccountantService, accountant],
@@ -34,6 +40,9 @@ describe('BankModuleLoader', () => {
       [ReconciliationService, reconciliations],
       [TransactionService, transactions],
       [TransferService, transfers],
+      [TransferScheduleService, transferSchedules],
+      [TransferScheduleLifecycleService, transferScheduleLifecycle],
+      [TransferOccurrenceService, transferOccurrences],
     ]);
     const moduleRef = { get: jest.fn((token: unknown) => byToken.get(token)) };
     const lazy = { loadOnFirstRequest: jest.fn(async (load: () => unknown) => {
@@ -54,6 +63,6 @@ describe('BankModuleLoader', () => {
     expect(moduleRef.get).toHaveBeenCalledWith(CategoryService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillPaymentService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillHistoryService);
-    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, categories, reconciliations, transactions, transfers });
+    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, categories, reconciliations, transactions, transfers, transferSchedules, transferScheduleLifecycle, transferOccurrences });
   });
 });

@@ -249,6 +249,13 @@ describe('AccountService', () => {
       expect(accountRepository.delete).toHaveBeenCalledWith({ id: 1 });
     });
 
+    it.each(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'])('answers 409 CONCURRENT_UPDATE on %s', async (code) => {
+      const { service, accountRepository } = setupAccountService();
+      accountRepository.delete.mockRejectedValueOnce(mysqlError(code));
+
+      await expect(service.delete(PERSONAL, 1)).rejects.toMatchObject({ response: { code: 'CONCURRENT_UPDATE' } });
+    });
+
     it('answers 409 pointing to archive when the account has transactions', async () => {
       const { service, balances, accountRepository } = setupAccountService();
       balances.hasTransactions.mockResolvedValue(true);
