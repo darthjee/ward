@@ -51,15 +51,19 @@ Every transaction response and every ledger row carries `transfer`:
 "transfer": null
 "transfer": { "id": 9, "counterpart": { "transaction_id": 42, "account_id": 12,
               "account_name": "Savings", "account_type": "investment",
-              "account_archived": false, "cleared": false } }
+              "account_archived": false, "cleared": false }, "schedule_id": null }
 ```
 
 - `null` for an unlinked row; the key is always present.
+- `schedule_id` (integer or `null`) is the [transfer schedule](transfer-schedules.md) that
+  generated the pair. The same batched query fills it; clients treat a missing value as `null`.
 - `cleared` is true when the counterpart is in a finished reconciliation.
 - The counterpart carries no account number, balance, currency or owner.
 - It is filled by one batched query per response (none when no row is linked), never a query per
   row. Where it appears: the ledger, create / update responses of a transaction, both sides of the
   create and link responses.
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
 
 ## Link / unlink
 

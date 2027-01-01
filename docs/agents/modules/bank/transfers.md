@@ -12,6 +12,7 @@ rules are in the [sub-docs](#sub-docs).
 
 Per-endpoint reference: [Routes — Bank → Transfers](../../backend/routes/bank/transfers.md).
 Screens: [UI — Linked transfers](ui/linked-transfers.md#linked-transfers-create-and-linked-rows).
+Recurring pairs: [Scheduled transfers](transfer-schedules.md).
 
 ## Scope
 
@@ -38,6 +39,22 @@ Screens: [UI — Linked transfers](ui/linked-transfers.md#linked-transfers-creat
 | [Operations](transfers/operations.md) | Creating a transfer, mirrored edit and delete-both, bill payments, link / unlink and their validation, reconciliation |
 | [Cross-cutting](transfers/cross-cutting.md) | Concurrency and locks, roles and the `transfer` field, caching, performance, edge cases |
 
+## Scheduled transfers
+
+A [transfer schedule](transfer-schedules.md) creates pairs through the same writer as a manual
+transfer. A generated pair is an ordinary manual transfer: nothing in it depends on the schedule
+afterwards.
+
+- It is not `payment_generated`, is uncategorised and is on no statement until ticked.
+- Mirrored amount, independent date and description, delete-both (`admin`), the pair lock over
+  reconciliation, link and unlink all apply unchanged. The sweep never edits or deletes a pair.
+- Deleting or unlinking it never causes regeneration.
+- A transfer into a debt does not pay or close a bill occurrence.
+- The pair gets whatever the shared writer assigns to any transfer, so a classification rule
+  belongs in that one writer.
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
+
 ## Alternatives considered
 
 | Alternative | Verdict |
@@ -53,7 +70,6 @@ Screens: [UI — Linked transfers](ui/linked-transfers.md#linked-transfers-creat
 
 ## Deferred
 
-- Recurring / scheduled transfers: [#228](https://github.com/darthjee/ward/issues/228)
 - Currency conversion (transfers between currencies): [#88](https://github.com/darthjee/ward/issues/88)
 - Moving an account between owners: [#93](https://github.com/darthjee/ward/issues/93)
 - Cross-account reconciliation: each side reconciles against its own statement; the counterpart

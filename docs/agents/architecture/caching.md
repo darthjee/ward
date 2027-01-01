@@ -124,13 +124,8 @@ prefix, and the backend must **never** emit `/orgs` or `/`: the clear is recursi
 would wipe every organization's tree.
 
 `InvalidatesPaths` calls its builder **before** the handler. A write that only learns while
-running what it changed uses `InvalidatesPathsAfter` instead.
-`POST /bank/transfer-schedules/sweep.json` (cache class `never`) records the owners of the
-occurrence rows it wrote in `request.invalidatedOwners`, and emits `/bank` if any personal owner
-was written, plus `/orgs/<id>/bank` for each such organization; nothing when no row was written.
-**Accepted gap:** the sweep commits one schedule at a time, so a request that fails (or whose
-response is lost) after some commits sends no header. Those reads stay stale until the next
-write of that owner.
+running what it changed uses `InvalidatesPathsAfter` instead (see
+[Scheduled transfers](#scheduled-transfers)).
 
 **Enforcement:** `cache-policy.coverage.spec.ts` fails when a write route declares no
 invalidation, when an owner-scoped route does not resolve to the owner default, or when a
@@ -168,6 +163,25 @@ written path's own collection/entity, so it could not express cross-path effects
 
 Bank and organization GETs are `user-scoped` and cached per caller, so a write clears every
 caller's entries under the owner subtree.
+
+## Scheduled transfers
+
+- Schedule and occurrence `GET`s are `user-scoped`; their writes are `never` and invalidate the
+  whole owner prefix, as every bank write. No route is `public`, and Navi warms nothing.
+- The sweep writes ledgers and occurrences, so it declares `InvalidatesPathsAfter`. It never
+  emits `/` or `/orgs`, and the list is bounded by its 100-schedule batch.
+- `POST /bank/transfer-schedules/sweep.json` (cache class `never`) records the owners of the
+  occurrence rows it wrote in `request.invalidatedOwners`, and emits `/bank` if any personal owner
+  was written, plus `/orgs/<id>/bank` for each such organization; nothing when no row was written.
+  **Accepted gap:** the sweep commits one schedule at a time, so a request that fails (or whose
+  response is lost) after some commits sends no header. Those reads stay stale until the next
+  write of that owner.
+- The proxy only clears on a `2xx` response that passes through it, so the scheduler calls the
+  sweep through the proxy and a per-schedule error never fails the response.
+- `next_occurrence` depends on today's date, so a cached schedule response may show a past date
+  until the next write or sweep clears the prefix. This is accepted.
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
 
 ## Navi warm-up
 

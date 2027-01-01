@@ -48,6 +48,26 @@ provider-internal scheduled worker is deferred
 
 > Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
 
+## Scheduled transfer scheduler
+
+[Scheduled transfers](modules/bank/transfer-schedules.md) are generated only when something
+outside the backend calls the sweep. The maintainer provisions this by hand (for example a
+crontab on the SSH host):
+
+1. Set `WARD_TRANSFER_SWEEP_SECRET` on Render (32 characters or more, different from
+   `WARD_REMINDER_SWEEP_SECRET`).
+2. At least once per UTC day, send `POST /bank/transfer-schedules/sweep.json` **through the
+   proxy**, so its cache invalidation applies (no `/api` prefix exists for it), with the header
+   `X-Ward-Sweep-Secret` and no `Origin` or `Sec-Fetch-Site`.
+3. Use a timeout long enough for a Render cold start, retry HTTP failures, and call again while
+   the response has `has_more: true`, up to a fixed number of calls.
+4. Keep the secret out of the repository and of the command output.
+
+Extra calls are safe: a schedule already swept today is not taken again. An unset secret turns
+the sweep off, and missing runs for more than the 3-day late window loses those occurrences.
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
+
 ## Parts
 
 | Document | Covers |

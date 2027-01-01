@@ -23,7 +23,8 @@ Code: `frontend/assets/js/components/resources/bank/` and
   `#/orgs/:orgId/bank` (organization). Links and API calls are built from the active context,
   so every page works in both; with zero organizations the whole module works in Personal.
 - **Switching context** from a bank page lands on the **same section's list** in the new
-  context (Accounts, Debts, Investments, Credit cards, Providers, Calendar or Categories), never on the same
+  context (Accounts, Debts, Investments, Credit cards, Providers, Scheduled transfers, Calendar or
+  Categories), never on the same
   record id, which would 404. The one-off bill pages (`<ui>/bills/...`) have no list of their own and land on
   Providers.
 - **Wrong-type deep links** redirect to the account's own section (a debt opened under
@@ -52,7 +53,9 @@ values and the accountant CSV do not change. See the Display locale section of
 
 The header's **Bank** dropdown has **Accounts**, **Debts**, **Investments**, **Credit cards**,
 **Providers**,
-**Calendar** (see [Calendar](ui/calendar.md)) and [**Categories**](#categories), in that order.
+[**Scheduled transfers**](#scheduled-transfers), **Calendar** (see [Calendar](ui/calendar.md)) and [**Categories**](#categories), in that order.
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
 
 ## Shared pages
 
@@ -160,6 +163,43 @@ account number, currency, balance.
   `regular` account of the same currency, cleared when the currency changes). The help text says
   days 29–31 clamp to the month's end, that an empty Bills from produces no statements and that
   nothing is paid automatically.
+
+## Scheduled transfers
+
+Pages of the [transfer schedules](transfer-schedules.md), under the active context's `<ui>`.
+Code: `components/resources/bank/transfer_schedules/`.
+
+- **List** (`<ui>/transfer-schedules`) — description (or "source → destination"), accounts,
+  amount, frequency, next date, status and a blocked warning; **New scheduled transfer**; empty
+  state; pagination.
+- **Form** (`…/new` and `…/:scheduleId/edit`) — source and destination selects (active
+  `regular`, `debt` and `investment` accounts of the owner; destination limited to the source's
+  currency), amount, frequency (read-only on edit), due day, due month when yearly, start and
+  optional end date, optional description and notes. A hint explains the weekend shift and that
+  past dates are not created.
+  - Edit sends **only changed fields**, so notes or `ends_on` can be saved while an account is
+    unusable.
+  - The selects keep the schedule's current account, labelled archived or unavailable, even when
+    it is not eligible.
+  - `amount` is also sent when an account changes into another currency, and always when
+    `blocked_reason` is `currency_mismatch` (labelled and parsed in the source's current
+    currency, which refreshes `currency`).
+- **Detail** (`…/:scheduleId`) — every field, the next occurrence, actions (Edit, Pause /
+  Resume, Stop, Delete, Skip next) and the occurrence history with state and reason, Unskip where
+  allowed, and for a generated pair a link to the account of the occurrence's `source_account`,
+  in that type's section. Stop and Delete ask for confirmation, saying existing transfers are
+  kept.
+- **Skip next** shows only when `next_occurrence` is not `null` and its nominal date is at most
+  366 days ahead, so a paused schedule has no skip control, although the route accepts it.
+- **Ledger marker** — a linked row with `schedule_id` also shows "Scheduled", linking to the
+  schedule.
+- Controls follow `useCan`: readers see no writes; Delete and Unskip need the `admin` level.
+- States: loading, error alert and `NotFound` on a `404`. A `409` reloads the record and shows a
+  readable message.
+- The Calendar does not show future transfers; that preview is deferred
+  ([#448](https://github.com/darthjee/ward/issues/448)).
+
+> Folded from spec `docs/agents/specs/recurring-transfers/specs.md` by #428.
 
 ## Transaction category
 
