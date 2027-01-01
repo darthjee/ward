@@ -33,6 +33,8 @@ import { RemindersController } from './reminders/reminders.controller.js';
 import { SettingsController } from './settings.controller.js';
 import { TransactionsController } from './transactions/transactions.controller.js';
 import { TransferLinksController } from './transfer-links/transfer-links.controller.js';
+import { TransferScheduleSweepController } from './transfer-schedules/transfer-schedule-sweep.controller.js';
+import { TransferScheduleSweepGuard } from './transfer-schedules/transfer-schedule-sweep.guard.js';
 import { TransferSchedulesController } from './transfer-schedules/transfer-schedules.controller.js';
 import { TransfersController } from './transfers/transfers.controller.js';
 import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
@@ -87,8 +89,9 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     CategoriesController,
     RemindersController,
     ReminderSweepController,
+    TransferScheduleSweepController,
   ],
-  providers: [LazyModuleLoaderService, BankModuleLoader, ReminderSweepGuard, ReminderSweepLoader],
+  providers: [LazyModuleLoaderService, BankModuleLoader, ReminderSweepGuard, ReminderSweepLoader, TransferScheduleSweepGuard],
 })
 // NestJS module classes are intentionally empty; all behavior lives in @Module().
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class

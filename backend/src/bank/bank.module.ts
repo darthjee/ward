@@ -55,9 +55,14 @@ import { TransactionService } from './transactions/transaction.service.js';
 import { TransactionWriter } from './transactions/transaction.writer.js';
 import { CounterpartTransactionResolver } from './transfer-links/counterpart-transaction.resolver.js';
 import { TransferLinkWriter } from './transfer-links/transfer-link.writer.js';
+import { ScheduleSweepWriter } from './transfer-schedules/schedule-sweep.writer.js';
 import { TransferOccurrenceQuery } from './transfer-schedules/transfer-occurrence.query.js';
 import { TransferOccurrenceService } from './transfer-schedules/transfer-occurrence.service.js';
 import { TransferScheduleLifecycleService } from './transfer-schedules/transfer-schedule-lifecycle.service.js';
+import {
+  TRANSFER_SWEEP_CLOCK,
+  TransferScheduleSweepService,
+} from './transfer-schedules/transfer-schedule-sweep.service.js';
 import { TransferSchedulePresenter } from './transfer-schedules/transfer-schedule.presenter.js';
 import { TransferScheduleQuery } from './transfer-schedules/transfer-schedule.query.js';
 import { TransferScheduleService } from './transfer-schedules/transfer-schedule.service.js';
@@ -83,6 +88,7 @@ export { ReminderPreferenceService } from './reminders/reminder-preference.servi
 export { TransactionService } from './transactions/transaction.service.js';
 export { TransferOccurrenceService } from './transfer-schedules/transfer-occurrence.service.js';
 export { TransferScheduleLifecycleService } from './transfer-schedules/transfer-schedule-lifecycle.service.js';
+export { TransferScheduleSweepService } from './transfer-schedules/transfer-schedule-sweep.service.js';
 export { TransferScheduleService } from './transfer-schedules/transfer-schedule.service.js';
 export { TransferService } from './transfers/transfer.service.js';
 
@@ -163,6 +169,7 @@ export { TransferService } from './transfers/transfer.service.js';
     ReconciliationTicksWriter,
     ReconciliationViewer,
     ReminderPreferenceService,
+    ScheduleSweepWriter,
     TransactionService,
     TransactionWriter,
     TransferCounterpartQuery,
@@ -175,6 +182,8 @@ export { TransferService } from './transfers/transfer.service.js';
     TransferSchedulePresenter,
     TransferScheduleQuery,
     TransferScheduleService,
+    { provide: TRANSFER_SWEEP_CLOCK, useValue: (): Date => new Date() },
+    TransferScheduleSweepService,
     TransferService,
     TransferWriter,
   ],
@@ -195,6 +204,7 @@ export { TransferService } from './transfers/transfer.service.js';
     TransferOccurrenceService,
     TransferScheduleLifecycleService,
     TransferScheduleService,
+    TransferScheduleSweepService,
     TransferService,
   ],
 })

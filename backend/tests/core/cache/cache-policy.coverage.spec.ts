@@ -33,7 +33,17 @@ const STRICT_BODY_CONTROLLERS = ['OrganizationController'];
 const FORBIDDEN_INVALIDATIONS = ['/', '/orgs'];
 
 // A representative request for evaluating explicit invalidation builders statically.
-const SAMPLE_REQUEST = { method: 'POST', params: { orgId: '1' } } as unknown as Request;
+const SAMPLE_REQUEST = {
+  method: 'POST',
+  params: { orgId: '1' },
+  invalidatedOwners: [
+    { kind: 'user', userId: 1 },
+    { kind: 'organization', organizationId: 1 },
+  ],
+} as unknown as Request;
+
+// The declarations that compute their paths through a builder.
+type BuiltInvalidation = Extract<CacheInvalidation, { build: unknown }>;
 
 function publicOwnerScopedRoutes(routes: RouteEntry[]): string[] {
   return routes
@@ -64,9 +74,9 @@ function nonOwnerInvalidationRoutes(routes: RouteEntry[]): string[] {
 
 function forbiddenInvalidationRoutes(routes: RouteEntry[]): string[] {
   return routes
-    .filter((route) => route.invalidation?.kind === 'paths')
+    .filter((route) => route.invalidation?.kind === 'paths' || route.invalidation?.kind === 'paths-after')
     .filter((route) => {
-      const declared = route.invalidation as Extract<CacheInvalidation, { kind: 'paths' }>;
+      const declared = route.invalidation as BuiltInvalidation;
 
       return declared.build(SAMPLE_REQUEST).some((path) => FORBIDDEN_INVALIDATIONS.includes(path));
     })
@@ -162,7 +172,7 @@ describe('cache-class coverage', () => {
     if (undeclared.length > 0) {
       throw new Error(
         `Write routes without a cache invalidation: ${undeclared.join(', ')}. ` +
-          'Add InvalidatesOwner(), InvalidatesPaths(...) or NoCacheInvalidation() — see docs/agents/architecture/caching.md.',
+          'Add InvalidatesOwner(), InvalidatesPaths(...), InvalidatesPathsAfter(...) or NoCacheInvalidation() — see docs/agents/architecture/caching.md.',
       );
     }
 
@@ -207,6 +217,16 @@ describe('cache-class coverage', () => {
     it('flag an explicit declaration emitting /orgs', () => {
       const entry = routesOf(UndeclaredWriteController)[1];
       const wide: RouteEntry = { ...entry, invalidation: { kind: 'paths', build: () => ['/orgs.json', '/orgs'] } };
+
+      expect(forbiddenInvalidationRoutes([wide])).toEqual(['UndeclaredWriteController.write']);
+    });
+  });
+
+  describe('the post-handler invalidation check itself', () => {
+    it('flags a declaration emitting /orgs from the recorded owners', () => {
+      const entry = routesOf(UndeclaredWriteController)[1];
+      const build = (request: Request): string[] => (request.invalidatedOwners ?? []).map(() => '/orgs');
+      const wide: RouteEntry = { ...entry, invalidation: { kind: 'paths-after', build } };
 
       expect(forbiddenInvalidationRoutes([wide])).toEqual(['UndeclaredWriteController.write']);
     });

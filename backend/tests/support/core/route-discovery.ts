@@ -35,6 +35,7 @@ export const KNOWN_CONTROLLERS = [
   'SettingsController',
   'TransactionsController',
   'TransferLinksController',
+  'TransferScheduleSweepController',
   'TransferSchedulesController',
   'TransfersController',
 ];

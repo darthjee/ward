@@ -114,6 +114,7 @@ cached GET paths it changes. The decorators live in `backend/src/core/cache/cach
 |---|---|---|
 | `InvalidatesOwner()` | The owner's prefix: `/bank` for a personal write, `/orgs/<organizationId>/bank` for an organization write (id taken from `request.ownerContext`) | Applied by default through `OwnerScopedController` |
 | `InvalidatesPaths(build)` | The paths returned by `build(request)` | Organization writes: `POST /orgs.json` gives `/orgs.json`; `PATCH /orgs/:orgId.json` gives `/orgs.json, /orgs/<orgId>.json` (`backend/src/auth/organizations/organization-invalidation.ts`) |
+| `InvalidatesPathsAfter(build)` | The paths returned by `build(request)`, resolved only **after** the handler succeeded (metadata kind `paths-after`) | The transfer-schedule sweep |
 | `NoCacheInvalidation()` | Nothing | Auth, authorization-request and admin controllers |
 
 The global `CacheInvalidationInterceptor` (`backend/src/core/cache/cache-invalidation.interceptor.ts`)
@@ -122,9 +123,18 @@ never carries it. It drops any unsafe path (see below). A write never emits the 
 prefix, and the backend must **never** emit `/orgs` or `/`: the clear is recursive, so that
 would wipe every organization's tree.
 
+`InvalidatesPaths` calls its builder **before** the handler. A write that only learns while
+running what it changed uses `InvalidatesPathsAfter` instead.
+`POST /bank/transfer-schedules/sweep.json` (cache class `never`) records the owners of the
+occurrence rows it wrote in `request.invalidatedOwners`, and emits `/bank` if any personal owner
+was written, plus `/orgs/<id>/bank` for each such organization; nothing when no row was written.
+**Accepted gap:** the sweep commits one schedule at a time, so a request that fails (or whose
+response is lost) after some commits sends no header. Those reads stay stale until the next
+write of that owner.
+
 **Enforcement:** `cache-policy.coverage.spec.ts` fails when a write route declares no
 invalidation, when an owner-scoped route does not resolve to the owner default, or when a
-`paths` declaration emits `/` or `/orgs`.
+`paths` or `paths-after` declaration emits `/` or `/orgs`.
 
 **Header format.** A comma-separated list of absolute paths, e.g.
 `X-Cache-Invalidate: /orgs.json, /orgs/3.json`. Each path starts with `/`, is not `/` itself,
