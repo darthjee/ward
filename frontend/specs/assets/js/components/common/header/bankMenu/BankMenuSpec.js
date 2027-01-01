@@ -95,6 +95,17 @@ describe('BankMenu', () => {
     expect(org.containsInOrder('href="#/orgs/5/bank/calendar"', 'Calendar')).toBeTrue();
   });
 
+  it('links Scheduled transfers before Calendar under Personal and under the active organization', () => {
+    const personal = renderedOutput(withValue({ loggedIn: true }));
+    const org = renderedOutput(withValue(
+      { loggedIn: true },
+      { context: { kind: 'organization', orgId: 5 }, orgs: [{ id: 5, name: 'Acme' }] },
+    ));
+
+    expect(personal.containsInOrder('href="#/bank/transfer-schedules"', 'Scheduled transfers', 'href="#/bank/calendar"')).toBeTrue();
+    expect(org.containsInOrder('href="#/orgs/5/bank/transfer-schedules"', 'Scheduled transfers', 'href="#/orgs/5/bank/calendar"')).toBeTrue();
+  });
+
   it('shows no disabled or stub entries', () => {
     const page = renderedOutput(withValue({ loggedIn: true }));
 

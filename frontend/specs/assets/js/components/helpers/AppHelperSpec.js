@@ -24,6 +24,7 @@ import BankCreditCardList from '../../../../../assets/js/components/resources/ba
 import BankCreditCardNew from '../../../../../assets/js/components/resources/bank/credit_cards/pages/BankCreditCardNew.jsx';
 import BankCreditCardEdit from '../../../../../assets/js/components/resources/bank/credit_cards/pages/BankCreditCardEdit.jsx';
 import BankCreditCardDetail from '../../../../../assets/js/components/resources/bank/credit_cards/pages/BankCreditCardDetail.jsx';
+import BankTransferScheduleList from '../../../../../assets/js/components/resources/bank/transfer_schedules/pages/BankTransferScheduleList.jsx';
 import BankCalendarList from '../../../../../assets/js/components/resources/bank/calendar/pages/BankCalendarList.jsx';
 import BankCalendarMonth from '../../../../../assets/js/components/resources/bank/calendar/pages/BankCalendarMonth.jsx';
 import BankCategoryList from '../../../../../assets/js/components/resources/bank/categories/pages/BankCategoryList.jsx';
@@ -112,6 +113,7 @@ describe('AppHelper', () => {
     ['bank-credit-card-edit', BankCreditCardEdit],
     ['bank-credit-card', BankCreditCardDetail],
     ['bank-providers', BankProviderList],
+    ['bank-transfer-schedules', BankTransferScheduleList],
     ['bank-calendar', BankCalendarList],
     ['bank-calendar-month', BankCalendarMonth],
     ['bank-categories', BankCategoryList],

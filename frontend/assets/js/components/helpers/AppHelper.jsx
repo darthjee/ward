@@ -39,6 +39,7 @@ import BankProviderAccountant from '../resources/bank/providers/pages/BankProvid
 import BankBillNew from '../resources/bank/bills/pages/BankBillNew.jsx';
 import BankBillEdit from '../resources/bank/bills/pages/BankBillEdit.jsx';
 import BankBillHistory from '../resources/bank/bills/pages/BankBillHistory.jsx';
+import BankTransferScheduleList from '../resources/bank/transfer_schedules/pages/BankTransferScheduleList.jsx';
 import BankCategoryList from '../resources/bank/categories/pages/BankCategoryList.jsx';
 import BankCategoryNew from '../resources/bank/categories/pages/BankCategoryNew.jsx';
 import BankCategoryEdit from '../resources/bank/categories/pages/BankCategoryEdit.jsx';
@@ -71,6 +72,7 @@ const PAGES = new Map([
   ['bank-credit-card-edit', <BankCreditCardEdit />],
   ['bank-credit-card', <BankCreditCardDetail />],
   ['bank-providers', <BankProviderList />],
+  ['bank-transfer-schedules', <BankTransferScheduleList />],
   ['bank-calendar', <BankCalendarList />],
   ['bank-calendar-month', <BankCalendarMonth />],
   ['bank-provider-new', <BankProviderNew />],
