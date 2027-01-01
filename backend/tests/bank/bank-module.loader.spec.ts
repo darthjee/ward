@@ -7,6 +7,7 @@ import { BillPaymentService } from '../../src/bank/bills/bill-payment.service.js
 import { BillService } from '../../src/bank/bills/bill.service.js';
 import { CalendarService } from '../../src/bank/calendar/calendar.service.js';
 import { CategoryService } from '../../src/bank/categories/category.service.js';
+import { HistoryService } from '../../src/bank/history/history.service.js';
 import { ReconciliationService } from '../../src/bank/reconciliations/reconciliation.service.js';
 import { TransactionService } from '../../src/bank/transactions/transaction.service.js';
 import { TransferOccurrenceService } from '../../src/bank/transfer-schedules/transfer-occurrence.service.js';
@@ -23,6 +24,7 @@ describe('BankModuleLoader', () => {
     const bills = { name: 'bills' };
     const calendar = { name: 'calendar' };
     const categories = { name: 'categories' };
+    const history = { name: 'history' };
     const reconciliations = { name: 'reconciliations' };
     const transactions = { name: 'transactions' };
     const transfers = { name: 'transfers' };
@@ -37,6 +39,7 @@ describe('BankModuleLoader', () => {
       [BillService, bills],
       [CalendarService, calendar],
       [CategoryService, categories],
+      [HistoryService, history],
       [ReconciliationService, reconciliations],
       [TransactionService, transactions],
       [TransferService, transfers],
@@ -61,8 +64,9 @@ describe('BankModuleLoader', () => {
     expect(moduleRef.get).toHaveBeenCalledWith(CalendarService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillService);
     expect(moduleRef.get).toHaveBeenCalledWith(CategoryService);
+    expect(moduleRef.get).toHaveBeenCalledWith(HistoryService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillPaymentService);
     expect(moduleRef.get).toHaveBeenCalledWith(BillHistoryService);
-    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, categories, reconciliations, transactions, transfers, transferSchedules, transferScheduleLifecycle, transferOccurrences });
+    expect(services).toEqual({ accounts, accountant, billHistory, billPayments, bills, calendar, categories, history, reconciliations, transactions, transfers, transferSchedules, transferScheduleLifecycle, transferOccurrences });
   });
 });

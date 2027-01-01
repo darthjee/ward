@@ -26,6 +26,7 @@ export const KNOWN_CONTROLLERS = [
   'CalendarController',
   'CategoriesController',
   'HealthController',
+  'HistoryController',
   'OrganizationController',
   'ProviderBillPaymentsController',
   'ProviderBillsController',

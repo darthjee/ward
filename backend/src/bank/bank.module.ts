@@ -38,6 +38,8 @@ import { Transaction } from './entities/transaction.entity.js';
 import { TransferOccurrence } from './entities/transfer-occurrence.entity.js';
 import { TransferSchedule } from './entities/transfer-schedule.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
+import { HistoryQuery } from './history/history.query.js';
+import { HistoryService } from './history/history.service.js';
 import { ProviderBillPaymentService } from './provider-bills/provider-bill-payment.service.js';
 import { ProviderBillResolver } from './provider-bills/provider-bill.resolver.js';
 import { ProviderBillService } from './provider-bills/provider-bill.service.js';
@@ -81,6 +83,7 @@ export { BillPaymentService } from './bills/bill-payment.service.js';
 export { BillService } from './bills/bill.service.js';
 export { CalendarService } from './calendar/calendar.service.js';
 export { CategoryService } from './categories/category.service.js';
+export { HistoryService } from './history/history.service.js';
 export { ProviderBillPaymentService } from './provider-bills/provider-bill-payment.service.js';
 export { ProviderBillService } from './provider-bills/provider-bill.service.js';
 export { ReconciliationService } from './reconciliations/reconciliation.service.js';
@@ -160,6 +163,8 @@ export { TransferService } from './transfers/transfer.service.js';
     CalendarService,
     CategoryService,
     CounterpartTransactionResolver,
+    HistoryQuery,
+    HistoryService,
     LedgerQuery,
     PaymentGeneratedQuery,
     ProviderBillPaymentService,
@@ -195,6 +200,7 @@ export { TransferService } from './transfers/transfer.service.js';
     BillService,
     CalendarService,
     CategoryService,
+    HistoryService,
     ProviderBillPaymentService,
     ProviderBillResolver,
     ProviderBillService,
