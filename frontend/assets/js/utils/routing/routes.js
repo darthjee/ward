@@ -65,6 +65,8 @@ export const ROUTES_CONTEXT = [
   ['/bank/bills/:billId/edit', 'bank-bill-edit'],
   ['/bank/bills/:billId/history', 'bank-bill-history'],
   ['/bank/transfer-schedules', 'bank-transfer-schedules'],
+  ['/bank/transfer-schedules/new', 'bank-transfer-schedule-new'],
+  ['/bank/transfer-schedules/:scheduleId/edit', 'bank-transfer-schedule-edit'],
   ['/bank/calendar', 'bank-calendar'],
   ['/bank/calendar/month', 'bank-calendar-month'],
   ['/bank/categories', 'bank-categories'],

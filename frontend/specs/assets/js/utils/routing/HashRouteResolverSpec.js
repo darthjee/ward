@@ -170,6 +170,8 @@ describe('HashRouteResolver', () => {
       ['/bank/calendar/month?m=2026-12', 'bank-calendar-month'],
       ['/bank/transfer-schedules', 'bank-transfer-schedules'],
       ['/bank/transfer-schedules?page=2', 'bank-transfer-schedules'],
+      ['/bank/transfer-schedules/new', 'bank-transfer-schedule-new'],
+      ['/bank/transfer-schedules/3/edit', 'bank-transfer-schedule-edit'],
       ['/bank/categories', 'bank-categories'],
       ['/bank/categories?archived=true', 'bank-categories'],
       ['/bank/categories/new', 'bank-category-new'],
