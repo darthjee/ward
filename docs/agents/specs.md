@@ -140,6 +140,7 @@ Rules:
 | Feature | Status | Spec |
 |---|---|---|
 | Investment valuation history (epic [#92](https://github.com/darthjee/ward/issues/92)) | Ready | [specs/investment-valuation-history/](specs/investment-valuation-history/README.md) |
+| Recurring transfers (epic [#228](https://github.com/darthjee/ward/issues/228)) | Ready | [specs/recurring-transfers/](specs/recurring-transfers/specs.md) |
 
 ## Completed specs
 
