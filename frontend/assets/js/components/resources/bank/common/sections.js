@@ -31,5 +31,8 @@ export const BILLS_BASE = '/bank/bills';
 /** Section base of the Calendar pages (list view and month view). */
 export const CALENDAR_BASE = '/bank/calendar';
 
+/** Section base of the Scheduled transfers pages (recurring transfer schedules). */
+export const TRANSFER_SCHEDULES_BASE = '/bank/transfer-schedules';
+
 /** Section base of the Categories pages (transaction categories). */
 export const CATEGORIES_BASE = '/bank/categories';

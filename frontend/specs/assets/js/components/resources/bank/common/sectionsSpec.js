@@ -1,5 +1,5 @@
 import {
-  ACCOUNTS_BASE, BILLS_BASE, CATEGORIES_BASE, CREDIT_CARDS_BASE, DEBTS_BASE, INVESTMENTS_BASE, PROVIDERS_BASE, SECTION_BY_TYPE, TYPE_BY_SECTION,
+  ACCOUNTS_BASE, BILLS_BASE, CATEGORIES_BASE, CREDIT_CARDS_BASE, DEBTS_BASE, INVESTMENTS_BASE, PROVIDERS_BASE, SECTION_BY_TYPE, TRANSFER_SCHEDULES_BASE, TYPE_BY_SECTION,
 } from '../../../../../../../assets/js/components/resources/bank/common/sections.js';
 
 describe('bank sections', () => {
@@ -11,6 +11,7 @@ describe('bank sections', () => {
     expect(BILLS_BASE).toBe('/bank/bills');
     expect(CATEGORIES_BASE).toBe('/bank/categories');
     expect(CREDIT_CARDS_BASE).toBe('/bank/credit-cards');
+    expect(TRANSFER_SCHEDULES_BASE).toBe('/bank/transfer-schedules');
   });
 
   it('maps each account type to its section and back', () => {
