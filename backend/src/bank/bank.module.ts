@@ -55,6 +55,7 @@ import { TransactionService } from './transactions/transaction.service.js';
 import { TransactionWriter } from './transactions/transaction.writer.js';
 import { CounterpartTransactionResolver } from './transfer-links/counterpart-transaction.resolver.js';
 import { TransferLinkWriter } from './transfer-links/transfer-link.writer.js';
+import { ScheduleSweepWriter } from './transfer-schedules/schedule-sweep.writer.js';
 import { TransferOccurrenceQuery } from './transfer-schedules/transfer-occurrence.query.js';
 import { TransferOccurrenceService } from './transfer-schedules/transfer-occurrence.service.js';
 import { TransferScheduleLifecycleService } from './transfer-schedules/transfer-schedule-lifecycle.service.js';
@@ -163,6 +164,7 @@ export { TransferService } from './transfers/transfer.service.js';
     ReconciliationTicksWriter,
     ReconciliationViewer,
     ReminderPreferenceService,
+    ScheduleSweepWriter,
     TransactionService,
     TransactionWriter,
     TransferCounterpartQuery,
