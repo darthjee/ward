@@ -1,6 +1,6 @@
 # Spec: provider-internal scheduled worker for the reminder sweep
 
-- **Status:** Ready
+- **Status:** Implementing
 - **Origin:** #435
 - **Folded by:** #455
 

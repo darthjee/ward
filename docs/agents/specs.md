@@ -140,7 +140,7 @@ Rules:
 | Feature | Status | Spec |
 |---|---|---|
 | Investment valuation history (epic [#92](https://github.com/darthjee/ward/issues/92)) | Implementing | [specs/investment-valuation-history/specs.md](specs/investment-valuation-history/specs.md) |
-| Provider-internal scheduled worker for the reminder sweep ([#435](https://github.com/darthjee/ward/issues/435)) | Ready | [specs/provider-internal-scheduled-worker-for-the-reminder-sweep/specs.md](specs/provider-internal-scheduled-worker-for-the-reminder-sweep/specs.md) |
+| Provider-internal scheduled worker for the reminder sweep ([#435](https://github.com/darthjee/ward/issues/435)) | Implementing | [specs/provider-internal-scheduled-worker-for-the-reminder-sweep/specs.md](specs/provider-internal-scheduled-worker-for-the-reminder-sweep/specs.md) |
 
 ## Completed specs
 
