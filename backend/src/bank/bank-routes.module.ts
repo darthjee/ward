@@ -20,6 +20,8 @@ import { Reconciliation } from './entities/reconciliation.entity.js';
 import { ReminderDelivery } from './entities/reminder-delivery.entity.js';
 import { ReminderPreference } from './entities/reminder-preference.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
+import { TransferOccurrence } from './entities/transfer-occurrence.entity.js';
+import { TransferSchedule } from './entities/transfer-schedule.entity.js';
 import { Transfer } from './entities/transfer.entity.js';
 import { ProviderBillPaymentsController } from './provider-bills/provider-bill-payments.controller.js';
 import { ProviderBillsController } from './provider-bills/provider-bills.controller.js';
@@ -64,6 +66,8 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     Category,
     ReminderPreference,
     ReminderDelivery,
+    TransferSchedule,
+    TransferOccurrence,
   ]), BankConfigModule],
   controllers: [
     AccountsController,

@@ -63,6 +63,8 @@ describe('migrations round trip (MySQL)', () => {
       'bank_reminder_deliveries',
       'bank_reminder_preferences',
       'bank_transactions',
+      'bank_transfer_occurrences',
+      'bank_transfer_schedules',
       'bank_transfers',
     ]);
   });
