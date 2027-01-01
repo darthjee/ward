@@ -1,6 +1,6 @@
 # Spec: investment valuation history
 
-- **Status:** Ready
+- **Status:** Implementing
 - **Origin:** #92
 - **Folded by:** #429
 

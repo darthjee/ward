@@ -139,7 +139,7 @@ Rules:
 
 | Feature | Status | Spec |
 |---|---|---|
-| Investment valuation history (epic [#92](https://github.com/darthjee/ward/issues/92)) | Ready | [specs/investment-valuation-history/](specs/investment-valuation-history/README.md) |
+| Investment valuation history (epic [#92](https://github.com/darthjee/ward/issues/92)) | Implementing | [specs/investment-valuation-history/specs.md](specs/investment-valuation-history/specs.md) |
 
 ## Completed specs
 
