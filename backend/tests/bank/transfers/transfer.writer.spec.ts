@@ -68,11 +68,19 @@ describe('TransferWriter', () => {
 
     expect(committed.map(({ entity }) => entity)).toEqual(['transfer', 'transaction', 'transaction']);
     expect(committed[1]?.row).toMatchObject({
-      accountId: 9, amount: -15000n, transferId: 100, date: '2026-01-10', notes: null, description: 'Transfer to Savings',
+      accountId: 9, amount: -15000n, transferId: 100, date: '2026-01-10', notes: null, description: 'Transfer to Savings', classification: null,
     });
     expect(committed[2]?.row).toMatchObject({
-      accountId: 3, amount: 15000n, transferId: 100, date: '2026-01-10', notes: null, description: 'Transfer from Checking',
+      accountId: 3, amount: 15000n, transferId: 100, date: '2026-01-10', notes: null, description: 'Transfer from Checking', classification: 'application',
     });
+  });
+
+  it('classifies an investment source leg as a withdrawal', async () => {
+    const { writer, committed } = fakeDatabase();
+
+    await writer.create(PERSONAL, SAVINGS, CHECKING, { ...INPUT, destinationId: 9 });
+
+    expect(committed.slice(1).map(({ row }) => row.classification)).toEqual(['withdrawal', null]);
   });
 
   it('writes a pair on the caller\'s transaction without locking or checking the accounts', async () => {

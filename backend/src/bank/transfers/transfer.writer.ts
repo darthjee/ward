@@ -13,6 +13,7 @@ import type { Account } from '../entities/account.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
 import { Transfer } from '../entities/transfer.entity.js';
 import { mapDeadlock } from '../reconciliations/reconciliation-conflicts.js';
+import { storedClassification } from '../transactions/transaction-classification.js';
 import { serializeTransaction } from '../transactions/transaction-response.js';
 
 /** The two accounts of a transfer, as re-checked under their locks. */
@@ -23,6 +24,9 @@ export interface TransferAccounts {
 
 /** The fields of a pair, besides its accounts. */
 export type TransferPairInput = Pick<TransferInput, 'amount' | 'date' | 'description' | 'notes'>;
+
+/** What differs between the two legs of a pair, besides their accounts. */
+type LegFields = Pick<Transaction, 'amount' | 'description' | 'classification'>;
 
 /** One written leg: its transaction and the account it lives on. */
 interface TransferLeg {
@@ -85,8 +89,16 @@ export class TransferWriter {
     const transfers = manager.getRepository(Transfer);
     const { id } = await transfers.save(transfers.create({}));
     const descriptions = transferDescriptions(source.name, destination.name);
-    const out = await this.#writeLeg(manager, source, id, input, -input.amount, input.description ?? descriptions.source);
-    const into = await this.#writeLeg(manager, destination, id, input, input.amount, input.description ?? descriptions.destination);
+    const out = await this.#writeLeg(manager, source, id, input, {
+      amount: -input.amount,
+      description: input.description ?? descriptions.source,
+      classification: storedClassification(source.type, 'withdrawal'),
+    });
+    const into = await this.#writeLeg(manager, destination, id, input, {
+      amount: input.amount,
+      description: input.description ?? descriptions.destination,
+      classification: storedClassification(destination.type, 'application'),
+    });
 
     return { transfer: { id, source: side(id, out, into), destination: side(id, into, out) } };
   }
@@ -118,8 +130,7 @@ export class TransferWriter {
     account: Account,
     transferId: number,
     input: TransferPairInput,
-    amount: bigint,
-    description: string,
+    { amount, description, classification }: LegFields,
   ): Promise<TransferLeg> {
     const transactions = manager.getRepository(Transaction);
     const transaction = await transactions.save(transactions.create({
@@ -128,6 +139,7 @@ export class TransferWriter {
       amount,
       description,
       notes: input.notes,
+      classification,
       sentToAccountantAt: null,
       transferId,
     }));

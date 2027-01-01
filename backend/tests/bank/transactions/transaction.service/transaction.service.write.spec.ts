@@ -29,6 +29,7 @@ describe('TransactionService', () => {
         notes: null,
         counterparty: null,
         categoryId: null,
+        classification: null,
         sentToAccountantAt: null,
       });
       expect(result).toEqual({

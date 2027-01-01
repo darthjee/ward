@@ -19,6 +19,21 @@ export function isClassifiedAccountType(accountType: string): boolean {
 }
 
 /**
+ * The value to store on a new row: investment rows are always classified,
+ * other accounts' rows never are.
+ *
+ * @param {string} accountType - The type of the row's account.
+ * @param {TransactionClassification} [value] - The value of an investment row (default: `other`).
+ * @returns {TransactionClassification | null} The column value.
+ */
+export function storedClassification(
+  accountType: string,
+  value: TransactionClassification = DEFAULT_CLASSIFICATION,
+): TransactionClassification | null {
+  return isClassifiedAccountType(accountType) ? value : null;
+}
+
+/**
  * The `classification` part of a transaction object: present (never `null`) on
  * rows of investment accounts, absent on every other one.
  *

@@ -1,4 +1,5 @@
 import type { EntityManager } from 'typeorm';
+import type { TransactionClassification } from './transaction-classification.js';
 import { PROVIDER_EXPENSE_TYPE } from './transaction-response.js';
 import { hasMinRole, OrgRole, orgRoleForbidden } from '../../core/owner/org-role.js';
 import { ownerRole, type OwnerContext } from '../../core/owner/owner-context.js';
@@ -24,6 +25,8 @@ export interface TransactionEdit {
   counterparty?: string | null;
   /** `null` clears the category. */
   categoryId?: number | null;
+  /** Investment rows only. */
+  classification?: TransactionClassification;
 }
 
 /**

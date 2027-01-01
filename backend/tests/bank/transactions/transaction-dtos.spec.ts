@@ -109,3 +109,15 @@ describe.each([
     await expect(parse({ categoryId: 1 })).rejects.toThrow(BadRequestException);
   });
 });
+
+describe('classification', () => {
+  it.each(['application', 'withdrawal', 'yield', 'other'])('accepts %p on create and update', async (classification) => {
+    await expect(create({ ...valid, classification })).resolves.toMatchObject({ classification });
+    await expect(update({ classification })).resolves.toMatchObject({ classification });
+  });
+
+  it.each([null, '', 'Yield', 'dividend', 1])('rejects %p on create and update', async (classification) => {
+    await expect(create({ ...valid, classification })).rejects.toThrow(BadRequestException);
+    await expect(update({ classification })).rejects.toThrow(BadRequestException);
+  });
+});
