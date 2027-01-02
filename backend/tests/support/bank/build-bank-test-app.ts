@@ -22,6 +22,7 @@ import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { TransferOccurrence } from '../../../src/bank/entities/transfer-occurrence.entity.js';
 import { TransferSchedule } from '../../../src/bank/entities/transfer-schedule.entity.js';
 import { Transfer } from '../../../src/bank/entities/transfer.entity.js';
+import { OriginGuard } from '../../../src/core/auth/origin.guard.js';
 import { CacheInvalidationInterceptor } from '../../../src/core/cache/cache-invalidation.interceptor.js';
 import { CachePolicyInterceptor } from '../../../src/core/cache/cache-policy.interceptor.js';
 import { HttpExceptionFilter } from '../../../src/core/http/http-exception.filter.js';
@@ -36,7 +37,7 @@ import { OwnerContextGuard } from '../../../src/core/owner/owner-context.guard.j
 // repositories, so the repositories created by both the resident `BankRoutesModule` and the lazy
 // `BankModule` (`forFeature`) resolve to the same fakes. Identities come from a stub user guard
 // (`x-test-user`, `x-test-admin`) standing in for `JwtGuard`, and memberships from a fake
-// `ORGANIZATION_MEMBERSHIP_LOOKUP`; the real `OwnerContextGuard`, `CachePolicyInterceptor`,
+// `ORGANIZATION_MEMBERSHIP_LOOKUP`; the real `OriginGuard`, `OwnerContextGuard`, `CachePolicyInterceptor`,
 // `CacheInvalidationInterceptor`, `HttpExceptionFilter` and global `ValidationPipe` are wired as in `AppModule` / `main.ts`.
 //
 // Users: 7 (member of organization 3), 8 (member of organization 4), 9 (global admin, member of
@@ -141,6 +142,7 @@ export async function buildBankTestApp(config: Record<string, string> = {}): Pro
     imports: [FakeInfrastructureModule, LoggingModule, BankRoutesModule],
     providers: [
       { provide: ORGANIZATION_MEMBERSHIP_LOOKUP, useValue: lookup },
+      { provide: APP_GUARD, useClass: OriginGuard },
       { provide: APP_GUARD, useClass: StubUserGuard },
       { provide: APP_GUARD, useClass: OwnerContextGuard },
       { provide: APP_INTERCEPTOR, useClass: CachePolicyInterceptor },

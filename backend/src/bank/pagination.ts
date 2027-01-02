@@ -6,6 +6,9 @@ export const LEDGER_PER_PAGE = 50;
 /** Statements per reconciliation history page. */
 export const HISTORY_PER_PAGE = 50;
 
+/** In-app reminders per inbox page. */
+export const REMINDER_NOTIFICATIONS_PER_PAGE = 50;
+
 const PAGE_PATTERN = /^[1-9][0-9]*$/;
 
 /**
