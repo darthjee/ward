@@ -3,6 +3,10 @@ import { NOW, occurrence, setupReminders } from '../../support/bank/reminders/re
 const debts = (count: number) => Array.from({ length: count }, (_v, index) =>
   occurrence({ source_account: { id: index + 1, name: `Loan ${index}`, type: 'debt' } }));
 
+const IDLE = {
+  processed: 0, sent: 0, failed: 0, skipped_mail_disabled: false, has_more: false, in_app_created: 0, in_app_failed: 0,
+};
+
 describe('ReminderSweepService', () => {
   let setup: ReturnType<typeof setupReminders>;
 
@@ -17,21 +21,21 @@ describe('ReminderSweepService', () => {
     for (let userId = 1; userId <= count; userId += 1) await setup.enable(userId);
   };
 
-  it('reads nothing and marks nobody while mail is disabled', async () => {
+  it('serves no email-only owner while mail is disabled, writing nothing', async () => {
     await setup.enable(7);
     setup.mailConfig.enabled = false;
-    const find = jest.spyOn(setup.preferences, 'find');
 
-    await expect(sweep()).resolves.toEqual({ processed: 0, sent: 0, failed: 0, skipped_mail_disabled: true, has_more: false });
-    expect(find).not.toHaveBeenCalled();
+    await expect(sweep()).resolves.toEqual({ ...IDLE, skipped_mail_disabled: true });
+    expect(setup.calendar.calendar).not.toHaveBeenCalled();
     expect(setup.deliveries.rows).toEqual([]);
+    expect(setup.notifications.rows).toEqual([]);
     expect(setup.preferences.rows[0].lastSweptAt).toBeNull();
   });
 
   it('reads the owner\'s personal calendar over the window and marks it, once a day', async () => {
     await setup.enable(7, { leadDays: 7 });
 
-    await expect(sweep()).resolves.toEqual({ processed: 1, sent: 1, failed: 0, skipped_mail_disabled: false, has_more: false });
+    await expect(sweep()).resolves.toEqual({ ...IDLE, processed: 1, sent: 1 });
     expect(setup.calendar.calendar).toHaveBeenCalledWith({ kind: 'user', userId: 7 }, { from: '2026-03-02', to: '2026-03-11' });
     expect(setup.preferences.rows[0].lastSweptAt).toEqual(NOW);
     await expect(sweep()).resolves.toMatchObject({ processed: 0, sent: 0 });

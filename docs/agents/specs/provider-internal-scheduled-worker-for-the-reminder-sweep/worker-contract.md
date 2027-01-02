@@ -52,16 +52,18 @@ alongside or instead of the worker.
 The sweep behaves exactly as described in
 [Bank → Bills → Reminders](../../modules/bank/bills.md#reminders):
 
-- At most 100 enabled preferences not yet swept today, sent sequentially; no new attempt starts
-  after 500 attempts or 60 seconds.
-- With email disabled it returns at once, reading and writing nothing.
+- At most 100 preferences with a channel to serve and not yet swept today, sent sequentially; no
+  new delivery starts after 60 seconds, and email and in-app each stop at their own cap of 500.
+- With email disabled the email channel reads and writes no delivery row; the in-app channel is
+  still served.
 - Results are counts only, and error codes are fixed.
 - Reminders are personal opt-in only. Organizations and their members are not recipients.
 - The Calendar is the only occurrence source and Mail the only sender.
 - Eligibility, delivery identity, transaction and lease behaviour, the retry cap and the accepted
   duplicate after a crash between send and state update are unchanged.
 - `POST /bank/reminders/sweep.json` keeps its route, secret check, request and response shape,
-  uniform `404`, cache class `never` and lack of cache invalidation.
+  uniform `404`, cache class `never` and invalidation of `/bank` only when it created an in-app
+  item. A direct worker call passes no proxy, so it clears nothing; that gap is accepted.
 - No preference or delivery row is migrated, rewritten or backfilled.
 
 ## Overlap and guarantees

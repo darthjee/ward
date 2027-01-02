@@ -8,5 +8,7 @@ declare module 'express' {
     ownerContext?: OwnerContext;
     /** Owners whose data the handler wrote, read by `InvalidatesPathsAfter()` builders. */
     invalidatedOwners?: OwnerScope[];
+    /** In-app items the reminder sweep created, read by its invalidation builder. */
+    inAppRemindersCreated?: number;
   }
 }

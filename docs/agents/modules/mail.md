@@ -144,7 +144,7 @@ Mail's own configuration decides whether anything is sent:
 
 | Outcome | Delivery |
 |---|---|
-| Mail disabled | Nothing recorded, no attempt |
+| Mail disabled | Nothing recorded, no attempt. The sweep still serves the [in-app channel](bank/bills.md#sweep) |
 | `{ status: 'sent' }` | `sent` |
 | No recipient | `failed`, `recipient_unavailable` |
 | Rejected or thrown | `failed`, `mail_failed` |

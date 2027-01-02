@@ -113,7 +113,7 @@ stays the enforcement.
 |---|---|---|---|---|
 | GET | `<base>/reminders.json` | `200 { "enabled": false, "lead_days": 3 }` | `404` under `/orgs/:orgId` | `user-scoped` |
 | PATCH | `<base>/reminders.json` | `200`, same shape | `400 VALIDATION_FAILED`; `404` under `/orgs/:orgId` | `never` |
-| POST | `/bank/reminders/sweep.json` | `200 { "processed", "sent", "failed", "skipped_mail_disabled", "has_more" }` | `404` missing, wrong or unset secret | `never` |
+| POST | `/bank/reminders/sweep.json` | `200 { "processed", "sent", "failed", "skipped_mail_disabled", "has_more", "in_app_created", "in_app_failed" }` | `404` missing, wrong or unset secret | `never` |
 
 - Preferences are personal only: every organization caller gets the uniform `404`. A missing row
   reads as disabled with a lead of `3`; reading creates nothing.
@@ -127,7 +127,7 @@ stays the enforcement.
 - The sweep is served by `ReminderSweepController`, not an owner-scoped controller: it has no
   organization form, is `@Public()` behind the `X-Ward-Sweep-Secret` header, ignores the body and
   loads its own lazy `BankReminderSweepModule`. Its response holds counts only, it is not
-  Navi-warmable and it invalidates no cache. See [Bills → Reminders](../../modules/bank/bills.md#reminders).
+  Navi-warmable. It invalidates `/bank` only when `in_app_created` is above `0`. See [Bills → Reminders](../../modules/bank/bills.md#reminders).
 
 > Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
 
