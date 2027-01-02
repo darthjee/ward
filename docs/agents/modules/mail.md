@@ -123,7 +123,7 @@ registered. The module also exports the frozen config (`MAIL_CONFIG`) for such m
 
 ## Bill-reminder delivery
 
-Bank's [reminder sweep](bank/bills.md#sweep) sends directly through
+Bank's [reminder sweep](bank/bills.md#sweep) sends its email channel directly through
 `MailService.sendEmailTemplate` with the `bill-reminder` template: `subject.txt` and `body.txt`,
 English only. The subject is fixed text and holds no variable.
 
@@ -140,7 +140,8 @@ The mail never includes notes, a provider tax id or an account number. The recip
 user's current email, read at sweep time; there is none for a missing user, a user that is not
 approved or an empty email. The sweep sets `redactRecipient`.
 
-Mail's own configuration decides whether anything is sent:
+Mail's own configuration decides whether any email is sent. It does not stop the sweep: the
+in-app channel never calls Mail.
 
 | Outcome | Delivery |
 |---|---|
@@ -150,6 +151,8 @@ Mail's own configuration decides whether anything is sent:
 | Rejected or thrown | `failed`, `mail_failed` |
 
 > Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+
+> Folded from spec `docs/agents/specs/in-app-notification-center-delivery-of-bill-reminders/specs.md` by #452.
 
 ## Logging
 

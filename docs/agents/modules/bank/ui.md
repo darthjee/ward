@@ -248,3 +248,24 @@ Part of the ledger shared by every account detail page. Code:
 - **Edit load** — there is no single-category route, so the page reads
   `categories.json?archived=true`; an unknown or malformed id renders `NotFound`.
 
+## Reminder inbox
+
+The in-app channel of [bill reminders](bills.md#reminders), at `#/bank/reminder-notifications`
+with `?page=`. It is a personal page with no organization form, and it makes no `/orgs/:orgId`
+call from any context. Code: `components/resources/bank/reminder_notifications/` and
+`client/bank/RemindersClient.js`.
+
+- **Navigation** — a **Reminders** link in the header (not in the Bank menu), shown to logged-in
+  approved users in any context. It has no counter, so no page load fetches the inbox and Bank
+  stays lazy.
+- **Items** — newest first: bill label, account label, nominal due date, amount with currency or
+  "not set", and **Open calendar** (`#/bank/calendar`). Pagination follows the other Bank lists;
+  there is no polling.
+- **Unread** — highlighted and badged "Unread", with **Mark as read**. Opening the page or
+  following the calendar link marks nothing.
+- **Mark as read** — the button is disabled while its request runs. Success reloads the current
+  page; a failure leaves the item unread and shows a dismissible error.
+- **States** — loading, error alert with retry, `NotFound` on a load `404`, and an empty state
+  linking to [My Account](../auth.md#my-account-bill-reminders).
+
+> Folded from spec `docs/agents/specs/in-app-notification-center-delivery-of-bill-reminders/specs.md` by #452.

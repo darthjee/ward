@@ -29,7 +29,8 @@ Out of scope for the release pipeline:
 
 ## Bill reminder scheduler
 
-Bill reminders are sent only when something outside the backend calls the sweep; the backend runs
+Bill reminders, on both the email and in-app channels, are delivered only when something outside
+the backend calls the sweep; the backend runs
 no timer, cron or queue. The maintainer provisions this by hand (for example a crontab on the SSH
 host):
 
@@ -49,6 +50,8 @@ provider-internal scheduled worker is deferred
 ([#435](https://github.com/darthjee/ward/issues/435)).
 
 > Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+
+> Folded from spec `docs/agents/specs/in-app-notification-center-delivery-of-bill-reminders/specs.md` by #452.
 
 ## Scheduled transfer scheduler
 

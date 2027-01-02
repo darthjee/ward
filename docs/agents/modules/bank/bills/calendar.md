@@ -63,13 +63,16 @@ exact envelopes are in the [routes page](../../../backend/routes/bank/calendar.m
 
 ## Reminder eligibility
 
-An occurrence is [reminded](../bills.md#reminders) when all of these hold:
+An occurrence is [reminded](../bills.md#reminders) on a channel (email or in-app) when all of
+these hold:
 
-- the preference is enabled and belongs to the source's **personal** owner;
+- that channel's preference is enabled and belongs to the source's **personal** owner;
 - its `kind` is `debt`, `provider_bill` or `bill` (`credit_card` is excluded);
 - its `status` is `open` (paid and skipped are out);
 - `today <= nominal_date <= today + lead_days`, with `today` in UTC;
-- there is no `sent` delivery for its identity.
+- that channel has not delivered its identity: no `sent` email delivery, or no inbox item.
+
+A `sent` email does not block the inbox, and an inbox item does not block email.
 
 Occurrences come from the Calendar logic, never from a second recurrence implementation. The
 Calendar filters by **effective** date, so the sweep reads from `today` to
@@ -79,7 +82,9 @@ shifts change neither eligibility nor identity.
 The [recurrence](#recurrence) rules apply as they are: archived accounts produce nothing,
 recurring bills and debts need a schedule shown in the Calendar, and one-off bills need an active
 provider and use their exact due date. A missed window is not caught up: once
-`nominal_date < today`, nothing is sent.
+`nominal_date < today`, nothing is delivered.
+
+> Folded from spec `docs/agents/specs/in-app-notification-center-delivery-of-bill-reminders/specs.md` by #452.
 
 ### Reminder migration
 

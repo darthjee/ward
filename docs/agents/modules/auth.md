@@ -29,21 +29,25 @@ email, else `null`. It is the only way Bank's
 The My Account page (`#/account/my-account`) has a separate **Bill Reminders** section
 (`BillReminderSettings`) for Bank's [reminder preference](bank/bills.md#reminders):
 
-- an enable checkbox and a lead-time select offering only `3`, `7` or `14` days;
-- its own Save button, independent from the profile form (no current password needed), enabled
-  only when the values differ from the ones the server returned;
+- two separate checkboxes, **Email** and **In-app**, each saved independently of the other, and
+  one lead-time select offering only `3`, `7` or `14` days, which applies to both;
+- a single Save button, independent from the profile form (no current password needed), enabled
+  when any of the three values differs from the ones the server returned;
 - Personal only: no organization control or recipients, and `/orgs/:orgId` is never called;
-- no recipient address, delivery status or promise that an email is sent.
+- no recipient address, delivery status or promise of delivery.
 
-The section reads "Email one reminder before an unpaid bill is due. Paid, skipped and archived
-bills are not sent." It has its own loading, error and success states: controls are disabled while
-loading or saving, a failed save keeps the draft, and a failed load leaves the controls disabled.
-There is no polling or retry.
+The section reads "Choose how Ward tries to remind you once before an unpaid bill is due. Paid,
+skipped and archived bills are not included." It has its own loading, error and success states:
+controls are disabled while loading or saving, a failed save keeps the draft, and a failed load
+leaves the controls disabled. There is no polling or retry. In-app reminders are read on the
+[reminder inbox](bank/ui.md#reminder-inbox).
 
 The server is the only source of the values; nothing is defaulted or stored in the browser. Routes:
 [Routes — Bank → Bill reminders](../backend/routes/bank.md#bill-reminders).
 
 > Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+
+> Folded from spec `docs/agents/specs/in-app-notification-center-delivery-of-bill-reminders/specs.md` by #452.
 
 ## CSRF protection
 

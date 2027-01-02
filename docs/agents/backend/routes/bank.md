@@ -111,15 +111,18 @@ stays the enforcement.
 
 | Method | Route | Success | Errors | Cache class |
 |---|---|---|---|---|
-| GET | `<base>/reminders.json` | `200 { "enabled": false, "lead_days": 3 }` | `404` under `/orgs/:orgId` | `user-scoped` |
+| GET | `<base>/reminders.json` | `200 { "enabled": false, "in_app_enabled": false, "lead_days": 3 }` | `404` under `/orgs/:orgId` | `user-scoped` |
 | PATCH | `<base>/reminders.json` | `200`, same shape | `400 VALIDATION_FAILED`; `404` under `/orgs/:orgId` | `never` |
+| GET | `<base>/reminder-notifications.json?page=` | `200`, list | `400 VALIDATION_FAILED`; `404` under `/orgs/:orgId` | `user-scoped` |
+| PATCH | `<base>/reminder-notifications/:id.json` | `200`, the item | `400 VALIDATION_FAILED`; `404` | `never` |
 | POST | `/bank/reminders/sweep.json` | `200 { "processed", "sent", "failed", "skipped_mail_disabled", "has_more", "in_app_created", "in_app_failed" }` | `404` missing, wrong or unset secret | `never` |
 
 - Preferences are personal only: every organization caller gets the uniform `404`. A missing row
-  reads as disabled with a lead of `3`; reading creates nothing.
-- PATCH (read with `@StrictBody()`) takes `enabled` (boolean) and/or `lead_days` (integer `3`,
-  `7` or `14`; strings are rejected), at least one of them. Anything else, `null` or an empty body
-  is `400 VALIDATION_FAILED`. Absent fields keep their stored value, or the default.
+  reads with both channels disabled and a lead of `3`; reading creates nothing.
+- PATCH (read with `@StrictBody()`) takes `enabled` (email, boolean), `in_app_enabled` (boolean)
+  and/or `lead_days` (integer `3`, `7` or `14`; strings are rejected), at least one of them.
+  Anything else, `null` or an empty body is `400 VALIDATION_FAILED`. Absent fields keep their
+  stored value, or the default.
 - PATCH creates the row if needed and makes the next sweep read the new preference. It declares
   `@MinOrgRole(OrgRole.USER)`, so under `/orgs/:orgId` a member passes the role guard and still
   gets the uniform `404`. A write invalidates the owner's `/bank` cache prefix.
@@ -127,9 +130,44 @@ stays the enforcement.
 - The sweep is served by `ReminderSweepController`, not an owner-scoped controller: it has no
   organization form, is `@Public()` behind the `X-Ward-Sweep-Secret` header, ignores the body and
   loads its own lazy `BankReminderSweepModule`. Its response holds counts only, it is not
-  Navi-warmable. It invalidates `/bank` only when `in_app_created` is above `0`. See [Bills → Reminders](../../modules/bank/bills.md#reminders).
+  Navi-warmable. `sent` and `failed` count email, `in_app_created` and `in_app_failed` the inbox,
+  and `skipped_mail_disabled` means only the email channel was skipped. It invalidates `/bank`
+  only when `in_app_created` is above `0`. See [Bills → Reminders](../../modules/bank/bills.md#reminders).
+
+The inbox routes are served by `ReminderNotificationsController`:
+
+```json
+{
+  "notifications": [
+    {
+      "id": 12,
+      "bill_name": "Internet",
+      "account_name": "Acme",
+      "nominal_date": "2027-01-10",
+      "amount": "99.90",
+      "currency": "BRL",
+      "read": false
+    }
+  ],
+  "pagination": { "page": 1, "per_page": 50, "total_pages": 1, "total_count": 1 }
+}
+```
+
+- The list is newest first (`created_at`, then `id`, descending), read and unread together, 50 per
+  page. `page` defaults to `1`; a value that is not a positive integer, a repeated `page` or an
+  unknown parameter is `400 VALIDATION_FAILED`. A page past the end is an empty list. `amount` may
+  be `null`.
+- Marking read takes exactly `{ "read": true }`; anything else is `400 VALIDATION_FAILED`. It is
+  idempotent (the first `read_at` is kept) and returns the item. A missing, malformed or another
+  user's id is the same uniform `404`. It declares `@MinOrgRole(OrgRole.USER)` and invalidates the
+  owner's `/bank` cache prefix.
+- The owner comes from the JWT only, every organization caller gets the uniform `404`, and no
+  route creates, edits the content of, or deletes an item. The inbox is readable whatever the
+  preference or email state.
 
 > Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.
+
+> Folded from spec `docs/agents/specs/in-app-notification-center-delivery-of-bill-reminders/specs.md` by #452.
 
 ## Parts
 
