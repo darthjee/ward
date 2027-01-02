@@ -4,7 +4,12 @@ import ApiError from '../../../../../../../../assets/js/client/api/ApiError.js';
 import sessionExpiredError from '../../../../../../../support/sessionExpiredError.js';
 
 const PERSONAL = { kind: 'personal' };
-const OFF = { enabled: false, lead_days: 3 };
+const OFF = { enabled: false, in_app_enabled: false, lead_days: 3 };
+const DRAFT = { enabled: false, inAppEnabled: false, leadDays: 3 };
+
+function draft(changes) {
+  return { ...DRAFT, ...changes };
+}
 
 describe('BillReminderSettingsController', () => {
   let state;
@@ -13,7 +18,7 @@ describe('BillReminderSettingsController', () => {
 
   beforeEach(() => {
     state = {
-      loading: true, saving: false, enabled: false, leadDays: null, baseline: null,
+      loading: true, saving: false, enabled: false, inAppEnabled: false, leadDays: null, baseline: null,
       fieldErrors: {}, submitError: null, success: false,
     };
     client = jasmine.createSpyObj('client', ['getReminders', 'updateReminders']);
@@ -29,13 +34,15 @@ describe('BillReminderSettingsController', () => {
   });
 
   describe('.load', () => {
-    [OFF, { enabled: true, lead_days: 7 }].forEach((body) => {
+    [OFF, { enabled: true, in_app_enabled: true, lead_days: 7 }].forEach((body) => {
       it(`loads ${JSON.stringify(body)} into draft and baseline`, async () => {
         client.getReminders.and.resolveTo({ ...body, email: 'x' });
 
         await controller.load();
 
-        const preferences = { enabled: body.enabled, leadDays: body.lead_days };
+        const preferences = {
+          enabled: body.enabled, inAppEnabled: body.in_app_enabled, leadDays: body.lead_days,
+        };
 
         expect(client.getReminders).toHaveBeenCalledWith(PERSONAL);
         expect(state).toEqual(jasmine.objectContaining({ ...preferences, loading: false }));
@@ -80,54 +87,71 @@ describe('BillReminderSettingsController', () => {
 
     [[true, 3], [true, 7], [true, 14], [false, 7]].forEach(([enabled, leadDays]) => {
       it(`sends enabled ${enabled} and ${leadDays} days`, async () => {
-        await controller.save({ enabled, leadDays });
+        await controller.save(draft({ enabled, leadDays }));
 
-        expect(client.updateReminders).toHaveBeenCalledWith(PERSONAL, { enabled, lead_days: leadDays });
+        expect(client.updateReminders).toHaveBeenCalledWith(
+          PERSONAL, { enabled, in_app_enabled: false, lead_days: leadDays },
+        );
         expect(state.success).toBeTrue();
         expect(state.saving).toBeFalse();
       });
     });
 
-    it('sends a disable', async () => {
-      await controller.save({ enabled: true, leadDays: 3 });
-      await controller.save({ enabled: false, leadDays: 3 });
+    [
+      ['email', { enabled: true }, { enabled: true, in_app_enabled: false, lead_days: 3 }],
+      ['in-app', { inAppEnabled: true }, { enabled: false, in_app_enabled: true, lead_days: 3 }],
+      ['lead time', { leadDays: 14 }, { enabled: false, in_app_enabled: false, lead_days: 14 }],
+    ].forEach(([label, changes, body]) => {
+      it(`saves a change of the ${label} alone`, async () => {
+        await controller.save(draft(changes));
 
-      expect(client.updateReminders.calls.mostRecent().args[1]).toEqual({ enabled: false, lead_days: 3 });
+        expect(client.updateReminders).toHaveBeenCalledWith(PERSONAL, body);
+        expect(state.baseline).toEqual(draft(changes));
+      });
+    });
+
+    it('sends a disable', async () => {
+      await controller.save(draft({ enabled: true }));
+      await controller.save(draft());
+
+      expect(client.updateReminders.calls.mostRecent().args[1]).toEqual(OFF);
     });
 
     it('sends nothing when unchanged', async () => {
-      await controller.save({ enabled: false, leadDays: 3 });
+      await controller.save(draft());
 
       expect(client.updateReminders).not.toHaveBeenCalled();
     });
 
     it('sends nothing while already saving', async () => {
-      const first = controller.save({ enabled: true, leadDays: 3 });
-      await controller.save({ enabled: true, leadDays: 7 });
+      const first = controller.save(draft({ enabled: true }));
+      await controller.save(draft({ enabled: true, leadDays: 7 }));
       await first;
 
       expect(client.updateReminders).toHaveBeenCalledTimes(1);
     });
 
     it('resets draft and baseline from the response only', async () => {
-      client.updateReminders.and.resolveTo({ enabled: true, lead_days: 14, other: 1 });
+      client.updateReminders.and.resolveTo({
+        enabled: true, in_app_enabled: true, lead_days: 14, other: 1,
+      });
 
-      await controller.save({ enabled: true, leadDays: 7 });
+      await controller.save(draft({ enabled: true, leadDays: 7 }));
 
       expect(state.leadDays).toBe(14);
-      expect(state.baseline).toEqual({ enabled: true, leadDays: 14 });
+      expect(state.baseline).toEqual({ enabled: true, inAppEnabled: true, leadDays: 14 });
       expect(state.other).toBeUndefined();
     });
 
     async function failWith(error) {
       state = { ...state, enabled: true, leadDays: 7, success: true };
       client.updateReminders.and.rejectWith(error);
-      await controller.save({ enabled: true, leadDays: 7 });
+      await controller.save(draft({ enabled: true, leadDays: 7 }));
 
       expect(state).toEqual(jasmine.objectContaining({
         enabled: true, leadDays: 7, success: false, saving: false,
       }));
-      expect(state.baseline).toEqual({ enabled: false, leadDays: 3 });
+      expect(state.baseline).toEqual(DRAFT);
     }
 
     it('shows a 400 on lead_days inline', async () => {
@@ -164,7 +188,7 @@ describe('BillReminderSettingsController', () => {
   });
 
   it('sends nothing before loading', async () => {
-    await controller.save({ enabled: true, leadDays: 7 });
+    await controller.save(draft({ enabled: true, leadDays: 7 }));
 
     expect(client.updateReminders).not.toHaveBeenCalled();
   });
@@ -181,7 +205,7 @@ describe('BillReminderSettingsController', () => {
 
   describe('hasChanges', () => {
     it('is false while nothing is loaded', () => {
-      expect(hasChanges({ enabled: true, leadDays: 7 }, null)).toBeFalse();
+      expect(hasChanges(draft({ enabled: true }), null)).toBeFalse();
     });
   });
 });

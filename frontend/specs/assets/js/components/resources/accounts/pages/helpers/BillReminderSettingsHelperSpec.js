@@ -1,17 +1,19 @@
 import BillReminderSettingsHelper from '../../../../../../../../assets/js/components/resources/accounts/pages/helpers/BillReminderSettingsHelper.jsx';
 import { renderedOutput } from '../../../../../../../support/renderedOutput.js';
 
-const BASELINE = { enabled: false, leadDays: 3 };
+const BASELINE = { enabled: false, inAppEnabled: false, leadDays: 3 };
 
 function buildState(overrides = {}) {
   return {
-    loading: false, saving: false, enabled: false, leadDays: 3, baseline: BASELINE,
+    loading: false, saving: false, enabled: false, inAppEnabled: false, leadDays: 3, baseline: BASELINE,
     fieldErrors: {}, submitError: null, success: false, ...overrides,
   };
 }
 
 function buildHandlers() {
-  return jasmine.createSpyObj('handlers', ['onEnabledChange', 'onLeadDaysChange', 'onSubmit']);
+  return jasmine.createSpyObj('handlers', [
+    'onEnabledChange', 'onInAppEnabledChange', 'onLeadDaysChange', 'onSubmit',
+  ]);
 }
 
 function findAll(element, type, found = []) {
@@ -30,11 +32,11 @@ function findAll(element, type, found = []) {
 function controls(overrides, handlers = buildHandlers()) {
   const tree = BillReminderSettingsHelper.render(buildState(overrides), handlers);
   const [form] = findAll(tree, 'form');
-  const [checkbox] = findAll(tree, 'input');
+  const [checkbox, inApp] = findAll(form, 'input');
   const [button] = findAll(tree, 'button');
   const select = findAll(tree, 'select')[0];
 
-  return { form, checkbox, button, select };
+  return { form, checkbox, inApp, button, select };
 }
 
 function renderPage(overrides) {
@@ -46,8 +48,8 @@ describe('BillReminderSettingsHelper', () => {
     const page = renderPage();
 
     expect(page.contains('Bill Reminders')).toBeTrue();
-    expect(page.contains('Email one reminder before an unpaid bill is due. Paid, skipped and archived bills are not sent.'))
-      .toBeTrue();
+    expect(page.contains('Choose how Ward tries to remind you once before an unpaid bill is due.')).toBeTrue();
+    expect(page.containsInOrder('Email', 'In-app', 'Days before the due date')).toBeTrue();
     expect(page.containsInOrder('3 days', '7 days', '14 days', 'Save reminder settings')).toBeTrue();
     expect(page.containsAttribute('value', '')).toBeFalse();
     expect(page.contains('Loading reminder settings')).toBeFalse();
@@ -58,12 +60,15 @@ describe('BillReminderSettingsHelper', () => {
     ['load failed', { baseline: null, leadDays: null }, true, true],
     ['saving', { saving: true, enabled: true }, true, true],
     ['unchanged', {}, false, true],
-    ['dirty', { enabled: true }, false, false],
+    ['dirty email', { enabled: true }, false, false],
+    ['dirty in-app', { inAppEnabled: true }, false, false],
+    ['dirty lead time', { leadDays: 7 }, false, false],
   ].forEach(([label, overrides, controlsDisabled, submitDisabled]) => {
     it(`sets the disabled state when ${label}`, () => {
-      const { checkbox, select, button } = controls(overrides);
+      const { checkbox, inApp, select, button } = controls(overrides);
 
       expect(checkbox.props.disabled).toBe(controlsDisabled);
+      expect(inApp.props.disabled).toBe(controlsDisabled);
       expect(select.props.disabled).toBe(controlsDisabled);
       expect(button.props.disabled).toBe(submitDisabled);
     });
@@ -90,10 +95,20 @@ describe('BillReminderSettingsHelper', () => {
 
   it('wires the handlers', () => {
     const handlers = buildHandlers();
-    const { form, checkbox, select } = controls({}, handlers);
+    const { form, checkbox, inApp, select } = controls({}, handlers);
 
     expect(form.props.onSubmit).toBe(handlers.onSubmit);
     expect(checkbox.props.onChange).toBe(handlers.onEnabledChange);
+    expect(inApp.props.onChange).toBe(handlers.onInAppEnabledChange);
     expect(select.props.onChange).toBe(handlers.onLeadDaysChange);
+  });
+
+  it('checks each channel from its own value', () => {
+    const { checkbox, inApp } = controls({ inAppEnabled: true });
+
+    expect(checkbox.props.id).toBe('bill-reminders-enabled');
+    expect(checkbox.props.checked).toBeFalse();
+    expect(inApp.props.id).toBe('bill-reminders-in-app-enabled');
+    expect(inApp.props.checked).toBeTrue();
   });
 });
