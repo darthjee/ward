@@ -189,6 +189,17 @@ describe('HashRouteResolver', () => {
     });
   });
 
+  ['#/bank/reminder-notifications', '#/bank/reminder-notifications?page=2'].forEach((hash) => {
+    it(`resolves ${hash} to the personal reminder inbox`, () => {
+      expect(resolve(hash)).toEqual({ page: 'bank-reminder-notifications', context: PERSONAL });
+    });
+  });
+
+  it('has no organization form of the reminder inbox', () => {
+    expect(resolve('#/orgs/5/bank/reminder-notifications').page)
+      .toBe(resolve('#/orgs/5/nothing-here').page);
+  });
+
   it('exposes the current hash', () => {
     const resolver = new HashRouteResolver(() => '#/register');
 

@@ -36,3 +36,6 @@ export const TRANSFER_SCHEDULES_BASE = '/bank/transfer-schedules';
 
 /** Section base of the Categories pages (transaction categories). */
 export const CATEGORIES_BASE = '/bank/categories';
+
+/** Path of the personal in-app reminder inbox (no organization form). */
+export const REMINDER_NOTIFICATIONS_BASE = '/bank/reminder-notifications';
