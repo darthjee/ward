@@ -168,8 +168,16 @@ caller's entries under the owner subtree.
 
 `POST /bank/reminders/sweep.json` (cache class `never`) declares `InvalidatesPathsAfter`: `/bank`
 when it created at least one in-app item, nothing otherwise. The scheduler calls it through the
-proxy. **Accepted gap:** a request that fails, or whose response is lost, after creating items
-clears nothing; the reads stay stale until the next bank write or token rotation.
+proxy. Without it a cached inbox list would hide new items. **Accepted gap:** a request that fails,
+or whose response is lost, after creating items clears nothing, and so does a sweep that does not
+pass through the proxy (such as one run inside the backend). The reads stay stale until the next
+bank write or until the access token rotates (`user-scoped` entries are keyed by it; 15 minutes by
+default).
+
+The preference and inbox `GET`s are `user-scoped` and their `PATCH`es `never`; marking an item
+read invalidates the owner's `/bank` prefix, as other bank writes do. Navi warms none of them.
+
+> Folded from spec `docs/agents/specs/in-app-notification-center-delivery-of-bill-reminders/specs.md` by #452.
 
 ## Scheduled transfers
 
