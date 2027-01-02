@@ -36,7 +36,8 @@ export class ReminderNotification {
   @Column({ name: 'account_name', type: 'varchar', length: 255 })
     accountName!: string;
 
-  // Minor units, like the source `BIGINT`. MySQL returns four decimals (e.g. `"9990.0000"`).
+  // Snapshot of the decimal amount in the currency's major units. MySQL returns four decimals
+  // (e.g. `"99.9000"`), so readers re-format it by `currency`.
   @Column({ type: 'decimal', precision: 18, scale: 4, nullable: true })
     amount!: string | null;
 
