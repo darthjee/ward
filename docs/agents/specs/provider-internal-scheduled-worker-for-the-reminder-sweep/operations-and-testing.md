@@ -42,7 +42,7 @@ To roll back, restore the external job (with the secret set) and disable the wor
 - After the first 09:00 UTC with the worker enabled, the logs hold one run line. Its absence means
   the process was down or the flag was not exactly `true`.
 - Watch for `reminder_worker_run_failed`, and for `has_more: true` day after day.
-- `skipped_mail_disabled: true` means email is off and nothing was sent.
+- `skipped_mail_disabled: true` means email is off and nothing was sent; in-app items are still created.
 - Logs and any metrics carry only counts, duration and fixed error codes.
 
 ## Test matrix
@@ -53,7 +53,7 @@ To roll back, restore the external job (with the secret set) and disable the wor
 | Scheduling | Daily 09:00 UTC, start before and after it, time zone independence | [Schedule](worker-contract.md#schedule-and-missed-runs) |
 | Downtime | No startup or catch-up run, late timer runs once | [Schedule](worker-contract.md#schedule-and-missed-runs) |
 | Laziness | Bank not loaded when disabled or before a due run | [Startup](configuration-and-lifecycle.md#startup-and-lazy-loading) |
-| Invocation | Direct call, once per run, no HTTP, limits kept, mail-disabled no-op | [Invocation](worker-contract.md#invocation) |
+| Invocation | Direct call, once per run, no HTTP, limits kept, mail-disabled email skip | [Invocation](worker-contract.md#invocation) |
 | Failure and shutdown | Contained errors, safe logs, no retry, cancelled schedule | [Failure containment](configuration-and-lifecycle.md#failure-containment-and-logging) |
 | Overlap | Worker, route and instances against MySQL | [Overlap](worker-contract.md#overlap-and-guarantees) |
 | Regression | Sweep semantics, route secret and response, cache policy, stored rows, sensitive logging | [Preserved contract](worker-contract.md#preserved-contract) |

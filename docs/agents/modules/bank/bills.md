@@ -69,7 +69,10 @@ A personal user can opt in to one email before an unpaid bill is due.
 - The existing Calendar logic is the only source of occurrences, and `MailService` the only
   sender. Bank owns both reminder tables; Auth supplies the recipient email through an exported
   service.
-- Out of scope: SMS and push, a notification center or inbox, delivery history in the API or UI,
+- **In-app channel.** The sweep also delivers the same reminders to a separate, opt-in in-app
+  inbox, independent of email; see [Sweep](#sweep) and the
+  [spec](../../specs/in-app-notification-center-delivery-of-bill-reminders/specs.md).
+- Out of scope: SMS and push, delivery history in the API or UI,
   automatic payment, per-bill choices or custom lead windows, cross-owner and card statement
   reminders, catch-up or backfill, and any event or listener that reminders depend on for
   correctness.
@@ -126,16 +129,31 @@ An external scheduler calls the protected `POST /bank/reminders/sweep.json` once
 ([deployment](../../deployment.md#bill-reminder-scheduler)). Ward runs no timer, cron or queue of
 its own, and no event or listener. One call:
 
-1. With email disabled, returns at once: nothing is read or written.
-2. Takes up to **100** enabled preferences not yet swept today (never swept first, then the
-   oldest), one owner at a time, sending sequentially.
-3. Marks an owner as swept once all its eligible occurrences have been handled, whether the sends
-   succeeded or not. An owner cut off by a limit stays unmarked.
-4. Stops starting attempts after **500** attempts or **60 seconds**.
+1. Takes up to **100** preferences not yet swept today (never swept first, then the oldest) that
+   have a channel to serve: in-app enabled, or email enabled while Mail is enabled. Owners go one
+   at a time. With email disabled no delivery row is read or written, and email-only owners are
+   neither selected nor marked.
+2. Loads each owner's eligible occurrences once, runs the **in-app pass** over all of them, then
+   the **email pass**, sending sequentially. A disabled or failing channel never changes the other.
+3. Marks an owner as swept once every channel it has to serve has handled all its occurrences,
+   whether the deliveries succeeded or not, and only if `enabled`, `in_app_enabled` and
+   `lead_days` are still as read. An owner cut off by a limit stays unmarked.
+4. Stops starting deliveries after **60 seconds**. Email stops after **500** attempts and in-app
+   after its own **500** items (created or failed; skips do not count). A channel at its cap does
+   not stop the other.
 
 An error on one owner (for example the Calendar's occurrence cap) is logged, marks that owner as
-swept and does not stop the sweep. The response holds counts only; `has_more` is true while
-enabled preferences remain unswept today.
+swept and does not stop the sweep. The response holds counts only: `sent` and `failed` are email,
+`in_app_created` and `in_app_failed` are in-app, and `skipped_mail_disabled` means the email
+channel was skipped. `has_more` is true while a preference with a channel to serve remains unswept
+today.
+
+Each in-app item is one short transaction: the preference row is locked, `in_app_enabled` and the
+lead window are rechecked, then the identity is looked up and the item inserted with a content
+snapshot ([product](../../specs/in-app-notification-center-delivery-of-bill-reminders/product.md#item-content)). An existing item, or
+a duplicate-key error from a concurrent sweep, is a skip. The insert is the delivery: a failed one
+is counted, logged as `in_app_delivery_failed` with the user id only, and tried again by a later
+sweep while the occurrence stays eligible.
 
 Each send is claimed in a short transaction, committed **before** the send: the preference row is
 locked and rechecked, then the delivery row is looked up by identity.
@@ -165,12 +183,12 @@ delivery.
 - Bank's logs may hold user and delivery ids, status and fixed error codes. Never a recipient
   email, message body, mail credential, the sweep secret, bill names or notes, account numbers or
   tax ids.
-- Caching: preference `GET` is `user-scoped`, `PATCH` is `never`, the sweep is `never` with no
-  cache invalidation. No public route and no Navi warm-up entry.
+- Caching: preference `GET` is `user-scoped`, `PATCH` is `never`, the sweep is `never` and
+  invalidates `/bank` only when it created an in-app item. No public route and no Navi warm-up entry.
 
 Deferred: [organization-member recipients](https://github.com/darthjee/ward/issues/432),
 [per-bill choices and custom lead windows](https://github.com/darthjee/ward/issues/433),
-[push, SMS or a notification center](https://github.com/darthjee/ward/issues/434) and a
+[push and SMS](https://github.com/darthjee/ward/issues/434) and a
 [provider-internal scheduled worker](https://github.com/darthjee/ward/issues/435).
 
 > Folded from spec `docs/agents/specs/bill-reminders/README.md` by #412.

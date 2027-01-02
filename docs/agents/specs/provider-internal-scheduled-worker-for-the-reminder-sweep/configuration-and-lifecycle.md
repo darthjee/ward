@@ -13,8 +13,8 @@
   and never holds a secret.
 - The existing secret rules are unchanged: a set secret shorter than 32 characters, or set while
   `FRONTEND_BASE_URL` is blank, fails boot.
-- Email disabled with the worker enabled is valid: the worker is scheduled and each run is the
-  sweep's no-op.
+- Email disabled with the worker enabled is valid: the worker is scheduled and each run serves
+  only the sweep's in-app channel.
 - Implementation documents the variable in `.env.dev.sample` (left disabled) and in
   [environment variables](../../environment-variables.md).
 

@@ -114,7 +114,7 @@ cached GET paths it changes. The decorators live in `backend/src/core/cache/cach
 |---|---|---|
 | `InvalidatesOwner()` | The owner's prefix: `/bank` for a personal write, `/orgs/<organizationId>/bank` for an organization write (id taken from `request.ownerContext`) | Applied by default through `OwnerScopedController` |
 | `InvalidatesPaths(build)` | The paths returned by `build(request)` | Organization writes: `POST /orgs.json` gives `/orgs.json`; `PATCH /orgs/:orgId.json` gives `/orgs.json, /orgs/<orgId>.json` (`backend/src/auth/organizations/organization-invalidation.ts`) |
-| `InvalidatesPathsAfter(build)` | The paths returned by `build(request)`, resolved only **after** the handler succeeded (metadata kind `paths-after`) | The transfer-schedule sweep |
+| `InvalidatesPathsAfter(build)` | The paths returned by `build(request)`, resolved only **after** the handler succeeded (metadata kind `paths-after`) | The transfer-schedule and reminder sweeps |
 | `NoCacheInvalidation()` | Nothing | Auth, authorization-request and admin controllers |
 
 The global `CacheInvalidationInterceptor` (`backend/src/core/cache/cache-invalidation.interceptor.ts`)
@@ -163,6 +163,13 @@ written path's own collection/entity, so it could not express cross-path effects
 
 Bank and organization GETs are `user-scoped` and cached per caller, so a write clears every
 caller's entries under the owner subtree.
+
+## Bill reminder sweep
+
+`POST /bank/reminders/sweep.json` (cache class `never`) declares `InvalidatesPathsAfter`: `/bank`
+when it created at least one in-app item, nothing otherwise. The scheduler calls it through the
+proxy. **Accepted gap:** a request that fails, or whose response is lost, after creating items
+clears nothing; the reads stay stale until the next bank write or token rotation.
 
 ## Scheduled transfers
 
