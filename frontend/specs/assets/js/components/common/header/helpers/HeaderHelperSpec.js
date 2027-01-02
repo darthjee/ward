@@ -93,6 +93,10 @@ describe('HeaderHelper', () => {
       expect(markupOf(false, false)).not.toContain('bank-menu');
     });
 
+    it('does not render the Reminders link', () => {
+      expect(markupOf(false, false)).not.toContain('Reminders');
+    });
+
     it('does not render the My account dropdown', () => {
       expect(markupOf(false, false)).not.toContain('My account');
     });
@@ -139,6 +143,14 @@ describe('HeaderHelper', () => {
       expect(markup).toContain('href="#/bank/accounts"');
     });
 
+    it('renders the personal Reminders link before My account', () => {
+      const markup = markupOf(true, false);
+
+      expect(markup).toContain('href="#/bank/reminder-notifications"');
+      expect(markup.indexOf('>Reminders<')).toBeGreaterThan(markup.indexOf('ms-auto'));
+      expect(markup.indexOf('>Reminders<')).toBeLessThan(markup.indexOf('My account'));
+    });
+
     it('renders the My account dropdown with an Authorizations item', () => {
       const markup = markupOf(true, false);
 
@@ -171,6 +183,7 @@ describe('HeaderHelper', () => {
       expect(markup).not.toContain('context-switcher');
       expect(markup).not.toContain('bank-menu');
       expect(markup).not.toContain('Logout');
+      expect(markup).not.toContain('Reminders');
       expect(markup).not.toContain('My account');
     });
   });
