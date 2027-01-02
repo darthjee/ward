@@ -17,6 +17,7 @@ import { ProviderBill } from '../../../../src/bank/entities/provider-bill.entity
 import { ProviderExpenseDetails } from '../../../../src/bank/entities/provider-expense-details.entity.js';
 import { Reconciliation } from '../../../../src/bank/entities/reconciliation.entity.js';
 import { ReminderDelivery } from '../../../../src/bank/entities/reminder-delivery.entity.js';
+import { ReminderNotification } from '../../../../src/bank/entities/reminder-notification.entity.js';
 import { ReminderPreference } from '../../../../src/bank/entities/reminder-preference.entity.js';
 import { Transaction } from '../../../../src/bank/entities/transaction.entity.js';
 import { TransferOccurrence } from '../../../../src/bank/entities/transfer-occurrence.entity.js';
@@ -58,6 +59,7 @@ import { BankCreateCreditCardDetails20261226120032 } from '../../../../src/datab
 import { BankCreateReminders20261231120033 } from '../../../../src/database/migrations/20261231120033-bank-create-reminders.js';
 import { BankCreateTransferSchedules20261231120034 } from '../../../../src/database/migrations/20261231120034-bank-create-transfer-schedules.js';
 import { BankAddTransactionsClassification20261231120035 } from '../../../../src/database/migrations/20261231120035-bank-add-transactions-classification.js';
+import { BankCreateReminderNotifications20270101120035 } from '../../../../src/database/migrations/20270101120035-bank-create-reminder-notifications.js';
 
 type MigrationClass = new () => MigrationInterface;
 type MysqlOptions = MysqlConnectionOptions;
@@ -104,6 +106,7 @@ export const MIGRATIONS: ReadonlyArray<{ file: string; migration: MigrationClass
   { file: '20261231120033-bank-create-reminders', migration: BankCreateReminders20261231120033 },
   { file: '20261231120034-bank-create-transfer-schedules', migration: BankCreateTransferSchedules20261231120034 },
   { file: '20261231120035-bank-add-transactions-classification', migration: BankAddTransactionsClassification20261231120035 },
+  { file: '20270101120035-bank-create-reminder-notifications', migration: BankCreateReminderNotifications20270101120035 },
 ];
 
 /** Every entity the app maps, so repositories resolve against the test database. */
@@ -124,6 +127,7 @@ export const ENTITIES = [
   Reconciliation,
   RefreshToken,
   ReminderDelivery,
+  ReminderNotification,
   ReminderPreference,
   Transaction,
   Transfer,

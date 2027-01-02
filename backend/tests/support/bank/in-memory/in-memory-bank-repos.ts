@@ -3,8 +3,10 @@ import { createInMemoryDetailsRepo, type DetailsRow, type InMemoryDetailsRepo } 
 import { checkOpenKey, wireReconciliationDeletes } from './in-memory-reconciliation-repos.js';
 import {
   createInMemoryReminderDeliveryRepo,
+  createInMemoryReminderNotificationRepo,
   createInMemoryReminderPreferenceRepo,
   type InMemoryReminderDeliveryRepo,
+  type InMemoryReminderNotificationRepo,
   type InMemoryReminderPreferenceRepo,
 } from './in-memory-reminder-repos.js';
 import { createInMemoryTransferScheduleRepos, type InMemoryTransferScheduleRepos } from './in-memory-transfer-schedule-repos.js';
@@ -139,6 +141,7 @@ export interface InMemoryBankRepos extends InMemoryTransferScheduleRepos {
   categories: InMemoryCategoryRepo;
   reminderPreferences: InMemoryReminderPreferenceRepo;
   reminderDeliveries: InMemoryReminderDeliveryRepo;
+  reminderNotifications: InMemoryReminderNotificationRepo;
 }
 
 function checkActiveName(account: Account, others: Account[]): void {
@@ -282,5 +285,5 @@ export function createInMemoryBankRepos(): InMemoryBankRepos {
 
   const schedules = createInMemoryTransferScheduleRepos(accounts, transfers);
 
-  return { ...schedules, accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions), reminderPreferences: createInMemoryReminderPreferenceRepo(), reminderDeliveries: createInMemoryReminderDeliveryRepo() };
+  return { ...schedules, accounts, transactions, bills, billPayments, debtDetails, investmentDetails, providerExpenseDetails, creditCardDetails, reconciliations, transfers, categories: createInMemoryCategoryRepo(transactions), reminderPreferences: createInMemoryReminderPreferenceRepo(), reminderDeliveries: createInMemoryReminderDeliveryRepo(), reminderNotifications: createInMemoryReminderNotificationRepo() };
 }

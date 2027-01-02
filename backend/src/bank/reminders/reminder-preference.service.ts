@@ -9,12 +9,13 @@ import { isMysqlError, MYSQL_DUPLICATE_ENTRY } from '../mysql-errors.js';
 /** The public view of a preference: never the user, the sweep cursor or delivery state. */
 export interface ReminderPreferenceResponse {
   enabled: boolean;
+  in_app_enabled: boolean;
   lead_days: ReminderLeadDays;
 }
 
-const DEFAULTS: Readonly<ReminderPreferenceResponse> = { enabled: false, lead_days: 3 };
+const DEFAULTS: Readonly<ReminderPreferenceResponse> = { enabled: false, in_app_enabled: false, lead_days: 3 };
 
-type Changes = Partial<Pick<ReminderPreference, 'enabled' | 'leadDays'>>;
+type Changes = Partial<Pick<ReminderPreference, 'enabled' | 'inAppEnabled' | 'leadDays'>>;
 
 /**
  * A personal user's bill-reminder preference (lazy `BankModule`). A missing row reads as the
@@ -38,7 +39,9 @@ export class ReminderPreferenceService {
   async get(userId: number): Promise<ReminderPreferenceResponse> {
     const row = await this.repository.findOneBy({ userId });
 
-    return row ? { enabled: row.enabled, lead_days: row.leadDays } : { ...DEFAULTS };
+    return row
+      ? { enabled: row.enabled, in_app_enabled: row.inAppEnabled, lead_days: row.leadDays }
+      : { ...DEFAULTS };
   }
 
   /**
@@ -47,7 +50,7 @@ export class ReminderPreferenceService {
    * @param {number} userId - The personal owner.
    * @param {UpdateReminderPreferenceDto} dto - The fields to change.
    * @returns {Promise<ReminderPreferenceResponse>} The preference after the change.
-   * @throws {BadRequestException} 400 when the body carries neither field.
+   * @throws {BadRequestException} 400 when the body carries none of the fields.
    */
   async update(userId: number, dto: UpdateReminderPreferenceDto): Promise<ReminderPreferenceResponse> {
     const changes = this.#changesOf(dto);
@@ -61,14 +64,15 @@ export class ReminderPreferenceService {
     return this.get(userId);
   }
 
-  #changesOf({ enabled, lead_days: leadDays }: UpdateReminderPreferenceDto): Changes {
+  #changesOf({ enabled, in_app_enabled: inAppEnabled, lead_days: leadDays }: UpdateReminderPreferenceDto): Changes {
     const changes: Changes = {
       ...(enabled === undefined ? {} : { enabled }),
+      ...(inAppEnabled === undefined ? {} : { inAppEnabled }),
       ...(leadDays === undefined ? {} : { leadDays }),
     };
 
     if (Object.keys(changes).length === 0) {
-      throw new BadRequestException({ code: ErrorCodes.VALIDATION_FAILED, message: 'enabled or lead_days is required' });
+      throw new BadRequestException({ code: ErrorCodes.VALIDATION_FAILED, message: 'enabled, in_app_enabled or lead_days is required' });
     }
 
     return changes;
@@ -79,6 +83,7 @@ export class ReminderPreferenceService {
     const row = this.repository.create({
       userId,
       enabled: DEFAULTS.enabled,
+      inAppEnabled: DEFAULTS.in_app_enabled,
       leadDays: DEFAULTS.lead_days,
       lastSweptAt: null,
       ...changes,

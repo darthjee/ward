@@ -22,6 +22,9 @@ export class ReminderPreference {
   @Column({ type: 'boolean', default: false })
     enabled!: boolean;
 
+  @Column({ name: 'in_app_enabled', type: 'boolean', default: false })
+    inAppEnabled!: boolean;
+
   @Column({ name: 'lead_days', type: 'int', default: 3 })
     leadDays!: ReminderLeadDays;
 

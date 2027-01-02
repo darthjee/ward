@@ -33,6 +33,7 @@ import { ProviderBill } from './entities/provider-bill.entity.js';
 import { ProviderExpenseDetails } from './entities/provider-expense-details.entity.js';
 import { Reconciliation } from './entities/reconciliation.entity.js';
 import { ReminderDelivery } from './entities/reminder-delivery.entity.js';
+import { ReminderNotification } from './entities/reminder-notification.entity.js';
 import { ReminderPreference } from './entities/reminder-preference.entity.js';
 import { Transaction } from './entities/transaction.entity.js';
 import { TransferOccurrence } from './entities/transfer-occurrence.entity.js';
@@ -122,6 +123,7 @@ export { TransferService } from './transfers/transfer.service.js';
     Category,
     ReminderPreference,
     ReminderDelivery,
+    ReminderNotification,
     TransferSchedule,
     TransferOccurrence,
   ]), BankConfigModule],
