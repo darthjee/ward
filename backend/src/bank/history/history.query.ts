@@ -56,8 +56,8 @@ export class HistoryQuery {
    * @returns {Promise<string | null>} The date of the latest transaction, or `null` without any.
    */
   async latestDate(accountId: number): Promise<string | null> {
-    const [row]: Array<{ latest: string | null }> = await this.transactionRepository.query(LATEST_DATE_SQL, [accountId]);
+    const [row]: { latest: string | null }[] = await this.transactionRepository.query(LATEST_DATE_SQL, [accountId]);
 
-    return row?.latest ?? null;
+    return row.latest;
   }
 }
