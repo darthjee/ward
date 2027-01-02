@@ -57,8 +57,51 @@ describe('RemindersClient', () => {
       expect(lastCall().body).toEqual({ enabled: true, lead_days: 7 });
     });
 
+    it('keeps the in-app flag', async () => {
+      await RemindersClient.updateReminders(PERSONAL_CONTEXT, {
+        enabled: false, in_app_enabled: true, lead_days: 3,
+      });
+
+      expect(lastCall().body).toEqual({ enabled: false, in_app_enabled: true, lead_days: 3 });
+    });
+
     it('is exposed through BankClient', () => {
       expect(BankClient.updateReminders).toBe(RemindersClient.updateReminders);
+    });
+  });
+
+  describe('.listReminderNotifications', () => {
+    it('gets the first page by default', async () => {
+      await RemindersClient.listReminderNotifications(PERSONAL_CONTEXT);
+
+      expect(lastCall()).toEqual({
+        path: '/bank/reminder-notifications.json?page=1', method: 'GET', body: undefined,
+      });
+    });
+
+    it('gets the asked page', async () => {
+      await RemindersClient.listReminderNotifications(PERSONAL_CONTEXT, 3);
+
+      expect(lastCall().path).toEqual('/bank/reminder-notifications.json?page=3');
+    });
+
+    it('is exposed through BankClient', () => {
+      expect(BankClient.listReminderNotifications).toBe(RemindersClient.listReminderNotifications);
+    });
+  });
+
+  describe('.markReminderNotificationRead', () => {
+    it('patches the item with read only', async () => {
+      await RemindersClient.markReminderNotificationRead(PERSONAL_CONTEXT, 12);
+
+      expect(lastCall()).toEqual({
+        path: '/bank/reminder-notifications/12.json', method: 'PATCH', body: { read: true },
+      });
+    });
+
+    it('is exposed through BankClient', () => {
+      expect(BankClient.markReminderNotificationRead)
+        .toBe(RemindersClient.markReminderNotificationRead);
     });
   });
 });

@@ -17,6 +17,7 @@ describe('BillReminderSettings', () => {
         loading: true,
         saving: false,
         enabled: false,
+        inAppEnabled: false,
         leadDays: null,
         baseline: null,
         fieldErrors: {},
@@ -34,6 +35,15 @@ describe('BillReminderSettings', () => {
     handlers.onEnabledChange({ target: { checked: true } });
 
     expect(BillReminderSettingsController.prototype.edit).toHaveBeenCalledWith({ enabled: true });
+  });
+
+  it('delegates in-app checkbox changes to the controller', () => {
+    spyOn(BillReminderSettingsController.prototype, 'edit');
+    const handlers = renderCapturingHandlers(BillReminderSettings, BillReminderSettingsHelper);
+
+    handlers.onInAppEnabledChange({ target: { checked: true } });
+
+    expect(BillReminderSettingsController.prototype.edit).toHaveBeenCalledWith({ inAppEnabled: true });
   });
 
   it('delegates select changes to the controller as a number', () => {
@@ -54,7 +64,7 @@ describe('BillReminderSettings', () => {
 
     expect(fakeEvent.preventDefault).toHaveBeenCalled();
     expect(BillReminderSettingsController.prototype.save)
-      .toHaveBeenCalledWith({ enabled: false, leadDays: null });
+      .toHaveBeenCalledWith({ enabled: false, inAppEnabled: false, leadDays: null });
   });
 
   describe('buildLoadEffect', () => {

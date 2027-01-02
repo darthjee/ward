@@ -6,6 +6,7 @@ const INITIAL_STATE = Object.freeze({
   loading: true,
   saving: false,
   enabled: false,
+  inAppEnabled: false,
   leadDays: null,
   baseline: null,
   fieldErrors: {},
@@ -27,8 +28,8 @@ export function buildLoadEffect(controller) {
 }
 
 /**
- * Bill-reminder settings section: lets the logged-in user turn the Personal bill reminders on or
- * off and choose how many days ahead they are sent, saved independently from the profile form.
+ * Bill-reminder settings section: lets the logged-in user turn each channel (email and in-app) of the
+ * Personal bill reminders on or off and choose how many days ahead they are sent, saved independently from the profile form.
  *
  * @returns {React.ReactElement} The rendered section.
  */
@@ -40,10 +41,15 @@ export default function BillReminderSettings() {
 
   return BillReminderSettingsHelper.render(state, {
     onEnabledChange: (event) => controller.edit({ enabled: event.target.checked }),
+    onInAppEnabledChange: (event) => controller.edit({ inAppEnabled: event.target.checked }),
     onLeadDaysChange: (event) => controller.edit({ leadDays: Number(event.target.value) }),
     onSubmit: (event) => {
       event.preventDefault();
-      return controller.save({ enabled: state.enabled, leadDays: state.leadDays });
+      return controller.save({
+        enabled: state.enabled,
+        inAppEnabled: state.inAppEnabled,
+        leadDays: state.leadDays,
+      });
     },
   });
 }

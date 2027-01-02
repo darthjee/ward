@@ -54,8 +54,8 @@ function renderMyAccountDropdown() {
 }
 
 /**
- * Render the logged-in menu: for an admin the Admin Users link, the "My account" dropdown and
- * the Logout action. Renders nothing while logged out or pending admin approval (the
+ * Render the logged-in menu: for an admin the Admin Users link, the personal "Reminders" link,
+ * the "My account" dropdown and the Logout action. Renders nothing while logged out or pending admin approval (the
  * Awaiting-approval view owns Log out then).
  *
  * @param {boolean} isLoggedIn - Whether a session is currently active.
@@ -72,6 +72,7 @@ function renderAccountLinks(isLoggedIn, isAdmin, onLogout, pending) {
   return (
     <>
       {renderAdminLink(isAdmin)}
+      <Nav.Link href="#/bank/reminder-notifications">Reminders</Nav.Link>
       {renderMyAccountDropdown()}
       <Nav.Link href="#" onClick={onLogout}>Logout</Nav.Link>
     </>

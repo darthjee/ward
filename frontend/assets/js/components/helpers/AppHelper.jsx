@@ -43,6 +43,7 @@ import BankTransferScheduleList from '../resources/bank/transfer_schedules/pages
 import BankTransferScheduleNew from '../resources/bank/transfer_schedules/pages/BankTransferScheduleNew.jsx';
 import BankTransferScheduleEdit from '../resources/bank/transfer_schedules/pages/BankTransferScheduleEdit.jsx';
 import BankTransferScheduleDetail from '../resources/bank/transfer_schedules/pages/BankTransferScheduleDetail.jsx';
+import BankReminderNotificationList from '../resources/bank/reminder_notifications/pages/BankReminderNotificationList.jsx';
 import BankCategoryList from '../resources/bank/categories/pages/BankCategoryList.jsx';
 import BankCategoryNew from '../resources/bank/categories/pages/BankCategoryNew.jsx';
 import BankCategoryEdit from '../resources/bank/categories/pages/BankCategoryEdit.jsx';
@@ -88,6 +89,7 @@ const PAGES = new Map([
   ['bank-bill-new', <BankBillNew />],
   ['bank-bill-edit', <BankBillEdit />],
   ['bank-bill-history', <BankBillHistory />],
+  ['bank-reminder-notifications', <BankReminderNotificationList />],
   ['bank-categories', <BankCategoryList />],
   ['bank-category-new', <BankCategoryNew />],
   ['bank-category-edit', <BankCategoryEdit />],

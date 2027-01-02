@@ -6,23 +6,28 @@ import { PERSONAL } from '../../../../../utils/context/ownerContext.js';
  * Tell whether a draft of the reminder preferences differs from the loaded ones.
  *
  * @description Nothing is considered changed while the preferences are not loaded.
- * @param {{enabled: boolean, leadDays: number}} draft - The values on screen.
- * @param {({enabled: boolean, leadDays: number}|null)} baseline - The values last received.
+ * @param {{enabled: boolean, inAppEnabled: boolean, leadDays: number}} draft - The values on screen.
+ * @param {({enabled: boolean, inAppEnabled: boolean, leadDays: number}|null)} baseline - The values last received.
  * @returns {boolean} `true` when there is something to save.
  */
 export function hasChanges(draft, baseline) {
-  return Boolean(baseline)
-    && (draft.enabled !== baseline.enabled || draft.leadDays !== baseline.leadDays);
+  return Boolean(baseline) && (draft.enabled !== baseline.enabled
+    || draft.inAppEnabled !== baseline.inAppEnabled
+    || draft.leadDays !== baseline.leadDays);
 }
 
 /**
  * Turn a response body into the page's preference fields, ignoring anything else.
  *
- * @param {{enabled: boolean, lead_days: number}} body - The response body.
- * @returns {{enabled: boolean, leadDays: number}} The preferences.
+ * @param {{enabled: boolean, in_app_enabled: boolean, lead_days: number}} body - The response body.
+ * @returns {{enabled: boolean, inAppEnabled: boolean, leadDays: number}} The preferences.
  */
 function toPreferences(body) {
-  return { enabled: body.enabled, leadDays: body.lead_days };
+  return {
+    enabled: body.enabled,
+    inAppEnabled: body.in_app_enabled,
+    leadDays: body.lead_days,
+  };
 }
 
 /**
@@ -77,7 +82,7 @@ export default class BillReminderSettingsController {
    * Save the draft. Does nothing when not loaded, already saving or unchanged. A failure keeps
    * the draft and the baseline.
    *
-   * @param {{enabled: boolean, leadDays: number}} draft - The values on screen.
+   * @param {{enabled: boolean, inAppEnabled: boolean, leadDays: number}} draft - The values on screen.
    * @returns {Promise<void>} Resolves once saving finishes; never rejects.
    */
   async save(draft) {
@@ -91,7 +96,7 @@ export default class BillReminderSettingsController {
     try {
       const body = await this.client.updateReminders(
         PERSONAL,
-        { enabled: draft.enabled, lead_days: draft.leadDays },
+        { enabled: draft.enabled, in_app_enabled: draft.inAppEnabled, lead_days: draft.leadDays },
       );
 
       this.#apply(body, { success: true });
@@ -106,8 +111,8 @@ export default class BillReminderSettingsController {
   /**
    * Apply an edit to the draft, clearing the success confirmation and the field errors.
    *
-   * @param {{enabled: (boolean|undefined), leadDays: (number|undefined)}} changes - The edited
-   *   values.
+   * @param {{enabled: (boolean|undefined), inAppEnabled: (boolean|undefined),
+   *   leadDays: (number|undefined)}} changes - The edited values.
    * @returns {void} Nothing.
    */
   edit(changes) {

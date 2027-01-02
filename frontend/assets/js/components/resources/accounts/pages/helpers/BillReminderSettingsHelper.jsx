@@ -2,6 +2,8 @@ import FormFieldsHelper from '../../../../common/forms/helpers/FormFieldsHelper.
 import { hasChanges } from '../controllers/BillReminderSettingsController.js';
 
 const LEAD_DAYS_OPTIONS = [3, 7, 14];
+const INTRO = 'Choose how Ward tries to remind you once before an unpaid bill is due.'
+  + ' Paid, skipped and archived bills are not included.';
 
 /**
  * Render the loading line, while the preferences are being fetched.
@@ -48,18 +50,41 @@ function renderLeadDays(state, disabled, onChange) {
 }
 
 /**
+ * Render one channel checkbox.
+ *
+ * @param {{id: string, label: string, checked: boolean, disabled: boolean,
+ *   onChange: Function}} options - The control's settings.
+ * @returns {React.ReactElement} The labeled checkbox.
+ */
+function renderCheckbox({ id, label, checked, disabled, onChange }) {
+  return (
+    <div className="form-check mb-3">
+      <input
+        id={id}
+        type="checkbox"
+        className="form-check-input"
+        checked={checked}
+        disabled={disabled}
+        onChange={onChange}
+      />
+      <label className="form-check-label" htmlFor={id}>{label}</label>
+    </div>
+  );
+}
+
+/**
  * Rendering helper for the bill-reminder settings section.
  */
 const BillReminderSettingsHelper = {
   /**
-   * Render the section: heading, explanation, alerts and its own form with the enable checkbox,
-   * the lead-time select and the save button.
+   * Render the section: heading, explanation, alerts and its own form with one checkbox per
+   * channel, the shared lead-time select and the save button.
    *
-   * @param {{loading: boolean, saving: boolean, enabled: boolean, leadDays: (number|null),
-   *   baseline: (object|null), fieldErrors: object, submitError: (string|null),
+   * @param {{loading: boolean, saving: boolean, enabled: boolean, inAppEnabled: boolean,
+   *   leadDays: (number|null), baseline: (object|null), fieldErrors: object, submitError: (string|null),
    *   success: boolean}} state - Section state.
-   * @param {{onEnabledChange: Function, onLeadDaysChange: Function,
-   *   onSubmit: Function}} handlers - Event handlers.
+   * @param {{onEnabledChange: Function, onInAppEnabledChange: Function,
+   *   onLeadDaysChange: Function, onSubmit: Function}} handlers - Event handlers.
    * @returns {React.ReactElement} The rendered section.
    */
   render(state, handlers) {
@@ -68,22 +93,25 @@ const BillReminderSettingsHelper = {
     return (
       <section className="container mt-4 mb-4">
         <h2 className="h4">Bill Reminders</h2>
-        <p>Email one reminder before an unpaid bill is due. Paid, skipped and archived bills are not sent.</p>
+        <p>{INTRO}</p>
         {renderLoading(state)}
         {FormFieldsHelper.renderSubmitError(state)}
         {FormFieldsHelper.renderSuccess(state, 'Reminder settings saved.')}
         <form onSubmit={handlers.onSubmit} noValidate>
-          <div className="form-check mb-3">
-            <input
-              id="bill-reminders-enabled"
-              type="checkbox"
-              className="form-check-input"
-              checked={state.enabled}
-              disabled={disabled}
-              onChange={handlers.onEnabledChange}
-            />
-            <label className="form-check-label" htmlFor="bill-reminders-enabled">Enable bill reminders</label>
-          </div>
+          {renderCheckbox({
+            id: 'bill-reminders-enabled',
+            label: 'Email',
+            checked: state.enabled,
+            disabled,
+            onChange: handlers.onEnabledChange,
+          })}
+          {renderCheckbox({
+            id: 'bill-reminders-in-app-enabled',
+            label: 'In-app',
+            checked: state.inAppEnabled,
+            disabled,
+            onChange: handlers.onInAppEnabledChange,
+          })}
           {renderLeadDays(state, disabled, handlers.onLeadDaysChange)}
           <button
             type="submit"

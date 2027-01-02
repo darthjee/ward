@@ -185,6 +185,10 @@ describe('sectionTarget', () => {
       expect(switchTargetFor('#/orgs/5/bank/categories/3/edit')(PERSONAL)).toBe('#/bank/categories');
     });
 
+    it('lands on the landing page from the reminder inbox', () => {
+      expect(switchTargetFor('#/bank/reminder-notifications?page=2')(ORG_5)).toBe('#/orgs/5');
+    });
+
     it('lands on the landing page outside a section', () => {
       expect(switchTargetFor('#/account/my-account')(ORG_5)).toBe('#/orgs/5');
       expect(switchTargetFor('#/account/my-account')(PERSONAL)).toBe('#/');
