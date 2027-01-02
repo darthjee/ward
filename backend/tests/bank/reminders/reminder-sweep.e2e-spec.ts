@@ -89,7 +89,9 @@ describe('bank reminder sweep (e2e)', () => {
 
     const response = await sweep(SECRET).send({ anything: 'ignored' }).expect(200);
 
-    expect(response.body).toEqual({ processed: 2, sent: 2, failed: 0, skipped_mail_disabled: false, has_more: false });
+    expect(response.body).toEqual({
+      processed: 2, sent: 2, failed: 0, skipped_mail_disabled: false, has_more: false, in_app_created: 0, in_app_failed: 0,
+    });
     expect(response.headers['x-skip-cache']).toBe('true');
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.headers['x-cache-invalidate']).toBeUndefined();
