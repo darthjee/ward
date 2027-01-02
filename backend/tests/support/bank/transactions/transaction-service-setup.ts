@@ -48,7 +48,7 @@ export function buildTransaction(overrides: Partial<Transaction> = {}): Transact
  * @returns {LedgerRow} The ledger row.
  */
 export function row(id: number, balance: bigint): LedgerRow {
-  return { id, date: '2026-01-10', amount: -100n, description: `t${id}`, notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance };
+  return { id, date: '2026-01-10', amount: -100n, description: `t${id}`, notes: null, counterparty: null, categoryId: null, categoryKind: null, classification: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance };
 }
 
 /**

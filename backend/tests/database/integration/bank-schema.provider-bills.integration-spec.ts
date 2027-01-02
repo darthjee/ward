@@ -33,8 +33,9 @@ describe('bank schema (MySQL)', () => {
 
   /** Undoes, newest first, every migration that ran after the provider-bills contract. */
   async function undoDownToProviderBills(): Promise<void> {
-    // reminder notifications, transfer schedules, reminders, credit card details, categories, counterparty, bill payment transfers link, transfers, reconciliations
-    for (let i = 0; i < 9; i++) {
+    // reminder notifications, transaction classification, transfer schedules, reminders, credit card details, categories,
+    // counterparty, bill payment transfers link, transfers, reconciliations
+    for (let i = 0; i < 10; i++) {
       await ds.undoLastMigration();
     }
   }

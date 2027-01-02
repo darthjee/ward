@@ -150,7 +150,7 @@ describe('serializeTransaction transfer', () => {
 
 describe('serializeLedger transfer', () => {
   const account = buildAccount({ currency: 'BRL' });
-  const base = { date: '2026-11-01', amount: -1n, description: 'x', notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n };
+  const base = { date: '2026-11-01', amount: -1n, description: 'x', notes: null, counterparty: null, categoryId: null, categoryKind: null, classification: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n };
   const rows = [{ ...base, id: 3, transferId: 5 }, { ...base, id: 2, transferId: 6 }, { ...base, id: 1, transferId: null }];
 
   it('looks each row up in the counterpart map, null for an orphan leg and an unlinked row', () => {
@@ -190,7 +190,7 @@ describe('serializeTransaction reconciliation', () => {
 
 describe('serializeLedger', () => {
   const account = buildAccount({ currency: 'BRL', openingDate: '2026-10-01' });
-  const rows = [{ id: 7, date: '2026-11-01', amount: -1250n, description: 'x', notes: null, counterparty: 'Jane Doe', categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 98750n }];
+  const rows = [{ id: 7, date: '2026-11-01', amount: -1250n, description: 'x', notes: null, counterparty: 'Jane Doe', categoryId: null, categoryKind: null, classification: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 98750n }];
 
   it('builds the envelope with the opening row', () => {
     expect(serializeLedger(account, rows, 100000n, buildPagination(1, 50, 1), '2026-10-31')).toEqual({
@@ -236,9 +236,9 @@ describe('serializeLedger', () => {
 
   it('marks only the charges of a provider-expense account, never the opening row', () => {
     const providerRows = [
-      { id: 8, date: '2026-11-02', amount: 5000n, description: 'Payment', notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n },
-      { id: 7, date: '2026-11-01', amount: -1250n, description: 'Charge', notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: SENT_AT, paymentGenerated: false, reconciliation: null, transferId: null, balance: 2n },
-      { id: 6, date: '2026-10-30', amount: -100n, description: 'Charge', notes: null, counterparty: null, categoryId: null, categoryKind: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 3n },
+      { id: 8, date: '2026-11-02', amount: 5000n, description: 'Payment', notes: null, counterparty: null, categoryId: null, categoryKind: null, classification: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n },
+      { id: 7, date: '2026-11-01', amount: -1250n, description: 'Charge', notes: null, counterparty: null, categoryId: null, categoryKind: null, classification: null, sentToAccountantAt: SENT_AT, paymentGenerated: false, reconciliation: null, transferId: null, balance: 2n },
+      { id: 6, date: '2026-10-30', amount: -100n, description: 'Charge', notes: null, counterparty: null, categoryId: null, categoryKind: null, classification: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 3n },
     ];
 
     const response = serializeLedger(provider, providerRows, 0n, buildPagination(1, 50, 3), null);
@@ -267,7 +267,7 @@ describe('category_id', () => {
   it('is the category of a ledger row, with the mark of a refund', () => {
     const row = {
       id: 7, date: '2026-11-01', amount: 100n, description: 'Refund', notes: null, counterparty: null, categoryId: 9,
-      categoryKind: 'expense' as const, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n,
+      categoryKind: 'expense' as const, classification: null, sentToAccountantAt: null, paymentGenerated: false, reconciliation: null, transferId: null, balance: 1n,
     };
 
     const response = serializeLedger(provider, [row], null, buildPagination(1, 50, 1), null);
@@ -279,7 +279,7 @@ describe('category_id', () => {
 describe('bill', () => {
   const bill = { kind: 'provider_bill' as const, id: 31, description: 'Internet', due_date: '2026-11-08' };
   const row = {
-    id: 7, date: '2026-11-01', amount: -1n, description: 'x', notes: null, counterparty: null, categoryId: null, categoryKind: null,
+    id: 7, date: '2026-11-01', amount: -1n, description: 'x', notes: null, counterparty: null, categoryId: null, categoryKind: null, classification: null,
     sentToAccountantAt: null, paymentGenerated: true, reconciliation: null, transferId: null, balance: 1n,
   };
 

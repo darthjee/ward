@@ -87,6 +87,17 @@ describe('bank ledger SQL (MySQL)', () => {
     expect(rows.map((row) => [row.categoryId, row.categoryKind])).toEqual([[categoryId, 'income'], [null, null]]);
   });
 
+  it('returns the stored classification of each row, null when unset', async () => {
+    const account = await insertAccount({ type: 'investment' });
+    await insertTransaction(account.id, '2026-11-02', 1n);
+    const classified = await insertTransaction(account.id, '2026-11-03', 2n);
+    await transactions.update({ id: classified.id }, { classification: 'yield' });
+
+    const rows = await ledger.page(ALICE, account, 1, 50);
+
+    expect(rows.map((row) => row.classification)).toEqual(['yield', null]);
+  });
+
   it('round-trips BIGINT amounts as bigint and DATE as a string', async () => {
     const account = await insertAccount({ openingBalance: 10n ** 13n });
     const reloaded = await accounts.findOneByOrFail({ id: account.id });

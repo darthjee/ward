@@ -79,6 +79,14 @@ describe('bill payments as linked pairs (e2e)', () => {
       expect(repos.transfers.rows.map(({ id }) => id)).toContain(payment.transfer?.id);
     });
 
+    it('leaves the classification of the payment, withdrawal and charge rows unset', async () => {
+      const { ids } = await payLoan(orgId);
+
+      const written = repos.transactions.rows.filter((row) => Object.values(ids).includes(row.id));
+
+      expect(written.map((row) => row.classification ?? null)).toEqual([null, null, null]);
+    });
+
     it('mirrors an amount edit onto the counterpart and the bill history, leaving the charge alone', async () => {
       const { checking, loan, ids } = await payLoan(orgId);
 

@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
 import { MAX_ID } from '../../../core/validation/parse-id.js';
 import { MaxCodePoints, trimString } from '../../../core/validation/string-validators.js';
 import {
@@ -10,6 +10,7 @@ import {
   NOTES_MAX_LENGTH,
   trimToNull,
 } from '../../dto/field-validators.js';
+import { TRANSACTION_CLASSIFICATIONS, type TransactionClassification } from '../transaction-classification.js';
 
 /**
  * Request body for `PATCH <base>/accounts/:accountId/transactions/:transactionId.json`:
@@ -50,4 +51,9 @@ export class UpdateTransactionDto {
   @Min(1)
   @Max(MAX_ID)
     category_id?: number | null;
+
+  /** Movement classification, accepted on investment accounts only; `null` is rejected. */
+  @IsOptionalNonNull()
+  @IsIn(TRANSACTION_CLASSIFICATIONS)
+    classification?: TransactionClassification;
 }

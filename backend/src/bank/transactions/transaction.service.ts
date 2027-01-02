@@ -14,6 +14,8 @@ import type { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import type { UpdateTransactionDto } from './dto/update-transaction.dto.js';
 import { LedgerQuery, type LedgerFilter } from './ledger.query.js';
 import { PaymentGeneratedQuery } from './payment-generated.query.js';
+import { storedClassification } from './transaction-classification.js';
+import { AMOUNT_RULES, assertClassifiable, linkedEdit, plainEdit } from './transaction-edit-input.js';
 import { assertMayEdit } from './transaction-edit-rules.js';
 import {
   serializeLedger,
@@ -21,16 +23,13 @@ import {
   type LedgerResponse,
   type TransactionResponse,
 } from './transaction-response.js';
-import { TransactionWriter, type TransactionEdit } from './transaction.writer.js';
+import { TransactionWriter } from './transaction.writer.js';
 import type { OwnerContext } from '../../core/owner/owner-context.js';
 import { ownerNotFound } from '../../core/validation/parse-id.js';
 import type { Account } from '../entities/account.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
-import { transferDirectionFixed, transferZeroAmount } from '../transfers/transfer-conflicts.js';
 import { TransferCounterpartQuery } from '../transfers/transfer-counterpart.query.js';
 import { TransferPairWriter } from '../transfers/transfer-pair.writer.js';
-
-const AMOUNT_RULES = { nonZero: true };
 
 /**
  * Transactions and the paginated ledger of an account (lazy `BankModule`).
@@ -131,11 +130,13 @@ export class TransactionService {
    * @returns {Promise<TransactionResponse>} The new transaction.
    * @throws {NotFoundException} The uniform 404 when the account is not owned.
    * @throws {ConflictException} 409 when the account is archived.
-   * @throws {BadRequestException} For an invalid amount in the account's currency.
+   * @throws {BadRequestException} For an invalid amount in the account's currency, or a
+   *   `classification` on a non-investment account.
    * @throws {UnprocessableEntityException} 422 `CATEGORY_NOT_FOUND`.
    */
   async create(owner: OwnerContext, accountId: number, dto: CreateTransactionDto): Promise<TransactionResponse> {
     const account = await this.#ledgerAccount(owner, accountId);
+    assertClassifiable(account, dto.classification);
     const amount = parseAmountInput('amount', dto.amount, account.currency, AMOUNT_RULES);
     const categoryId = dto.category_id ?? null;
     // The 400 first, then the 422, then the archived 409.
@@ -153,6 +154,7 @@ export class TransactionService {
       notes: dto.notes ?? null,
       counterparty: dto.counterparty ?? null,
       categoryId,
+      classification: storedClassification(account.type, dto.classification),
       sentToAccountantAt: null,
     });
     const saved = await mapMissingCategory(categoryId, () => this.transactionRepository.save(transaction));
@@ -173,7 +175,8 @@ export class TransactionService {
    * @throws {ForbiddenException} The uniform 403 when an organization `user` edits a
    *   payment-generated transaction.
    * @throws {BadRequestException} For an invalid amount in the account's currency; on a linked
-   *   transfer row also for a zero amount or a flipped sign (`TRANSFER_DIRECTION_FIXED`).
+   *   transfer row also for a zero amount or a flipped sign (`TRANSFER_DIRECTION_FIXED`); for a
+   *   `classification` on a non-investment account.
    * @throws {UnprocessableEntityException} 422 `CATEGORY_NOT_FOUND`.
    */
   async update(
@@ -185,6 +188,9 @@ export class TransactionService {
     const account = await this.#ledgerAccount(owner, accountId);
 
     const row = await this.#findTransaction(account, transactionId);
+
+    assertClassifiable(account, dto.classification);
+
     const linked = row.transferId !== null && row.transferId !== undefined;
     // The 400s first, then the 403, the category 422, then the writers' 409s: the check order of the route.
     const edit = linked ? linkedEdit(account, row, dto) : plainEdit(account, dto);
@@ -240,41 +246,4 @@ export class TransactionService {
 
     return transaction;
   }
-}
-
-function editOf(dto: UpdateTransactionDto, amount: bigint | undefined): TransactionEdit {
-  return {
-    amount,
-    date: dto.date,
-    description: dto.description,
-    notes: dto.notes,
-    counterparty: dto.counterparty,
-    categoryId: dto.category_id,
-  };
-}
-
-function plainEdit(account: Account, dto: UpdateTransactionDto): TransactionEdit {
-  const amount = dto.amount === undefined ? undefined : parseAmountInput('amount', dto.amount, account.currency, AMOUNT_RULES);
-
-  return editOf(dto, amount);
-}
-
-// The `400`s of a linked row, answered from the pre-read row before any lock: the stored sign of a
-// pair never changes. The zero rule comes first, then the direction rule.
-function linkedEdit(account: Account, row: Transaction, dto: UpdateTransactionDto): TransactionEdit {
-  if (dto.amount === undefined) {
-    return editOf(dto, undefined);
-  }
-
-  const amount = parseAmountInput('amount', dto.amount, account.currency);
-
-  if (amount === 0n) {
-    throw transferZeroAmount();
-  }
-
-  if ((amount > 0n) !== (row.amount > 0n)) {
-    throw transferDirectionFixed();
-  }
-
-  return editOf(dto, amount);
 }
