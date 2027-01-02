@@ -14,6 +14,12 @@ const config = {
   // that coverage also lists source files no spec touches.
   roots: ['src', 'tests'],
   testEnvironment: 'node',
+  // CI containers can report the host's CPUs rather than their own quota, so Jest would start
+  // far more workers than the container can run. Locally Jest picks the count itself.
+  ...(process.env.CI ? { maxWorkers: 3 } : {}),
+  // The first request of an e2e spec loads the lazy module (transforming its sources), which
+  // overruns Jest's default 5 s on a busy machine.
+  testTimeout: 30_000,
   moduleFileExtensions: ['js', 'json', 'ts'],
   testMatch: ['<rootDir>/tests/**/*.{spec,e2e-spec}.ts'],
   transform: {
