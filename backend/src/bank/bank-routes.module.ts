@@ -28,6 +28,7 @@ import { HistoryController } from './history/history.controller.js';
 import { ProviderBillPaymentsController } from './provider-bills/provider-bill-payments.controller.js';
 import { ProviderBillsController } from './provider-bills/provider-bills.controller.js';
 import { ReconciliationsController } from './reconciliations/reconciliations.controller.js';
+import { ReminderNotificationsController } from './reminders/reminder-notifications.controller.js';
 import { ReminderSweepController } from './reminders/reminder-sweep.controller.js';
 import { ReminderSweepGuard } from './reminders/reminder-sweep.guard.js';
 import { ReminderSweepLoader } from './reminders/reminder-sweep.loader.js';
@@ -92,6 +93,7 @@ import { LazyModuleLoaderService } from '../core/lazy-module-loader.service.js';
     CalendarController,
     CategoriesController,
     RemindersController,
+    ReminderNotificationsController,
     ReminderSweepController,
     TransferScheduleSweepController,
   ],
