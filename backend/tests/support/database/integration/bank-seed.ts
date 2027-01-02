@@ -14,6 +14,7 @@ export const CATEGORIES = 'bank_categories';
 export const CREDIT_CARD_DETAILS = 'bank_credit_card_details';
 export const REMINDER_PREFERENCES = 'bank_reminder_preferences';
 export const REMINDER_DELIVERIES = 'bank_reminder_deliveries';
+export const REMINDER_NOTIFICATIONS = 'bank_reminder_notifications';
 export const TRANSFER_SCHEDULES = 'bank_transfer_schedules';
 export const TRANSFER_OCCURRENCES = 'bank_transfer_occurrences';
 

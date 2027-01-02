@@ -16,6 +16,7 @@ import { ProviderBill } from '../../../src/bank/entities/provider-bill.entity.js
 import { ProviderExpenseDetails } from '../../../src/bank/entities/provider-expense-details.entity.js';
 import { Reconciliation } from '../../../src/bank/entities/reconciliation.entity.js';
 import { ReminderDelivery } from '../../../src/bank/entities/reminder-delivery.entity.js';
+import { ReminderNotification } from '../../../src/bank/entities/reminder-notification.entity.js';
 import { ReminderPreference } from '../../../src/bank/entities/reminder-preference.entity.js';
 import { Transaction } from '../../../src/bank/entities/transaction.entity.js';
 import { TransferOccurrence } from '../../../src/bank/entities/transfer-occurrence.entity.js';
@@ -91,6 +92,7 @@ function fakeDataSource(repos: InMemoryBankRepos) {
     [Category, repos.categories],
     [ReminderPreference, repos.reminderPreferences],
     [ReminderDelivery, repos.reminderDeliveries],
+    [ReminderNotification, repos.reminderNotifications],
     [TransferSchedule, repos.transferSchedules],
     [TransferOccurrence, repos.transferOccurrences],
   ]);
